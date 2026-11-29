@@ -330,7 +330,7 @@ body.dark .lucky span{background:rgba(255,255,255,.05)}
 .pOpt{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:box-shadow .15s,border-color .15s}
 .pOpt.open{border-color:var(--lav)!important;box-shadow:0 0 0 3px rgba(183,156,255,.35)}
 .poMsg{display:none;gap:8px;align-items:flex-start;margin-top:10px;padding:8px 10px;border-radius:14px;background:var(--lav2);font-size:13.5px;font-weight:700;line-height:1.6;color:var(--ink);text-align:left}
-.pOpt.open .poMsg{display:flex}.poMsg img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--pink);flex:none;background:#fff}
+.pOpt.open .poMsg,.pOpt .poMsg{display:flex}.poMsg img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--pink);flex:none;background:#fff}
 .poTap{text-align:right;font-size:11px;color:var(--sub);margin-top:4px}.pOpt.open .poTap{display:none}
 .poSt.warn{background:#fff1d6;color:#b86e00}body.dark .poSt.warn{background:#4a3a1a;color:#ffd27a}
 .poSt.best{background:#ffe3ef;color:#e0507f;border:1.5px solid #ff6f9f}body.dark .poSt.best{background:#4a2c48;color:#ff9fcf}.goTagRow{margin-top:6px}.goBest{margin-top:6px;font-size:14px;font-weight:700;padding:6px 10px;border-radius:12px;background:var(--pink2);color:var(--ink)}.liBest{outline:2.5px solid #ff6f9f;outline-offset:-2px;border-radius:12px}#nextList .poSt{display:inline-block;margin-top:3px;font-size:11.5px;padding:1px 8px}
@@ -1638,13 +1638,12 @@ function plan(){
     const opt=(tr,kind)=>{const a=tr.m+rideGo(tr),d=target-a,home=tr.m-S.walk-S.buf;
       const tag={prev:"ひとつ前",best:"⭐ おすすめ",next:"ひとつ後"}[kind];
       const st=arrTag(a,target,st0,kind==="best",true);
-      return`<div class="pOpt po-${kind}" role="button" tabindex="0"><div class="poTop"><span class="poTag">${tag}</span>${st}</div>
+      return`<div class="pOpt po-${kind}"><div class="poTop"><span class="poTag">${tag}</span>${st}</div>
         <div class="poGrid"><div><div class="poL">🏠 おうちを出る</div><div class="poT poHome">${hm(home)}</div></div>
         <div><div class="poL">🚃 京急蒲田発</div><div class="poT">${hm(tr.m)}</div><div class="poSub">${pill(tr.t)}${plat(tr)}</div></div>
         <div><div class="poL">✈️ T3着</div><div class="poT">${hm(a)}</div></div></div>
-        <div class="poMsg"><img src="plan-bear.webp" alt=""><div>${say(tr,kind)}</div></div><div class="poTap">💬 タップでファーちゃんが説明</div></div>`};
+        <div class="poMsg"><img src="plan-bear.webp" alt=""><div>${say(tr,kind)}</div></div></div>`};
     out.innerHTML=`${lbl}<div class="pOpts">${p?opt(p,"prev"):""}${opt(b,"best")}${n?opt(n,"next"):""}</div>`;
-    out.querySelectorAll(".pOpt").forEach(el=>{const t=()=>{const o=el.classList.contains("open");out.querySelectorAll(".pOpt.open").forEach(x=>x.classList.remove("open"));if(!o)el.classList.add("open")};el.onclick=t;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t()}}});
   }else{
     const list=table("back",day).filter(tr=>tr.m>=target+S.t3).slice(0,3);
     if(!list.length){out.innerHTML=lbl+"<br>この時間からの電車がないみたい…";return}

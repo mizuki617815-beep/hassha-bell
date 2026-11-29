@@ -958,6 +958,42 @@ body.dark .thRk{color:#d2c0ff}
 body.dark .fTarotHist{background:linear-gradient(180deg,#2c2444,#2a2140);border-color:#4d3f74}
 body.dark .thC{background:rgba(255,255,255,.05)}body.dark button.thC.has{background:rgba(255,255,255,.1)}
 body.dark .thDet{background:rgba(255,255,255,.06)}body.dark .thTtl,body.dark .thDetT b{color:#d2c0ff}
+/* 🪟 ファーちゃんのお天気ルーム */
+#navWx{padding-top:0!important;overflow:hidden}
+.wxSky{position:relative;margin:0 -16px 0;padding:12px 16px 14px;color:#fff;overflow:hidden;background:linear-gradient(180deg,#8fb2e8,#b9d4f5 55%,#e3ecff)}
+.wxSky.dawn{background:linear-gradient(180deg,#8f86c9,#f2a7b8 60%,#ffd7b0)}
+.wxSky.eve{background:linear-gradient(180deg,#6d5fb0,#e98aa6 60%,#ffc49a)}
+.wxSky.night{background:linear-gradient(180deg,#1d1a4a,#3b2f6e 60%,#6a4f8f)}
+.wxSky.day.w-cloudy,.wxSky.day.w-rain,.wxSky.day.w-heavyrain,.wxSky.day.w-thunder,.wxSky.day.w-typhoon,.wxSky.day.w-wind{background:linear-gradient(180deg,#7f8fb5,#a7b3cf 55%,#d3cfe2)}
+.wxSky.day.w-snow{background:linear-gradient(180deg,#9fb4d6,#cfdcef 60%,#f3f6ff)}
+.wxFx{position:absolute;inset:0;pointer-events:none}
+.w-rain .wxFx,.w-heavyrain .wxFx,.w-thunder .wxFx,.w-typhoon .wxFx{background:repeating-linear-gradient(105deg,transparent 0 14px,rgba(255,255,255,.38) 14px 15px,transparent 15px 34px);background-size:200% 200%;animation:wxRain 1.1s linear infinite;opacity:.55}
+.w-heavyrain .wxFx,.w-typhoon .wxFx{animation-duration:.6s;opacity:.7}
+.w-snow .wxFx{background-image:radial-gradient(circle,#fff 0 1.6px,transparent 2.2px),radial-gradient(circle,rgba(255,255,255,.8) 0 1.2px,transparent 1.8px);background-size:38px 38px,24px 24px;animation:wxSnow 6s linear infinite}
+.night.w-sunny .wxFx::before{content:"";position:absolute;left:0;top:0;width:2px;height:2px;border-radius:50%;box-shadow:165px 38px 0 0 rgba(255,255,255,.5),24px 18px 0 .5px rgba(255,255,255,.9),187px 149px 0 0 rgba(255,255,255,.5),109px 9px 0 0 rgba(255,255,255,.7),214px 17px 0 0 rgba(255,255,255,.9),282px 108px 0 0 rgba(255,255,255,.5),63px 57px 0 .5px rgba(255,255,255,.5),298px 15px 0 .5px rgba(255,255,255,.5),203px 12px 0 0 rgba(255,255,255,.9),285px 34px 0 0 rgba(255,255,255,.7),73px 138px 0 0 rgba(255,255,255,.5),157px 143px 0 .5px rgba(255,255,255,.9),52px 148px 0 .5px rgba(255,255,255,.5),96px 95px 0 0 rgba(255,255,255,.5),364px 16px 0 .5px rgba(255,255,255,.9),316px 52px 0 0 rgba(255,255,255,.5),272px 109px 0 0 rgba(255,255,255,.7),299px 116px 0 0 rgba(255,255,255,.7),127px 46px 0 .5px rgba(255,255,255,.9),41px 147px 0 0 rgba(255,255,255,.5),253px 87px 0 .5px rgba(255,255,255,.7),147px 155px 0 0 rgba(255,255,255,.9),262px 107px 0 0 rgba(255,255,255,.7),77px 125px 0 0 rgba(255,255,255,.9),342px 19px 0 .5px rgba(255,255,255,.5),404px 80px 0 0 rgba(255,255,255,.5),179px 152px 0 0 rgba(255,255,255,.5),408px 116px 0 0 rgba(255,255,255,.9),138px 121px 0 .5px rgba(255,255,255,.5),33px 15px 0 .5px rgba(255,255,255,.5),158px 165px 0 .5px rgba(255,255,255,.5),420px 114px 0 0 rgba(255,255,255,.5),197px 171px 0 0 rgba(255,255,255,.9),236px 90px 0 0 rgba(255,255,255,.5),59px 126px 0 0 rgba(255,255,255,.9),393px 73px 0 0 rgba(255,255,255,.5),126px 101px 0 0 rgba(255,255,255,.7),41px 42px 0 0 rgba(255,255,255,.7);animation:wxTw 3s ease-in-out infinite alternate}
+.w-thunder .wxFx::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;animation:wxFlash 5s infinite}
+@keyframes wxRain{to{background-position:-60px 120px}}@keyframes wxSnow{to{background-position:20px 380px,-14px 240px}}@keyframes wxTw{to{opacity:.45}}@keyframes wxFlash{0%,92%,96%,100%{opacity:0}94%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.wxFx,.wxFx::after,.wxFx::before{animation:none!important}}
+.wxSky .wxHead{position:relative;margin-bottom:8px}.wxSky .ttl,.wxSky .mini{color:#fff!important;text-shadow:0 1px 4px rgba(40,30,80,.4)}
+.wxSky .wxTop{position:relative;align-items:center;gap:16px}
+.wxSky .wxBear{width:122px;height:140px;border-radius:61px 61px 18px 18px;border:5px solid #fff;box-shadow:0 6px 18px rgba(40,30,90,.3)}
+.wxSky .wxBearCap{max-width:none;color:#fff;font-size:10.5px;margin-top:3px;text-shadow:0 1px 3px rgba(40,30,80,.5)}
+.wxBig{flex:1;min-width:0;text-shadow:0 2px 8px rgba(40,30,80,.4);font-weight:800}
+.wxBig .l{font-size:13px}.wxBig .t{font-size:52px;font-weight:900;line-height:1.05;letter-spacing:-.02em}.wxBig .t small{font-size:20px}
+.wxBig .w{font-size:14.5px;margin-top:2px}
+.wxBig .pp{display:inline-block;margin-top:7px;font-size:12px;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.55);border-radius:99px;padding:3px 10px}
+#navWx .homeEnv{margin-top:10px}
+#navWx>.morning{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+#navWx>.morning .mbox{padding:8px 4px 7px;border-radius:16px;color:#fff;text-shadow:0 1px 3px rgba(40,30,80,.35);display:flex;flex-direction:column;align-items:center;gap:0}
+#navWx>.morning .mbox .h{color:#fff;font-size:11px;white-space:nowrap}#navWx>.morning .mbox .ic{font-size:22px}#navWx>.morning .mbox .tmp{font-size:20px}
+#navWx>.morning .mbox .p{color:#fff;font-size:10.5px;white-space:nowrap}
+.mbox.tm,body.dark .mbox.tm{background:linear-gradient(180deg,#f3a0b6,#fbd0a6)}.mbox.td,body.dark .mbox.td{background:linear-gradient(180deg,#78b0f0,#a6d3ff)}.mbox.tn,body.dark .mbox.tn{background:linear-gradient(180deg,#4b3f8f,#7a64b8)}
+#navWx .wxRow{margin-top:12px}#navWx .wxBearBox2{display:none!important}
+.bubble.short>*:not(.chips):not(.ofMain){display:none}
+.bubble.short{font-size:14px}
+.ofMore{margin-top:6px}
+.wxMore{display:block;margin:4px 0 0 auto;font:inherit;font-size:12.5px;font-weight:800;color:#a07de0;background:none;border:0;padding:4px 6px;cursor:pointer}
+body.dark .wxMore{color:#c9b3ff}
 </style>
 <script>
 // 🧸 お知らせ（下から出て消える。うまくいかなかったときはタップするまで残す）と確認（はい/いいえを Promise で返す）
@@ -1002,18 +1038,23 @@ function yuAsk(msg,ok="OK",danger=false){return new Promise(res=>{let a=document
 
   <!-- 天気&コーデ -->
   <div class="card" id="navWx">
+    <!-- 🪟 ファーちゃんのお天気ルーム（2026-11-29） -->
+    <div class="wxSky" id="wxSky"><i class="wxFx"></i>
     <div class="wxHead"><span class="ttl" id="mTitle">🌙 あしたの朝 5:30〜6:30</span><span class="mini">大田区</span></div>
+    <div class="wxTop"><div class="wxBearBox" id="wxBearBox" style="display:none"><img class="wxBear" id="wxBear" alt="天気に合わせたクマちゃんの挿絵"><div class="wxBearCap" id="wxBearCap"></div></div><div class="wxBig" id="wxBig"></div></div>
+    </div>
     <div class="homeEnv" id="homeEnv" style="display:none" role="button" tabindex="0" aria-label="おうちの温度と湿度（タップで読みなおす）"></div>
-    <div class="wxTop"><div class="wxBearBox" id="wxBearBox" style="display:none"><img class="wxBear" id="wxBear" alt="天気に合わせたクマちゃんの挿絵"><div class="wxBearCap" id="wxBearCap"></div></div><div class="morning" id="morning"></div></div>
+    <div class="morning" id="morning"></div>
+    <div class="wxRow"><div class="wxBearBox2" id="wxBearBox2" style="display:none"><img class="wxBear" id="wxBear2" alt=""><div class="wxBearCap" id="wxBearCap2"></div></div>
+    <div class="wx" id="wx"></div></div>
+    <div class="note" id="wxNote"></div>
     <div class="cheer" id="cheer" style="display:none"><div class="note" id="cheerLbl" style="margin:0 0 4px;display:none"></div><div id="cheerTxt"></div><div class="chips" id="cheerChips"></div></div>
     <div id="alertBox"></div>
     <div class="talk" style="margin-top:8px">
       
-      <div class="bubble" id="bubble">…</div>
+      <div class="bubble short" id="bubble">…</div>
     </div>
-    <div class="wxRow"><div class="wxBearBox2" id="wxBearBox2" style="display:none"><img class="wxBear" id="wxBear2" alt=""><div class="wxBearCap" id="wxBearCap2"></div></div>
-    <div class="wx" id="wx"></div></div>
-    <div class="note" id="wxNote"></div>
+    <button type="button" class="wxMore" id="wxMore">くわしく見る ▾</button>
     <div class="ocWrap" id="ocWrap"><div class="ocTtl">🗺 ほかの街の天気（旅行の予定用）</div>
       <div class="ocChips"><button type="button" data-c="大阪">大阪</button><button type="button" data-c="名古屋">名古屋</button><button type="button" data-c="宇都宮">宇都宮</button></div>
       <div class="row" style="margin-top:8px"><input type="search" id="ocQ" placeholder="例：京都、札幌、金沢" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" style="flex:1;min-width:0"><button class="btn" type="button" id="ocGo">さがす</button></div>
@@ -1274,6 +1315,7 @@ function yuAsk(msg,ok="OK",danger=false){return new Promise(res=>{let a=document
     <details id="verHist">
       <summary>📝 アップデート履歴 <span class="verBadge" id="verHistBadge">ver4.2</span></summary>
       <ul class="verList">
+        <li data-go="あしたの朝の天気・服装" data-short="🪟 天気が「ファーちゃんのお天気ルーム」になったよ！"><span class="vNo">ver5.0</span><span class="vDate">11/29</span><span class="vTxt">🪟 天気が「ファーちゃんのお天気ルーム」になったよ。空の窓の色が時間（朝焼け・昼・夕方・夜）と天気で変わって、雨の日は雨つぶ、雪の日は雪、晴れた夜は星がまたたくよ。クマちゃんはアーチ窓の中、朝・昼・夜は空の色のタイルに。服装アドバイスはひと言＋チップにして「くわしく見る」で開く形にしたから、開いてすぐ週間天気まで見えるよ</span></li>
         <li data-go="ファーちゃんの占いの館" data-short="🔮 占いが「ファーちゃんの占いの館」になったよ！"><span class="vNo">ver4.9</span><span class="vDate">11/28</span><span class="vTxt">🔮 占いが「ファーちゃんの占いの館」に生まれ変わったよ。夜空のヘッダーに今夜の月（月齢つき）、順位は金のバッジ、4つの運勢はバーで見やすくなったよ。他の星座の運勢も、設定を変えずにその場で見れるよ。タロットはシャッフルの演出がついて、なぞると近い1枚が大きくなるから選びやすく。引いたカードが集まる「タロット図鑑」と、今月の順位の「運気の波」もできたよ。今日の占いを画像にして残すこともできるよ🧸（その後、デモ画像の形がいちばん見やすいということで、バッジの横にバーを並べた形に作り直したよ。見出しはアプリのいつものフォントに戻したよ）</span></li>
         <li data-go="これまでの占い" data-short="📖 占いの履歴ができたよ！"><span class="vNo">ver4.8</span><span class="vDate">11/27</span><span class="vTxt">📖 占いのカードの下に「これまでの占い」ができたよ。その日の星占いの順位と、引いたタロットがカレンダーにたまって、日をタップすると見返せるよ（タロットは端末に約3か月分）🧸</span></li>
         <li data-go="きょうのファーちゃん占い" data-short="🔮 ファーちゃんが占ってくれるようになったよ！"><span class="vNo">ver4.7</span><span class="vDate">11/27</span><span class="vTxt">🔮 占いは、その日はじめて見るときに「ファーちゃんに占ってもらう」ボタンを押すと、水晶玉がキラキラして占ってくれるよ。占ったあとは、その日はずっと結果が出たまま（日付が変わるとまたボタンに）<br>🃏 タロットを追加：大アルカナ22枚から、その日の1枚をめくるよ（1日1枚で固定）。カードは、ファーちゃんが役になりきったクマちゃんタロットだよ。タロットは本物と同じように、ボタンを押したときに22枚から1枚を引くよ（逆さまに出たら「逆位置」）。1日1枚で、引き直しはなし。1枚目の意味をもっと知りたいときは、1日1回「アドバイスカード」をもう1枚引けるよ。カードの意味・メッセージ・夫婦運・仕事運・金運・人間関係・体調・今日のアドバイスで説明するよ。占うときは、ファーちゃんが水晶玉をのぞく動画が流れるよ（音が出るよ。「結果を見る ›」でとばせるよ）。占ったあとは「🔮 占いのようすをもう一回見る」で、もう一回見られるよ（結果は同じ。タロットは1日1枚だよ）<br>🃏 タロットは、裏むきにならんだ22枚から自分で1枚えらんで引くようになったよ。アドバイスカードも残りの21枚からえらぶよ<br>📖「どんなカード？」に、ひらく／とじるボタンをつけたよ<br>🍀 タロットの「今日のアドバイス」を、カードの意味と今日やってみることがわかる文にくわしくしたよ<br>💬 ファーちゃんのひとことや占いの「好きなこと」「ごほうび」の言い方を、カラオケや甘いものなどに変えたよ</span></li>
@@ -1961,7 +2003,7 @@ function outfit(sl){
   else if(pop>=30){extra+="<br>🌂 念のため<b>折りたたみ傘</b>があると安心";chips.push({t:"折りたたみ傘",c:"rain"})}
   if(Math.max(wind,d?d.wind||0:0)>=5){extra+="<br>💨 風が強めだから体感はもっと寒いよ";chips.push({t:"風つよめ",c:"wind"})}
   const chipHtml=chips.map(c=>typeof c==="string"?`<span class="chip">${c}</span>`:`<span class="chip ${c.c}">${c.t}</span>`).join("");
-  return `${main}${extra}<div class="chips">${chipHtml}</div>`;
+  return `<div class="ofMain">${main}</div><div class="chips">${chipHtml}</div>${extra?`<div class="ofMore">${extra.replace(/^<br>/,"")}</div>`:""}`;
 }
 function laundry(sl){
   const x=sl.dry;if(!x)return "";const p=x.p||0;let lv,msg;
@@ -2047,16 +2089,21 @@ function updateWxBear(sl,dayW,dd){
   if(sl&&sl.dw!=null){dayW=sl.dw;rain=sl.rmax||0;const rainy=["小雨","雨","にわか雨"].includes(dayW);wind=rainy?(sl.storm?99:0):(sl.wmax||wind)}
   const pick=bearPick(dayW,wind,rain);
   const w2=document.getElementById("wxBearBox2"),i2=document.getElementById("wxBear2"),c2=document.getElementById("wxBearCap2");
+  wxSkySet(pick&&pick.img);
   if(!pick){wrap.style.display="none";if(w2)w2.style.display="none";return}
   img.src=`weather/${pick.img}.webp?v=20261119`;
   cap.textContent=dd?`🧸 ${dd.getMonth()+1}/${dd.getDate()}の天気：${pick.cap}`:`🧸 天気：${pick.cap}`;
   wrap.style.display="";
   if(w2){i2.src=img.src;i2.alt=img.alt;c2.textContent=cap.textContent;w2.style.display=""}
 }
-function slotBox(lbl,time,x){
-  if(!x)return `<div class="mbox"><span class="h">${lbl}</span><span class="p">データなし</span></div>`;
-  return `<div class="mbox"><span class="h">${lbl}<br><span style="font-size:9.5px">${time}</span></span><span class="ic">${icon(x.w)}</span><span class="tmp">${x.t}<small>℃</small></span><span class="p">☂ ${x.p??"-"}%<br>風${x.wind}m</span></div>`;
+function slotBox(lbl,time,x,cls){
+  if(!x)return `<div class="mbox ${cls||""}"><span class="h">${lbl} ${time}</span><span class="p">データなし</span></div>`;
+  return `<div class="mbox ${cls||""}"><span class="h">${lbl} ${time}</span><span class="ic">${icon(x.w)}</span><span class="tmp">${x.t}<small>℃</small></span><span class="p">☂${x.p??"-"}%・風${x.wind}m</span></div>`;
 }
+// 空の窓：いまの時間帯（朝焼け・昼・夕方・夜）と、その日の天気（クマの絵と同じ判定）で空の色と降りものを変える
+function wxSkySet(img){const el=document.getElementById("wxSky");if(!el)return;const h=jstNow().getHours();
+  const tod=h>=4&&h<9?"dawn":h>=9&&h<16?"day":h>=16&&h<19?"eve":"night";
+  el.className="wxSky "+tod+" w-"+(img||"cloudy")}
 function renderWx(){
   const now=jstNow();const today=ymd(now);
   const p7=new Date(now);p7.setDate(p7.getDate()-7);const from=ymd(p7);
@@ -2070,10 +2117,11 @@ function renderWx(){
   document.getElementById("mTitle").textContent=dd?`${lab} ${dd.getMonth()+1}/${dd.getDate()}(${WEEK[dd.getDay()]})の朝・昼・夜`:"天気";
   const mEl=document.getElementById("morning"),bEl=document.getElementById("bubble");
   if(sl&&sl.m){
-    mEl.innerHTML=slotBox("朝","5〜7時",sl.m)+slotBox("昼","12〜15時",sl.n)+slotBox("夜","18〜21時",sl.e);
+    mEl.innerHTML=slotBox("朝","5〜7時",sl.m,"tm")+slotBox("昼","12〜15時",sl.n,"td")+slotBox("夜","18〜21時",sl.e,"tn");
+    {const m=sl.m,f=m.f!=null?m.f:null;document.getElementById("wxBig").innerHTML=`<div class="l">朝 5〜7時</div><div class="t">${m.t}<small>℃</small></div><div class="w">${icon(m.w)} ${m.w}${f!=null?`・体感 ${f}℃`:""}</div><span class="pp">☔ ${m.p??"-"}%　🍃 風${m.wind}m</span>`}
     const rt=rainRanges(sl.rh);const rainLine=rt?`<div class="note" style="margin:0 0 6px">☔ この日の雨の予報は <b>${rt}ごろ</b> だよ${(sl.rh||[]).every(h=>h<5||h>21)?"（出かける時間帯の朝・昼・夜にはかからない予報）":""}</div>`:"";
     bEl.innerHTML=rainLine+(ahead<0?`<div class="note">🕰 ${-ahead}日前の天気だよ(当時の予報データの記録なので、実際の観測とは少しちがうことがあるよ)</div>`+outfit(sl)+laundry(sl):sevNote(sl)+outfit(sl)+laundry(sl)+(ahead>=3?'<div class="note">3日以上先の予報だから、目安くらいに見てね</div>':""));
-  }else{mEl.innerHTML="";bEl.innerHTML="いま天気を取ってきてるよ…ちょっと待ってね🧸"}
+  }else{mEl.innerHTML="";document.getElementById("wxBig").innerHTML="";bEl.innerHTML="いま天気を取ってきてるよ…ちょっと待ってね🧸"}
   const dayE=days.find(x=>x.d===key);updateWxBear(sl,dayE?dayE.w:"",dd);
   {const cl=document.getElementById("cheerLbl");if(cl){if(key!==today){cl.textContent=`🧸 ここは今日(${now.getMonth()+1}/${now.getDate()})のひとことだよ`;cl.style.display=""}else cl.style.display="none"}}
   document.getElementById("wx").innerHTML=days.map(x=>{const d2=new Date(x.d+"T00:00:00");const w=d2.getDay();
@@ -2082,6 +2130,7 @@ function renderWx(){
   if(first){const wxEl=document.getElementById("wx"),te=wxEl.querySelector(".today");if(te)wxEl.scrollLeft=te.offsetLeft-wxEl.offsetLeft-6}
   document.getElementById("wxNote").innerHTML=WX.issued?`日付をタップすると切り替わるよ(左にスクロールすると過去1週間) ・ ${WX.source} ・ ${WX.issued} ・ <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>`:"天気を読み込み中…☁️";
 }
+document.getElementById("wxMore").addEventListener("click",()=>{const b=document.getElementById("bubble"),o=b.classList.toggle("short");document.getElementById("wxMore").textContent=o?"くわしく見る ▾":"とじる ▴"});
 // ===== Open-Meteo から最新の天気を取得(開くたびに)=====
 const LAT=35.561, LON=139.716; // 大田区
 function wmo(c){

@@ -201,24 +201,36 @@ const botHtml=(html,m,face)=>`<div class="fmMsg bot"><img class="fb" src="face-$
 function push(who,html,m){LOG.push(who==="me"?`<div class="fmMsg me"><span>${esc(html)}</span></div>`:botHtml(html,m));if(LOG.length>60)LOG=LOG.slice(-60);return LOG.length-1}
 // ===== 📋秘書モード（辞書）／🧸ファーちゃんモード（Gemini）の切り替え（2026-11-23）=====
 // ファーちゃんモードは、打った文章とその前の会話（文字だけ・最大8件）だけをGASへ送る。手帳の数字（残業・明細・シフト・温度など）は送らない。家電のボタンはさわらせない
-const MDK="yumebell_fm_mode";let MODE=(()=>{try{return localStorage.getItem(MDK)==="fur"?"fur":"sec"}catch(e){return"sec"}})();
+const MDK="yumebell_fm_mode";let MODE="auto"; // 2026-11-29〜 自動で振り分け（切り替えボタンなし）
 let HIST=[];
-function setMode(m){MODE=m==="fur"?"fur":"sec";try{localStorage.setItem(MDK,MODE)}catch(e){}
-  const mb=$("fmMode");if(mb)[...mb.querySelectorAll("button")].forEach(b=>b.classList.toggle("on",b.dataset.m===MODE));
-  q.placeholder=MODE==="fur"?"ファーちゃんとおしゃべりしよ":"ファーちゃんに聞いてね";sh.classList.toggle("fur",MODE==="fur")}
+function setMode(){MODE="auto";const mb=$("fmMode");if(mb)mb.style.display="none";q.placeholder="ファーちゃんに聞いてね（おしゃべりもOK）"}
 {const mb=$("fmMode");if(mb)mb.onclick=e=>{const b=e.target.closest("button[data-m]");if(!b)return;setMode(b.dataset.m);if(!q.value.trim()&&LOG.length){grp=CHAT;drawChips()}draw()}}
 const plain=h=>String(h).replace(/<br\s*\/?>/g,"\n").replace(/<[^>]+>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&").trim();
 async function askFur(t){push("me",t);const wid="w"+Date.now();LOG.push(botHtml(`<span class="fmDots" data-wait="${wid}">入力中<i>.</i><i>.</i><i>.</i></span>`,"fur","talk"));if(LOG.length>60)LOG=LOG.slice(-60);
   q.value="";grp=CHAT;drawChips();draw();try{q.blur()}catch(e){}
-  let html,face;
+  let html,face,mt="fur";
   try{if(!window.fmGem)throw new Error("noconn");const txt=await window.fmGem(t.slice(0,300),HIST.slice(-8));
     HIST.push({r:"user",t:t.slice(0,300)},{r:"model",t:String(txt).slice(0,500)});HIST=HIST.slice(-8);
     html=esc(txt).replace(/\n/g,"<br>")}
   catch(e){const m=String(e&&e.message||e);const c=chatOf(norm(t));
-    html=/noconn/.test(m)?"ファーちゃんモードはまだ準備中だよ…🧸<br><small>⚙️設定の「おうちの温度」のURLとエアコンのパスワード、GASの GEMINI_KEY がそろうとおしゃべりできるよ</small>"
-      :(c?c+"<br>":"")+`<small>（いまうまくつながらなかったよ…${esc(m.slice(0,60))}）</small>`;face=c?null:"oops"}
-  const j=LOG.findIndex(x=>x.includes(`data-wait="${wid}"`)),nh=botHtml(html,"fur",face);if(j>=0)LOG[j]=nh;else LOG.push(nh);if(sh.classList.contains("show")&&grp===CHAT&&!q.value.trim())drawChat()}
-function askFM(t){t=String(t||"").trim();if(!t)return;if(MODE==="fur"){askFur(t);return}push("me",t);push("bot",think(t));q.value="";grp=CHAT;drawChips();draw();try{q.blur()}catch(e){}}
+    {const sec=think(t),weak=/わからなかったよ|どれのことかな/.test(sec);mt="sec";
+     html=weak?(c||"ごめんね、いまはファーちゃんモードとつながらなくて、うまく答えられないよ…🧸 手帳のことなら答えられるから聞いてね"):sec;
+     if(!/noconn/.test(m))html+=`<br><small>（${/429|しすぎ/.test(m)?"きょうはおしゃべりの回数がいっぱいみたい":"ファーちゃんモードにつながらなかったよ"}）</small>`}face=null}
+  const j=LOG.findIndex(x=>x.includes(`data-wait="${wid}"`)),nh=botHtml(html,mt,face);if(j>=0)LOG[j]=nh;else LOG.push(nh);if(sh.classList.contains("show")&&grp===CHAT&&!q.value.trim())drawChat()}
+// 🤖 自動で振り分け（2026-11-29 本人の希望）：手帳の機能・家電・日付時刻・わからなかった質問 → 📋秘書モード（辞書）。それ以外（おしゃべり・ふつうの質問）→ 🧸ファーちゃんモード（Gemini）
+function isAppQ(t){const n=norm(t);
+  if(acOf(n))return true;
+  if(/(いまなんじ|今何時|いま何時|なんじ[？?]?$|何時[？?]?$|きょうなんにち|今日何日|きょう何日|なんようび|何曜日|わからなかった質問|わからんかった質問)/.test(n))return true;
+  if(LAST&&/^(そこ|それ|そっち|あれ)?(に|へ|まで|の|って|は)?(つれて|連れて|いって|行って|あんない|案内|つかいかた|使い方|どうやって|やりかた|やり方|くわしく|詳しく)/.test(n))return true;
+  // 手帳の言葉がはっきり入っていて、答えの候補がはっきり1つに決まるときだけ秘書モード。「おすすめ」「きのう」みたいなふつうの言葉だけ・候補が割れるときはファーちゃんモード
+  const WEAK=["おすすめ","きのう","きょう","あした","いま","どこ","なに","なん","いつ","どう","おしえて","教えて"],nn=norm(t);
+  const hs=hitsOf(t).filter(h=>!WEAK.includes(h)&&(nn.includes(h)||String(t).includes(h)));if(!hs.length)return false;
+  const r=rank(t);if(!r.length)return false;
+  return r[0].sc>=6||!r[1]||r[0].sc>=r[1].sc*1.3}
+function askSec(t){push("me",t);push("bot",think(t),"sec");q.value="";grp=CHAT;drawChips();draw();try{q.blur()}catch(e){}}
+function askFM(t){t=String(t||"").trim();if(!t)return;
+  if(isAppQ(t)||!window.fmGem){askSec(t);return}
+  askFur(t)}
 function drawChat(){say("");list.innerHTML=LOG.join("")||"";requestAnimationFrame(()=>{list.scrollTop=list.scrollHeight})}
 function draw(){const v=q.value.trim();
   if(!v&&grp===CHAT&&LOG.length){drawChat();return}

@@ -9,7 +9,8 @@
  *     SB_KEY    … エアコンを動かすためのパスワード（自分で決める）。アプリの設定にも同じものを入れる
  *     SB_AC     … (なくてOK) エアコンのリモコンID。空なら自動でさがして覚える
  *     GEMINI_KEY   … (ファーちゃんモード用) Google AI Studio で作ったAPIキー
- *     GEMINI_MODEL … (なくてOK) 使うモデル。空なら gemini-flash-lite-latest（いちばん軽くて無料のわくが多い）
+ *     GEMINI_MODEL … (なくてOK) まず使う賢いモデル。空なら gemini-flash-latest（無料のわくは1日の回数が少なめ）
+ *     GEMINI_LITE  … (なくてOK) 賢いほうが使えないとき（回数切れ・混雑）に代わりに使うモデル。空なら gemini-flash-lite-latest
  *
  * デプロイ：「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」
  *   実行ユーザー：自分 ／ アクセスできるユーザー：全員
@@ -298,7 +299,10 @@ const FUR_SYS = [
   '甘いもの（パンケーキ・ケーキ・チョコ・はちみつ・ヨーグレット）と歌が好き。ママとよく旅行に一緒に行きます。',
   'やさしい話し言葉（「〜だよ」「〜だね」）で、2〜3文くらいの短い返事にして、ときどき🧸などの絵文字を使います。',
   '夫のことは「旦那」と言わず、「ふたり」などの言い方にします。',
-  '手帳アプリの使い方・残業代・シフト・家電の操作を聞かれたら、自分では答えずに「上の📋秘書モードに切り替えて聞いてね」とやさしく伝えます。',
+  'ふつうは2〜4文。料理・旅行・言葉・豆知識などのふつうの質問には、具体的に役に立つ答えを返します（箇条書きは3つまで）。気持ちの話には、まず気持ちを受けとめてから答えます。',
+  'ママの話をちゃんと読んで、同じ返事のくり返しにならないようにします。会話の前のほうに出てきたことは覚えておいて使います。',
+  '手帳アプリの細かい数字（残業・給料・シフト・家電）は見えていないので、決めつけずに「手帳の案内所で聞いてね」とやさしく伝えます。',
+  'お金をつかうことをすすめる言い方（「好きなことにお金を」「ごほうびに買おう」など）はしません。楽しみの例は、カラオケ・甘いもの・お散歩・のんびりなどにします。',
   'わからないことや最新の情報は、知ったかぶりせずに「わからないな」と正直に言います。'
 ].join('\n');
 
@@ -383,7 +387,8 @@ function chat_(q) {
   const P = PropertiesService.getScriptProperties();
   const key = String(P.getProperty('GEMINI_KEY') || '').trim();
   if (!key) throw new Error('GEMINI_KEY がGASに入ってないよ');
-  const model = String(P.getProperty('GEMINI_MODEL') || 'gemini-flash-lite-latest').trim();
+  const model = String(P.getProperty('GEMINI_MODEL') || 'gemini-flash-latest').trim();
+  const lite = String(P.getProperty('GEMINI_LITE') || 'gemini-flash-lite-latest').trim();
   const text = String(q.q || '').slice(0, 300).trim();
   if (!text) throw new Error('文章がからっぽだよ');
   const contents = [];
@@ -392,7 +397,11 @@ function chat_(q) {
     if (t) contents.push({ role: m.r === 'model' ? 'model' : 'user', parts: [{ text: t }] });
   });
   contents.push({ role: 'user', parts: [{ text: text }] });
-  const j = gemFetch_(key, model, { systemInstruction: { parts: [{ text: FUR_SYS }] }, contents: contents, generationConfig: { maxOutputTokens: 2048, temperature: 0.9 } });
+  const now = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy年M月d日(E) H時m分');
+  const body = { systemInstruction: { parts: [{ text: FUR_SYS + '\nいまは日本時間で ' + now + ' です。' }] }, contents: contents, generationConfig: { maxOutputTokens: 2048, temperature: 0.8 } };
+  // まず賢いモデル。回数切れ（429）・混雑・モデル名のまちがいなどで使えなかったら、軽いモデルで答える（2026-11-29）
+  let j;
+  try { j = gemFetch_(key, model, body); } catch (e) { if (lite && lite !== model) j = gemFetch_(key, lite, body); else throw e; }
   const c = j.candidates && j.candidates[0];
   const out = c && c.content && (c.content.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join('').trim();
   if (!out) throw new Error('返事がからっぽだったよ');

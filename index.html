@@ -853,7 +853,7 @@ body.dark .tPickMsg{color:#d2c0ff}
 .fbSt .fbOn{color:#f5a623}.fbSt .fbOff{color:#ddd2f6}
 body.dark .fbSt .fbOff{color:#57497e}
 body.dark .fBearRow{background:linear-gradient(135deg,rgba(255,214,120,.15),rgba(255,180,90,.08));border-color:rgba(243,221,171,.35)}
-#fHead{margin:14px 2px 0;font-family:"Hiragino Mincho ProN","YuMincho","Yu Mincho",serif;color:var(--ink)}
+#fHead{margin:14px 2px 0;color:var(--ink)}
 #fHead b{display:block;font-size:20px;line-height:1.5;letter-spacing:.02em;font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif}
 #fHead .fBody{font-size:15px;line-height:1.9;margin-top:5px}
 .fTeller{margin-top:12px}
@@ -913,7 +913,7 @@ body.dark .fzDet b{color:#d2c0ff}
 .tStage2.lift .tC2{opacity:.28}
 .tStage2.lift .tC2.pick{opacity:1;box-shadow:0 0 0 3px #fff,0 0 26px 9px rgba(255,214,120,.8);z-index:40}
 .tBar2{min-height:46px;display:flex;gap:9px;justify-content:center;align-items:center;padding:2px 0 0}
-.tBar2 .tMsg2{font-size:12.5px;color:var(--sub);font-weight:700}
+.tBar2 .tMsg2{font-size:12.5px;color:var(--sub);font-weight:700}.tGo2,.tBack2{white-space:nowrap}
 .tGo2{font-family:inherit;font-size:14px;font-weight:800;color:#4a3577;background:linear-gradient(180deg,#ffe9a8,#ffd968);border:2px solid #e9b949;border-radius:999px;padding:9px 20px;min-height:44px;cursor:pointer;box-shadow:0 3px 10px rgba(233,185,73,.35)}
 .tBack2{font-family:inherit;font-size:13px;font-weight:700;color:#7a55c8;background:rgba(255,255,255,.75);border:2px solid #d9c8ff;border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
 body.dark .tBack2{background:rgba(255,255,255,.08);color:#d2c0ff}
@@ -2467,16 +2467,21 @@ function tStageInit(st){if(!st||st.dataset.init)return;st.dataset.init="1";
   const applyMag=x=>{const r=st.getBoundingClientRect(),f=Math.max(0,Math.min(1,(x-r.left)/r.width)),mi=Math.round(f*(n-1));
     if(mi===S2.mag)return;S2.mag=mi;
     cards.forEach((c,i)=>{c.style.transform=fanT(i,mi);c.style.zIndex=i===mi?"30":""})};
+  st.style.touchAction="pan-y"; // 横になぞるとカードが追いかける（縦はふつうにスクロール）
+  st.addEventListener("pointerdown",e=>{if(S2.mode==="idle")applyMag(e.clientX)});
   st.addEventListener("pointermove",e=>{if(S2.mode!=="idle")return;pendX=e.clientX;if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(pendX!=null&&S2.mode==="idle")applyMag(pendX)})});
-  st.addEventListener("pointerleave",()=>{if(S2.mode!=="idle")return;S2.mag=-1;cards.forEach((c,i)=>{c.style.transform=fanT(i,-1);c.style.zIndex=""})});
-  st.addEventListener("click",e=>{const c=e.target.closest(".tC2");if(!c||S2.mode!=="idle")return;
+  st.addEventListener("pointerleave",e=>{if(S2.mode!=="idle"||e.pointerType!=="mouse")return;S2.mag=-1;cards.forEach((c,i)=>{c.style.transform=fanT(i,-1);c.style.zIndex=""})});
+  st.addEventListener("click",e=>{if(S2.mode!=="idle")return;
+    const r0=st.getBoundingClientRect();if(e.clientY<r0.top||e.clientY>r0.bottom)return;
+    const c=cards[Math.round(Math.max(0,Math.min(1,(e.clientX-r0.left)/r0.width))*(n-1))]; // 大きくなっているカード＝指の位置のカードを選ぶ（重なりで隣が選ばれないように）
+    if(!c)return;
     const day=ft.dataset.day;if(day!==ymd(jstNow()))return;
     S2.mode="lift";S2.pick=+c.dataset.i;st.classList.add("lift");c.classList.add("pick");
-    cards.forEach(x=>{x.style.zIndex=""});
-    c.style.transform=`rotate(0deg) translateY(-30px) scale(${id==="tAdvFan"?1.28:1.34})`;
+    S2.mag=-1;cards.forEach((x,i)=>{x.style.zIndex="";if(x!==c){x.style.transform=fanT(i,-1);x.style.opacity=".35"}});
+    {const a=-30+60*(+c.dataset.i)/(n-1);c.style.transform=`rotate(${a}deg) translateY(-34px) scale(1.18)`} /* えらんだ場所・角度のまま浮かせる（真ん中に動かさない） */
     if(!bar)return;
-    bar.innerHTML=`<span class="tMsg2">このカードにする？</span><button type="button" class="tGo2">このカードにする</button><button type="button" class="tBack2">もどす</button>`;
-    bar.querySelector(".tBack2").onclick=()=>{S2.mode="idle";S2.pick=-1;st.classList.remove("lift");c.classList.remove("pick");cards.forEach((x,i)=>x.style.transform=fanT(i,-1));bar.innerHTML=`<span class="tMsg2">なぞって、ピンときた1枚をタップしてね</span>`};
+    bar.innerHTML=`<button type="button" class="tGo2">このカードにする</button><button type="button" class="tBack2">もどす</button>`;
+    bar.querySelector(".tBack2").onclick=()=>{S2.mode="idle";S2.pick=-1;st.classList.remove("lift");c.classList.remove("pick");cards.forEach((x,i)=>{x.style.transform=fanT(i,-1);x.style.opacity="1"});bar.innerHTML=`<span class="tMsg2">なぞって、ピンときた1枚をタップしてね</span>`};
     bar.querySelector(".tGo2").onclick=()=>{S2.mode="done";tConfirmDraw(id,day)}});
 }
 new MutationObserver(()=>{document.querySelectorAll(".tStage2:not([data-init])").forEach(tStageInit)}).observe(document.getElementById("fTarot"),{childList:true,subtree:true});

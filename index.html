@@ -1024,6 +1024,11 @@ body.dark .ekiTrack::before{background:repeating-linear-gradient(90deg,#5a4f86 0
 .ekiList li{border-top-color:#eadffc}.ekiList .t{color:#8a5ce0;font-size:20px}
 body.dark .ekiList{background:linear-gradient(180deg,#232a4d,#1a1f3b);box-shadow:inset 0 0 0 2px #39406b}
 body.dark .ekiList li{border-top-color:#39406b}body.dark .ekiList .t{color:#ffcf5a}
+/* 🌙 少し早く明日を占う（22時以降） */
+.fEarly{display:block;width:100%;margin:0 0 10px;font:inherit;font-size:14.5px;font-weight:800;color:#fff;border:0;border-radius:16px;padding:11px 12px;cursor:pointer;background:linear-gradient(135deg,#6d5fb0,#a77fe0 60%,#e79bc3);box-shadow:0 4px 14px rgba(120,90,200,.3)}
+.fEarlyBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:8px 12px;border-radius:14px;font-size:13px;font-weight:800;color:#6f4fc2;background:#efe7ff}
+.fEarlyBar button{font:inherit;font-size:12.5px;font-weight:800;color:#7a55c8;background:#fff;border:2px solid #d9c8ff;border-radius:999px;padding:4px 12px;white-space:nowrap;cursor:pointer}
+body.dark .fEarlyBar{background:#3a2f5c;color:#d2c0ff}body.dark .fEarlyBar button{background:rgba(255,255,255,.08);color:#d2c0ff;border-color:#5a4a80}
 </style>
 <script>
 // 🧸 お知らせ（下から出て消える。うまくいかなかったときはタップするまで残す）と確認（はい/いいえを Promise で返す）
@@ -1100,6 +1105,8 @@ function yuAsk(msg,ok="OK",danger=false){return new Promise(res=>{let a=document
     <div class="fViewBar" id="fViewBar" style="display:none"></div>
     </div>
     <div class="seg" id="fDay" style="margin:6px 0 10px"><button data-v="2">おととい</button><button data-v="1">きのう</button><button data-v="0" class="on">きょう</button></div>
+    <button type="button" class="fEarly" id="fEarly" style="display:none">少し早く明日を占う🧸🔮</button>
+    <div class="fEarlyBar" id="fEarlyBar" style="display:none">🌙 あしたの占いを表示中<button type="button" id="fEarlyBack">きょうにもどる</button></div>
     <div class="fGate" id="fGate" style="display:none">
       <img src="fortune-teller.webp?v=20261127" alt="占い師のクマちゃん">
       <div class="fGateTxt">きょうはまだ占ってないよ🧸<br>星占いとタロットで、ファーちゃんが占ってあげるね</div>
@@ -1346,7 +1353,7 @@ function yuAsk(msg,ok="OK",danger=false){return new Promise(res=>{let a=document
     <details id="verHist">
       <summary>📝 アップデート履歴 <span class="verBadge" id="verHistBadge">ver4.2</span></summary>
       <ul class="verList">
-        <li data-go="電車" data-short="🚉 電車が「ゆめいろ駅」になったよ！"><span class="vNo">ver5.1</span><span class="vDate">11/29</span><span class="vTxt">🚉 電車が「ゆめいろ駅」になったよ。つぎの電車を駅の発車標みたいに表示（種別・時刻・行き先・番線、下に案内が流れるよ）。家を出るまでの線路のバーで、あとどのくらいかがパッとわかるよ。残り3分を切るとカウントダウンがピンクでチカチカ。種別の色は京急と同じ（快特は緑・特急は赤・急行は青）にしたよ</span></li>
+        <li data-go="電車" data-short="🚉 電車が「ゆめいろ駅」になったよ！"><span class="vNo">ver5.1</span><span class="vDate">11/29</span><span class="vTxt">🚉 電車が「ゆめいろ駅」になったよ。つぎの電車を駅の発車標みたいに表示（種別・時刻・行き先・番線、下に案内が流れるよ）。家を出るまでの線路のバーで、あとどのくらいかがパッとわかるよ。残り3分を切るとカウントダウンがピンクでチカチカ。種別の色は京急と同じ（快特は緑・特急は赤・急行は青）にしたよ<br>🌙 22時をすぎたら「少し早く明日を占う🧸🔮」ボタンが出るよ。早く寝たい日は、前の晩にあしたの星占いとタロットを先に見られるよ（あしたになってもそのままの結果、タロットは1日1枚のまま）</span></li>
         <li data-go="あしたの朝の天気・服装" data-short="🪟 天気が「ファーちゃんのお天気ルーム」になったよ！"><span class="vNo">ver5.0</span><span class="vDate">11/29</span><span class="vTxt">🪟 天気が「ファーちゃんのお天気ルーム」になったよ。空の窓の色が時間（朝焼け・昼・夕方・夜）と天気で変わって、雨の日は雨つぶ、雪の日は雪、晴れた夜は星がまたたくよ。クマちゃんはアーチ窓の中、朝・昼・夜は空の色のタイルに。服装アドバイスはひと言＋チップにして「くわしく見る」で開く形にしたから、開いてすぐ週間天気まで見えるよ</span></li>
         <li data-go="ファーちゃんの占いの館" data-short="🔮 占いが「ファーちゃんの占いの館」になったよ！"><span class="vNo">ver4.9</span><span class="vDate">11/28</span><span class="vTxt">🔮 占いが「ファーちゃんの占いの館」に生まれ変わったよ。夜空のヘッダーに今夜の月（月齢つき）、順位は金のバッジ、4つの運勢はバーで見やすくなったよ。他の星座の運勢も、設定を変えずにその場で見れるよ。タロットはシャッフルの演出がついて、なぞると近い1枚が大きくなるから選びやすく。引いたカードが集まる「タロット図鑑」と、今月の順位の「運気の波」もできたよ。今日の占いを画像にして残すこともできるよ🧸（その後、デモ画像の形がいちばん見やすいということで、バッジの横にバーを並べた形に作り直したよ。見出しはアプリのいつものフォントに戻したよ）</span></li>
         <li data-go="これまでの占い" data-short="📖 占いの履歴ができたよ！"><span class="vNo">ver4.8</span><span class="vDate">11/27</span><span class="vTxt">📖 占いのカードの下に「これまでの占い」ができたよ。その日の星占いの順位と、引いたタロットがカレンダーにたまって、日をタップすると見返せるよ（タロットは端末に約3か月分）🧸</span></li>
@@ -2495,10 +2502,14 @@ const zBump=n=>{try{const z=zGet();z.c[n]=(z.c[n]||0)+1;localStorage.setItem(ZUK
 // 🃏 アドバイスカード（補足カード）：本物と同じく、残りの21枚をまぜてもう1枚引く。正位置・逆位置もそのまま。1日1回、1枚目はそのまま（2026-11-27）
 const tDrawAdv=day=>{const o=tGet(),rc=o[day];if(!rc)return null;if(rc.a)return rc.a;const a=new Uint32Array(2);crypto.getRandomValues(a);let n=a[0]%21;if(n>=rc.n)n++;rc.a={n,r:a[1]%2};tSave(o);zBump(n);return rc.a};
 const tDraw=day=>{const o=tGet();if(o[day])return o[day];const a=new Uint32Array(2);crypto.getRandomValues(a);o[day]={n:a[0]%22,r:a[1]%2};tSave(o);zBump(o[day].n);return o[day]};
-const fOpened=day=>{try{return localStorage.getItem(FOPEN_K)===day}catch(e){return true}};
-function fTarotHtml(day,flip){const rc=tRec(day),today=day===ymd(jstNow()),dd=new Date(day+"T00:00:00");
-  const head=`<div class="tHead"><span class="tStars">✦ ✧ ✦</span><div class="tTtl">🔮 ${today?"きょう":"この日"}のタロット占い</div><div class="tSub">${dd.getMonth()+1}/${dd.getDate()}・大アルカナ22枚から1枚</div></div>`;
-  if(!rc){if(today&&fOpened(day))return head+`<div class="tPick"><div class="tPickMsg">きょうのことを心に思いうかべて、<br>ピンときた1枚をタップしてね🧸<small>22枚のカードを裏むきにならべたよ（1日1枚）</small></div>${tFanHtml(22,"tFan")}</div>`;
+const FEARLY_K="yumebell_fearly"; // 「少し早く明日を占う」で先に占った日（2026-11-29）
+const fOpened=day=>{try{return localStorage.getItem(FOPEN_K)===day||localStorage.getItem(FEARLY_K)===day}catch(e){return true}};
+const tmrYmd=()=>{const d=jstNow();d.setDate(d.getDate()+1);return ymd(d)};
+const tCanDraw=day=>day===ymd(jstNow())||(day===tmrYmd()&&FOFF===-1); // タロットを引ける日＝きょう、または「明日を占う」中のあした
+const fEarlyLock=day=>{try{return localStorage.getItem("yumebell_flock_"+day)==="calc"}catch(e){return false}}; // 前の晩に計算で占った日は、朝に占いデータが届いても同じ結果のまま
+function fTarotHtml(day,flip){const rc=tRec(day),today=tCanDraw(day),tmr=day===tmrYmd(),dd=new Date(day+"T00:00:00");
+  const head=`<div class="tHead"><span class="tStars">✦ ✧ ✦</span><div class="tTtl">🔮 ${tmr?"あした":today?"きょう":"この日"}のタロット占い</div><div class="tSub">${dd.getMonth()+1}/${dd.getDate()}・大アルカナ22枚から1枚</div></div>`;
+  if(!rc){if(today&&fOpened(day))return head+`<div class="tPick"><div class="tPickMsg">${tmr?"あした":"きょう"}のことを心に思いうかべて、<br>ピンときた1枚をタップしてね🧸<small>22枚のカードを裏むきにならべたよ（1日1枚）</small></div>${tFanHtml(22,"tFan")}</div>`;
     return head+`<div class="tNone">この日はタロットを引いてないよ🧸</div>`}
   const n=rc.n,rev=!!rc.r,c=TAROT[n],nm=c[0],f=String(n).padStart(2,"0"),x=rev?TAROT_REV[nm]:TAROT_UP[nm];
   const T=[["💗","夫婦運",2],["💼","仕事運",3],["💰","金運",4],["🤝","人間関係",5],["🌙","体調",6]];
@@ -2509,7 +2520,7 @@ function fTarotHtml(day,flip){const rc=tRec(day),today=day===ymd(jstNow()),dd=ne
     <div class="tAdvice"><div class="tTk">🍀 今日のアドバイス</div>${tPick(x,7,day)}</div>
     <details class="tMean"><summary>📖 「${nm}」ってどんなカード？</summary><div>${TAROT_MEAN[nm]}${rev?"<br>逆さまに出た「逆位置」は、カードの力が弱まったり、うまく出しきれていなかったりするサインだよ。":""}<button type="button" class="tMeanClose" onclick="this.closest('details').open=false">とじる ▴</button></div></details>
     ${fAdvHtml(day,rc,false)}`}
-function fAdvHtml(day,rc,anim){const today=day===ymd(jstNow());
+function fAdvHtml(day,rc,anim){const today=tCanDraw(day);
   if(!rc.a){if(!today)return"";return`<div class="fAdv"><div class="fAdvHead">🃏 アドバイスカード</div><div class="fAdvNote">1枚目の意味をもっと知りたいときに、残りの21枚からもう1枚えらんでね。「どうしたらいい？」のヒントになるカードだよ（1日1回）</div>${tFanHtml(21,"tAdvFan",1)}</div>`}
   const m=TAROT[rc.n][0],mk=(rc.r?TAROT_REV:TAROT_UP)[m][0],a=rc.a,nm=TAROT[a.n][0],x=(a.r?TAROT_REV:TAROT_UP)[nm],f=String(a.n).padStart(2,"0");
   const sum=a.r?`「${nm}」の逆位置〈${x[0]}〉にならないよう気をつけると、1枚目の「${m}」〈${mk}〉をうまく乗りこえられるよ`:`1枚目の「${m}」〈${mk}〉に、「${nm}」の〈${x[0]}〉で向き合ってみよう`;
@@ -2554,7 +2565,7 @@ function tStageInit(st){if(!st||st.dataset.init)return;st.dataset.init="1";
     const r0=st.getBoundingClientRect();if(e.clientY<r0.top||e.clientY>r0.bottom)return;
     const c=cards[Math.round(Math.max(0,Math.min(1,(e.clientX-r0.left)/r0.width))*(n-1))]; // 大きくなっているカード＝指の位置のカードを選ぶ（重なりで隣が選ばれないように）
     if(!c)return;
-    const day=ft.dataset.day;if(day!==ymd(jstNow()))return;
+    const day=ft.dataset.day;if(!tCanDraw(day))return;
     S2.mode="lift";S2.pick=+c.dataset.i;st.classList.add("lift");c.classList.add("pick");
     S2.mag=-1;cards.forEach((x,i)=>{x.style.zIndex="";if(x!==c){x.style.transform=fanT(i,-1);x.style.opacity=".35"}});
     {const a=-30+60*(+c.dataset.i)/(n-1);c.style.transform=`rotate(${a}deg) translateY(-34px) scale(1.18)`} /* えらんだ場所・角度のまま浮かせる（真ん中に動かさない） */
@@ -2625,7 +2636,7 @@ async function fShare(){const btn=document.getElementById("fShareBtn");if(!btn||
   delete btn.dataset.busy;btn.textContent=old}
 document.getElementById("fShareBtn").addEventListener("click",fShare);
 let TH_M=null,TH_SEL=null;
-function fFortOf(day){const jg=FORT&&FORT.jugem&&FORT.jugem[day]&&FORT.jugem[day][S.sign];
+function fFortOf(day){const jg=!fEarlyLock(day)&&FORT&&FORT.jugem&&FORT.jugem[day]&&FORT.jugem[day][S.sign];
   if(jg)return{rank:+jg.rank,stars:[+jg.total||0,+jg.love||0,+jg.job||0,+jg.money||0],head:esc(jg.content),col:esc(jg.color),item:esc(jg.item)};
   const {L,all,rank,s}=fRank(day),el=((L.moon-L.sun)%360+360)%360,lday=Math.floor(el/12)%30,stT=starsByRank(all.map(x=>x.total),s),col=SIGN_COL[Math.floor(L.moon/30)];
   return{rank,stars:[stT,starsByRank(all.map(x=>x.love),s),starsByRank(all.map(x=>x.work),s),starsByRank(all.map(x=>x.money),s)],head:FHEAD[all[s].hM-1][tierOf(stT)][lday%4],col:col[0],item:FITEM2[Math.floor(L.moon/3)%120]}}
@@ -2648,8 +2659,9 @@ function fTarotHist(){const box=document.getElementById("fTarotHist");if(!box)re
   box.innerHTML=`<div class="thHead"><button type="button" class="thNav" data-thm="-1"${canPrev?"":" disabled"}>‹</button><div class="thTtl">📖 これまでの占い<span>${Y}年${M}月</span></div><button type="button" class="thNav" data-thm="1"${canNext?"":" disabled"}>›</button></div><div class="thDow">${["日","月","火","水","木","金","土"].map((w,i)=>`<span class="${i===0?"sun":i===6?"sat":""}">${w}</span>`).join("")}</div><div class="thGrid">${cells}</div>${det}<div class="thNote">星占いの順位と、引いたタロットが見返せるよ。タロットは端末に約3か月分たまるよ。絵文字が逆さまなのは逆位置のカード🧸</div>`}
 document.getElementById("fTarotHist").addEventListener("click",e=>{const nv=e.target.closest("[data-thm]");if(nv){if(nv.disabled)return;const d=new Date(+TH_M.slice(0,4),+TH_M.slice(5,7)-1+ +nv.dataset.thm,1);TH_M=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");TH_SEL=null;fTarotHist();return}
   const c=e.target.closest("[data-thd]");if(c){TH_SEL=TH_SEL===c.dataset.thd?null:c.dataset.thd;fTarotHist()}});
-function fGateUpd(day){const today=FOFF===0,open=!today||fOpened(day),busy=document.getElementById("fAnim").style.display!=="none";
-  if(busy)return;document.getElementById("fGate").style.display=open?"none":"";document.getElementById("fBody").style.display=open?"":"none"}
+function fGateUpd(day){const today=FOFF===0||FOFF===-1,open=!today||fOpened(day),busy=document.getElementById("fAnim").style.display!=="none";
+  if(busy)return;{const gt=document.querySelector("#fGate .fGateTxt");if(gt)gt.innerHTML=FOFF===-1?"あしたの占い、ひと足先に見てみよっか🧸<br>あしたの星占いとタロットを占ってあげるね。おやすみ前にどうぞ🌙":"きょうはまだ占ってないよ🧸<br>星占いとタロットで、ファーちゃんが占ってあげるね"}
+  document.getElementById("fGate").style.display=open?"none":"";document.getElementById("fBody").style.display=open?"":"none"}
 function fPlay(){const n0=jstNow();n0.setDate(n0.getDate()-FOFF);const day=ymd(n0),off=FOFF;const g=document.getElementById("fGate"),a=document.getElementById("fAnim"),t=document.getElementById("fAnimTxt"),v=document.getElementById("fVid"),css=document.getElementById("fBallCss"),bar=document.getElementById("fGaugeBar");
   g.style.display="none";document.getElementById("fBody").style.display="none";a.style.display="";bar.style.width="0%";try{document.getElementById("navFortune").scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}
   const L=["ふむふむ…","星のうごきを読んでるよ…","カードをまぜまぜ…","見えてきたよ…！"];let done=false,cap=0,tk=0;t.textContent=L[0];
@@ -2659,7 +2671,7 @@ function fPlay(){const n0=jstNow();n0.setDate(n0.getDate()-FOFF);const day=ymd(n
   const show=r=>{r=Math.max(0,Math.min(1,r));const pc=Math.round(r*100);bar.style.width=pc+"%";gb.style.left=`calc(${pc}% - 18px)`;gp.textContent=pc+"%";t.textContent=r>=.999?"できたよ！🧸✨":L[Math.min(L.length-1,Math.floor(r*L.length))]};
   const fin=skip=>{if(done)return;done=true;clearTimeout(cap);clearInterval(tk);try{v.pause()}catch(e){}v.onended=v.ontimeupdate=v.onerror=v.onwaiting=v.onplaying=null;show(1);clearInterval(hopT);gb.classList.remove("hop");gb.src="face-yay.webp";
     // 100%になったら、すぐ切りかえずに少し余韻（とばしたときは短め）
-    setTimeout(()=>{if(off===0){try{localStorage.setItem(FOPEN_K,day)}catch(e){}} /* タロットはこのあと自分で1枚えらぶ */a.style.display="none";FOFF=off;renderFortune();
+    setTimeout(()=>{if(off===0){try{localStorage.setItem(FOPEN_K,day)}catch(e){}}else if(off===-1){try{localStorage.setItem(FEARLY_K,day);const jg0=FORT&&FORT.jugem&&FORT.jugem[day]&&FORT.jugem[day][S.sign];if(!jg0)localStorage.setItem("yumebell_flock_"+day,"calc")}catch(e){}} /* タロットはこのあと自分で1枚えらぶ */a.style.display="none";FOFF=off;renderFortune();
     const b=document.getElementById("fBody");b.classList.remove("fShow");void b.offsetWidth;b.classList.add("fShow");
     document.getElementById("fTarot").innerHTML=fTarotHtml(day,true);document.getElementById("fTarot").dataset.day=day;setTimeout(()=>{const c=document.getElementById("fCard");if(c)c.classList.add("flip")},700)},skip===true?500:1800)};
   // もしものときの保険：動画が動かないまま止まっていたら、最後に動いてから20秒で結果へ
@@ -2672,6 +2684,8 @@ function fPlay(){const n0=jstNow();n0.setDate(n0.getDate()-FOFF);const day=ymd(n
   const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(fallback)});
   document.getElementById("fSkip").onclick=()=>fin(true)}
 document.getElementById("fGo").onclick=fPlay;document.getElementById("fAgain").onclick=fPlay;
+document.getElementById("fEarly").onclick=()=>{FOFF=-1;renderFortune();try{document.getElementById("navFortune").scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}};
+document.getElementById("fEarlyBack").onclick=()=>{FOFF=0;document.querySelectorAll("#fDay button").forEach(x=>x.classList.toggle("on",x.dataset.v==="0"));renderFortune()};
 let FV_SIGN=null;
 function moonSvg(el){const r=15,cx=17,cy=17,rx=Math.max(.6,r*Math.abs(Math.cos(el*Math.PI/180))),wax=el<180,cs=Math.cos(el*Math.PI/180)>0,sw=(wax!==cs)?1:0,outer=wax?1:0;
   return `<svg width="34" height="34" viewBox="0 0 34 34"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#3a3468"/><path d="M ${cx} ${cy-r} A ${r} ${r} 0 0 ${outer} ${cx} ${cy+r} A ${rx} ${r} 0 0 ${sw} ${cx} ${cy-r} Z" fill="#f7ead0"/></svg>`}
@@ -2682,16 +2696,18 @@ function fBadgeSet(rank,total){const b=document.getElementById("fBadge");if(!b)r
 function renderFortune(){
   const _sv=S.sign;if(FV_SIGN&&FV_SIGN!==S.sign)S.sign=FV_SIGN;
   fTarotHist();fWave();fZukan();
+  if(FOFF===-1&&jstNow().getHours()<22&&!fOpened(tmrYmd())){FOFF=0;document.querySelectorAll("#fDay button").forEach(x=>x.classList.toggle("on",x.dataset.v==="0"))} // 日付が変わったら きょう にもどす
+  {const late=jstNow().getHours()>=22;document.getElementById("fEarly").style.display=late&&FOFF!==-1?"":"none";document.getElementById("fEarlyBar").style.display=FOFF===-1?"":"none";document.getElementById("fDay").style.display=FOFF===-1?"none":""}
   const now=jstNow();now.setDate(now.getDate()-FOFF);const day=ymd(now);fGateUpd(day);
   if(!document.querySelector("#fTarot .fCard,#fTarot .tStage2")||document.getElementById("fTarot").dataset.day!==day){document.getElementById("fTarot").innerHTML=fTarotHtml(day,false);document.getElementById("fTarot").dataset.day=day}const s=Math.max(0,SIGNS.indexOf(S.sign));
   document.getElementById("fTitle").textContent="🔮 ファーちゃんの占いの館";
-  document.getElementById("fDate").textContent=`${["きょう","きのう","おととい"][FOFF]}・${now.getMonth()+1}/${now.getDate()}（${"日月火水木金土"[now.getDay()]}）`;
+  document.getElementById("fDate").textContent=`${FOFF===-1?"あした":["きょう","きのう","おととい"][FOFF]}・${now.getMonth()+1}/${now.getDate()}（${"日月火水木金土"[now.getDay()]}）`;
   document.getElementById("fWho").textContent=S.sign+(FV_SIGN&&FV_SIGN!==_sv?"":"（あなた）");
   fSetMoon(day);
   const _vb=document.getElementById("fViewBar");
   if(FV_SIGN&&FV_SIGN!==_sv){_vb.style.display="";_vb.innerHTML=`${FV_SIGN}の運勢を表示中（あなたの星座は${_sv}のまま）<button type="button" id="fViewBack">もどす</button>`;document.getElementById("fViewBack").onclick=()=>{FV_SIGN=null;renderFortune()};document.getElementById("navFortune").classList.add("viewing")}
   else{_vb.style.display="none";document.getElementById("navFortune").classList.remove("viewing")}
-  const jg=FORT&&FORT.jugem&&FORT.jugem[day]&&FORT.jugem[day][S.sign];
+  const jg=!fEarlyLock(day)&&FORT&&FORT.jugem&&FORT.jugem[day]&&FORT.jugem[day][S.sign];
   const zt=FORT&&FORT.zt&&FORT.zt[day]&&FORT.zt[day][S.sign];
   if(jg){ // 原宿占い館 塔里木 監修の占いが取れている日はそれを表示
     fBadgeSet(+jg.rank,+jg.total||0);fBarsSet([["総合運",+jg.total||0],["夫婦運",+jg.love||0],["仕事運",+jg.job||0],["金運",+jg.money||0]]);fBearSet(+jg.rank,day);document.getElementById("fHead").innerHTML="";document.getElementById("fLines").innerHTML=`${esc(jg.content)}`;

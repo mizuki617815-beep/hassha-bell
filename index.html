@@ -993,6 +993,36 @@ body.dark .thDet{background:rgba(255,255,255,.06)}body.dark .thTtl,body.dark .th
 .ofMore{margin-top:6px}
 .wxMore{display:block;margin:4px 0 0 auto;font:inherit;font-size:12.5px;font-weight:800;color:#a07de0;background:none;border:0;padding:4px 6px;cursor:pointer}
 body.dark .wxMore{color:#c9b3ff}
+/* 🚉 ゆめいろ駅（電車カード・2026-11-29） ライトはパステル、ダークは紺の発車標 */
+.ekiBoard{border-radius:20px;padding:11px 12px 10px;margin:4px 0 10px;background:linear-gradient(180deg,#fffaff,#f3ecff);box-shadow:inset 0 0 0 2px #e6dafc,0 4px 14px rgba(183,156,255,.18)}
+.ekiBoard:empty{display:none}
+.ebTop{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:#a58bd8;letter-spacing:.06em}
+.ebSt{background:linear-gradient(135deg,#ffb3d1,#c9a8ff);color:#fff;border-radius:7px;padding:2px 9px;letter-spacing:.02em;font-size:11.5px}
+.ebRow{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px #eee4ff}
+.ebRow .pill{margin:0;flex:none}.ebRow .plat{margin-left:auto;flex:none}
+.ebTime{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;color:#8a5ce0;text-shadow:0 0 10px rgba(201,168,255,.55);letter-spacing:.02em;line-height:1}
+.ebDest{font-size:13px;font-weight:800;white-space:nowrap}
+.ebTick{margin-top:8px;height:22px;overflow:hidden;border-radius:8px;background:#fff3fa;color:#e8628f;font-size:12px;font-weight:800;line-height:22px;white-space:nowrap}
+.ebTick span{display:inline-block;padding-left:100%;animation:ebTk 14s linear infinite}@keyframes ebTk{to{transform:translateX(-100%)}}
+body.dark .ekiBoard{background:linear-gradient(180deg,#232a4d,#1a1f3b);box-shadow:inset 0 0 0 2px #39406b,0 6px 16px rgba(0,0,0,.3)}
+body.dark .ebTop{color:#b7b9e6}body.dark .ebSt{background:#fff;color:#2b3164}
+body.dark .ebRow{background:#0f1430;box-shadow:inset 0 0 0 1px #2c3462}
+body.dark .ebTime{color:#ffcf5a;text-shadow:0 0 8px rgba(255,190,60,.55)}body.dark .ebDest{color:#dfe2ff}
+body.dark .ebTick{background:#0f1430;color:#ffcf5a}
+.ekiTrack{position:relative;height:30px;margin:8px 6px 2px}
+.ekiTrack:empty{display:none}
+.ekiTrack::before{content:"";position:absolute;left:12px;right:12px;top:18px;height:4px;border-radius:4px;background:repeating-linear-gradient(90deg,#cbbdf0 0 10px,transparent 10px 16px)}
+body.dark .ekiTrack::before{background:repeating-linear-gradient(90deg,#5a4f86 0 10px,transparent 10px 16px)}
+.etDone{position:absolute;left:12px;top:18px;height:4px;border-radius:4px;max-width:calc(100% - 24px);background:linear-gradient(90deg,#ffb3d1,#c9a8ff);transition:width .8s}
+.etTr{position:absolute;top:0;transform:translateX(-50%);margin-left:12px;font-size:19px;transition:left .8s}
+.etA,.etB{position:absolute;top:2px;font-size:16px}.etA{left:-6px}.etB{right:-6px}
+.st-hurry .big{animation:ekiPl 1s ease-in-out infinite alternate}@keyframes ekiPl{to{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.ebTick span,.st-hurry .big{animation:none}}
+.limBig{white-space:nowrap}.limSub{font-size:.85em;opacity:.85}
+.ekiList{border-radius:16px;padding:4px 10px;background:linear-gradient(180deg,#fffaff,#f3ecff);box-shadow:inset 0 0 0 2px #e6dafc}
+.ekiList li{border-top-color:#eadffc}.ekiList .t{color:#8a5ce0;font-size:20px}
+body.dark .ekiList{background:linear-gradient(180deg,#232a4d,#1a1f3b);box-shadow:inset 0 0 0 2px #39406b}
+body.dark .ekiList li{border-top-color:#39406b}body.dark .ekiList .t{color:#ffcf5a}
 </style>
 <script>
 // 🧸 お知らせ（下から出て消える。うまくいかなかったときはタップするまで残す）と確認（はい/いいえを Promise で返す）
@@ -1104,10 +1134,12 @@ function yuAsk(msg,ok="OK",danger=false){return new Promise(res=>{let a=document
     </div>
     <div id="diaNote"></div>
     <div class="route" id="routeLbl"></div>
+    <div class="ekiBoard" id="ekiBoard"></div>
     <div class="heroWrap">
       <div class="heroImg"><img id="heroImg" src="hero-go.webp?v=20261127" alt=""></div>
       <div class="hero" id="hero"></div>
     </div>
+    <div class="ekiTrack" id="ekiTrack"></div>
     <div id="heroMsg"></div>
     <div id="walkBar"></div>
     <div id="safeLine"></div>
@@ -1117,7 +1149,7 @@ function yuAsk(msg,ok="OK",danger=false){return new Promise(res=>{let a=document
 
   <div class="card">
     <div class="sec">🚃 そのあとの電車</div>
-    <ul class="list" id="nextList"></ul>
+    <ul class="list ekiList" id="nextList"></ul>
   </div>
 
   <div class="card" id="navPlan">
@@ -1313,6 +1345,7 @@ function yuAsk(msg,ok="OK",danger=false){return new Promise(res=>{let a=document
     <details id="verHist">
       <summary>📝 アップデート履歴 <span class="verBadge" id="verHistBadge">ver4.2</span></summary>
       <ul class="verList">
+        <li data-go="電車" data-short="🚉 電車が「ゆめいろ駅」になったよ！"><span class="vNo">ver5.1</span><span class="vDate">11/29</span><span class="vTxt">🚉 電車が「ゆめいろ駅」になったよ。つぎの電車を駅の発車標みたいに表示（種別・時刻・行き先・番線、下に案内が流れるよ）。家を出るまでの線路のバーで、あとどのくらいかがパッとわかるよ。残り3分を切るとカウントダウンがピンクでチカチカ。種別の色は京急と同じ（快特は緑・特急は赤・急行は青）にしたよ</span></li>
         <li data-go="あしたの朝の天気・服装" data-short="🪟 天気が「ファーちゃんのお天気ルーム」になったよ！"><span class="vNo">ver5.0</span><span class="vDate">11/29</span><span class="vTxt">🪟 天気が「ファーちゃんのお天気ルーム」になったよ。空の窓の色が時間（朝焼け・昼・夕方・夜）と天気で変わって、雨の日は雨つぶ、雪の日は雪、晴れた夜は星がまたたくよ。クマちゃんはアーチ窓の中、朝・昼・夜は空の色のタイルに。服装アドバイスはひと言＋チップにして「くわしく見る」で開く形にしたから、開いてすぐ週間天気まで見えるよ</span></li>
         <li data-go="ファーちゃんの占いの館" data-short="🔮 占いが「ファーちゃんの占いの館」になったよ！"><span class="vNo">ver4.9</span><span class="vDate">11/28</span><span class="vTxt">🔮 占いが「ファーちゃんの占いの館」に生まれ変わったよ。夜空のヘッダーに今夜の月（月齢つき）、順位は金のバッジ、4つの運勢はバーで見やすくなったよ。他の星座の運勢も、設定を変えずにその場で見れるよ。タロットはシャッフルの演出がついて、なぞると近い1枚が大きくなるから選びやすく。引いたカードが集まる「タロット図鑑」と、今月の順位の「運気の波」もできたよ。今日の占いを画像にして残すこともできるよ🧸（その後、デモ画像の形がいちばん見やすいということで、バッジの横にバーを並べた形に作り直したよ。見出しはアプリのいつものフォントに戻したよ）</span></li>
         <li data-go="これまでの占い" data-short="📖 占いの履歴ができたよ！"><span class="vNo">ver4.8</span><span class="vDate">11/27</span><span class="vTxt">📖 占いのカードの下に「これまでの占い」ができたよ。その日の星占いの順位と、引いたタロットがカレンダーにたまって、日をタップすると見返せるよ（タロットは端末に約3か月分）🧸</span></li>
@@ -1546,14 +1579,16 @@ function renderNow(){
   const go=S.tab==="go";
   document.getElementById("routeLbl").textContent=go?`🏠 → 京急蒲田(徒歩${S.walk}分) → 羽田空港第3ターミナル`:"羽田空港第3ターミナル → 京急蒲田 → 🏠";
   const {res,m}=upcoming(S.tab,now);renderSafe(now,m);const gg=S.tab==="go"?goGoal(now,m):null;renderPaid();renderOt();const hero=document.getElementById("hero");const msg=document.getElementById("heroMsg");
-  if(!res.length){hero.innerHTML='<div class="lbl">電車が見つからないよ</div>';msg.innerHTML="";return}
+  if(!res.length){hero.innerHTML='<div class="lbl">電車が見つからないよ</div>';msg.innerHTML="";document.getElementById("ekiBoard").innerHTML="";document.getElementById("ekiTrack").innerHTML="";return}
   const f=res[0];const first=f.k>0?' <span class="badge b-hd">始発</span>':"";
+  {const tip=go?`🧸 T3は1番線着。乗るならやや前寄りの車両がおすすめ ・ T3着 ${hm(f.abs+rideGo(f))} ・ きょうもいってらっしゃい🧸`:`🧸 ふだんはT3の2番線から乗って、京急蒲田は4番線に着くよ ・ おつかれさま🧸`;
+   document.getElementById("ekiBoard").innerHTML=`<div class="ebTop"><span>DEPARTURE ・ つぎの電車</span><span class="ebSt">${go?"京急蒲田":"羽田空港第3ターミナル"}</span></div><div class="ebRow">${pill(f.t)}<span class="ebTime">${hm(f.abs)}</span><span class="ebDest">${go?"羽田空港方面":"京急蒲田方面"}</span>${go?plat(f):""}</div><div class="ebTick"><span>${tip}</span></div>`;
+   const left=go?f.deadline-m:f.abs-m-S.t3,pct=Math.max(0,Math.min(100,(1-left/30)*100));
+   document.getElementById("ekiTrack").innerHTML=`<span class="etA">${go?"🏠":"💼"}</span><i class="etDone" style="width:${pct.toFixed(1)}%"></i><span class="etTr" style="left:${pct.toFixed(1)}%">🚃</span><span class="etB">🚉</span>`}
   if(go){
     const left=f.deadline-m;const st=left>10?"ok":left>3?"warn":"hurry";hero.className="hero st-"+st;
     hero.innerHTML=`<div class="lbl">おうちを出るまで${first}</div><div class="big">${fmtCount(left)}</div>
-      <div class="info">${pill(f.t)}<b>${hm(f.abs)}</b> 京急蒲田発 ${plat(f)}</div>
-      <div class="lim limBig">出発リミット ${hm(f.deadline)} ・ T3着 ${hm(f.abs+rideGo(f))}</div>
-      <div class="lim">🚃 T3は1番線着。乗るなら<b>やや前寄り</b>の車両がおすすめ</div>`+
+      <div class="lim limBig">出発リミット ${hm(f.deadline)}<br><span class="limSub">T3着 ${hm(f.abs+rideGo(f))}</span></div>`+
       (gg?`<div class="goTagRow">${goTag(gg,f)}</div>`+(gg.best&&gg.best.abs!==f.abs&&gg.best.abs>f.abs?`<div class="goBest">⭐ おすすめは <b>${hm(gg.best.abs)}</b>発（おうちを <b>${hm(gg.best.deadline)}</b> に出る）</div>`:""):"");
     msg.innerHTML=`<div class="msg m-${st}">${st==="ok"?"🧸 まだ余裕あるよ、ゆっくり準備してね":st==="warn"?"🧸 そろそろ靴はいて〜！":"🧸 いますぐ出発！いってらっしゃい！"}</div>`;
     const wb=document.getElementById("walkBar");const w=nextDeparture("go",now);
@@ -1562,9 +1597,7 @@ function renderNow(){
     const toDep=f.abs-m;const st=toDep-S.t3>10?"ok":toDep-S.t3>3?"warn":"hurry";hero.className="hero st-"+st;
     const arr=f.abs+rideBk(f);
     hero.innerHTML=`<div class="lbl">T3を出発するまで${first}</div><div class="big">${fmtCount(toDep)}</div>
-      <div class="info">${pill(f.t)}<b>${hm(f.abs)}</b> T3発</div>
-      <div class="lim limBig">京急蒲田 ${hm(arr)}着 ・ おうち ${hm(arr+S.walk)}ごろ</div>
-      <div class="lim">🚃 ふだんはT3の2番線から乗って、京急蒲田は4番線に着くよ</div>`;
+      <div class="lim limBig">京急蒲田 ${hm(arr)}着<br><span class="limSub">おうち ${hm(arr+S.walk)}ごろ</span></div>`;
     msg.innerHTML=`<div class="msg m-${st}">${st==="ok"?"🧸 おつかれさま！ゆっくりで大丈夫":st==="warn"?"🧸 改札に向かおっか":"🧸 急いで〜！"}</div>`;
   }
   if(!go){const wb2=document.getElementById("walkBar");if(wb2)wb2.innerHTML=""}

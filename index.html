@@ -983,11 +983,10 @@ body.dark .thDet{background:rgba(255,255,255,.06)}body.dark .thTtl,body.dark .th
 .wxBig .w{font-size:14.5px;margin-top:2px}
 .wxBig .pp{display:inline-block;margin-top:7px;font-size:12px;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.55);border-radius:99px;padding:3px 10px}
 #navWx .homeEnv{margin-top:10px}
-#navWx>.morning{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-#navWx>.morning .mbox{padding:8px 4px 7px;border-radius:16px;color:#fff;text-shadow:0 1px 3px rgba(40,30,80,.35);display:flex;flex-direction:column;align-items:center;gap:0}
-#navWx>.morning .mbox .h{color:#fff;font-size:11px;white-space:nowrap}#navWx>.morning .mbox .ic{font-size:22px}#navWx>.morning .mbox .tmp{font-size:20px}
-#navWx>.morning .mbox .p{color:#fff;font-size:10.5px;white-space:nowrap}
-.mbox.tm,body.dark .mbox.tm{background:linear-gradient(180deg,#f3a0b6,#fbd0a6)}.mbox.td,body.dark .mbox.td{background:linear-gradient(180deg,#78b0f0,#a6d3ff)}.mbox.tn,body.dark .mbox.tn{background:linear-gradient(180deg,#4b3f8f,#7a64b8)}
+.wxSky .morning{position:relative}
+.wxSky .mbox,body.dark .wxSky .mbox{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.45);color:#fff;text-shadow:0 1px 3px rgba(40,30,80,.4);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.wxSky .mbox .h,.wxSky .mbox .p{color:#fff}.wxSky .mbox .tmp{font-size:19px}
+.wxSky .mbox.tm{box-shadow:inset 5px 0 #ffc2a8}.wxSky .mbox.td{box-shadow:inset 5px 0 #9fd0ff}.wxSky .mbox.tn{box-shadow:inset 5px 0 #a993ff}
 #navWx .wxRow{margin-top:12px}#navWx .wxBearBox2{display:none!important}
 .bubble.short>*:not(.chips):not(.ofMain){display:none}
 .bubble.short{font-size:14px}
@@ -1041,15 +1040,14 @@ function yuAsk(msg,ok="OK",danger=false){return new Promise(res=>{let a=document
     <!-- 🪟 ファーちゃんのお天気ルーム（2026-11-29） -->
     <div class="wxSky" id="wxSky"><i class="wxFx"></i>
     <div class="wxHead"><span class="ttl" id="mTitle">🌙 あしたの朝 5:30〜6:30</span><span class="mini">大田区</span></div>
-    <div class="wxTop"><div class="wxBearBox" id="wxBearBox" style="display:none"><img class="wxBear" id="wxBear" alt="天気に合わせたクマちゃんの挿絵"><div class="wxBearCap" id="wxBearCap"></div></div><div class="wxBig" id="wxBig"></div></div>
+    <div class="wxTop"><div class="wxBearBox" id="wxBearBox" style="display:none"><img class="wxBear" id="wxBear" alt="天気に合わせたクマちゃんの挿絵"><div class="wxBearCap" id="wxBearCap"></div></div><div class="morning" id="morning"></div></div>
     </div>
     <div class="homeEnv" id="homeEnv" style="display:none" role="button" tabindex="0" aria-label="おうちの温度と湿度（タップで読みなおす）"></div>
-    <div class="morning" id="morning"></div>
+    <div class="cheer" id="cheer" style="display:none"><div class="note" id="cheerLbl" style="margin:0 0 4px;display:none"></div><div id="cheerTxt"></div><div class="chips" id="cheerChips"></div></div>
+    <div id="alertBox"></div>
     <div class="wxRow"><div class="wxBearBox2" id="wxBearBox2" style="display:none"><img class="wxBear" id="wxBear2" alt=""><div class="wxBearCap" id="wxBearCap2"></div></div>
     <div class="wx" id="wx"></div></div>
     <div class="note" id="wxNote"></div>
-    <div class="cheer" id="cheer" style="display:none"><div class="note" id="cheerLbl" style="margin:0 0 4px;display:none"></div><div id="cheerTxt"></div><div class="chips" id="cheerChips"></div></div>
-    <div id="alertBox"></div>
     <div class="talk" style="margin-top:8px">
       
       <div class="bubble short" id="bubble">…</div>
@@ -2098,7 +2096,7 @@ function updateWxBear(sl,dayW,dd){
 }
 function slotBox(lbl,time,x,cls){
   if(!x)return `<div class="mbox ${cls||""}"><span class="h">${lbl} ${time}</span><span class="p">データなし</span></div>`;
-  return `<div class="mbox ${cls||""}"><span class="h">${lbl} ${time}</span><span class="ic">${icon(x.w)}</span><span class="tmp">${x.t}<small>℃</small></span><span class="p">☂${x.p??"-"}%・風${x.wind}m</span></div>`;
+  return `<div class="mbox ${cls||""}"><span class="h">${lbl} ${time}</span><span class="ic">${icon(x.w)}</span><span class="tmp">${x.t}<small>℃</small></span><span class="p">☂${x.p??"-"}%<br>風${x.wind}m</span></div>`;
 }
 // 空の窓：いまの時間帯（朝焼け・昼・夕方・夜）と、その日の天気（クマの絵と同じ判定）で空の色と降りものを変える
 function wxSkySet(img){const el=document.getElementById("wxSky");if(!el)return;const h=jstNow().getHours();
@@ -2118,10 +2116,9 @@ function renderWx(){
   const mEl=document.getElementById("morning"),bEl=document.getElementById("bubble");
   if(sl&&sl.m){
     mEl.innerHTML=slotBox("朝","5〜7時",sl.m,"tm")+slotBox("昼","12〜15時",sl.n,"td")+slotBox("夜","18〜21時",sl.e,"tn");
-    {const m=sl.m,f=m.f!=null?m.f:null;document.getElementById("wxBig").innerHTML=`<div class="l">朝 5〜7時</div><div class="t">${m.t}<small>℃</small></div><div class="w">${icon(m.w)} ${m.w}${f!=null?`・体感 ${f}℃`:""}</div><span class="pp">☔ ${m.p??"-"}%　🍃 風${m.wind}m</span>`}
     const rt=rainRanges(sl.rh);const rainLine=rt?`<div class="note" style="margin:0 0 6px">☔ この日の雨の予報は <b>${rt}ごろ</b> だよ${(sl.rh||[]).every(h=>h<5||h>21)?"（出かける時間帯の朝・昼・夜にはかからない予報）":""}</div>`:"";
     bEl.innerHTML=rainLine+(ahead<0?`<div class="note">🕰 ${-ahead}日前の天気だよ(当時の予報データの記録なので、実際の観測とは少しちがうことがあるよ)</div>`+outfit(sl)+laundry(sl):sevNote(sl)+outfit(sl)+laundry(sl)+(ahead>=3?'<div class="note">3日以上先の予報だから、目安くらいに見てね</div>':""));
-  }else{mEl.innerHTML="";document.getElementById("wxBig").innerHTML="";bEl.innerHTML="いま天気を取ってきてるよ…ちょっと待ってね🧸"}
+  }else{mEl.innerHTML="";bEl.innerHTML="いま天気を取ってきてるよ…ちょっと待ってね🧸"}
   const dayE=days.find(x=>x.d===key);updateWxBear(sl,dayE?dayE.w:"",dd);
   {const cl=document.getElementById("cheerLbl");if(cl){if(key!==today){cl.textContent=`🧸 ここは今日(${now.getMonth()+1}/${now.getDate()})のひとことだよ`;cl.style.display=""}else cl.style.display="none"}}
   document.getElementById("wx").innerHTML=days.map(x=>{const d2=new Date(x.d+"T00:00:00");const w=d2.getDay();

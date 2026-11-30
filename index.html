@@ -1588,6 +1588,9 @@ body.dark .fzDone{background:rgba(255,216,107,.12)}body.dark .fzDone b{color:#ff
 .tRevNote{margin-top:12px;text-align:center;font-size:12.5px;font-weight:800;color:#ffc6de;line-height:1.5}.tRevNote small{display:block;font-size:11px;font-weight:600;color:#cfc3ee}
 .fAdv .tRevNote{color:#c2508a}.tRevNote .b,.tStage:has(.fCard.up) .tRevNote .a{display:none}.tStage:has(.fCard.up) .tRevNote .b{display:block}
 @media (prefers-reduced-motion:reduce){.fCard.go .fCardIn,.fCard.go .fFront,.fCard.go .fFront::after{animation:none}}
+/* 🔮 今夜の月とラッキーのあいだがくっついていたのを直す（2026-11-30） */
+#fLucky{margin-top:10px}#fLucky .lv{display:flex;align-items:center;gap:7px;font-style:normal;font-size:14px;font-weight:700;color:var(--ink)}#fLucky .lv .dot{margin:0}
+body.dark #fLucky .lv{color:#efe8ff}
 </style>
 <script>
 // 🧸 お知らせ（下から出て消える。うまくいかなかったときはタップするまで残す）と確認（はい/いいえを Promise で返す）
@@ -1838,7 +1841,6 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
   </div>
 
   <div class="card" id="navSet">
-    <button type="button" class="fmSetBtn" id="fmOpen2">🧸<span>ファーちゃんの案内所🗺️<small>さがしてタップすると、その場所へ飛んで光るよ</small></span></button>
     <details id="setMain">
       <summary>⚙️ 設定</summary>
       <div class="note" style="margin:8px 0 2px">見たいところをタップしてひらいてね🧸</div>
@@ -3391,7 +3393,7 @@ function renderFortune(){
   if(jg){ // 原宿占い館 塔里木 監修の占いが取れている日はそれを表示
     fBadgeSet(+jg.rank,+jg.total||0);fBarsSet([["夫婦運",+jg.love||0],["仕事運",+jg.job||0],["金運",+jg.money||0]]);fBearSet(+jg.rank,day);document.getElementById("fHead").innerHTML=`<div class="fBody">${esc(jg.content)}</div>`;document.getElementById("fLines").innerHTML="";
 
-    document.getElementById("fLucky").innerHTML=`<span><b>ラッキーカラー</b>🎨 ${esc(jg.color)}</span><span><b>ラッキーアイテム</b>🎀 ${esc(jg.item)}</span>${honeyHtml(+jg.rank)}`;
+    document.getElementById("fLucky").innerHTML=`<span><b>ラッキーカラー</b><em class="lv">🎨 ${esc(jg.color)}</em></span><span><b>ラッキーアイテム</b><em class="lv">🎀 ${esc(jg.item)}</em></span>${honeyHtml(+jg.rank)}`;
     document.getElementById("fSky").innerHTML="";
     document.getElementById("fCredit").innerHTML=`占い：powered by <a href="https://jugemkey.jp/api/" target="_blank" rel="noopener">JugemKey</a>・【PR】<a href="https://uranai-tarim.jp/" target="_blank" rel="noopener">原宿占い館 塔里木</a>`;
     S.sign=_sv;return;
@@ -3416,7 +3418,7 @@ function renderFortune(){
   const col=SIGN_COL[Math.floor(L.moon/30)];
   fBadgeSet(rank,starsByRank(all.map(x=>x.total),s));fBarsSet([["夫婦運",starsByRank(all.map(x=>x.love),s),lv],["仕事運",starsByRank(all.map(x=>x.work),s),wk],["金運",starsByRank(all.map(x=>x.money),s),mo]]);fBearSet(rank,day);document.getElementById("fHead").innerHTML=`<b>${FHEAD[me.hM-1][tierOf(stT)][lday%4]}</b>${tone?`<div class="fTone">${tone}</div>`:""}<div class="fBody">${msg}</div>`;document.getElementById("fLines").innerHTML=`<div class="fMoonLn"><b>${ph[0]} 今夜の月</b>${moonMsg}<small>（${ph[1]}）</small></div>`+(retro.mercury?`<div class="fTone" style="margin-top:6px">📨 水星が逆行中。連絡や予定は<b>ていねいに確認</b>してね</div>`:"");
 
-  document.getElementById("fLucky").innerHTML=`<span><b>ラッキーカラー</b><i class="dot" style="background:${col[1]}"></i>${col[0]}</span><span><b>ラッキーアイテム</b>🎀 ${item2}</span>${honeyHtml(rank)}`;
+  document.getElementById("fLucky").innerHTML=`<span><b>ラッキーカラー</b><em class="lv"><i class="dot" style="background:${col[1]}"></i>${col[0]}</em></span><span><b>ラッキーアイテム</b><em class="lv">🎀 ${item2}</em></span>${honeyHtml(rank)}`;
   const sn=x=>SIGNS[Math.floor(x/30)];
   document.getElementById("fSky").innerHTML=`🌙 今日の星の動き：月は${sn(L.moon)}(あなたの第${me.hM}ハウス)・太陽は${sn(L.sun)}・金星は${sn(L.venus)}${retro.venus?"(逆行中)":""}・水星は${sn(L.mercury)}${retro.mercury?"(逆行中)":""}`;
   document.getElementById("fCredit").innerHTML=`順位・運勢は、その日の月や惑星の実際の位置とあなたの星座との角度に、その日のめぐりを合わせて計算した西洋占星術の占いだよ`;
@@ -4987,7 +4989,7 @@ setInterval(()=>{if(!document.hidden)load(false)},10*60*1000);
 })();
 </script>
 <script src="fm-help.js?v=20261127a"></script>
-<script src="fm.js?v=20261130d"></script>
+<script src="fm.js?v=20261130e"></script>
 <script src="shift-ocr-parse.js?v=20261127a"></script>
 <script src="shift-img.js?v=20261127a"></script>
 </body>

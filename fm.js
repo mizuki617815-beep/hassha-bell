@@ -310,7 +310,7 @@ list.onclick=e=>{const ab=e.target.closest(".fmAct");if(ab){const real=document.
 ask.onclick=e=>{const b=e.target.closest(".fmMini");if(!b)return;const[g,i]=b.dataset.k.split("-"),x=ITEMS.find(x=>x.gi===+g&&x.ii===+i);if(x){q.value="";push("me",x.it[1]);push("bot",answerItem(x,""));grp=CHAT;drawChips();draw()}};
 setMode(MODE);
 q.oninput=draw;$("fmX").onclick=closeFM;sh.onclick=e=>{if(e.target===sh)closeFM()};
-$("fmOpen").onclick=openFM;$("fmOpen2").onclick=openFM;
+$("fmOpen").onclick=openFM;if($("fmOpen2"))$("fmOpen2").onclick=openFM;
 window.fmGo=(name)=>{let hit=0;FM.forEach((g,gi)=>g[1].forEach((it,ii)=>{if(!hit&&it[1]===name){hit=1;go(gi,ii)}}))}; // 更新履歴などから呼ぶ用
 window.fmOpen=openFM;
 // 💴お金の設定はふだんシートと明細から自動。まちがえていじらないようにカギつき、グループを閉じたらまたカギ（2026-11-21）

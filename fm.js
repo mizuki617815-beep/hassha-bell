@@ -196,7 +196,7 @@ function faceOf(h){h=String(h);
   if(/みたいだよ|いまは<b>|きょうは<b>/.test(h))return"talk";
   if(/連れていくね|fmGoBtn|使い方|つかいかた/.test(h))return"guide";
   return"talk"}
-const TAG={sec:"📋 秘書モード",fur:"🧸 ファーちゃんモード"};
+const TAG={sec:"📋 秘書モード",fur:"🧸 ファーちゃんモード",keiba:"🏇 競馬予想（JRAの出馬表から）"};
 const botHtml=(html,m,face)=>`<div class="fmMsg bot"><img class="fb" src="face-${face||faceOf(html)}.webp" alt=""><div class="fw"><div class="fs">${html}</div><div class="fmTag">${TAG[m||"sec"]}</div></div></div>`;
 function push(who,html,m){LOG.push(who==="me"?`<div class="fmMsg me"><span>${esc(html)}</span></div>`:botHtml(html,m));if(LOG.length>60)LOG=LOG.slice(-60);return LOG.length-1}
 // ===== 📋秘書モード（辞書）／🧸ファーちゃんモード（Gemini）の切り替え（2026-11-23）=====
@@ -228,7 +228,19 @@ function isAppQ(t){const n=norm(t);
   const r=rank(t);if(!r.length)return false;
   return r[0].sc>=6||!r[1]||r[0].sc>=r[1].sc*1.3}
 function askSec(t){push("me",t);push("bot",think(t),"sec");q.value="";grp=CHAT;drawChips();draw();try{q.blur()}catch(e){}}
+// 🏇 競馬予想（軽い版・2026-11-30）：「競馬」「買い目」「東京11R」などで聞くと、GASがJRAの出馬表（近走つき）を読んでファーちゃんが◎○▲と買い目の例を出す
+const KPL=["札幌","函館","福島","新潟","東京","中山","中京","京都","阪神","小倉"];
+function keibaQ(t){const n=String(t);if(!/(競馬|けいば|ケイバ|買い目|かいめ|馬券|本命|[0-9０-９]{1,2}\s*(R|Ｒ|ｒ|レース))/.test(n))return null;
+  const z=n.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));const r=z.match(/(\d{1,2})\s*(R|Ｒ|ｒ|レース)/);
+  return{place:KPL.find(p=>n.includes(p))||"",race:r?+r[1]:0}}
+async function askKeiba(t,kq){push("me",t);const wid="w"+Date.now();LOG.push(botHtml(`<span class="fmDots" data-wait="${wid}">出馬表を読んで予想してるよ<i>.</i><i>.</i><i>.</i></span>`,"keiba","talk"));if(LOG.length>60)LOG=LOG.slice(-60);
+  q.value="";grp=CHAT;drawChips();draw();try{q.blur()}catch(e){}
+  let html,face=null,mt="keiba";
+  try{const r=await window.fmKeiba(kq);html=`<b>${esc(r.race||"")}</b><br>`+esc(r.text||"").replace(/\n/g,"<br>")+(kq.race?"":`<br><small>（レース番号がなかったから${esc(r.race||"11R")}にしたよ。「東京10R」みたいに聞くと、そのレースを予想するよ）</small>`)}
+  catch(e){html=`ごめんね、予想できなかったよ…🧸<br><small>（${esc(String(e&&e.message||e).slice(0,80))}）</small>`;face="oops"}
+  const j=LOG.findIndex(x=>x.includes(`data-wait="${wid}"`)),nh=botHtml(html,mt,face);if(j>=0)LOG[j]=nh;else LOG.push(nh);if(sh.classList.contains("show")&&grp===CHAT&&!q.value.trim())drawChat()}
 function askFM(t){t=String(t||"").trim();if(!t)return;
+  {const kq=keibaQ(t);if(kq&&window.fmKeiba){askKeiba(t,kq);return}}
   if(isAppQ(t)||!window.fmGem){askSec(t);return}
   askFur(t)}
 function drawChat(){say("");list.innerHTML=LOG.join("")||"";requestAnimationFrame(()=>{list.scrollTop=list.scrollHeight})}

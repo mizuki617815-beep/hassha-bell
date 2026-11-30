@@ -22,6 +22,7 @@
  *        {"cmd":"light_on"|"light_off","k":"パスワード"} でライト（ハブ2の赤外線。リモコンを覚えさせたもの）
  *        {"cmd":"light_night","k":"パスワード"} でライトを保安球に（SwitchBotアプリのシーン「保安球」を実行）
  *        {"cmd":"kotatsu_off","k":"パスワード"} でこたつをけす（hapicom → Alexa定型アクション）
+ *        {"cmd":"keiba","place":"東京","race":11,"date":"20261130","k":"パスワード"} → JRA公式の出馬表（近走4つつき）を読んで、ファーちゃんが◎○▲と買い目の例を出す（オッズ・人気は使わない）。place・race・date は省略OK（今日のいちばん近い開催・11R）
  *        {"cmd":"chat","q":"文章","h":[{"r":"user"|"model","t":"..."}],"k":"パスワード"} でファーちゃんモード（Gemini）のおしゃべり
  *        {"cmd":"tt_cal","ym":"2026-12","ev":[{"d":"2026-12-01","t":"CX FC 0615-1515"},{"d":"2026-12-01","t":"🐇"}],"k":"パスワード"}
  *          → Googleカレンダー「ゆめいろシフト」のその月の予定を入れかえる（TimeTreeが「外部カレンダーの予定をインポート」で取り込む用）
@@ -82,6 +83,10 @@ function doPost(e) {
     }
     if (q.cmd === 'chat') {
       return ContentService.createTextOutput(JSON.stringify({ ok: true, text: chat_(q) }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    if (q.cmd === 'keiba') {
+      return ContentService.createTextOutput(JSON.stringify(Object.assign({ ok: true }, keiba_(q))))
         .setMimeType(ContentService.MimeType.JSON);
     }
     const lock = LockService.getScriptLock();
@@ -436,4 +441,79 @@ function gemFetch_(key, model, body) {
   if (code === 429) throw new Error('きょうはおしゃべりしすぎたみたい（無料のわく）。少し時間をおいてね');
   if (code !== 200) throw new Error((j.error && j.error.message || ('エラー ' + code)).slice(0, 120));
   return j;
+}
+
+// ===== 🏇 競馬予想（軽い版・2026-11-30）=====
+// JRA公式の出馬表（JRADB）を、ふつうに開いたときと同じ順番で3ページだけ読む：開催一覧 → レース一覧 → そのレースの出馬表
+// オッズ・人気は使わない（本人の方針）。予想はGeminiの軽いモデル。当たる保証はないので参考のひとつとして
+const JRA_PLACE = { '01': '札幌', '02': '函館', '03': '福島', '04': '新潟', '05': '東京', '06': '中山', '07': '中京', '08': '京都', '09': '阪神', '10': '小倉' };
+function jraPost_(cname) {
+  const res = UrlFetchApp.fetch('https://www.jra.go.jp/JRADB/accessD.html', { method: 'post', payload: { cname: cname }, muteHttpExceptions: true, followRedirects: true });
+  if (res.getResponseCode() !== 200) throw new Error('JRAのページが開けなかったよ（' + res.getResponseCode() + '）');
+  const ct = String(res.getHeaders()['Content-Type'] || res.getHeaders()['content-type'] || '');
+  return res.getContentText(/utf-?8/i.test(ct) ? 'UTF-8' : 'Shift_JIS');
+}
+const strip_ = h => String(h).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#x?[0-9a-f]+;/gi, '').replace(/\s+/g, ' ').trim();
+function keiba_(q) {
+  const today = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyyMMdd');
+  const want = String(q.date || '').replace(/-/g, '') || '';
+  const top = jraPost_('pw01dli00/F3');
+  const days = [];
+  (top.match(/pw01drl\d{2}\d{2}\d{4}\d{2}\d{2}\d{8}\/[0-9A-F]{2}/g) || []).forEach(c => {
+    const m = c.match(/pw01drl\d{2}(\d{2})\d{4}\d{2}\d{2}(\d{8})/);
+    if (!days.some(d => d.c === c)) days.push({ c: c, pl: m[1], d: m[2], nm: JRA_PLACE[m[1]] || m[1] });
+  });
+  if (!days.length) throw new Error('出馬表がまだ出てないみたい（ふつうは開催の前の週の木曜ごろに出るよ）');
+  let cand = days.filter(d => want ? d.d === want : d.d >= today);
+  if (!cand.length) cand = days.slice(-2);
+  const firstDay = cand.map(d => d.d).sort()[0];
+  cand = cand.filter(d => d.d === firstDay);
+  const pl = String(q.place || '').trim();
+  const day = (pl && cand.find(d => d.nm === pl || pl.indexOf(d.nm) >= 0)) || cand[0];
+  const list = jraPost_(day.c);
+  const races = {};
+  (list.match(/pw01dde\d{2}\d{2}\d{4}\d{2}\d{2}\d{2}\d{8}\/[0-9A-F]{2}/g) || []).forEach(c => { const m = c.match(/pw01dde\d{2}\d{2}\d{4}\d{2}\d{2}(\d{2})/); races[+m[1]] = c; });
+  const rno = Math.max(1, Math.min(12, parseInt(q.race, 10) || 11));
+  if (!races[rno]) throw new Error(day.nm + 'の' + rno + 'Rの出馬表が見つからなかったよ');
+  const h = jraPost_(races[rno]);
+  // レース名と条件（「コース：」のある見出しのあたり）
+  let head = '';
+  const ci = h.indexOf('コース：');
+  if (ci > 0) { let st = h.lastIndexOf('race_title', ci); if (st < 0 || ci - st > 3000) st = ci - 600; head = strip_('<' + h.slice(st, ci + 200)).replace(/^[^>]*>/, '').slice(0, 220); }
+  // 出走馬の行（馬番のある行だけ）。オッズ「6.3(3番人気)」と近走の「3番人気」は消す
+  const rows = [];
+  (h.match(/<tr[^>]*>[\s\S]*?<\/tr>/g) || []).forEach(tr => {
+    const cells = {};
+    let m; const re = /<td[^>]*class="([^"]*)"[^>]*>([\s\S]*?)<\/td>/g;
+    while ((m = re.exec(tr))) { const k = m[1].split(' ')[0]; cells[k] = (cells[k] ? cells[k] + ' / ' : '') + strip_(m[2]); }
+    if (!cells.num || !/^\d+$/.test(cells.num)) return;
+    const horse = String(cells.horse || '').replace(/\d+(\.\d+)?\s*\(\s*\d+番人気\s*\)/g, '').replace(/\d+番人気/g, '');
+    const past = String(cells.past || '').replace(/\d+番人気/g, '').slice(0, 420);
+    rows.push(cells.num + '番 ' + horse.slice(0, 160) + ' ｜ ' + String(cells.jockey || '').slice(0, 40) + ' ｜ 近走: ' + past);
+  });
+  if (!rows.length) throw new Error('出馬表の読み取りに失敗したよ（JRAのページの形が変わったかも）');
+  const title = day.nm + rno + 'R（' + day.d.slice(4, 6).replace(/^0/, '') + '/' + day.d.slice(6).replace(/^0/, '') + '）';
+  const P = PropertiesService.getScriptProperties();
+  const key = String(P.getProperty('GEMINI_KEY') || '').trim();
+  if (!key) throw new Error('GEMINI_KEY がGASに入ってないよ');
+  const lite = String(P.getProperty('GEMINI_LITE') || 'gemini-flash-lite-latest').trim();
+  const sys = [
+    'あなたは「ファーちゃん」。白くてふわふわのクマのぬいぐるみの女の子で、ママ（話し相手）の競馬予想をお手伝いします。やさしい標準語の口調で、関西弁は使いません。',
+    'わたされたJRAの出馬表（馬名・性齢・斤量・騎手・近走4つ）だけをもとに予想します。オッズと人気は使いません（データにも入れていません）。',
+    '出力は次の形だけ。1行ずつ短く。\n🏇 レース名と条件（1行）\n◎ 馬番 馬名：理由（近走の着順・距離やコースの相性・斤量・騎手などから、20〜40字）\n○ 馬番 馬名：理由\n▲ 馬番 馬名：理由\n△ 馬番 馬名、馬番 馬名\n🎯 買い目の例：馬番の数字で数点だけ（例：馬連 3-4、ワイド 3-8、3連複 3・4・8-7・14）\n最後に「データだけの予想だから、当日の馬体重やパドックも見てね🧸」とひと言。',
+    'お金をたくさん使うことをすすめる言い方はしません。データにない情報（調教・ニュース・当日の馬場状態）は知ったかぶりしません。'
+  ].join('\n');
+  const body = { systemInstruction: { parts: [{ text: sys }] },
+    contents: [{ role: 'user', parts: [{ text: '【' + title + '】' + head + '\n' + rows.join('\n') }] }],
+    generationConfig: { maxOutputTokens: 1200, temperature: 0.4 } };
+  const j = gemFetch_(key, lite, body);
+  const c = j.candidates && j.candidates[0];
+  const out = c && c.content && c.content.parts ? c.content.parts.map(x => x.text || '').join('').trim() : '';
+  if (!out) throw new Error('予想がうまく作れなかったよ');
+  return { text: out, race: title, n: rows.length, days: cand.map(d => d.nm) };
+}
+function testKeiba() {
+  const t0 = Date.now();
+  const r = keiba_({ place: '東京', race: 11 });
+  Logger.log(((Date.now() - t0) / 1000).toFixed(1) + '秒 ' + r.race + '（' + r.n + '頭）\n' + r.text);
 }

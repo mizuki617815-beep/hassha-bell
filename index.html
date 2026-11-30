@@ -4239,6 +4239,10 @@ window.fmGem=async(q,h)=>{const u=getU(),o=acGet();if(!u||!o.k)throw new Error("
   const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
   try{const r=await fetch(u,{method:"POST",body:JSON.stringify({cmd:"chat",q,h,k:o.k}),signal:ctl.signal});const j=await r.json();if(!j.ok)throw new Error(j.err||"送れなかったよ");return j.text}
   catch(e){throw new Error(e&&e.name==="AbortError"?"時間がかかりすぎたよ":(e&&e.message)||"送れなかったよ")}finally{clearTimeout(tm)}};
+window.fmKeiba=async(o)=>{const u=getU(),a=acGet();if(!u||!a.k)throw new Error("おうちの温度のURLとパスワードが設定にないよ");
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);
+  try{const r=await fetch(u,{method:"POST",body:JSON.stringify({cmd:"keiba",place:o.place||"",race:o.race||0,k:a.k}),signal:ctl.signal});const j=await r.json();if(!j.ok)throw new Error(j.err||"送れなかったよ");return j}
+  catch(e){throw new Error(e&&e.name==="AbortError"?"時間がかかりすぎたよ":(e&&e.message)||"送れなかったよ")}finally{clearTimeout(tm)}};
 /* 🌳 TimeTree用：GAS→Googleカレンダー「ゆめいろシフト」にその月の予定を入れる（2026-11-23）。URLとパスワードはリモコンと同じ */
 window.ttGas=async(ym,ev)=>{const u=getU(),o=acGet();if(!u||!o.k)throw new Error("noconn");
   const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),60000);
@@ -4286,7 +4290,7 @@ setInterval(()=>{if(!document.hidden)load(false)},10*60*1000);
 })();
 </script>
 <script src="fm-help.js?v=20261127a"></script>
-<script src="fm.js?v=20261129b"></script>
+<script src="fm.js?v=20261130a"></script>
 <script src="shift-ocr-parse.js?v=20261127a"></script>
 <script src="shift-img.js?v=20261127a"></script>
 </body>

@@ -24,7 +24,7 @@
 
 ## 2. 構成
 
-- `index.html`：アプリ本体（1ファイル）
+- `index.html`：アプリの骨組み（HTML）。2026-11-30から見た目は `style.css`、プログラムは `app1.js`（メイン）・`app2.js`・`app3.js` に分けた（中身は元の <style>／<script> をそのまま移しただけ、読み込む順番も同じ）。**style.css・app*.js・fm.js などを直したら、index.html の `?v=` と sw.js の先読みリストの `?v=` を必ず上げる**（?v= つきのファイルは保存してあるものをすぐ使うので、上げないと古いまま）
 - `sw.js`：電波がなくても開けるための仕組み（オンライン時は毎回最新を取得）
 - `shift-ocr-parse.js`＋`shift-img.js`：📷プラネットのシフト表スクショ→端末内OCR（Tesseract.js、jsdelivrから読み込み・画像は送らない）→ TimeTreeと同じ書き方の `date,title,category` CSV。→ステップ2（2026-11-23）：結果一覧の「📒 手帳に入れる」で backupShifts→shiftFromTitle→saveShifts（スプレッドシート同期に乗る）、続けて「🌳 TimeTree用に書き出す」へ。CSV保存はオプションのリンク。業務名は便ごとにFC＞CKIN＞LNG、2便目は2行以上のときだけ、CKIN続きは1つ・FC→FCはそのまま。オフはななめのしましまで判定、読めないマスだけ切り出して jpn+eng で読み直し。🌳TimeTreeへ送る（ver4.5、2026-11-23）：.icsはiPhoneの共有シートにカレンダーが出ず断念 → GAS（switchbot-room.gs の cmd:"tt_cal"、URL・パスワードはリモコンと共通）でGoogleカレンダー「ゆめいろシフト」（ID は TT_CAL に保存）のその月を消して入れ直し → TimeTreeの「外部カレンダーの予定をインポート」で取り込む（iPhoneにGoogleアカウントの追加が必要）。取り込み後は🧹（cmd:"tt_clear"）でその月の予定を消す。2026-11-24から色ごとのカレンダー「ゆめいろ <TimeTreeラベル名>」に分ける（ev[].c、GAS TT_LABELS／TT_CAL_<id>、TT_SHARE で夫に自動共有＝Calendar API 詳細サービス要）。時間→色は shift-img.js BASE_COLORS＋S.ttColors（同期）。月ごと、出勤日は「シフト名」と「動物の絵文字」を別々の終日予定、お休みはタイトルのまま、通知なし。動物は出勤-退勤のペアで決まる。基本の一覧は shift-img.js の BASE_ANIMALS（アプリに入れてOKと本人了承）、追加・入れ替えは設定 `S.animals`（CFG_KEYSに追加＝勤怠のスプレッドシートで同期）に保存して優先（旧 localStorage `yumebell-animals` は自動で移す）。一覧にないペアはその場で入力→追記。前の晩21時通知の書き出しは廃止
 - `weather/*.webp`・`banner-night.webp`・`fortune-*.webp`・`paid-bear.webp`：クマの挿絵
@@ -708,3 +708,4 @@
 - （追記 2026-11-30）④タロットの見せ方：めくりは `.fCard.go`（JSで go と flip を同時に付ける）のときだけ立体アニメ（tFlip3d：持ち上がって傾きながら裏返る）＋ふちが光る（tRim、逆位置は桃色の tRimR）＋表面に光がすべる（tSheen）。表面は枠つきの絵なのでCSSの枠線はやめ、紙の質感（SVGノイズを multiply）と細い金のエッジだけ。裏面は `tarot/back.webp` があれば body.hasBack で絵（扇の .tC2 も）、なければ紺×金のCSS。裏面の絵はChatGPT版（三日月にすわってはちみつのびんをかかえるファーちゃん、目あき・白っぽい毛・はちみつクマの体型に直した版）を 360×380 に切って back.webp に（差し替えるときは ?v= を上げる）。逆位置はさかさまのまま出して、カードをタップすると .up で絵だけ正しい向きに。prefers-reduced-motion では動きなし。sw v103
 
 - （追記 2026-11-30）デザインのルールをそろえた：font-size 37種類→9段階（581か所）、border-radius 20種類→4段階＋まる（261か所）、文字のむらさき・ピンク13色→3色（79か所）を :root の変数に置きかえ。前後で全画面を撮って、はみ出しが増えていないことを確認。ヘッダーの ver の札がカウントダウンの下にかくれていたので、タイトルの下に。sw v105
+- （追記 2026-11-30）軽くする：CSS（約240KB）と大きいプログラム3つ（約520KB）を style.css・app1〜3.js に分けて、sw.js で ?v= つきのファイルは保存してあるものをすぐ使うように。毎回取りにいくのは index.html（約100KB）だけになった。前後で全画面を撮りくらべて、時計・カウントダウン・動きのある部分以外は同じことを確認。sw v106

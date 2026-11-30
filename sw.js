@@ -1,7 +1,7 @@
 // ゆめいろ手帳（旧ゆめいろ発車ベル）:電波がなくても開けるようにするための仕組み
 // オンラインのときは毎回最新のページを取りに行き、取れなかったときだけ保存しておいたページを使う
-const CACHE="yumebell-v105";
-self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["./","./index.html","./fm-help.js?v=20261127a","./fm.js?v=20261130e","./shift-ocr-parse.js?v=20261127a","./shift-img.js?v=20261127a"])).then(()=>self.skipWaiting()))});
+const CACHE="yumebell-v106";
+self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["./","./index.html","./style.css?v=20261130a","./app1.js?v=20261130a","./app2.js?v=20261130a","./app3.js?v=20261130a","./fm-help.js?v=20261127a","./fm.js?v=20261130e","./shift-ocr-parse.js?v=20261127a","./shift-img.js?v=20261127a"])).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
   const u=new URL(e.request.url);
@@ -9,6 +9,9 @@ self.addEventListener("fetch",e=>{
   if(/\.(mp4|webm|mov)$/i.test(u.pathname))return; // 天気や警報などは対象外
   // 絵（jpg・webp・png など）は保存してあればそれを使う。電波が弱くてもすぐ開けるように（2026-11-22）。絵を差し替えるときはファイル名か ?v= を変えてね
   if(/\.(jpe?g|png|webp|gif|svg|ico)$/i.test(u.pathname)){
+    e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok){const c=res.clone();caches.open(CACHE).then(x=>x.put(e.request,c))}return res})));return}
+  // ?v= のついた見た目・プログラム（style.css・app*.js・fm.js など）は、中身が変わると ?v= も変わるので、保存してあればそれをすぐ使う（2026-11-30 軽くする）
+  if(/(^|&)v=/.test(u.search.slice(1))){
     e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{if(res.ok){const c=res.clone();caches.open(CACHE).then(x=>x.put(e.request,c))}return res})));return}
   // 画面やプログラムは新しいのを取りにいくけど、電波が弱くて3秒たっても来ないときは保存してあるのですぐ開く。
   // 取りにいった新しいのは裏で保存しておくので、次に開いたときに新しくなるよ（2026-11-27）

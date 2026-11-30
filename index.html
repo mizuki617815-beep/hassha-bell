@@ -1264,27 +1264,34 @@ body.dark #setMain>summary{color:#cdb8ff}
 #navSet .set>input[type=number]{width:76px!important;min-width:0;text-align:center;font-weight:900}
 #navSet .set>.seg{grid-column:1/-1;margin:2px 0 4px}
 
-/* 📒 あしたのページのヒーロー（2026-11-30 改）：アナログ時計＋蛍光ペン＋付箋 */
-.planPage{--pp-mark:rgba(255,159,207,.5);--pp-ink:#5a3f8e;--pp-note:#fff1a8;--pp-noteInk:#7a5a00}
-body.dark .planPage{--pp-mark:rgba(255,143,187,.32);--pp-ink:#ffe3f1;--pp-note:#4d4424;--pp-noteInk:#ffe08a}
-.planPage .ppHero{margin:12px 2px 4px}
-.planPage .ppHeroRow{align-items:center;justify-content:flex-start;gap:12px}
-.ppClk{position:relative;flex:none;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,var(--pp-hero) 0 3.5px,transparent 4px),radial-gradient(circle,var(--pp-paper) 0 24px,transparent 24.5px),repeating-conic-gradient(from -1.5deg,var(--pp-line) 0 3deg,transparent 3deg 30deg),var(--pp-paper);
-  border:3px solid var(--pp-hero);box-shadow:0 3px 8px rgba(240,85,140,.18),inset 0 0 0 5px var(--pp-paper)}
-.ppClk i{position:absolute;left:50%;bottom:50%;border-radius:3px;transform-origin:50% 100%;background:var(--pp-ink)}
-.ppClk .h{width:4px;height:18px;margin-left:-2px}.ppClk .m{width:3px;height:26px;margin-left:-1.5px;background:var(--pp-hero)}
-.ppHeroM{min-width:0}
-.planPage .ppHeroL{font-size:12.5px;letter-spacing:.06em}
-.planPage .ppHeroT{display:inline-block;font-size:54px;line-height:1;margin:2px 0 0;padding:0 6px 0 2px;color:var(--pp-ink);
-  background:linear-gradient(transparent 58%,var(--pp-mark) 58%,var(--pp-mark) 90%,transparent 90%)}
-.planPage .ppHero.lv-warn .ppHeroT{color:var(--pp-ink);--pp-mark:rgba(255,200,90,.55)}.planPage .ppHero.lv-ng .ppHeroT{color:var(--pp-ink);--pp-mark:rgba(255,110,150,.5)}
-.planPage .ppLeft{margin-left:auto;padding:8px 10px 9px;text-align:center;background:var(--pp-note);color:var(--pp-noteInk);border-radius:3px 3px 12px 3px;transform:rotate(3deg);box-shadow:0 4px 8px rgba(120,90,0,.14);position:relative}
-.planPage .ppLeft:before{content:"";position:absolute;left:50%;top:-7px;width:34px;height:13px;margin-left:-17px;background:var(--pp-tape);transform:rotate(-4deg)}
-.planPage .ppLeft span{font-size:11px}.planPage .ppLeft b{font-size:21px;color:var(--pp-noteInk);white-space:nowrap}.planPage .ppLeft small{font-size:11px}
-.planPage .ppHeroSt{margin-top:10px}
-.planPage .ppSay{position:relative;margin:12px 0 2px;background:var(--pp-soft);border:1.5px solid var(--pp-line)}
-.planPage .ppSay:before{content:"";position:absolute;left:26px;top:-8px;width:13px;height:13px;background:inherit;border-left:1.5px solid var(--pp-line);border-top:1.5px solid var(--pp-line);transform:rotate(45deg)}
-.planPage .ppSay p{font-size:13px}
+/* 📒 あしたのページ 2026-11-30 改：手帳に書きこんだ時間の欄。強調は「出る時刻」と蛍光ペン1本だけ、ほかは静かに */
+.planPage{--pp-ink:#4b3d6e;--pp-mark:rgba(255,150,195,.42);--pp-rule:#ebe2f6}
+body.dark .planPage{--pp-ink:#efe7fb;--pp-mark:rgba(255,130,180,.30);--pp-rule:#3b3359}
+.planPage .ppSay,body.dark .planPage .ppSay{margin:12px 0 4px;padding:0;background:none;border:0;gap:10px;align-items:flex-start}
+.planPage .ppSay img{width:34px;height:34px;border-width:1.5px}
+.planPage .ppSay p{font-size:13px;font-weight:500;line-height:1.7;color:var(--pp-ink);padding-top:2px}
+.pjList{list-style:none;margin:14px 0 0;padding:0;position:relative;border-top:1px solid var(--pp-rule)}
+.pj{position:relative;text-align:left}.pj:before{content:"";position:absolute;left:58px;top:-1px;bottom:-1px;width:9px;background:var(--pp-mark)}
+.pj.hero:before{top:auto;height:44px;bottom:-1px;border-radius:5px 3px 0 0}.pj:last-child:before{bottom:auto;height:30px;border-radius:0 0 6px 4px}.pj.hero:last-child:before{top:-1px;bottom:auto;height:16px;border-radius:0 0 6px 4px}.pj:first-child:not(.hero):before{top:12px}
+.pjList.lv-warn{--pp-mark:rgba(255,196,80,.45)}.pjList.lv-ng{--pp-mark:rgba(255,100,140,.42)}
+.pj{display:grid;grid-template-columns:50px 1fr auto;column-gap:22px;align-items:baseline;padding:10px 0 9px;border-bottom:1px solid var(--pp-rule)}
+.pjT{font-size:16px;font-weight:700;text-align:right;color:var(--pp-ink);font-variant-numeric:tabular-nums}
+.pjX{min-width:0}.pjX b{display:block;font-size:14px;font-weight:700;color:var(--pp-ink)}
+.pjX .ppSub{font-weight:500;margin-top:2px}
+.pj.hero{grid-template-columns:50px 1fr auto;padding:14px 0 12px;align-items:end}
+.pj.hero .pjT{grid-column:1/3;text-align:left;font-size:52px;font-weight:900;line-height:1;letter-spacing:-.01em;padding-left:2px}
+.pj.hero .pjX{grid-column:2/4;grid-row:2;margin-top:8px}
+.pj.hero .ppLeft{grid-column:3;grid-row:1;align-self:end;margin:0;padding:0 0 6px;background:none;transform:none;box-shadow:none;text-align:right;color:var(--sub)}
+.pj.hero .ppLeft:before{content:none}
+.planPage .pj .ppLeft span{font-size:11.5px;font-weight:500}.planPage .pj .ppLeft b{font-size:17px;font-weight:700;color:var(--pp-ink)}.planPage .pj .ppLeft small{font-size:11px;font-weight:500}
+.pjSt{display:flex;align-items:center;gap:6px;margin:10px 2px 0;font-size:12.5px;font-weight:700;color:var(--pp-ink)}
+.pjSt:before{content:"";width:7px;height:7px;border-radius:50%;background:#55c9a8;flex:none}.pjSt.lv-warn:before{background:#f2a623}.pjSt.lv-ng:before{background:#ef5a8a}
+.pjTabs{display:flex;gap:4px;margin:12px 0 0;border-bottom:1px solid var(--pp-rule)}
+.pjTab{flex:1;font:inherit;border:0;background:none;cursor:pointer;padding:6px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--sub);position:relative;-webkit-tap-highlight-color:transparent;min-height:44px}
+.pjTab span{font-size:11.5px;font-weight:500}.pjTab b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.pjTab span:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:2px;background:var(--pp-line)}.pjTab.lv-ok span:before{background:#55c9a8}.pjTab.lv-warn span:before{background:#f2a623}.pjTab.lv-ng span:before{background:#ef5a8a}
+.pjTab.on{color:var(--pp-ink)}.pjTab.on:after{content:"";position:absolute;left:22%;right:22%;bottom:-1px;height:4px;border-radius:3px;background:var(--pp-hero)}
+.pjTab:focus-visible{outline:3px solid var(--lav);outline-offset:-3px;border-radius:8px}
 </style>
 <script>
 // 🧸 お知らせ（下から出て消える。うまくいかなかったときはタップするまで残す）と確認（はい/いいえを Promise で返す）
@@ -1918,19 +1925,19 @@ function plan(){
 let PLAN=null;
 function drawPlan(){const out=document.getElementById("pRes");if(!PLAN||!out)return;
   const o=PLAN.opts.find(x=>x.kind===PLAN.sel)||PLAN.opts[0];
-  const chips=PLAN.opts.length>1?`<div class="ppPick" role="tablist" aria-label="ほかの電車">${PLAN.opts.map(x=>`<button type="button" role="tab" class="ppChip lv-${x.lv||"no"}${x===o?" on":""}" data-k="${x.kind}" aria-selected="${x===o}"${x.st?` title="${plain0(x.st)}" aria-label="${x.lbl} ${hm(x.big)} ${plain0(x.st)}"`:""}><span class="ppChipL">${x.kind==="best"?"⭐ ":""}${x.lbl}</span><span class="ppChipT">${hm(x.big)}</span></button>`).join("")}</div>`:"";
-  /* ヒーロー（2026-11-30 本人：数字だけ大きくてデザイン性がない→アナログ時計＋蛍光ペンの時刻＋付箋の「出るまで」、ファーちゃんのひとことはそのすぐ下へ） */
-  const bm=((Math.round(o.big)%1440)+1440)%1440,clk=`<div class="ppClk" aria-hidden="true"><i class="h" style="transform:rotate(${(Math.floor(bm/60)%12)*30+(bm%60)/2}deg)"></i><i class="m" style="transform:rotate(${(bm%60)*6}deg)"></i></div>`;
-  out.innerHTML=`<div class="ppHero lv-${o.lv||"no"}"><div class="ppHeroRow">${clk}<div class="ppHeroM"><div class="ppHeroL">${o.bigL}</div><div class="ppHeroT">${hm(o.big)}</div></div><div class="ppLeft" id="ppLeft" data-at="${o.at}"></div></div>${o.st?`<div class="ppHeroSt">${o.st}</div>`:""}</div>
-    <div class="ppSay"><img src="plan-bear.webp" alt=""><p>${o.say}</p></div>${chips}
-    <ol class="ppLine">${o.rows.map((r,i)=>`<li class="${i===0||i===o.rows.length-1?"ppEnd":""}"><span class="ppTm">${hm(r[0])}</span><span class="ppDot" aria-hidden="true">${r[1]}</span><span class="ppTx"><b>${r[2]}</b>${r[3]?`<span class="ppSub">${r[3]}</span>`:""}</span></li>`).join("")}</ol>
+  /* 2026-11-30 改：手帳に書きこんだページ。出る時刻は時間の欄の1行目にそのまま大きく書き、通勤の30分に蛍光ペンを1本。ほかの電車は箱にせず文字のタブで */
+  const tabs=PLAN.opts.length>1?`<div class="pjTabs" role="tablist" aria-label="ほかの電車">${PLAN.opts.map(x=>`<button type="button" role="tab" class="pjTab lv-${x.lv||"no"}${x===o?" on":""}" data-k="${x.kind}" aria-selected="${x===o}"${x.st?` aria-label="${x.lbl} ${hm(x.big)} ${plain0(x.st)}"`:""}><span>${x.lbl}</span><b>${hm(x.big)}</b></button>`).join("")}</div>`:"";
+  let hi=o.rows.findIndex(r=>r[0]===o.big);if(hi<0)hi=0;
+  out.innerHTML=`<div class="ppSay"><img src="plan-bear.webp" alt=""><p>${o.say}</p></div>
+    <ol class="pjList lv-${o.lv||"no"}">${o.rows.map((r,i)=>`<li class="pj${i===hi?" hero":""}"><span class="pjT">${hm(r[0])}</span><span class="pjX"><b>${i===hi?o.bigL:r[2]}${i===o.rows.length-1&&i!==hi?" 🧸":""}</b>${r[3]?`<span class="ppSub">${r[3]}</span>`:""}</span>${i===hi?`<span class="ppLeft" id="ppLeft" data-at="${o.at}"></span>`:""}</li>`).join("")}</ol>
+    ${o.st?`<div class="pjSt lv-${o.lv||"no"}">${plain0(o.st).replace(/^[^\p{L}\p{N}]+/u,"")}</div>`:""}${tabs}
     <div class="ppDia">${PLAN.dia}で計算したよ</div>`;ppLeftTick(jstNow())}
 const plain0=h=>String(h).replace(/<[^>]+>/g,"").replace(/"/g,"");
 // 出るまで（帰りは着くまで）あと何時間何分か。24時間より先・過ぎたあとは出さない
 function ppLeftTick(now){const el=document.getElementById("ppLeft");if(!el)return;const d=Math.round((+el.dataset.at-+now)/60000);
   const t=d<=0||d>1440?"":`<span>${PLAN&&/^b\d/.test(PLAN.sel)?"着くまで":"出るまで"}</span><b>${d>=60?`${Math.floor(d/60)}<small>時間</small>${d%60?`${d%60}<small>分</small>`:""}`:`${d}<small>分</small>`}</b>`;
   if(el.innerHTML!==t)el.innerHTML=t}
-document.addEventListener("click",e=>{const c=e.target.closest(".ppChip");if(!c||!PLAN)return;PLAN.sel=c.dataset.k;drawPlan()});
+document.addEventListener("click",e=>{const c=e.target.closest(".ppChip,.pjTab");if(!c||!PLAN)return;PLAN.sel=c.dataset.k;drawPlan()});
 
 // ===== シフトCSV(月初に読み込んで逆算に自動反映) =====
 const SHIFT_KEY="yumebell_shifts_v1"; // T3にはシフト開始の S.arrive 分前に着く(設定で変更)

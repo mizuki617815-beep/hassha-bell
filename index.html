@@ -1382,6 +1382,8 @@ body.dark .fzDone{background:rgba(255,216,107,.12)}body.dark .fzDone b{color:#ff
 #navFortune .tStage:before{content:"";position:absolute;inset:8px 10px;border:1px solid var(--goldLine);border-radius:14px;pointer-events:none}
 #navFortune .tPick{background:var(--velvet);padding-bottom:10px}
 #navFortune .tPickMsg{color:#f3ecff!important}#navFortune .tPickMsg small{color:#cfc3ee!important}
+.tThNote{margin:4px auto 0;font-size:11.5px;line-height:1.6;color:#cfc3ee}
+.tThHd{float:right;font-size:11px;font-weight:900;color:#7a5a00;background:#ffe9a6;border-radius:99px;padding:1px 9px;letter-spacing:0}
 </style>
 <script>
 // 🧸 お知らせ（下から出て消える。うまくいかなかったときはタップするまで残す）と確認（はい/いいえを Promise で返す）
@@ -2916,7 +2918,7 @@ function tPosBoth(nm,rev){const P=TAROT_POS[nm],U=TAROT_UP[nm][0],R=TAROT_REV[nm
   return`<div class="tPosBoth">${one(0,"正位置",U)}${one(1,"逆位置",R)}</div>`}
 /* 🎯 テーマを選んでから引く（2026-11-30）：おしごと・ふたり・わたし。選ばなくても引ける */
 let T_THEME="";const TH_NM={work:"おしごと",love:"ふたり",me:"わたし（こころとからだ）"},TH_ROW={work:1,love:0,me:4};
-function tThemeHtml(){return`<div class="tTheme" role="radiogroup" aria-label="占いのテーマ"><span>テーマをえらぶ<small>（えらばなくてもOK）</small></span><div>${Object.keys(TH_NM).map(k=>`<button type="button" role="radio" data-th="${k}" aria-checked="${T_THEME===k}" class="${T_THEME===k?"on":""}">${{work:"💼",love:"💗",me:"🌙"}[k]} ${k==="me"?"わたし":TH_NM[k]}</button>`).join("")}</div></div>`}
+function tThemeHtml(){return`<div class="tTheme" role="radiogroup" aria-label="占いのテーマ"><span>テーマをえらぶ<small>（えらばなくてもOK）</small></span><p class="tThNote">えらんだ運勢をいちばん上にして、<br>ファーちゃんがそのテーマを中心に読み解くよ。<br>ほかの運勢もぜんぶ見られるよ</p><div>${Object.keys(TH_NM).map(k=>`<button type="button" role="radio" data-th="${k}" aria-checked="${T_THEME===k}" class="${T_THEME===k?"on":""}">${{work:"💼",love:"💗",me:"🌙"}[k]} ${k==="me"?"わたし":TH_NM[k]}</button>`).join("")}</div></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-th]");if(!b)return;T_THEME=T_THEME===b.dataset.th?"":b.dataset.th;document.querySelectorAll("[data-th]").forEach(x=>{const on=x.dataset.th===T_THEME;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)})});
 function tSheetOrder(T,th){const a=T.map((r,j)=>[...r,j]);const k=TH_ROW[th];if(k==null)return a;return[a[k],...a.filter((r,j)=>j!==k)]}
 /* 💮 夜の「当たった？」スタンプ：きょうは21時から、過ぎた日はいつでも。カレンダーに残る */
@@ -2935,7 +2937,7 @@ function fTarotHtml(day,flip){const rc=tRec(day),today=tCanDraw(day),tmr=day===t
     <div class="tName">${nm}<span class="pos${rev?" r":""}">${rev?"逆位置":"正位置"}</span></div><div class="tKw">${x[0].split("・").map(k=>`<i>${k}</i>`).join("")}</div>
     <div class="tPosNow${rev?" r":""}"><b>${nm}の${rev?"逆位置":"正位置"}の意味</b>${nob(TAROT_POS[nm][rev?1:0])}</div>
     <div class="talk tTalk"><img src="fortune-teller.webp?v=20261127" alt="占い師のクマちゃん"><div class="bubble" id="tRd1">${rc.rd1?`<b class="rdL">🧸 ファーちゃんの読み解き</b>${nob(rc.rd1)}`:nob(tPick(x,1,day))}</div></div>
-    <div class="tSheet"><div class="tSheetHd">✦ ${nm}のリーディング</div>${tSheetOrder(T,rc.th).map(([e,t,i,j])=>`<div class="tRow c${j}${TH_ROW[rc.th]===j?" th":""}"><span class="tRi">${e}</span><b>${t}${TH_ROW[rc.th]===j?'<em class="tThB">テーマ</em>':""}</b><p>${nob(tPick(x,i,day))}</p></div>`).join("")}</div>
+    <div class="tSheet"><div class="tSheetHd">✦ ${nm}のリーディング${rc.th?`<span class="tThHd">テーマ：${TH_NM[rc.th].replace(/（.*）/,"")}</span>`:""}</div>${tSheetOrder(T,rc.th).map(([e,t,i,j])=>`<div class="tRow c${j}${TH_ROW[rc.th]===j?" th":""}"><span class="tRi">${e}</span><b>${t}${TH_ROW[rc.th]===j?'<em class="tThB">テーマ</em>':""}</b><p>${nob(tPick(x,i,day))}</p></div>`).join("")}</div>
     <div class="tAdvice"><div class="tTk">🍀 ${tmr?"あした":"きょう"}のアドバイス</div>${nob(tPick(x,7,day))}</div>
     ${tHitHtml(day,rc)}
     <details class="tMean"><summary>📖 「${nm}」ってどんなカード？</summary><div>${TAROT_MEAN[nm]}${tPosBoth(nm,rev)}<button type="button" class="tMeanClose" onclick="this.closest('details').open=false">とじる ▴</button></div></details>

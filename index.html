@@ -1056,6 +1056,35 @@ body.dark .thDet{background:rgba(255,255,255,.06)}body.dark .thTtl,body.dark .th
 .wxSky .mbox .h,.wxSky .mbox .p{color:#fff}.wxSky .mbox .tmp{font-size:19px}
 .wxSky .mbox.tm{box-shadow:inset 5px 0 #ffc2a8}.wxSky .mbox.td{box-shadow:inset 5px 0 #9fd0ff}.wxSky .mbox.tn{box-shadow:inset 5px 0 #a993ff}
 #navWx .wxRow{margin-top:12px}#navWx .wxBearBox2{display:none!important}
+/* 👗 きょうのコーデ＋📅 週間天気（2026-11-30 レイアウト見直し：とじない・朝昼夜の流れ・週間はコンパクト） */
+#navWx .talk{margin-top:10px}
+#navWx .bubble{border-radius:18px;padding:10px 13px 10px;font-size:14px}
+.ofHd{font-size:11.5px;font-weight:800;color:#b48be8;letter-spacing:.04em;margin-bottom:2px}
+.ofMain{line-height:1.5}
+.ofTl{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8px;border-top:1.5px dashed var(--line);padding-top:8px}
+.ofR{display:flex;align-items:center;gap:5px;white-space:nowrap;max-width:100%;overflow:hidden}
+.ofC{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:0 6px;min-width:0}
+.ofC+.ofC{border-left:1.5px dotted var(--line)}
+.ofC:first-child{padding-left:2px}
+.ofL{font-size:11px;font-weight:900;color:#fff;border-radius:99px;padding:0 8px;line-height:18px}
+.ofC.tm .ofL{background:#ffae8f}.ofC.td .ofL{background:#7fbcf5}.ofC.tn .ofL{background:#a993ff}
+.ofT{font-size:11px;color:var(--sub);font-weight:700}
+.ofW{font-size:12.5px;line-height:1.4;color:var(--ink);margin-top:3px;white-space:nowrap}.ofW b{color:#e0609a}
+.ofNote{margin-top:8px;font-size:12.5px;line-height:1.5;color:#4a7fc8}.ofNote b{color:inherit!important}
+#navWx .ldWrap{align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1.5px dashed var(--line)}
+#navWx .ldBear{width:64px;height:64px;border-radius:16px;object-position:center 28%;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(183,156,255,.28)}
+#navWx .laundry{display:block;background:none!important;border:0!important;padding:0;margin:0;font-size:12.5px;line-height:1.45}
+#navWx .laundry .lt{display:block;font-size:11px;letter-spacing:.04em}#navWx .laundry .ld{display:block;font-size:10.5px;margin-top:1px}
+.wkHd{display:flex;align-items:baseline;gap:8px;margin:10px 2px 0;font-size:13px;font-weight:800;color:#8a63e6}
+.wkHd small{font-size:11px;font-weight:600;color:var(--sub)}
+#navWx .wxRow{margin-top:6px}
+#navWx .wd{flex:0 0 62px;padding:6px 2px 7px;border-radius:14px}
+#navWx .wd .ic{font-size:21px;line-height:1.25;white-space:nowrap}
+#navWx .wd .tx{display:none}
+#navWx .wd .hi,#navWx .wd .lo{font-size:12.5px}
+#navWx #wxNote{font-size:10.5px;margin-top:4px}
+body.dark .ofHd{color:#c9b3ff}body.dark .ofW{color:#eee6ff}body.dark .ofW b{color:#ff9fcf}
+body.dark .ofNote{color:#9cc8ff}body.dark .wkHd{color:#c9b3ff}body.dark #navWx .ldBear{border-color:#4a3f6b}
 .bubble.short>*:not(.chips):not(.ofMain){display:none}
 .bubble.short{font-size:14px}
 .ofMore{margin-top:6px}
@@ -1504,9 +1533,8 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
     <div id="alertBox"></div>
     <div class="talk" style="margin-top:8px">
       
-      <div class="bubble short" id="bubble">…</div>
+      <div class="bubble" id="bubble">…</div>
     </div>
-    <button type="button" class="wxMore" id="wxMore">くわしく見る ▾</button>
     <div class="wxRow"><div class="wxBearBox2" id="wxBearBox2" style="display:none"><img class="wxBear" id="wxBear2" alt=""><div class="wxBearCap" id="wxBearCap2"></div></div>
     <div class="wx" id="wx"></div></div>
     <div class="note" id="wxNote"></div>
@@ -2452,14 +2480,14 @@ function icon(w){const map=[["雪","⛄"],["雷","⚡"],["雨","☔"],["霧","�
 function outfit(sl){
   const m=sl.m,d=sl.n,e=sl.e;
   const wind=m.wind||0;const feel=m.f!=null?m.f:m.t-(wind>=4?2:wind>=2?1:0);
-  let main,chips=[];
-  if(feel<=4){main="朝はすっごく寒いよ…！<b>ダウンコート</b>に<b>マフラー・手袋</b>までしっかりね";chips.push("ダウン","マフラー","手袋")}
-  else if(feel<=8){main="朝はかなり冷えるよ。<b>厚手のコート</b>に<b>マフラー</b>があると安心";chips.push("厚手コート","マフラー")}
-  else if(feel<=12){main="ひんやり朝だよ。<b>コート</b>か<b>トレンチ</b>をはおってね";chips.push("コート")}
-  else if(feel<=16){main="朝は少し肌寒いかな。<b>薄手のコート</b>や<b>ジャケット</b>がちょうどいいよ";chips.push("薄手コート","ジャケット")}
-  else if(feel<=20){main="過ごしやすい朝！<b>カーディガン</b>か<b>パーカー</b>くらいでOK";chips.push("カーディガン")}
-  else if(feel<=24){main="あったかい朝だよ。<b>長袖1枚</b>で大丈夫そう";chips.push("長袖")}
-  else{main="朝からもう暑いくらい！<b>半袖</b>でいこう。水分補給もわすれずにね";chips.push("半袖")}
+  let main,chips=[],outer="";
+  if(feel<=4){main="朝はすっごく寒いよ…！<b>ダウンコート</b>に<b>マフラー・手袋</b>までしっかりね";chips.push("ダウン","マフラー","手袋");outer="ダウン＋マフラー"}
+  else if(feel<=8){main="朝はかなり冷えるよ。<b>厚手のコート</b>に<b>マフラー</b>があると安心";chips.push("厚手コート","マフラー");outer="厚手コート"}
+  else if(feel<=12){main="ひんやり朝だよ。<b>コート</b>か<b>トレンチ</b>をはおってね";chips.push("コート");outer="コート"}
+  else if(feel<=16){main="朝は少し肌寒いかな。<b>薄手のコート</b>や<b>ジャケット</b>がちょうどいいよ";chips.push("薄手コート","ジャケット");outer="薄手コート"}
+  else if(feel<=20){main="過ごしやすい朝！<b>カーディガン</b>か<b>パーカー</b>くらいでOK";chips.push("カーディガン");outer="カーディガン"}
+  else if(feel<=24){main="あったかい朝だよ。<b>長袖1枚</b>で大丈夫そう";chips.push("長袖");outer="長袖1枚"}
+  else{main="朝からもう暑いくらい！<b>半袖</b>でいこう。水分補給もわすれずにね";chips.push("半袖");outer="半袖"}
   let extra="";
   if(m.f!=null){const df=m.f-m.t;extra=df<=-2?`<br>🌡 朝は気温${m.t}℃だけど、体感は<b>${m.f}℃</b>くらい。数字より寒く感じるよ`:df>=2?`<br>🌡 朝は気温${m.t}℃で、体感は<b>${m.f}℃</b>くらい。数字よりあったかく感じるよ`:`<br>🌡 朝の体感は<b>${m.f}℃</b>くらい。気温(${m.t}℃)とほぼ同じだよ`}
   // 中に着るもの(昼の気温で決める)
@@ -2481,7 +2509,14 @@ function outfit(sl){
   else if(pop>=30){extra+="<br>🌂 念のため<b>折りたたみ傘</b>があると安心";chips.push({t:"折りたたみ傘",c:"rain"})}
   if(Math.max(wind,d?d.wind||0:0)>=5){extra+="<br>💨 風が強めだから体感はもっと寒いよ";chips.push({t:"風つよめ",c:"wind"})}
   const chipHtml=chips.map(c=>typeof c==="string"?`<span class="chip">${c}</span>`:`<span class="chip ${c.c}">${c.t}</span>`).join("");
-  return `<div class="ofMain">${main}</div><div class="chips">${chipHtml}</div>${extra?`<div class="ofMore">${extra.replace(/^<br>/,"")}</div>`:""}`;
+  /* 朝・昼・夜の着こなし（1日の流れ）。長い説明はここに短くまとめ、雨・風だけ下に1行 */
+  const cell=(k,l,t,w)=>`<div class="ofC ${k}"><div class="ofR"><span class="ofL">${l}</span><span class="ofT">${t}</span></div><span class="ofW">${w}</span></div>`;
+  const gap=d?d.t-m.t:0,inner=d?(d.t>=22?"半袖":d.t>=17?"薄手長袖":"薄手ニット"):"";
+  const mid=!d?"":gap>=8?`<b>${inner}</b>でOK`:feel<=12?`中は<b>ニット</b>`:"朝のままでOK";
+  const eve=!e?"":(e.t<=m.t-2)?"<b>しっかり防寒</b>":(d&&d.t-e.t>=6)?"<b>上着をまた着て</b>":"朝のままでOK";
+  const tl=cell("tm","朝",m.f!=null?`体感 ${m.f}℃`:"",`<b>${outer}</b>`)+(d?cell("td","昼",gap>=8?"上着オフ":"",mid):"")+(e?cell("tn","夜",(d&&d.t-e.t>=6)?"帰り":"",eve):"");
+  const note=extra.split("<br>").filter(x=>/^(☔|🌂|💨)/.test(x)).join("<br>");
+  return `<div class="ofMain">${main}</div><div class="ofTl">${tl}</div>${note?`<div class="ofNote">${note}</div>`:""}`;
 }
 function laundry(sl){
   const x=sl.dry;if(!x)return "";const p=x.p||0;let lv,msg;
@@ -2609,7 +2644,7 @@ function renderWx(){
   if(first){const wxEl=document.getElementById("wx"),te=wxEl.querySelector(".today");if(te)wxEl.scrollLeft=te.offsetLeft-wxEl.offsetLeft-6}
   document.getElementById("wxNote").innerHTML=WX.issued?`日付をタップすると切り替わるよ(左にスクロールすると過去1週間) ・ ${WX.source} ・ ${WX.issued} ・ <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>`:"天気を読み込み中…☁️";
 }
-document.getElementById("wxMore").addEventListener("click",()=>{const b=document.getElementById("bubble"),o=b.classList.toggle("short");document.getElementById("wxMore").textContent=o?"くわしく見る ▾":"とじる ▴"});
+
 // ===== Open-Meteo から最新の天気を取得(開くたびに)=====
 const LAT=35.561, LON=139.716; // 大田区
 function wmo(c){

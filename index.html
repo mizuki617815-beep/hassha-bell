@@ -1418,6 +1418,27 @@ body.dark .tPosR{border-color:#43386a}body.dark .tPosR.on{background:rgba(183,15
 body.dark .tPosR b{color:#cdb8ff}body.dark .tPosR.r b{color:#ffb0d2}
 .tAdvMean{margin-top:10px}
 
+/* 🔮 館の天井 レイアウト見直し（2026-11-30 夜 本人：動きがない・星座がタイトルにかぶる・チップと日付の位置）：左に星座名と日付、右に星座の窓＋月 */
+.fHallMain{position:relative;z-index:1;display:flex;align-items:stretch;gap:12px;margin-top:8px}
+.fHallL{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.fWhoLbl{font-size:10.5px;letter-spacing:.14em;color:#e8cf8e;font-weight:700}
+.fWho{font-size:26px;font-weight:900;color:#fff;line-height:1.25;letter-spacing:.04em;text-shadow:0 0 14px rgba(200,180,255,.45)}
+.fWho .gl{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;color:#f3d98c;margin-right:6px;font-weight:400}
+.fHallMain .fDate{font-size:12px;color:#d6ccf5;margin-top:2px}
+.fHallMain .fSignBtn{margin:auto 0 0;min-height:30px;padding:4px 11px;font-size:11.5px}
+.fSky{position:relative;flex:none;width:116px;height:116px;margin-right:4px;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(160,135,240,.34),rgba(40,30,90,.25) 72%);box-shadow:inset 0 0 0 1.2px rgba(232,207,142,.55),inset 0 0 0 5px rgba(30,22,70,.35),inset 0 0 0 6px rgba(232,207,142,.22);animation:fSkyB 5s ease-in-out infinite alternate}
+.fSky .fConst{left:14px;top:30px;right:auto;width:82px;height:62px}
+.fSky .fMoonBox{position:absolute;left:50%;top:9px;transform:translateX(-50%)}
+.fSky #fMoon svg{width:22px;height:22px;animation:fMoonB 4s ease-in-out infinite alternate}
+.fSky .fMoonAge{position:absolute;left:0;right:0;bottom:9px;text-align:center;font-size:8.5px;color:#cfc3ee;margin:0}
+.fNeb{position:absolute;inset:-30%;pointer-events:none;background:radial-gradient(ellipse 40% 30% at 30% 40%,rgba(255,160,210,.16),transparent 70%),radial-gradient(ellipse 35% 28% at 70% 65%,rgba(140,170,255,.16),transparent 70%);animation:fNeb 26s ease-in-out infinite alternate}
+.fShoot{position:absolute;left:0;top:0;width:90px;height:1.6px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff);opacity:0;pointer-events:none;animation:fShoot 8s ease-in 2s infinite}
+.fHallStars::after{content:"";position:absolute;inset:0;background:inherit;background-position:110px 70px,10px 90px;animation:fTwinkle 2.8s ease-in-out infinite alternate-reverse}
+@keyframes fSkyB{to{box-shadow:inset 0 0 0 1.2px rgba(232,207,142,.8),inset 0 0 0 5px rgba(30,22,70,.35),inset 0 0 0 6px rgba(232,207,142,.3),0 0 20px rgba(170,140,255,.35)}}
+@keyframes fMoonB{to{filter:drop-shadow(0 0 9px rgba(255,240,200,.8)) drop-shadow(0 0 22px rgba(190,170,255,.45))}}
+@keyframes fNeb{to{transform:translate(6%,-4%) scale(1.08)}}
+@keyframes fShoot{0%,80%{opacity:0;transform:translate(-100px,10px) rotate(16deg)}82%{opacity:1}92%,100%{opacity:0;transform:translate(420px,130px) rotate(16deg)}}
+@media (prefers-reduced-motion:reduce){.fSky,.fSky #fMoon svg,.fNeb,.fShoot,.fHallStars::after{animation:none!important}}
 /* 💮 当たった？のふりかえり 2026-11-30 */
 .hrEmpty{display:flex;gap:10px;align-items:center;margin-top:8px}.hrEmpty img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}.hrEmpty p{margin:0;font-size:12.5px;line-height:1.6;color:var(--ink)}
 .hrTop{display:flex;align-items:center;gap:14px;margin-top:10px}
@@ -1607,9 +1628,10 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
   </div>
 
   <div class="card" id="navFortune">
-    <div class="fHall"><div class="fHallStars"></div><div class="fConst" id="fConst" aria-hidden="true"></div>
-    <div class="fHallTop"><span class="ttl" id="fTitle">🔮 ファーちゃんの占いの館</span><span class="fMoonBox"><span id="fMoon"></span><span class="fMoonAge" id="fMoonAge"></span></span></div>
-    <div class="fHallSub"><span class="fSignChip" id="fWho"></span><span class="fDate" id="fDate"></span><button type="button" class="fSignBtn" id="fSignBtn">他の星座も見る ▾</button></div>
+    <div class="fHall"><div class="fHallStars"></div><i class="fNeb" aria-hidden="true"></i><i class="fShoot" aria-hidden="true"></i>
+    <div class="fHallTop"><span class="ttl" id="fTitle">🔮 ファーちゃんの占いの館</span></div>
+    <div class="fHallMain"><div class="fHallL"><div class="fWhoLbl" id="fWhoLbl">あなたの星座</div><div class="fWho" id="fWho"></div><div class="fDate" id="fDate"></div><button type="button" class="fSignBtn" id="fSignBtn">他の星座も見る ▾</button></div>
+    <div class="fSky" aria-hidden="true"><div class="fConst" id="fConst"></div><span class="fMoonBox"><span id="fMoon"></span></span><span class="fMoonAge" id="fMoonAge"></span></div></div>
     <div class="fSignPanel" id="fSignPanel" style="display:none"></div>
     <div class="fViewBar" id="fViewBar" style="display:none"></div>
     </div>
@@ -3084,9 +3106,9 @@ let T_THEME="";const TH_NM={work:"おしごと",love:"ふたり",me:"わたし�
 function tThemeHtml(){return`<div class="tTheme" role="radiogroup" aria-label="占いのテーマ"><span>テーマをえらぶ<small>（えらばなくてもOK）</small></span><p class="tThNote">えらんだ運勢をいちばん上にして、<br>ファーちゃんがそのテーマを中心に読み解くよ。<br>ほかの運勢もぜんぶ見られるよ</p><div>${Object.keys(TH_NM).map(k=>`<button type="button" role="radio" data-th="${k}" aria-checked="${T_THEME===k}" class="${T_THEME===k?"on":""}">${{work:"💼",love:"💗",me:"🌙"}[k]} ${k==="me"?"わたし":TH_NM[k]}</button>`).join("")}</div></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-th]");if(!b)return;T_THEME=T_THEME===b.dataset.th?"":b.dataset.th;document.querySelectorAll("[data-th]").forEach(x=>{const on=x.dataset.th===T_THEME;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)})});
 function tSheetOrder(T,th){const a=T.map((r,j)=>[...r,j]);const k=TH_ROW[th];if(k==null)return a;return[a[k],...a.filter((r,j)=>j!==k)]}
-/* 💮 夜の「当たった？」スタンプ：きょうは21時から、過ぎた日はいつでも。カレンダーに残る */
+/* 💮「当たった？」スタンプ：きょうの分もいつでも押せる（2026-11-30 本人：夜9時からだと次の占いまで時間がない）。カレンダーに残る */
 const HIT_E=["💧","🌱","💮"],HIT_L=["はずれ","ふつう","当たった"];
-function tHitHtml(day,rc){const today=ymd(jstNow());if(day>today||(day===today&&jstNow().getHours()<21))return"";
+function tHitHtml(day,rc){const today=ymd(jstNow());if(day>today)return"";
   return`<div class="tHit" data-hday="${day}"><div class="tHitQ">🌙 ${day===today?"きょう":"この日"}の占い、どうだった？</div><div class="tHitB">${[2,1,0].map(v=>`<button type="button" data-hit="${v}" data-day="${day}" class="${rc.hit===v?"on":""}" aria-pressed="${rc.hit===v}">${HIT_E[v]} ${HIT_L[v]}</button>`).join("")}</div>${rc.hit!=null?`<div class="tHitN">カレンダーに${HIT_E[rc.hit]}をつけたよ</div>`:""}</div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hit]");if(!b)return;const day=b.dataset.day,o=tGet();if(!o[day])return;o[day].hit=+b.dataset.hit;tSave(o);
   const box=b.closest(".tHit");if(box)box.outerHTML=tHitHtml(day,o[day]);fTarotHist()});
@@ -3163,7 +3185,7 @@ new MutationObserver(()=>{document.querySelectorAll(".tStage2:not([data-init])")
 document.querySelectorAll(".tStage2").forEach(tStageInit);
 /* 💮 当たった？のふりかえり（2026-11-30 本人OK：運気の波は毎日の順位のギザギザで意味がうすいので入れかえ）。自分で押したスタンプだけを集計 */
 function fWave(){const box=document.getElementById("fWave");if(!box)return;const o=tGet(),days=Object.keys(o).filter(d=>o[d]&&o[d].hit!=null).sort();
-  if(!days.length){box.innerHTML=`<div class="fwTtl">💮 当たった？のふりかえり</div><div class="hrEmpty"><img src="fortune-teller.webp?v=20261127" alt=""><p>夜9時からその日の占いに<b>「当たった？」スタンプ</b>を押せるよ。押すとここにたまって、どれくらい当たったかふりかえれるよ🧸</p></div>`;return}
+  if(!days.length){box.innerHTML=`<div class="fwTtl">💮 当たった？のふりかえり</div><div class="hrEmpty"><img src="fortune-teller.webp?v=20261127" alt=""><p>タロットのあとに出てくる<b>「当たった？」スタンプ</b>を押してね。押すとここにたまって、どれくらい当たったかふりかえれるよ🧸</p></div>`;return}
   const cnt=[0,0,0];days.forEach(d=>cnt[o[d].hit]++);const N=days.length,pct=v=>Math.round(v/N*100);
   const grp=[["1〜4位",1,4],["5〜8位",5,8],["9〜12位",9,12]].map(([l,a,b])=>{const ds=days.filter(d=>{let r=0;try{r=fFortOf(d).rank}catch(e){}return r>=a&&r<=b});const h=ds.filter(d=>o[d].hit===2).length;return [l,ds.length,ds.length?Math.round(h/ds.length*100):null]});
   const cc={};days.forEach(d=>{if(o[d].hit===2&&o[d].n!=null){cc[o[d].n]=(cc[o[d].n]||0)+1}});const top=Object.entries(cc).sort((a,b)=>b[1]-a[1]).slice(0,3);
@@ -3282,7 +3304,7 @@ let FV_SIGN=null;
 function moonSvg(el){const r=15,cx=17,cy=17,rx=Math.max(.6,r*Math.abs(Math.cos(el*Math.PI/180))),wax=el<180,cs=Math.cos(el*Math.PI/180)>0,sw=(wax!==cs)?1:0,outer=wax?1:0,pd=`M ${cx} ${cy-r} A ${r} ${r} 0 0 ${outer} ${cx} ${cy+r} A ${rx} ${r} 0 0 ${sw} ${cx} ${cy-r} Z`;
   /* 月は実際の欠け方＋クレーターの陰影（2026-11-30） */
   return `<svg width="34" height="34" viewBox="0 0 34 34"><defs><radialGradient id="fMg" cx="40%" cy="36%" r="70%"><stop offset="0" stop-color="#fffbf0"/><stop offset=".65" stop-color="#f6e7c3"/><stop offset="1" stop-color="#e2cd9b"/></radialGradient><clipPath id="fMc"><path d="${pd}"/></clipPath></defs><circle cx="${cx}" cy="${cy}" r="${r}" fill="#2c275a" stroke="rgba(255,255,255,.14)" stroke-width=".6"/><path d="${pd}" fill="url(#fMg)"/><g clip-path="url(#fMc)" fill="#cdb88a" fill-opacity=".5"><circle cx="11.5" cy="12.5" r="2.7"/><circle cx="20.5" cy="21" r="3.3"/><circle cx="22.5" cy="10.5" r="1.6"/><circle cx="12.5" cy="23.5" r="1.9"/><circle cx="17" cy="16" r="1"/></g></svg>`}
-function fSetMoon(day){try{const {L}=fRank(day),el=((L.moon-L.sun)%360+360)%360;document.getElementById("fMoon").innerHTML=moonSvg(el);document.getElementById("fMoonAge").textContent=`今夜の月・月齢${(el*.08203).toFixed(1)}`}catch(e){}}
+function fSetMoon(day){try{const {L}=fRank(day),el=((L.moon-L.sun)%360+360)%360;document.getElementById("fMoon").innerHTML=moonSvg(el);document.getElementById("fMoonAge").textContent=`月齢${(el*.08203).toFixed(1)}`}catch(e){}}
 function fStarSpans(v){v=Math.max(0,Math.min(5,Math.round(v||0)));return `<span class="fbOn">${"★".repeat(v)}</span>${v<5?`<span class="fbOff">${"★".repeat(5-v)}</span>`:""}`}
 /* 並びは毎日同じ（夫婦運→仕事運→金運、タロットのリーディングと同じ順）。いちばん高いものに「今日いちばん」（2026-11-30 本人：順番が変わるのがわかりにくい・総合運は順位とかぶるのでなし） */
 function fBarsSet(rows){const box=document.getElementById("fBars");if(!box)return;const rs=rows.map(r=>[r[0],Math.max(0,Math.min(5,Math.round(r[1]||0)))]);const mx=Math.max(...rs.map(r=>r[1])),bi=rs.findIndex(r=>r[1]===mx);const IC={夫婦運:"💞",仕事運:"💼",金運:"🪙"};box.innerHTML=rs.map(([k,v],i)=>`<div class="fbRow${i===bi?" best":""}${rows[i][2]?" tx":""}"><div class="fbLab"><span><i class="fbIc">${IC[k]||"✦"}</i>${k}${i===bi?'<span class="fbBest">今日いちばん</span>':""}</span><span class="fbSt">${fStarSpans(v)}</span></div><div class="fbTrack"><i style="width:${v*20}%"></i></div>${rows[i][2]?`<div class="fbTx">${rows[i][2]}</div>`:""}</div>`).join("")}
@@ -3328,8 +3350,8 @@ function renderFortune(){
   const now=jstNow();now.setDate(now.getDate()-FOFF);const day=ymd(now);fGateUpd(day);fTMiniSet(day);
   if(!document.querySelector("#fTarot .fCard,#fTarot .tStage2")||document.getElementById("fTarot").dataset.day!==day){document.getElementById("fTarot").innerHTML=fTarotHtml(day,false);document.getElementById("fTarot").dataset.day=day}const s=Math.max(0,SIGNS.indexOf(S.sign));
   document.getElementById("fTitle").textContent="🔮 ファーちゃんの占いの館";
-  document.getElementById("fDate").textContent=`${FOFF===-1?"あした":["きょう","きのう","おととい"][FOFF]}・${now.getMonth()+1}/${now.getDate()}（${"日月火水木金土"[now.getDay()]}）`;
-  document.getElementById("fWho").textContent=S.sign+(FV_SIGN&&FV_SIGN!==_sv?"":"（あなた）");fConstSet(S.sign);
+  document.getElementById("fDate").textContent=`${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日（${"日月火水木金土"[now.getDay()]}）${FOFF===-1?"・あした":""}`;
+  {const mine=!(FV_SIGN&&FV_SIGN!==_sv),si=SIGNS.indexOf(S.sign);document.getElementById("fWho").innerHTML=`<span class="gl">${[...ZGL][Math.max(0,si)]}\uFE0E</span>${S.sign}`;document.getElementById("fWhoLbl").textContent=mine?"あなたの星座":"ほかの星座を表示中"}fConstSet(S.sign);
   fSetMoon(day);
   const _vb=document.getElementById("fViewBar");
   if(FV_SIGN&&FV_SIGN!==_sv){_vb.style.display="";_vb.innerHTML=`${FV_SIGN}の運勢を表示中（あなたの星座は${_sv}のまま）<button type="button" id="fViewBack">もどす</button>`;document.getElementById("fViewBack").onclick=()=>{FV_SIGN=null;renderFortune()};document.getElementById("navFortune").classList.add("viewing")}

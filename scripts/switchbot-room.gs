@@ -9,7 +9,7 @@
  *     SB_KEY    … エアコンを動かすためのパスワード（自分で決める）。アプリの設定にも同じものを入れる
  *     SB_AC     … (なくてOK) エアコンのリモコンID。空なら自動でさがして覚える
  *     GEMINI_KEY   … (ファーちゃんモード用) Google AI Studio で作ったAPIキー
- *     GEMINI_MODEL … (なくてOK) まず使う賢いモデル。空なら gemini-flash-latest（無料のわくは1日の回数が少なめ）
+ *     GEMINI_MODEL … (なくてOK) まず使うモデル。空なら gemini-flash-lite-latest（2026-11-30：gemini-flash-latest は無料わくだと返事が1分以上こないことがあり、軽いほうに戻した）
  *     GEMINI_LITE  … (なくてOK) 賢いほうが使えないとき（回数切れ・混雑）に代わりに使うモデル。空なら gemini-flash-lite-latest
  *
  * デプロイ：「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」
@@ -387,7 +387,7 @@ function chat_(q) {
   const P = PropertiesService.getScriptProperties();
   const key = String(P.getProperty('GEMINI_KEY') || '').trim();
   if (!key) throw new Error('GEMINI_KEY がGASに入ってないよ');
-  const model = String(P.getProperty('GEMINI_MODEL') || 'gemini-flash-latest').trim();
+  const model = String(P.getProperty('GEMINI_MODEL') || 'gemini-flash-lite-latest').trim();
   const lite = String(P.getProperty('GEMINI_LITE') || 'gemini-flash-lite-latest').trim();
   const text = String(q.q || '').slice(0, 300).trim();
   if (!text) throw new Error('文章がからっぽだよ');
@@ -399,13 +399,27 @@ function chat_(q) {
   contents.push({ role: 'user', parts: [{ text: text }] });
   const now = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy年M月d日(E) H時m分');
   const body = { systemInstruction: { parts: [{ text: FUR_SYS + '\nいまは日本時間で ' + now + ' です。' }] }, contents: contents, generationConfig: { maxOutputTokens: 2048, temperature: 0.8 } };
-  // まず賢いモデル。回数切れ（429）・混雑・モデル名のまちがいなどで使えなかったら、軽いモデルで答える（2026-11-29）
+  // まず賢いモデル。考えこみ（thinking）は最小にして待ち時間を短く。回数切れ（429）・混雑・モデル名のまちがいなどで使えなかったら、軽いモデルで答える（2026-11-30）
   let j;
-  try { j = gemFetch_(key, model, body); } catch (e) { if (lite && lite !== model) j = gemFetch_(key, lite, body); else throw e; }
+  const fast = JSON.parse(JSON.stringify(body));
+  fast.generationConfig.maxOutputTokens = 1024;
+  fast.generationConfig.thinkingConfig = { thinkingLevel: 'low' };
+  if (model === lite) j = gemFetch_(key, model, body);
+  else {
+    try { j = gemFetch_(key, model, fast); }
+    catch (e) { console.log('賢いモデルNG: ' + e.message); j = gemFetch_(key, lite, body); }
+  }
   const c = j.candidates && j.candidates[0];
   const out = c && c.content && (c.content.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join('').trim();
   if (!out) throw new Error('返事がからっぽだったよ');
   return out.slice(0, 800);
+}
+
+// エディタの「実行」でためす用：ファーちゃんモードの返事と、かかった秒数をログに出す
+function testChat() {
+  const t0 = Date.now();
+  const out = chat_({ q: 'こんにちは！今夜はなにしてた？', h: [] });
+  Logger.log(((Date.now() - t0) / 1000).toFixed(1) + '秒: ' + out);
 }
 
 // Geminiに送る（共通）。混んでる（503/500）ときだけ、2秒待って同じモデルで1回だけやり直す（やり直しも無料のわくを1回使う）

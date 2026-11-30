@@ -1115,6 +1115,154 @@ body.dark .planPage .pOff img{border-color:#3d3563}
 .ppGo{flex:1;margin:0}
 .planPage #pCheer{margin-top:12px}
 @media (prefers-reduced-motion:reduce){.ppChip{transition:none}}
+
+/* ✈︎ ファーちゃんのクルーラウンジ（おしごとタブ・ver5.3・2026-11-30）
+   きょう＝搭乗券（CREW PASS）、今月の数字＝フライトログ、残業見込み＝滑走路、チップ＝手荷物タグ、カウンター＝チケット */
+#navKintai,#navCount{--ps-paper:#fffdfe;--ps-band:linear-gradient(100deg,#ffb3d6,#c9b2ff 60%,#a9d4ff);--ps-bandTxt:#fff;--ps-big:#6f4fc2;--ps-line:#eadff7;--ps-stub:#fbf5ff;--ps-hole:#f3eafd;
+  --lg-paper:#fffdf8;--lg-rule:#efe3f7;--lg-hi:#f0558c;--rw:#ece4f7;--rwLine:#fff}
+body.dark #navKintai,body.dark #navCount{--ps-paper:#2a2446;--ps-band:linear-gradient(100deg,#7a3f78,#4e3f8f 60%,#2f4f86);--ps-bandTxt:#ffe3f3;--ps-big:#ffb0d2;--ps-line:#40375f;--ps-stub:#241f3d;--ps-hole:#1d1934;
+  --lg-paper:#28223f;--lg-rule:#3b3358;--lg-hi:#ff8fbb;--rw:#352d52;--rwLine:#5b4f86}
+/* 🏷️ 手荷物タグ */
+#navKintai .ktChips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 2px}
+#navKintai .ktChips button{position:relative;border:0;border-radius:8px 16px 16px 8px;padding:9px 10px 9px 26px;text-align:left;font-size:13px;font-weight:900;clip-path:polygon(12px 0,100% 0,100% 100%,12px 100%,0 50%)}
+#navKintai .ktChips button:before{content:"";position:absolute;left:11px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--ps-hole);box-shadow:inset 0 0 0 1.5px rgba(90,60,140,.12)}
+#navKintai .ktChips .cP{background:#ffe6f3;color:#d0457f}#navKintai .ktChips .cO{background:#efe7ff;color:#6f4fc2}
+#navKintai .ktChips b{color:inherit;font-size:15px}
+body.dark #navKintai .ktChips .cP{background:#4a2c48;color:#ffb0d2}body.dark #navKintai .ktChips .cO{background:#3a2f5c;color:#cdb8ff}
+/* 🎫 搭乗券 */
+#navKintai .ktToday.pass{position:relative;margin-top:12px;padding:0;border:0!important;background:var(--ps-paper);border-radius:20px;overflow:hidden;box-shadow:0 6px 18px rgba(150,110,220,.18)}
+#navKintai .ktToday.pass.ng{box-shadow:0 0 0 3px rgba(255,159,207,.45),0 6px 18px rgba(150,110,220,.18)}
+.psBand{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;background:var(--ps-band);color:var(--ps-bandTxt);font-size:12px;font-weight:900;letter-spacing:.08em}
+.psBand span:last-child{letter-spacing:0;font-size:11.5px;background:rgba(255,255,255,.3);padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pass.ng .psBand span:last-child{background:#fff;color:#e0507f}
+.psBody{padding:11px 16px 10px}
+.psTop{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--sub)}.psTop b{font-size:14px;color:var(--ink)}.psTop small{font-size:11.5px;font-weight:800}
+.psRoute{display:grid;grid-template-columns:auto 1fr auto;align-items:end;gap:8px;margin:6px 0 10px}
+.psRoute small{display:block;font-size:10.5px;letter-spacing:.12em;color:var(--sub);font-weight:800}
+.psRoute b{display:block;font-size:34px;line-height:1;color:var(--ps-big);font-weight:900;letter-spacing:-.02em}
+.psRoute .r{text-align:right}
+.psFly{position:relative;text-align:center;font-size:11px;color:var(--sub);font-weight:800;padding-bottom:4px;white-space:nowrap}
+.psFly:before{content:"";position:absolute;left:2px;right:2px;top:13px;border-top:2px dashed var(--ps-line)}
+.psFly span{position:relative;display:inline-block;background:var(--ps-paper);padding:0 6px;font-size:17px;color:#ff8fbb;line-height:26px}
+.psInfo{display:grid;grid-template-columns:1fr 1.25fr .85fr;border-top:1px solid var(--ps-line);padding-top:8px}
+.psInfo>div{min-width:0;padding:0 2px}.psInfo>div+div{border-left:1px solid var(--ps-line);padding-left:10px}
+.psInfo small{display:block;font-size:10px;letter-spacing:.12em;color:var(--sub);font-weight:800;white-space:nowrap}.psInfo b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psRest{padding:10px 0 6px;font-size:15px;font-weight:800}
+.psTear{position:relative;height:18px;background:linear-gradient(var(--ps-paper) 50%,var(--ps-stub) 50%)}
+.psTear:before{content:"";position:absolute;left:14px;right:14px;top:8px;border-top:2px dashed var(--ps-line)}
+.psTear i{position:absolute;top:0;width:18px;height:18px;border-radius:50%;background:var(--ps-hole)}.psTear i:first-child{left:-9px}.psTear i:last-child{right:-9px}
+.psStub{background:var(--ps-stub);padding:6px 14px 14px}
+.psStub.sd{display:flex;align-items:center;gap:10px;padding-top:4px}
+.psMsg{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--sub);margin-bottom:8px;line-height:1.45}.psMsg span{font-size:20px;flex:none}
+.psBtn{display:block;width:100%;min-height:46px;border:0;border-radius:16px;padding:12px;font:inherit;font-size:15.5px;font-weight:900;color:#fff;background:linear-gradient(90deg,#ff9fcf,#b79cff);cursor:pointer}
+.psBtn.sub{color:#7a55c8;background:#efe7ff;font-size:13.5px;padding:11px 8px}body.dark .psBtn.sub{background:#3a2f5c;color:#d2c0ff}
+.psStub.sd .psBtn{flex:1}
+.psStamp{flex:none;width:70px;height:70px;margin:-6px 0 -8px;border-radius:50%;border:3px double #f0558c;color:#f0558c;display:grid;place-items:center;text-align:center;font-size:12px;font-weight:900;line-height:1.15;transform:rotate(-14deg);opacity:.85;animation:psStamp .5s cubic-bezier(.3,1.6,.5,1) both}
+.psStamp small{display:block;font-size:9.5px}
+body.dark .psStamp{border-color:#ff8fbb;color:#ff8fbb}
+@keyframes psStamp{0%{transform:rotate(-14deg) scale(1.8);opacity:0}100%{transform:rotate(-14deg) scale(1);opacity:.85}}
+.pass.rest .psBand{background:linear-gradient(100deg,#bfe3ff,#d8ccff)}body.dark .pass.rest .psBand{background:linear-gradient(100deg,#2f4f86,#4e3f8f)}
+/* 月の切りかえ */
+#navKintai .ktMon .ktBtn{width:40px;height:40px;padding:0;border-radius:50%;background:var(--ps-paper)}
+#navKintai .ktMon b{font-size:17px;letter-spacing:.02em}
+/* 📒 フライトログ */
+#navKintai .ktSum{display:block;position:relative;margin-top:12px;background:var(--lg-paper);border-radius:20px;padding:14px 16px 12px 18px;box-shadow:0 6px 18px rgba(150,110,220,.14)}
+#navKintai .ktSum:before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:5px;border-radius:0 4px 4px 0;background:linear-gradient(#ffb3d6,#c9b2ff)}
+#navKintai .ktSum>div{background:none;border-radius:0;padding:0}
+.lgHd{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-weight:900;font-size:14.5px;margin-bottom:2px}.lgHd small{font-size:11.5px!important;color:var(--sub);font-weight:800;white-space:nowrap}
+#navKintai .lgRow{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px;padding:8px 0!important;border-bottom:1px dashed var(--lg-rule);font-size:13.5px}
+.lgRow .l{white-space:nowrap}#navKintai .lgRow small{display:inline;font-size:11px;color:var(--sub)}
+#navKintai .lgRow .v{margin-left:auto;font-size:17px;font-weight:900;white-space:nowrap}#navKintai .lgRow .v b{font-size:inherit}
+#navKintai .lgRow.x small{flex-basis:100%;order:3}
+#navKintai .lgRow.tot{border-bottom:0;border-top:3px double var(--lg-rule);margin-top:2px;padding-top:10px!important}
+#navKintai .lgRow.tot .l{font-weight:900}#navKintai .lgRow.tot .v{font-size:22px}
+.lgFoot{flex-basis:100%;font-size:11px;color:var(--sub);margin-top:2px}
+#navKintai .ktSum .big{margin-top:8px;background:linear-gradient(135deg,#ffe6f3,#efe7ff);border-radius:18px;padding:12px 14px!important}
+body.dark #navKintai .ktSum .big{background:linear-gradient(135deg,#40284a,#332a58)}
+#navKintai .ktSum .big>small{display:block;font-size:11.5px;color:var(--sub);font-weight:800}
+#navKintai .ktSum .big>b{display:block;font-size:27px;font-weight:900;margin:2px 0 6px}#navKintai .ktSum .big>b em{font-style:normal;font-size:15px;margin:0 4px;color:var(--sub)}
+#navKintai .ktSum .big>small:last-child{margin-top:6px}
+/* ✈️ 滑走路ゲージ */
+.otBar.rw{height:30px;border-radius:8px;background:var(--rw);overflow:visible;margin:2px 0 4px}
+.otBar.rw:after{content:"";position:absolute;left:8px;right:8px;top:14px;border-top:2px dashed var(--rwLine)}
+.otBar.rw i{border-radius:8px;background:linear-gradient(90deg,#ffc2dd,#c8b2ff)}.otBar.rw.wait i{background:linear-gradient(90deg,#e4dcf7,#b9a8ea)}
+body.dark .otBar.rw i{background:linear-gradient(90deg,#8a4b84,#5d4ba3)}body.dark .otBar.rw.wait i{background:linear-gradient(90deg,#3f3866,#5a4f8e)}
+.rwPl{position:absolute;top:50%;transform:translate(-55%,-52%);font-size:20px;z-index:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15));animation:rwPl 2.6s ease-in-out infinite}
+@keyframes rwPl{0%,100%{margin-top:0}50%{margin-top:-3px}}
+#navKintai .otGauge .otMsg{margin-top:6px;font-size:12.5px;line-height:1.55}
+/* 📅 勤務記録の一覧＝搭乗記録 */
+#navKintai .ktDays{background:var(--lg-paper);border:0;border-radius:18px;padding:4px 12px;margin-top:10px;box-shadow:0 4px 14px rgba(150,110,220,.12)}
+#navKintai .ktDay{border-bottom:1px dashed var(--lg-rule);padding:9px 2px}
+#navKintai .ktDay:last-child{border-bottom:0}
+#navKintai .ktDay.today{background:none;position:relative}#navKintai .ktDay.today:before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:#ff8fbb}
+#navKintai .ktDd{font-weight:900}
+/* 🎟️ 有休・残業カウンター＝チケット */
+#navCount .paidPanel,#navCount .otPanel{background:var(--ps-paper);border:0;border-radius:20px;overflow:hidden;padding:0 14px 12px;box-shadow:0 6px 18px rgba(150,110,220,.14)}
+#navCount .otPanel{margin-top:14px}
+#navCount .pTtl{margin:0 -14px 12px;padding:10px 14px;color:#fff;letter-spacing:.02em}
+#navCount .paidPanel .pTtl{background:linear-gradient(100deg,#ffb3d6,#ffd1a8)}
+#navCount .otPanel .pTtl{background:linear-gradient(100deg,#c9b2ff,#a9d4ff)}
+body.dark #navCount .paidPanel .pTtl{background:linear-gradient(100deg,#7a3f78,#7a5050)}
+body.dark #navCount .otPanel .pTtl{background:linear-gradient(100deg,#4e3f8f,#2f4f86)}
+body.dark #navCount .paidPanel,body.dark #navCount .otPanel{color:#e8dff2}
+
+/* 🧳 おでかけタブ（ver5.3・2026-11-30）：お得チェッカー＝クーポン綴り、乗り換えガイド＝きっぷ＋路線図 */
+#navOtoku,#navOdekake{--cp-paper:#fffdf6;--cp-line:#f3c9dd;--cp-hole:#f6effd;--tk-paper:#f2fbff;--tk-mon:rgba(120,170,230,.10);--tk-line:#cfe3f5;--tk-ink:#3c6fae}
+body.dark #navOtoku,body.dark #navOdekake{--cp-paper:#2b2443;--cp-line:#5a3f63;--cp-hole:#1d1934;--tk-paper:#22304a;--tk-mon:rgba(140,190,255,.07);--tk-line:#38507a;--tk-ink:#a9cdff}
+/* ✂️ クーポン */
+.cpnRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cpn{position:relative;display:block;padding:12px 10px 12px 34px;border-radius:14px;text-decoration:none;color:var(--ink);background:var(--cp-paper);box-shadow:0 4px 12px rgba(240,85,140,.14);overflow:hidden}
+.cpn:after{content:"";position:absolute;inset:5px;border:1.5px dashed var(--cp-line);border-radius:10px;pointer-events:none}
+.cpTag{position:absolute;left:0;top:0;bottom:0;width:24px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font-size:9.5px;font-weight:900;letter-spacing:.2em;color:#fff;background:linear-gradient(#ff9fcf,#ff7aa8)}
+.cpn.j .cpTag{background:linear-gradient(#b79cff,#8ec5ff)}
+.cpn b{display:block;font-size:14px;white-space:nowrap}.cpn small{display:block;font-size:11px;color:var(--sub);font-weight:800;margin-top:2px;white-space:nowrap}
+.cpn:active{transform:scale(.97)}
+#navOtoku .srchBox{position:relative;margin-top:16px;border:0;border-radius:18px;padding:18px 14px 12px;background:var(--cp-paper);box-shadow:0 4px 14px rgba(183,156,255,.16)}
+#navOtoku .srchBox:before{content:"";position:absolute;left:12px;right:12px;top:0;height:8px;background:radial-gradient(circle at 5px 0,var(--cp-hole) 4px,transparent 4.5px) 0 0/14px 8px repeat-x}
+#navOtoku .srchTtl{font-size:14.5px}
+#navOtoku .srchBox .otLinks .btn{position:relative;border-radius:12px;background:linear-gradient(135deg,#ffb3d6,#c9b2ff);box-shadow:0 3px 8px rgba(183,156,255,.3)}
+#navOtoku .srchBox .otLinks .btn:before,#navOtoku .srchBox .otLinks .btn:after{content:"";position:absolute;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--cp-paper)}
+#navOtoku .srchBox .otLinks .btn:before{left:-5px}#navOtoku .srchBox .otLinks .btn:after{right:-5px}
+#navOtoku .askWrap{border:0;border-radius:18px;padding:12px 14px;background:linear-gradient(135deg,#ffe6f3,#efe7ff);box-shadow:0 4px 14px rgba(255,159,207,.16)}
+body.dark #navOtoku .askWrap{background:linear-gradient(135deg,#40284a,#332a58)}
+/* 🎫 きっぷ */
+.odTicket{position:relative;margin:12px 0 4px;border-radius:16px;overflow:hidden;color:var(--ink);
+  background:repeating-linear-gradient(45deg,var(--tk-mon) 0 2px,transparent 2px 7px),repeating-linear-gradient(-45deg,var(--tk-mon) 0 2px,transparent 2px 7px),var(--tk-paper);box-shadow:0 5px 16px rgba(110,160,220,.18)}
+.otkHd{display:flex;justify-content:space-between;padding:7px 14px;font-size:11.5px;font-weight:900;letter-spacing:.06em;color:#fff;background:linear-gradient(100deg,#8ec5ff,#b79cff)}
+body.dark .otkHd{background:linear-gradient(100deg,#2f4f86,#4e3f8f);color:#e3eeff}
+.otkRt{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 10px 4px;color:var(--tk-ink)}
+.otkRt b{font-size:22px;font-weight:900;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}.otkRt i{font-style:normal;font-size:13px;opacity:.7}
+#navOdekake .odSum{margin:6px 12px 12px;gap:0;border-top:1px dashed var(--tk-line)}
+#navOdekake .odSum div{background:none!important;border-radius:0;padding:0}#navOdekake .odSum>div{padding:8px 2px 0}
+#navOdekake .odSum>div+div{border-left:1px dashed var(--tk-line)}
+#navOdekake .odSum .v{color:var(--tk-ink)}
+.odMapTtl{font-size:12px;font-weight:900;color:var(--sub);margin:12px 2px 2px;letter-spacing:.06em}
+#navOdekake .steps .stn:before{width:14px;height:14px;border:4px solid #b79cff;box-shadow:0 0 0 2px var(--tk-paper)}
+#navOdekake .steps .leg{margin-left:7px;border-left:5px solid var(--lc,#d9c8ff);padding:8px 0 8px 15px}
+#navOdekake .odAt{border:0;border-radius:16px;background:var(--tk-paper);box-shadow:0 3px 10px rgba(110,160,220,.12)}
+
+/* ⚙️ 設定タブ＝手帳の「もくじ」（ver5.3・2026-11-30）：グループごとに色のインデックス、ラベルが折れないよう入力は細く */
+#navSet{--ix-paper:#fffdfe;--ix-rule:#f0e6fa}
+body.dark #navSet{--ix-paper:#2a2446;--ix-rule:#3d3558}
+#setMain>summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;padding:13px 14px;border-radius:18px;background:var(--ix-paper);box-shadow:0 4px 14px rgba(183,156,255,.16);font-size:15.5px;font-weight:900;color:#8a63e6}
+#setMain>summary::-webkit-details-marker{display:none}
+#setMain>summary:after{content:"ひらく ▼";margin-left:auto;font-size:12px;color:#fff;background:linear-gradient(90deg,#ff9fcf,#b79cff);border-radius:999px;padding:5px 11px;white-space:nowrap}
+#setMain[open]>summary:after{content:"とじる ▲"}
+body.dark #setMain>summary{color:#cdb8ff}
+#navSet .setGrp{--tab:#b79cff;position:relative;border:0;border-radius:16px;padding:11px 12px 11px 22px;background:var(--ix-paper);box-shadow:0 3px 10px rgba(183,156,255,.12);overflow:hidden}
+#navSet .setGrp:before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--tab)}
+#navSet #setTrain{--tab:#ff9fcf}#navSet #setLook{--tab:#b79cff}#navSet #setSheet{--tab:#8ec5ff}#navSet #setHome{--tab:#7fdcc5}#navSet #setMoney{--tab:#ffd86b}
+#navSet .setGrp>summary{list-style:none;display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:900}
+#navSet .setGrp>summary::-webkit-details-marker{display:none}
+#navSet .setGrp>summary:before{content:none}
+#navSet .setGrp>summary:after{content:"›";margin-left:auto;font-size:20px;line-height:1;color:var(--sub);transition:transform .2s}
+#navSet .setGrp[open]>summary:after{transform:rotate(90deg)}
+#navSet .setGrp[open]>summary{padding-bottom:8px;border-bottom:1px dashed var(--ix-rule)}
+#navSet .set{grid-template-columns:minmax(0,1fr) auto;gap:0 10px}
+#navSet .set{row-gap:10px}#navSet .set>span{font-size:13.5px;line-height:1.4}
+#navSet .sgT small{display:block;font-size:11px;color:var(--sub);font-weight:800;margin-top:1px}
+#navSet .set>input[type=number]{width:76px!important;min-width:0;text-align:center;font-weight:900}
+#navSet .set>.seg{grid-column:1/-1;margin:2px 0 4px}
 </style>
 <script>
 // 🧸 お知らせ（下から出て消える。うまくいかなかったときはタップするまで残す）と確認（はい/いいえを Promise で返す）
@@ -1314,7 +1462,7 @@ function yuAsk(msg,ok="OK",danger=false){return new Promise(res=>{let a=document
   <div class="card" id="navOtoku">
     <div style="display:flex;align-items:center;gap:10px;margin:0 2px 10px"><img src="otoku-bear.webp" alt="虫めがねでお得をみつけたファーちゃん" width="60" height="60" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--pink);background:#fff;flex:none"><div><div class="sec" style="margin:0">🉐 ファーちゃんのお得チェッカー 🧸</div><div class="note" style="margin:2px 0 0">払う前に、使える優待がないかチェック！</div></div></div>
     <div class="note" style="margin:0 2px 6px">🍜 外食：お店に入ったら、注文する前に近くの優待をチェック！</div>
-    <div class="otLinks" style="margin:0"><a class="btn2" href="https://bs.benefit-one.inc/map" target="_blank" rel="noopener" style="padding:12px 6px;font-size:13.5px">💼 ベネの地図で<br>近くをさがす</a><a class="btn2" href="https://yutai.jafnavi.jp/map?nowAround=1" target="_blank" rel="noopener" style="padding:12px 6px;font-size:13.5px">🚗 JAFの地図で<br>近くをさがす</a></div>
+    <div class="cpnRow"><a class="cpn" href="https://bs.benefit-one.inc/map" target="_blank" rel="noopener"><span class="cpTag">COUPON</span><b>💼 ベネの地図</b><small>近くの優待をさがす</small></a><a class="cpn j" href="https://yutai.jafnavi.jp/map?nowAround=1" target="_blank" rel="noopener"><span class="cpTag">COUPON</span><b>🚗 JAFの地図</b><small>近くの優待をさがす</small></a></div>
     <div class="srchBox">
     <div class="srchTtl">🔍 お店・施設で優待をさがす</div><div class="note" style="margin:2px 2px 8px">① お店・施設を入れる<br>② さがしたい割引のボタンを押す<br><small>美術館・映画館などは手帳割が多いよ</small></div>
     <div style="position:relative"><input type="search" id="otQ" name="otoku_keyword" inputmode="search" placeholder="例：〇〇美術館" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" style="width:100%;box-sizing:border-box;padding-right:40px"><button type="button" id="otClr" aria-label="入力を消す" style="display:none;position:absolute;right:6px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:0;border-radius:50%;background:#e9dcf7;color:#9b7cf0;font-size:14px;font-weight:bold;line-height:28px;padding:0;cursor:pointer">✕</button></div>
@@ -1352,11 +1500,11 @@ function yuAsk(msg,ok="OK",danger=false){return new Promise(res=>{let a=document
       <select id="odTo"></select>
     </div>
     <div id="odRes"></div>
-    <a class="btn2" id="odWeb" target="_blank" rel="noopener">🔎 乗換案内(ジョルダン)で今の時刻をしらべる</a>
+    <a class="btn2" id="odWeb" target="_blank" rel="noopener">🔎 ジョルダンで今の時刻をしらべる</a>
     <div class="odAt">
       <div class="odAtTtl">🕐 日時を指定してしらべる<small>上のボタンとは別の項目だよ</small></div>
       <div class="row od"><input type="date" id="odDate" aria-label="日付をえらぶ"><input type="time" id="odTime" aria-label="時刻をえらぶ"></div>
-      <a class="btn3" id="odWebAt" target="_blank" rel="noopener">🕐 指定した日時で乗換案内(ジョルダン)をしらべる</a>
+      <a class="btn3" id="odWebAt" target="_blank" rel="noopener">🕐 この日時でジョルダンをしらべる</a>
     </div>
     <div class="note">平日10時ごろの検索結果をもとにした目安だよ。番線・行き先・所要時間は時間帯で変わることがあるから、乗る前に上のボタンで確認してね。出典：ジョルダン乗換案内(2026/11/10しらべ)</div>
   </div>
@@ -1366,7 +1514,7 @@ function yuAsk(msg,ok="OK",danger=false){return new Promise(res=>{let a=document
     <details id="setMain">
       <summary>⚙️ 設定</summary>
       <div class="note" style="margin:8px 0 2px">見たいところをタップしてひらいてね🧸</div>
-      <details class="setGrp" id="setTrain"><summary>🚃 電車（歩く時間・ダイヤ）</summary>
+      <details class="setGrp" id="setTrain"><summary><span class="sgT">🚃 電車<small>歩く時間・ダイヤ</small></span></summary>
       <div class="set">
         <span>家 ⇔ 京急蒲田ホーム(分)</span><input type="number" id="sWalk" min="0" max="60">
         <span>余裕をもたせる(分)</span><input type="number" id="sBuf" min="0" max="30">
@@ -1385,7 +1533,7 @@ function yuAsk(msg,ok="OK",danger=false){return new Promise(res=>{let a=document
         <div class="seg" id="sTheme"><button data-v="auto">自動</button><button data-v="light">ライト</button><button data-v="dark">ダーク</button></div>
       </div>
       </details>
-      <details class="setGrp" id="setSheet"><summary>☁️ スプレッドシート（バックアップ・2台で共有）</summary>
+      <details class="setGrp" id="setSheet"><summary><span class="sgT">☁️ スプレッドシート<small>バックアップ・2台で共有</small></span></summary>
       <div class="ktSet sheetBox">
       <div class="sheetWhat"><div><b>☁️ シートに保存・共有されるもの</b><br>勤務の記録・公休・シフト・記録室の明細・🚃電車の歩く時間など4つ・有休/残業の手入力</div><div><b>📱 このスマホだけ</b><br>お誕生日・星座・画面の色・ダイヤの手動切り替え</div></div>
       <label>Googleスプレッドシートのつなぎ先（…/exec で終わるURL）<span class="lockTag" id="ktLockTag">🔒 カギつき</span></label>
@@ -1401,7 +1549,7 @@ function yuAsk(msg,ok="OK",danger=false){return new Promise(res=>{let a=document
       <div class="ktNote">同じURLをつないだiPhoneどうしは、上の「☁️ シートに保存・共有されるもの」が自動でそろうよ（開いたとき・記録したとき）。同じ日を2人が直したら、あとから直したほうが残るよ。URLは2人だけの秘密にしてね。</div>
       </div>
       </details>
-      <details class="setGrp" id="setHome"><summary>🏠 おうちの温度（SwitchBot ハブ2）</summary>
+      <details class="setGrp" id="setHome"><summary><span class="sgT">🏠 おうちの温度<small>SwitchBot ハブ2</small></span></summary>
       <div class="ktSet homeBox">
       <label>おうちの温度のつなぎ先（GASの …/exec で終わるURL）<span class="lockTag" id="homeLockTag">🔒 カギつき</span></label>
       <input type="text" id="homeUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocorrect="off" spellcheck="false">
@@ -1416,7 +1564,7 @@ function yuAsk(msg,ok="OK",danger=false){return new Promise(res=>{let a=document
       <div class="ktNote">ボタンを押すと、ハブ2からエアコンに赤外線を送るよ。ほんまについたかはわからないから、おうちの温度の変わり方で見てね。パスワードとおうちの温度のURLは、勤怠のスプレッドシートにつないでいれば、同じシートの端末（2台）にもそろうよ。消すと天気カードのエアコンのボタンも消えるよ</div>
       </div>
       </details>
-      <details class="setGrp manFix" id="setMoney"><summary>💴 お金（ふだんは自動・🔒カギつき）</summary>
+      <details class="setGrp manFix" id="setMoney"><summary><span class="sgT">💴 お金<small>ふだんは自動・🔒カギつき</small></span></summary>
           <div class="note" style="margin:4px 0 6px">有休はシフト・勤怠ノートから、残業の時間・残業代・時給は記録室の明細から自動で出してるよ。明細やシフトがない月だけ、ここで直してね</div>
           <button class="ktLinkBtn" id="moneyUnlock" type="button">🔓 カギをあけて手で直す</button>
           <fieldset id="moneyFs" disabled style="border:0;padding:0;margin:8px 0 0;min-width:0"><div class="grid" style="display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:center">
@@ -1433,6 +1581,7 @@ function yuAsk(msg,ok="OK",danger=false){return new Promise(res=>{let a=document
     <details id="verHist">
       <summary>📝 アップデート履歴 <span class="verBadge" id="verHistBadge">ver4.2</span></summary>
       <ul class="verList">
+        <li data-go="勤怠ノート" data-short="✈︎ おしごと・おでかけ・設定が新しくなったよ！"><span class="vNo">ver5.3</span><span class="vDate">11/30</span><span class="vTxt">✈︎ おしごとタブが「クルーラウンジ」に。きょうの勤務は搭乗券（CREW PASS）になって、出勤→退勤を大きく、記入すると半券に「記入済み」のスタンプがポンッ。今月の数字はフライトログ、残業見込みのバーは✈️が進む滑走路だよ。有休・残業のチップは手荷物タグに<br>🧳 おでかけタブは、お得チェッカーがクーポン券に、乗り換えガイドがきっぷ（ゆめいろ乗車券）と路線図に。線の色は路線ごとにしたよ<br>⚙️ 設定は手帳のもくじみたいに、まとまりごとに色のインデックスをつけたよ</span></li>
         <li data-go="あした何時に出る？" data-short="📒 あしたのページができたよ！"><span class="vNo">ver5.2</span><span class="vDate">11/30</span><span class="vTxt">📒「あした何時に出る？」が手帳の1ページになったよ。シフトはマスキングテープに、おうちを出る時刻を大きく、出るまであと何時間かも出るよ。ひとつ前・おすすめ・ひとつ後はボタンで切りかえ、おうち→京急蒲田→T3→お仕事スタートの流れが手帳の時間の欄みたいに見られるよ。日付・時刻の入力はふだんはたたんでおくね<br>📚 案内所が、天気・ことばの意味・旅行先・京急の運行情報は、資料（手帳の予報・Wikipedia・京急の公式）を見てから答えるようになったよ</span></li>
         <li data-go="電車" data-short="🚉 電車が「ゆめいろ駅」になったよ！"><span class="vNo">ver5.1</span><span class="vDate">11/29</span><span class="vTxt">🚉 電車が「ゆめいろ駅」になったよ。つぎの電車を駅の発車標みたいに表示（種別・時刻・行き先・番線、下に案内が流れるよ）。家を出るまでの線路のバーで、あとどのくらいかがパッとわかるよ。残り3分を切るとカウントダウンがピンクでチカチカ。種別の色は京急と同じ（快特は緑・特急は赤・急行は青）にしたよ<br>🌙 22時をすぎたら「少し早く明日を占う🧸🔮」ボタンが出るよ。早く寝たい日は、前の晩にあしたの星占いとタロットを先に見られるよ（あしたになってもそのままの結果、タロットは1日1枚のまま）</span></li>
         <li data-go="あしたの朝の天気・服装" data-short="🪟 天気が「ファーちゃんのお天気ルーム」になったよ！"><span class="vNo">ver5.0</span><span class="vDate">11/29</span><span class="vTxt">🪟 天気が「ファーちゃんのお天気ルーム」になったよ。空の窓の色が時間（朝焼け・昼・夕方・夜）と天気で変わって、雨の日は雨つぶ、雪の日は雪、晴れた夜は星がまたたくよ。クマちゃんはアーチ窓の中、朝・昼・夜は空の色のタイルに。服装アドバイスはひと言＋チップにして「くわしく見る」で開く形にしたから、開いてすぐ週間天気まで見えるよ</span></li>
@@ -2959,8 +3108,10 @@ function renderOD(){
   const r=OD[a+">"+b];if(!r){el.innerHTML='<div class="note">この区間のデータがないみたい…</div>';return}
   const tr=r.parts.filter(p=>p.line&&p.line!=="徒歩").length-1-r.parts.filter(p=>p.name&&p.name.includes("乗ったまま")).length;
   const dn=n=>{const base=n.replace("(乗ったまま)","");return (OD_NAME[base]||base.replace("/"," → "))+(n.includes("乗ったまま")?"（乗ったまま）":"")};
-  el.innerHTML=`<div class="odSum"><div><div class="k">ICカード運賃</div><div class="v">${r.ic?r.ic+"<small>円</small>":"0<small>円</small>"}</div></div><div><div class="k">所要時間(目安)</div><div class="v">${r.mins}<small>分</small></div></div><div><div class="k">乗り換え</div><div class="v">${Math.max(0,tr)}<small>回</small></div></div></div>
-  <ul class="steps">${r.parts.map(p=>p.line?`<li class="leg">${odLine(p.line)} ・ 約${p.min}分</li>`:`<li class="stn">${dn(p.name)}${p.arr?` <span class="pf arr">${p.arr}着</span>`:""}${p.dep?` <span class="pf">${p.dep}発</span>`:""}</li>`).join("")}</ul>`+
+  /* 🎫 きっぷ（ver5.3）：地紋の紙に「京急蒲田 → 渋谷」、運賃・所要・乗換は切符の欄、下は路線図（線の色は路線ごと） */
+  const lc=l=>/京急/.test(l)?"#ff7d8a":/山手/.test(l)?"#8fd16a":/京浜東北/.test(l)?"#62c3f0":/浅草/.test(l)?"#ff9db8":/東海道/.test(l)?"#ffb35c":/横須賀|総武/.test(l)?"#6f8fe0":/モノレール/.test(l)?"#4fb4c9":/銀座/.test(l)?"#ffb340":/丸ノ内/.test(l)?"#f0626e":/日比谷/.test(l)?"#b5b5ac":/東横|みなとみらい/.test(l)?"#e86b8f":/りんかい/.test(l)?"#33b5a6":/徒歩/.test(l)?"#c9bde0":"#b79cff";
+  el.innerHTML=`<div class="odTicket"><div class="otkHd"><span>🎫 ゆめいろ乗車券</span><span>片道・目安</span></div><div class="otkRt"><b>${OD_NAME[a]||a}</b><i>▶</i><b>${OD_NAME[b]||b}</b></div><div class="odSum"><div><div class="k">ICカード運賃</div><div class="v">${r.ic?r.ic+"<small>円</small>":"0<small>円</small>"}</div></div><div><div class="k">所要時間(目安)</div><div class="v">${r.mins}<small>分</small></div></div><div><div class="k">乗り換え</div><div class="v">${Math.max(0,tr)}<small>回</small></div></div></div></div>
+  <div class="odMapTtl">🗺️ のりかえの路線図</div><ul class="steps">${r.parts.map(p=>p.line?`<li class="leg" style="--lc:${lc(p.line)}">${odLine(p.line)} ・ 約${p.min}分</li>`:`<li class="stn">${dn(p.name)}${p.arr?` <span class="pf arr">${p.arr}着</span>`:""}${p.dep?` <span class="pf">${p.dep}発</span>`:""}</li>`).join("")}</ul>`+
   (r.ic===0?'<div class="note">歩いて移動する区間だよ(時間は目安)</div>':"");
 }
 (function(){const f=document.getElementById("odFrom"),t=document.getElementById("odTo");const opt=OD_ST.map(([v,n])=>`<option value="${v}">${n}</option>`).join("");f.innerHTML=opt;t.innerHTML=opt;
@@ -3142,24 +3293,26 @@ function render(){
     nh=up?H+2:H+1,fm=t=>`${Math.floor(t/60)}時間${t%60?t%60+"分":""}`;
     const msg=up?`${H+1}時間に切り上がり済みだよ🧸あと<b>${left}分</b>は残業しても残業代は増えないよ🧸早く帰ろ！`
       :`あと<b>${left}分</b>残業すると、残業代が1時間ぶん増えるよ🧸（いまは${H}時間${r}分だから、${H}時間で計算されてるよ）`;
-    return`<div class="otGauge"><div class="otMsg">${msg}</div><div class="otBar${up?" wait":""}"><i style="width:${pct}%"></i></div>
-      <div class="otEnds"><span>${fm(next-60)}</span><span>${fm(next)}で${nh}時間${rate>0?`（+¥${rate.toLocaleString()}）`:""}</span></div></div>`};
+    return`<div class="otGauge"><div class="otBar rw${up?" wait":""}"><i style="width:${pct}%"></i><span class="rwPl" style="left:${Math.max(6,Math.min(94,pct))}%">✈️</span></div>
+      <div class="otEnds"><span>${fm(next-60)}</span><span>${fm(next)}で${nh}時間${rate>0?`（+¥${rate.toLocaleString()}）`:""}</span></div><div class="otMsg">${msg}</div></div>`};
   const y=cur.y,m=cur.m,c=monthCalc(y,m),key=mk(y,m);
   $("ktMonLabel").textContent=`${y}年${m}月`;
   const hasShift=Object.keys(SH()).some(k=>k.startsWith(key));
   let payLine="";
   if(c.pay){const all=c.workDays>0&&c.fixedDays>=c.workDays,ok=c.pay.h===c.otH&&c.pay.y===c.yen;payLine=`<small>明細：${c.pay.h}時間・¥${c.pay.y.toLocaleString()} ${!all?"（全部の日を入力すると照らし合わせるよ）":ok?'<span class="ktOk">✓ 一致</span>':'<span class="ktNg">✗ ちがうよ</span>'}</small>`}
-  $("ktSum").innerHTML=`
-    <div><small>今月の所定労働時間</small><b>${DUR(c.shotei)}</b><small>出勤${c.n-c.kou}日×8h</small></div>
-    <div><small>シフトの予定時間</small><b>${DUR(c.planSum)}</b></div>
-    <div><small>確定残業</small><b>${DUR(c.kakutei)}</b></div>
-    <div><small>追加残業（入力済み）</small><b class="ktAdd">+${DUR(c.extraSum)}</b></div>
-    ${c.h35||c.h10?`<div><small>休みの日の割増（目安）</small><b>${DUR(c.h35+c.h10)}</b><small>＋0.35 ${DUR(c.h35)}・＋0.10 ${DUR(c.h10)}　¥${c.holYen.toLocaleString()}</small></div>`:""}
-    ${c.nenDays?`<div><small>年末年始手当（見込み）</small><b>¥${c.nenYen.toLocaleString()}</b><small>12/30〜1/3の出勤 ${c.nenDays}日</small></div>`:""}
-    ${c.nightSum?`<div><small>深夜 22〜5時（＋0.25）</small><b>${DUR(c.nightSum)}</b><small>${c.nightH}時間 ¥${c.nightYen.toLocaleString()}</small></div>`:""}
-    <div class="ktTotT" style="grid-column:1/-1"><small>全労働時間（見込み）</small><b>${DUR(c.total)}</b><small>シフト ${DUR(c.planSum)} ＋ 追加残業 ${DUR(c.extraSum)}${c.otherSum?` ＋ シフトなし・休みの日 ${DUR(c.otherSum)}`:""}</small></div>
-    <div class="big"><small>残業 見込み（${JDUR(c.ot)}${c.ot%60===0?"":c.ot%60>=30?" → 30分以上なので切り上げ":" → 30分未満なので切り捨て"}）</small><b>${c.otH}時間 ・ ¥${c.yen.toLocaleString()}</b>${(()=>{const n=NOW();return y*12+m>=n.getFullYear()*12+n.getMonth()+1})()?otGauge(c.ot,RATE(y,m)):""}${payLine}</div>`;
-  $("ktSumNote").innerHTML=`<b>記録済み ${c.fixedDays}日 / 出勤 ${c.workDays}日</b><br>残業を記録してない日は、定時として自動で数えるよ<br>残業代は翌月25日に支給`;
+  /* 📒 フライトログ（ver5.3）：並びは今までどおり（所定→予定→確定残業→追加残業→割増など→全労働時間→残業見込みはいちばん下） */
+  {const R=(l,v,sm,cl)=>`<div class="lgRow${cl?" "+cl:""}"><span class="l">${l}</span>${sm?`<small>${sm}</small>`:""}<span class="v">${v}</span></div>`;
+  $("ktSum").innerHTML=`<div class="lgHd">📒 ${m}月のフライトログ<small>記録済み ${c.fixedDays} / 出勤 ${c.workDays}日</small></div>
+    ${R("所定労働時間",DUR(c.shotei),`出勤${c.n-c.kou}日×8h`)}
+    ${R("シフトの予定時間",DUR(c.planSum))}
+    ${R("確定残業",DUR(c.kakutei))}
+    ${R("追加残業",`<b class="ktAdd">+${DUR(c.extraSum)}</b>`,"入力済み")}
+    ${c.h35||c.h10?R("休みの日の割増",DUR(c.h35+c.h10),`目安 ＋0.35 ${DUR(c.h35)}・＋0.10 ${DUR(c.h10)}　¥${c.holYen.toLocaleString()}`,"x"):""}
+    ${c.nenDays?R("年末年始手当",`¥${c.nenYen.toLocaleString()}`,`見込み・12/30〜1/3 ${c.nenDays}日`,"x"):""}
+    ${c.nightSum?R("深夜 22〜5時",DUR(c.nightSum),`＋0.25　${c.nightH}時間 ¥${c.nightYen.toLocaleString()}`,"x"):""}
+    <div class="lgRow tot"><span class="l">全労働時間</span><small>見込み</small><span class="v">${DUR(c.total)}</span><div class="lgFoot">シフト ${DUR(c.planSum)} ＋ 追加残業 ${DUR(c.extraSum)}${c.otherSum?` ＋ シフトなし・休みの日 ${DUR(c.otherSum)}`:""}</div></div>
+    <div class="big"><small>✈︎ 残業 見込み（${JDUR(c.ot)}${c.ot%60===0?"":c.ot%60>=30?" → 切り上げ":" → 切り捨て"}）</small><b>${c.otH}時間<em>・</em>¥${c.yen.toLocaleString()}</b>${(()=>{const n=NOW();return y*12+m>=n.getFullYear()*12+n.getMonth()+1})()?otGauge(c.ot,RATE(y,m)):""}${payLine}</div>`}
+  $("ktSumNote").innerHTML=`残業を記録してない日は、定時として自動で数えるよ。残業代は翌月25日に支給`;
   let t;
   if(!hasShift)t="ママ、この月のシフトがまだ入ってないみたい。シフトCSVを読み込むと、予定の時間を全部入れておくよ🧸";
   else if(c.kakutei>0)t=`ママ、この月はシフトの時点で確定残業が${JDUR(c.kakutei)}あるよ。いっぱい頑張ってるね🧸`;
@@ -3214,25 +3367,30 @@ window.ktMissing=missingDays;
 function renderToday(){
   const w=$("ktTodayWrap");if(!w)return;
   const t=YMD(NOW());
+  /* 🎫 搭乗券（CREW PASS）のきょうカード（ver5.3）：出勤IN→退勤OUTを大きく、切り取り線の下の半券にボタン、記入済みはスタンプ */
   const card=(d,label)=>{const dc=dayCalc(d),[Y,M,D]=d.split("-").map(Number),wd=WD[new Date(Y,M-1,D).getDay()];
-    const usePlan=dc.plan&&!dc.plan.paid;let body,btns="";
-    if(dc.act){body=`${HM(dc.act.start)}〜${HM(dc.act.end)}　休${dc.act.brk}分　実働 ${DUR(dc.act.work)}`+(dc.extra?`　<span class="ktAdd">追加残業 +${DUR(dc.extra)}</span>`:"")+"";
-      btns=`<button class="ktBtn ktDayBtn ktEditBtn" type="button" data-edit="${d}">✏️ この日の勤怠記録を見る・変える</button>`}
-    else if(usePlan){body=`予定 ${HM(dc.plan.start)}〜${HM(dc.plan.end)}　休${dc.plan.brk}分　実働 ${DUR(dc.plan.work)}`;
-      btns=`<button class="ktBtn ${dc.auto?"":"main "}ktDayBtn" type="button" data-zan="${d}">⏰ 残業を記録</button>`}
-    else if(isPaid(dc.sh))body="有休の日だよ。ゆっくりしてね🧸";
-    else if(dc.sh&&dc.sh.off)body="お休みの日だよ🧸";
-    else{body="シフトなし";btns=`<button class="ktBtn" type="button" data-edit="${d}">入力する</button>`}
-    let badge="",cls="";{const nm=NOW().getHours()*60+NOW().getMinutes(),isT=d===YMD(NOW());
-      if(dc.act&&dc.e){const u=dc.e.u?new Date(dc.e.u):null;const ut=u?(YMD(u)===YMD(NOW())?"":`${u.getMonth()+1}/${u.getDate()} `)+`${u.getHours()}:${P(u.getMinutes())}に記入`:"";
-        badge=`<div class="ktStat ok">✅ 記入済み${ut?"　<small>"+ut+"</small>":""}</div>`;cls=" ok"}
-      else if(usePlan&&isT&&nm<dc.plan.end){badge=`<div class="ktStat wait">⏳ 勤務がおわったら記入してね（${HM(dc.plan.end)}まで）</div>`}
-      else if(usePlan){badge=`<div class="ktStat ng">✏️ まだ記入してないよ${dc.auto?"（このままだと定時あつかい）":""}</div>`;cls=" ng"}}
-    return`<div class="ktToday${cls}">${badge}<div class="tl">${label}　${M}/${D}（${wd}）${dc.sh?"　"+ESC(dc.sh.title):""}</div><div class="tm">${body}</div>${btns?`<div class="ktRow">${btns}</div>`:""}</div>`};
+    const usePlan=dc.plan&&!dc.plan.paid,nm=NOW().getHours()*60+NOW().getMinutes(),isT=d===YMD(NOW());
+    const tag=label.split(/　|（/)[0],sub=label.slice(tag.length).replace(/^　/,"");
+    let st="",cls="",route="",info="",stub="";
+    const R=(a,b,w,ex)=>`<div class="psRoute"><div><small>出勤 IN</small><b>${HM(a)}</b></div><div class="psFly"><span>✈︎</span><br>実働 ${DUR(w)}</div><div class="r"><small>退勤 OUT</small><b>${HM(b)}</b></div></div>`;
+    const I=(c3,v3,hi)=>`<div class="psInfo"><div><small>DATE</small><b>${M}/${D} ${wd}</b></div><div><small>SHIFT</small><b>${dc.sh?ESC(dc.sh.title):"なし"}</b></div><div><small>${c3}</small><b${hi?' class="ktAdd"':""}>${v3}</b></div></div>`;
+    if(dc.act){route=R(dc.act.start,dc.act.end,dc.act.work);info=dc.extra?I("追加残業","+"+DUR(dc.extra),1):I("BREAK",dc.act.brk+"分");
+      const u=dc.e&&dc.e.u?new Date(dc.e.u):null,ut=u?(YMD(u)===YMD(NOW())?"":`${u.getMonth()+1}/${u.getDate()} `)+`${u.getHours()}:${P(u.getMinutes())}`:"";
+      st="記入済み";cls=" ok";
+      stub=`<div class="psStub sd"><button class="psBtn sub" type="button" data-edit="${d}">✏️ この日の記録を見る・変える</button><div class="psStamp"><div>記入済み${ut?`<small>${ut}</small>`:""}</div></div></div>`}
+    else if(usePlan){route=R(dc.plan.start,dc.plan.end,dc.plan.work);info=I("BREAK",dc.plan.brk+"分");
+      const msg=isT&&nm<dc.plan.end?"勤務がおわったら、ここから記入してね":`まだ記入してないよ${dc.auto?"。このままだと定時あつかい":""}`;
+      st=isT&&nm<dc.plan.end?`⏳ ${HM(dc.plan.end)}に記入`:"✏️ 未記入";cls=isT&&nm<dc.plan.end?" wait":" ng";
+      stub=`<div class="psStub"><div class="psMsg"><span>🧸</span>${msg}</div><button class="psBtn${dc.auto?" sub":""}" type="button" data-zan="${d}">⏰ 残業を記録</button></div>`}
+    else{const paid=isPaid(dc.sh),off=dc.sh&&dc.sh.off;cls=" rest";st=paid?"🏖️ 有休":off?"🌙 お休み":"シフトなし";
+      route=`<div class="psRest">${paid?"有休の日だよ。ゆっくりしてね🧸":off?"お休みの日だよ。いい1日にしてね🧸":"この日はシフトが入ってないよ"}</div>`;
+      stub=paid||off?"":`<div class="psStub"><button class="psBtn sub" type="button" data-edit="${d}">入力する</button></div>`}
+    return`<div class="ktToday pass${cls}"><div class="psBand"><span>✈︎ CREW PASS</span><span>${st}</span></div><div class="psBody"><div class="psTop"><b>${tag}</b>${sub?`<small>${sub}</small>`:""}</div>${route}${info}</div>${stub?`<div class="psTear"><i></i><i></i></div>${stub}`:""}</div>`};
   let h="";
   {const y=new Date(NOW());y.setDate(y.getDate()-1);const yd=YMD(y),yc=dayCalc(yd);
    if(yc.auto&&!yc.e)h+=card(yd,"きのう（残業してなければ、このままでOK）")}
   h+=card(t,askToday()?"きょう　🧸 おつかれさま！残業した？":"きょう");
+  if(w._h===h)return;w._h=h; /* 毎分の再描画でスタンプのアニメがくり返さないよう、中身が変わったときだけ書きかえる */
   w.innerHTML=h;
   const fix=d=>{const dc=dayCalc(d);if(!(dc.plan&&!dc.plan.paid))return;setDay(d,{in:dc.plan.start,out:dc.plan.end,brk:dc.plan.brk,memo:(KT.days[d]&&KT.days[d].memo)||"",fixed:true})};
   const done=()=>{ktSave();render();if(typeof renderOt==="function")renderOt();ktChip();yuAlert("🧸 定時で記録したよ！今日もおつかれさま")};

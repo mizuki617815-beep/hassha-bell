@@ -1317,9 +1317,9 @@ function yuAlert(msg){msg=String(msg??"");let t=document.getElementById("yuToast
   t.querySelector(".m").textContent=msg.replace(/^🧸\s*/,"")+(/🧸/.test(msg)?"":" 🧸");t.querySelector(".x").textContent=err?"タップで閉じるよ":"";
   t.querySelector("img").src=err?"face-oops.webp":"face-yay.webp";t.classList.toggle("err",err);clearTimeout(t._tm);requestAnimationFrame(()=>t.classList.add("show"));
   if(!err)t._tm=setTimeout(()=>t.classList.remove("show"),3000+Math.min(msg.length*40,3000))}
-function yuAsk(msg,ok="OK",danger=false){return new Promise(res=>{let a=document.getElementById("yuAsk");
+function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>{let a=document.getElementById("yuAsk");
   if(!a){a=document.createElement("div");a.id="yuAsk";a.innerHTML=`<div class="cf"><img src="${YU_FACE}" alt=""><div class="m"></div><div class="b"><button type="button" class="no">やめる</button><button type="button" class="yes"></button></div></div>`;document.body.appendChild(a)}
-  a.querySelector(".m").textContent=msg;const y=a.querySelector(".yes"),n=a.querySelector(".no");y.textContent=ok;y.classList.toggle("danger",!!danger);a.querySelector("img").src=danger?"face-really.webp":"face-ask.webp";
+  a.querySelector(".m").textContent=msg;const y=a.querySelector(".yes"),n=a.querySelector(".no");y.textContent=ok;n.textContent=no;y.classList.toggle("danger",!!danger);a.querySelector("img").src=danger?"face-really.webp":"face-ask.webp";
   const end=v=>{a.classList.remove("show");y.onclick=n.onclick=a.onclick=null;res(v)};
   y.onclick=e=>{e.stopPropagation();end(true)};n.onclick=e=>{e.stopPropagation();end(false)};a.onclick=e=>{if(e.target===a)end(false)};
   a.classList.add("show")})}
@@ -3005,7 +3005,8 @@ function fPlay(){const n0=jstNow();n0.setDate(n0.getDate()-FOFF);const day=ymd(n
   const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(fallback)});
   document.getElementById("fSkip").onclick=()=>fin(true)}
 document.getElementById("fGo").onclick=fPlay;document.getElementById("fAgain").onclick=fPlay;
-document.getElementById("fEarly").onclick=()=>{FOFF=-1;renderFortune();try{document.getElementById("navFortune").scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}};
+/* 寝る前のおやくそく（2026-11-30 本人）：フライングで占ったら、そのまま寝る */
+document.getElementById("fEarly").onclick=async()=>{if(!await yuAsk("ほんとうに寝る前に占う？🌙\nあしたの占いを見たら、\nそのままおふとんに入って寝るって\nファーちゃんとやくそくできる？🧸","やくそくする！",false,"まだ起きてる"))return;FOFF=-1;renderFortune();try{document.getElementById("navFortune").scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}};
 document.getElementById("fEarlyBack").onclick=()=>{FOFF=0;document.querySelectorAll("#fDay button").forEach(x=>x.classList.toggle("on",x.dataset.v==="0"));renderFortune()};
 let FV_SIGN=null;
 function moonSvg(el){const r=15,cx=17,cy=17,rx=Math.max(.6,r*Math.abs(Math.cos(el*Math.PI/180))),wax=el<180,cs=Math.cos(el*Math.PI/180)>0,sw=(wax!==cs)?1:0,outer=wax?1:0;

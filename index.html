@@ -1285,6 +1285,27 @@ body.dark .planPage{--pp-mark:rgba(255,143,187,.32);--pp-ink:#ffe3f1;--pp-note:#
 .planPage .ppSay{position:relative;margin:12px 0 2px;background:var(--pp-soft);border:1.5px solid var(--pp-line)}
 .planPage .ppSay:before{content:"";position:absolute;left:26px;top:-8px;width:13px;height:13px;background:inherit;border-left:1.5px solid var(--pp-line);border-top:1.5px solid var(--pp-line);transform:rotate(45deg)}
 .planPage .ppSay p{font-size:13px}
+
+/* 🔮 タロットのリーディングシート（2026-11-30）：5つの運勢を同じ箱で並べず、1枚の紙に行で書く */
+.nb{white-space:nowrap}
+.tSheet{margin:12px 12px 0;padding:4px 14px 6px;border-radius:16px;background:#fff;border:1.5px solid #efe4ff;box-shadow:0 3px 10px rgba(183,156,255,.10)}
+.tSheetHd{font-size:12px;font-weight:900;color:#9b7cf0;letter-spacing:.06em;padding:8px 0 6px;border-bottom:1.5px solid #f1e8ff}
+.tRow{display:grid;grid-template-columns:26px 60px minmax(0,1fr);column-gap:8px;align-items:start;padding:10px 0;border-bottom:1px dashed #eadff8}
+.tRow:last-child{border-bottom:0}
+.tRi{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:#ffe6f3}
+.tRow.c1 .tRi{background:#efe7ff}.tRow.c2 .tRi{background:#fff3c9}.tRow.c3 .tRi{background:#e2f9f3}.tRow.c4 .tRi{background:#e3f1ff}
+.tRow b{font-size:13px;font-weight:700;color:#7a5fd0;padding-top:4px;white-space:nowrap}
+.tRow p{margin:0;font-size:13.5px;line-height:1.65;padding-top:2px}
+body.dark .tSheet{background:rgba(255,255,255,.05);border-color:#4d3f74;box-shadow:none}body.dark .tSheetHd{color:#cdb8ff;border-color:#4d3f74}
+body.dark .tRow{border-color:#43386a}body.dark .tRow b{color:#cdb8ff}
+body.dark .tRi{background:rgba(255,159,207,.18)}body.dark .tRow.c1 .tRi{background:rgba(183,156,255,.2)}body.dark .tRow.c2 .tRi{background:rgba(255,216,107,.16)}body.dark .tRow.c3 .tRi{background:rgba(127,220,197,.16)}body.dark .tRow.c4 .tRi{background:rgba(142,197,255,.16)}
+/* 🧸 読み解き：考え中はやさしい点々、届いたらふわっと入れかえ */
+.tRdWait{position:relative}.tRdWait:after{content:"ファーちゃんが読み解き中…";display:block;margin-top:6px;font-size:11px;font-weight:800;color:#a58ae0;animation:tRdW 1.4s ease-in-out infinite}
+@keyframes tRdW{0%,100%{opacity:.35}50%{opacity:1}}
+.tRdIn{animation:tRdIn .6s ease both}@keyframes tRdIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.fAdvSum.rd{background:linear-gradient(135deg,#fff4fa,#f3eeff);border:1.5px solid #efdcff}.fAdvSum .rdL{display:block;font-size:11.5px;color:#9b7cf0;margin-bottom:3px}
+body.dark .fAdvSum.rd{background:rgba(183,156,255,.10);border-color:#4d3f74}body.dark .fAdvSum .rdL{color:#cdb8ff}
+@media (prefers-reduced-motion:reduce){.tRdWait:after,.tRdIn{animation:none}}
 </style>
 <script>
 // 🧸 お知らせ（下から出て消える。うまくいかなかったときはタップするまで残す）と確認（はい/いいえを Promise で返す）
@@ -1603,6 +1624,7 @@ function yuAsk(msg,ok="OK",danger=false){return new Promise(res=>{let a=document
     <details id="verHist">
       <summary>📝 アップデート履歴 <span class="verBadge" id="verHistBadge">ver4.2</span></summary>
       <ul class="verList">
+        <li data-go="ファーちゃんの占いの館" data-short="🧸 ファーちゃんがタロットを読み解いてくれるよ！"><span class="vNo">ver5.4</span><span class="vDate">11/30</span><span class="vTxt">🧸 タロットを引くと、ファーちゃんがその日のお仕事やお休みに合わせて、カードを読み解いてくれるようになったよ（アドバイスカードを引くと、2枚を組み合わせた読み解きも）。毎日ちがう言葉になるよ<br>📜 5つの運勢は1枚の「リーディング」にまとめて読みやすくしたよ</span></li>
         <li data-go="勤怠ノート" data-short="✈︎ おしごと・おでかけ・設定が新しくなったよ！"><span class="vNo">ver5.3</span><span class="vDate">11/30</span><span class="vTxt">✈︎ おしごとタブが「クルーラウンジ」に。きょうの勤務は搭乗券（CREW PASS）になって、出勤→退勤を大きく、記入すると半券に「記入済み」のスタンプがポンッ。今月の数字はフライトログ、残業見込みのバーは✈️が進む滑走路だよ。有休・残業のチップは手荷物タグに<br>🧳 おでかけタブは、お得チェッカーがクーポン券に、乗り換えガイドがきっぷ（ゆめいろ乗車券）と路線図に。線の色は路線ごとにしたよ<br>⚙️ 設定は手帳のもくじみたいに、まとまりごとに色のインデックスをつけたよ</span></li>
         <li data-go="あした何時に出る？" data-short="📒 あしたのページができたよ！"><span class="vNo">ver5.2</span><span class="vDate">11/30</span><span class="vTxt">📒「あした何時に出る？」が手帳の1ページになったよ。シフトはマスキングテープに、おうちを出る時刻を大きく、出るまであと何時間かも出るよ。ひとつ前・おすすめ・ひとつ後はボタンで切りかえ、おうち→京急蒲田→T3→お仕事スタートの流れが手帳の時間の欄みたいに見られるよ。日付・時刻の入力はふだんはたたんでおくね<br>📚 案内所が、天気・ことばの意味・旅行先・京急の運行情報は、資料（手帳の予報・Wikipedia・京急の公式）を見てから答えるようになったよ</span></li>
         <li data-go="電車" data-short="🚉 電車が「ゆめいろ駅」になったよ！"><span class="vNo">ver5.1</span><span class="vDate">11/29</span><span class="vTxt">🚉 電車が「ゆめいろ駅」になったよ。つぎの電車を駅の発車標みたいに表示（種別・時刻・行き先・番線、下に案内が流れるよ）。家を出るまでの線路のバーで、あとどのくらいかがパッとわかるよ。残り3分を切るとカウントダウンがピンクでチカチカ。種別の色は京急と同じ（快特は緑・特急は赤・急行は青）にしたよ<br>🌙 22時をすぎたら「少し早く明日を占う🧸🔮」ボタンが出るよ。早く寝たい日は、前の晩にあしたの星占いとタロットを先に見られるよ（あしたになってもそのままの結果、タロットは1日1枚のまま）</span></li>
@@ -2766,12 +2788,6 @@ const zGet=()=>{try{const z=JSON.parse(localStorage.getItem(ZUKAN_K)||"null");if
   const c={};Object.values(tGet()).forEach(rc=>{if(!rc)return;c[rc.n]=(c[rc.n]||0)+1;if(rc.a)c[rc.a.n]=(c[rc.a.n]||0)+1});
   const z={c};try{localStorage.setItem(ZUKAN_K,JSON.stringify(z))}catch(e){}return z};
 const zBump=n=>{try{const z=zGet();z.c[n]=(z.c[n]||0)+1;localStorage.setItem(ZUKAN_K,JSON.stringify(z))}catch(e){}};
-// 11/27だけ：新しい「引く」タロットを今日から試せるように、今日の占い済みを1回だけリセット（本人の希望、2026-11-27）
-(()=>{try{const d="2026-11-27",k="yumebell_treset_"+d;if(ymd(jstNow())===d&&!localStorage.getItem(k)){localStorage.setItem(k,"1");if(localStorage.getItem(FOPEN_K)===d)localStorage.removeItem(FOPEN_K);const o=tGet();if(o[d]){delete o[d];localStorage.setItem(TAROT_K,JSON.stringify(o))}}}catch(e){}})();
-// 11/27だけ（3回目・演出の直しをためす用）
-(()=>{try{const d="2026-11-27",k="yumebell_treset3_"+d;if(ymd(jstNow())===d&&!localStorage.getItem(k)){localStorage.setItem(k,"1");const o=tGet();if(o[d]){delete o[d];localStorage.setItem(TAROT_K,JSON.stringify(o))}}}catch(e){}})();
-// 11/27だけ（2回目）：新しい「自分で引く」演出を今日ためせるように、今日引いたタロットを1回だけ消す。星占いはそのまま（本人の希望、2026-11-27）
-(()=>{try{const d="2026-11-27",k="yumebell_treset2_"+d;if(ymd(jstNow())===d&&!localStorage.getItem(k)){localStorage.setItem(k,"1");const o=tGet();if(o[d]){delete o[d];localStorage.setItem(TAROT_K,JSON.stringify(o))}}}catch(e){}})();
 // 🃏 アドバイスカード（補足カード）：本物と同じく、残りの21枚をまぜてもう1枚引く。正位置・逆位置もそのまま。1日1回、1枚目はそのまま（2026-11-27）
 const tDrawAdv=day=>{const o=tGet(),rc=o[day];if(!rc)return null;if(rc.a)return rc.a;const a=new Uint32Array(2);crypto.getRandomValues(a);let n=a[0]%21;if(n>=rc.n)n++;rc.a={n,r:a[1]%2};tSave(o);zBump(n);return rc.a};
 const tDraw=day=>{const o=tGet();if(o[day])return o[day];const a=new Uint32Array(2);crypto.getRandomValues(a);o[day]={n:a[0]%22,r:a[1]%2};tSave(o);zBump(o[day].n);return o[day]};
@@ -2780,6 +2796,29 @@ const fOpened=day=>{try{return localStorage.getItem(FOPEN_K)===day||localStorage
 const tmrYmd=()=>{const d=jstNow();d.setDate(d.getDate()+1);return ymd(d)};
 const tCanDraw=day=>day===ymd(jstNow())||(day===tmrYmd()&&FOFF===-1); // タロットを引ける日＝きょう、または「明日を占う」中のあした
 const fEarlyLock=day=>{try{return localStorage.getItem("yumebell_flock_"+day)==="calc"}catch(e){return false}}; // 前の晩に計算で占った日は、朝に占いデータが届いても同じ結果のまま
+/* 1文字だけ次の行に落ちないよう、最後の3文字をくっつける（2026-11-30） */
+const nob=t=>{t=String(t);const a=[...t];return a.length<6?t:a.slice(0,-3).join("")+'<span class="nb">'+a.slice(-3).join("")+"</span>"};
+/* 🧸 ファーちゃんの読み解き（2026-11-30）：カード＋アドバイスカード＋その日の予定（お仕事の時間かお休みか）を、案内所のファーちゃんモード（GAS→Gemini Lite・fmGem）で2〜3文に。
+   1枚目を引いたら rd1、アドバイスカードを引いたら rd2 を1回ずつ作ってタロットの記録に保存（1日最大2回）。つながらないときは今までの文のまま。シフトの名前は送らず時間だけ */
+const tRdTried={};
+function tReadCtx(day,rc){const C=(c,l)=>{const nm=TAROT[c.n][0],x=(c.r?TAROT_REV:TAROT_UP)[nm];return`${l}：「${nm}」の${c.r?"逆位置":"正位置"}（キーワード：${x[0]}）。${String(TAROT_MEAN[nm]||"").slice(0,60)}`};
+  const sh=(typeof SHIFTS!=="undefined"&&SHIFTS[day])||null,hm=m=>{m=((m%1440)+1440)%1440;return Math.floor(m/60)+":"+String(m%60).padStart(2,"0")};
+  const dl=day===tmrYmd()?"あした":"きょう",pd=sh&&/有休|有給|特休|休暇/.test(sh.title||"");
+  const plan=!sh?"予定はわからない":pd?"有休でお休み":sh.off?"お休み":sh.start!=null?`お仕事（${hm(sh.start)}〜${hm(sh.end)}）`:"お仕事";
+  return{dl,t:`【タロット】${C(rc,"1枚目")}${rc.a?"\n"+C(rc.a,"アドバイスカード"):""}\n【${dl}のママの予定】${plan}`}}
+async function tReadEnsure(day){const rc=tRec(day);if(!rc||!tCanDraw(day)||typeof window.fmGem!=="function")return;
+  const k=!rc.rd1?"rd1":rc.a&&!rc.rd2?"rd2":null;if(!k||tRdTried[day+k])return;tRdTried[day+k]=1;
+  const c=tReadCtx(day,rc),el0=document.getElementById(k==="rd1"?"tRd1":"tRd2");if(el0)el0.classList.add("tRdWait");
+  const tail="占い師らしくやさしく、決めつけすぎない言い方で。2〜3文・100〜130字。前置き・見出し・箇条書き・アプリの案内はなし。";
+  const q=k==="rd1"?`1枚目のカードを、${c.dl}のママのために読み解いて。カードの絵や意味にふれながら、${c.dl}の予定に合わせた具体的なひとことを入れてね。${tail}`
+    :`1枚目とアドバイスカードを組み合わせて、${c.dl}どうしたらいいかを読み解いて。アドバイスカードが逆位置なら「気をつけること」として伝えて、${c.dl}の予定に合わせた具体的なひとことを入れてね。${tail}`;
+  let txt="";try{txt=await window.fmGem(q,[{r:"user",t:c.t.slice(0,500)},{r:"model",t:"うん、カードとママの予定、ちゃんと見たよ🧸"}])}catch(e){}
+  const el=document.getElementById(k==="rd1"?"tRd1":"tRd2");if(el)el.classList.remove("tRdWait");
+  txt=String(txt||"").replace(/[*#>`_]/g,"").replace(/\s*\n+\s*/g,"").trim();if(txt.length<20)return;
+  if(txt.length>190){const cut=txt.slice(0,190),i=Math.max(cut.lastIndexOf("。"),cut.lastIndexOf("！"));txt=i>60?cut.slice(0,i+1):cut+"…"}
+  const o=tGet();if(!o[day])return;o[day][k]=txt;tSave(o);
+  if(el){el.classList.add("tRdIn");if(k==="rd1")el.innerHTML=nob(txt);else{el.classList.add("rd");el.innerHTML=`<b class="rdL">🧸 ファーちゃんの読み解き</b>${nob(txt)}`}}
+  if(k==="rd1"&&o[day].a)tReadEnsure(day)}
 function fTarotHtml(day,flip){const rc=tRec(day),today=tCanDraw(day),tmr=day===tmrYmd(),dd=new Date(day+"T00:00:00");
   const head=`<div class="tHead"><span class="tStars">✦ ✧ ✦</span><div class="tTtl">🔮 ${tmr?"あした":today?"きょう":"この日"}のタロット占い</div><div class="tSub">${dd.getMonth()+1}/${dd.getDate()}・大アルカナ22枚から1枚</div></div>`;
   if(!rc){if(today&&fOpened(day))return head+`<div class="tPick"><div class="tPickMsg">${tmr?"あした":"きょう"}のことを心に思いうかべて、<br>ピンときた1枚をタップしてね🧸<small>22枚のカードを裏むきにならべたよ（1日1枚）</small></div>${tFanHtml(22,"tFan")}</div>`;
@@ -2788,23 +2827,23 @@ function fTarotHtml(day,flip){const rc=tRec(day),today=tCanDraw(day),tmr=day===t
   const T=[["💗","夫婦運",2],["💼","仕事運",3],["💰","金運",4],["🤝","人間関係",5],["🌙","体調",6]];
   return head+`<div class="tStage"><div class="fCard${flip?" rise":" flip"}${rev?" rev":""}" id="fCard"><div class="fCardIn"><div class="fBack">🔮</div><div class="fFront"><img src="tarot/${f}.webp" alt="${nm}" onerror="this.outerHTML='<span class=&quot;em&quot;>${c[1]}</span><span class=&quot;nm&quot;>${nm}</span>'"></div></div></div></div>
     <div class="tName">${nm}<span class="pos${rev?" r":""}">${rev?"逆位置":"正位置"}</span></div><div class="tKw">${x[0].split("・").map(k=>`<i>${k}</i>`).join("")}</div>
-    <div class="talk tTalk"><img src="fortune-teller.webp?v=20261127" alt="占い師のクマちゃん"><div class="bubble">${tPick(x,1,day)}</div></div>
-    <div class="tGrid">${T.map(([e,t,i])=>`<div class="tTile"><div class="tTk"><span>${e}</span>${t}</div><div class="tTv">${tPick(x,i,day)}</div></div>`).join("")}</div>
-    <div class="tAdvice"><div class="tTk">🍀 今日のアドバイス</div>${tPick(x,7,day)}</div>
+    <div class="talk tTalk"><img src="fortune-teller.webp?v=20261127" alt="占い師のクマちゃん"><div class="bubble" id="tRd1">${nob(rc.rd1||tPick(x,1,day))}</div></div>
+    <div class="tSheet"><div class="tSheetHd">✦ ${nm}のリーディング</div>${T.map(([e,t,i],j)=>`<div class="tRow c${j}"><span class="tRi">${e}</span><b>${t}</b><p>${nob(tPick(x,i,day))}</p></div>`).join("")}</div>
+    <div class="tAdvice"><div class="tTk">🍀 ${tmr?"あした":"きょう"}のアドバイス</div>${nob(tPick(x,7,day))}</div>
     <details class="tMean"><summary>📖 「${nm}」ってどんなカード？</summary><div>${TAROT_MEAN[nm]}${rev?"<br>逆さまに出た「逆位置」は、カードの力が弱まったり、うまく出しきれていなかったりするサインだよ。":""}<button type="button" class="tMeanClose" onclick="this.closest('details').open=false">とじる ▴</button></div></details>
-    ${fAdvHtml(day,rc,false)}`}
+    ${fAdvHtml(day,rc,false)}`+(setTimeout(()=>tReadEnsure(day),900),"")}
 function fAdvHtml(day,rc,anim){const today=tCanDraw(day);
   if(!rc.a){if(!today)return"";return`<div class="fAdv"><div class="fAdvHead">🃏 アドバイスカード</div><div class="fAdvNote">1枚目の意味をもっと知りたいときに、残りの21枚からもう1枚えらんでね。「どうしたらいい？」のヒントになるカードだよ（1日1回）</div>${tFanHtml(21,"tAdvFan",1)}</div>`}
   const m=TAROT[rc.n][0],mk=(rc.r?TAROT_REV:TAROT_UP)[m][0],a=rc.a,nm=TAROT[a.n][0],x=(a.r?TAROT_REV:TAROT_UP)[nm],f=String(a.n).padStart(2,"0");
   const sum=a.r?`「${nm}」の逆位置〈${x[0]}〉にならないよう気をつけると、1枚目の「${m}」〈${mk}〉をうまく乗りこえられるよ`:`1枚目の「${m}」〈${mk}〉に、「${nm}」の〈${x[0]}〉で向き合ってみよう`;
   return`<div class="fAdv"><div class="fAdvHead">🃏 アドバイスカード</div><div class="fAdvRow"><div class="fCard sm${anim?"":" flip"}${a.r?" rev":""}" id="fAdvCard"><div class="fCardIn"><div class="fBack">🔮</div><div class="fFront"><img src="tarot/${f}.webp" alt="${nm}"></div></div></div>
     <div class="fTarotTxt"><b>${nm}</b><span class="pos${a.r?" r":""}">${a.r?"逆位置":"正位置"}</span><div class="kw">${x[0]}</div></div></div>
-    <div class="fAdvSum">💡 ${sum}</div><div class="fAdvTip"><b>🍀 このカードからのヒント</b>${tPick(x,7,day,"adv")}</div></div>`}
+    <div class="fAdvSum${rc.rd2?" rd":""}" id="tRd2">${rc.rd2?`<b class="rdL">🧸 ファーちゃんの読み解き</b>${nob(rc.rd2)}`:"💡 "+nob(sum)}</div><div class="fAdvTip"><b>🍀 このカードからのヒント</b>${nob(tPick(x,7,day,"adv"))}</div></div>`}
 function tMotes(host){if(!host)return;for(let j=0;j<10;j++){const s=document.createElement("span");s.className="tMote";const sz=4+Math.random()*5;s.style.width=s.style.height=sz+"px";s.style.left=(38+Math.random()*24)+"%";s.style.top="44%";s.style.animationDelay=(Math.random()*.5)+"s";host.appendChild(s);setTimeout(()=>s.remove(),2900)}}
 function tConfirmDraw(id,day){const ft=document.getElementById("fTarot");
   if(id==="tFan"){tDraw(day);fTarotHist();fZukan();
     setTimeout(()=>{ft.innerHTML=fTarotHtml(day,true);const stg=ft.querySelector(".tStage");if(stg){stg.classList.add("bloom");tMotes(stg)}setTimeout(()=>{const c=document.getElementById("fCard");if(c)c.classList.add("flip")},520)},420)}
-  else{if(!tRec(day))return;tDrawAdv(day);fTarotHist();fZukan();
+  else{if(!tRec(day))return;tDrawAdv(day);fTarotHist();fZukan();setTimeout(()=>tReadEnsure(day),1600);
     setTimeout(()=>{const box=document.querySelector("#fTarot .fAdv");if(box){box.outerHTML=fAdvHtml(day,tRec(day),true);box.classList.add("bloom");tMotes(box);setTimeout(()=>{const c=document.getElementById("fAdvCard");if(c)c.classList.add("flip")},300)}},420)}}
 function tStageInit(st){if(!st||st.dataset.init)return;st.dataset.init="1";
   const id=st.id,n=+st.dataset.n,cards=[...st.querySelectorAll(".tC2")],bar=document.querySelector(`[data-bar="${id}"]`),ft=document.getElementById("fTarot");

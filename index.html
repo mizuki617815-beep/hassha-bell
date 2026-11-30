@@ -1263,6 +1263,28 @@ body.dark #setMain>summary{color:#cdb8ff}
 #navSet .sgT small{display:block;font-size:11px;color:var(--sub);font-weight:800;margin-top:1px}
 #navSet .set>input[type=number]{width:76px!important;min-width:0;text-align:center;font-weight:900}
 #navSet .set>.seg{grid-column:1/-1;margin:2px 0 4px}
+
+/* 📒 あしたのページのヒーロー（2026-11-30 改）：アナログ時計＋蛍光ペン＋付箋 */
+.planPage{--pp-mark:rgba(255,159,207,.5);--pp-ink:#5a3f8e;--pp-note:#fff1a8;--pp-noteInk:#7a5a00}
+body.dark .planPage{--pp-mark:rgba(255,143,187,.32);--pp-ink:#ffe3f1;--pp-note:#4d4424;--pp-noteInk:#ffe08a}
+.planPage .ppHero{margin:12px 2px 4px}
+.planPage .ppHeroRow{align-items:center;justify-content:flex-start;gap:12px}
+.ppClk{position:relative;flex:none;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,var(--pp-hero) 0 3.5px,transparent 4px),radial-gradient(circle,var(--pp-paper) 0 24px,transparent 24.5px),repeating-conic-gradient(from -1.5deg,var(--pp-line) 0 3deg,transparent 3deg 30deg),var(--pp-paper);
+  border:3px solid var(--pp-hero);box-shadow:0 3px 8px rgba(240,85,140,.18),inset 0 0 0 5px var(--pp-paper)}
+.ppClk i{position:absolute;left:50%;bottom:50%;border-radius:3px;transform-origin:50% 100%;background:var(--pp-ink)}
+.ppClk .h{width:4px;height:18px;margin-left:-2px}.ppClk .m{width:3px;height:26px;margin-left:-1.5px;background:var(--pp-hero)}
+.ppHeroM{min-width:0}
+.planPage .ppHeroL{font-size:12.5px;letter-spacing:.06em}
+.planPage .ppHeroT{display:inline-block;font-size:54px;line-height:1;margin:2px 0 0;padding:0 6px 0 2px;color:var(--pp-ink);
+  background:linear-gradient(transparent 58%,var(--pp-mark) 58%,var(--pp-mark) 90%,transparent 90%)}
+.planPage .ppHero.lv-warn .ppHeroT{color:var(--pp-ink);--pp-mark:rgba(255,200,90,.55)}.planPage .ppHero.lv-ng .ppHeroT{color:var(--pp-ink);--pp-mark:rgba(255,110,150,.5)}
+.planPage .ppLeft{margin-left:auto;padding:8px 10px 9px;text-align:center;background:var(--pp-note);color:var(--pp-noteInk);border-radius:3px 3px 12px 3px;transform:rotate(3deg);box-shadow:0 4px 8px rgba(120,90,0,.14);position:relative}
+.planPage .ppLeft:before{content:"";position:absolute;left:50%;top:-7px;width:34px;height:13px;margin-left:-17px;background:var(--pp-tape);transform:rotate(-4deg)}
+.planPage .ppLeft span{font-size:11px}.planPage .ppLeft b{font-size:21px;color:var(--pp-noteInk);white-space:nowrap}.planPage .ppLeft small{font-size:11px}
+.planPage .ppHeroSt{margin-top:10px}
+.planPage .ppSay{position:relative;margin:12px 0 2px;background:var(--pp-soft);border:1.5px solid var(--pp-line)}
+.planPage .ppSay:before{content:"";position:absolute;left:26px;top:-8px;width:13px;height:13px;background:inherit;border-left:1.5px solid var(--pp-line);border-top:1.5px solid var(--pp-line);transform:rotate(45deg)}
+.planPage .ppSay p{font-size:13px}
 </style>
 <script>
 // 🧸 お知らせ（下から出て消える。うまくいかなかったときはタップするまで残す）と確認（はい/いいえを Promise で返す）
@@ -1897,10 +1919,12 @@ let PLAN=null;
 function drawPlan(){const out=document.getElementById("pRes");if(!PLAN||!out)return;
   const o=PLAN.opts.find(x=>x.kind===PLAN.sel)||PLAN.opts[0];
   const chips=PLAN.opts.length>1?`<div class="ppPick" role="tablist" aria-label="ほかの電車">${PLAN.opts.map(x=>`<button type="button" role="tab" class="ppChip lv-${x.lv||"no"}${x===o?" on":""}" data-k="${x.kind}" aria-selected="${x===o}"${x.st?` title="${plain0(x.st)}" aria-label="${x.lbl} ${hm(x.big)} ${plain0(x.st)}"`:""}><span class="ppChipL">${x.kind==="best"?"⭐ ":""}${x.lbl}</span><span class="ppChipT">${hm(x.big)}</span></button>`).join("")}</div>`:"";
-  out.innerHTML=`<div class="ppHero lv-${o.lv||"no"}"><div class="ppHeroL">${o.bigL}</div><div class="ppHeroRow"><div class="ppHeroT">${hm(o.big)}</div><div class="ppLeft" id="ppLeft" data-at="${o.at}"></div></div>${o.st?`<div class="ppHeroSt">${o.st}</div>`:""}</div>${chips}
+  /* ヒーロー（2026-11-30 本人：数字だけ大きくてデザイン性がない→アナログ時計＋蛍光ペンの時刻＋付箋の「出るまで」、ファーちゃんのひとことはそのすぐ下へ） */
+  const bm=((Math.round(o.big)%1440)+1440)%1440,clk=`<div class="ppClk" aria-hidden="true"><i class="h" style="transform:rotate(${(Math.floor(bm/60)%12)*30+(bm%60)/2}deg)"></i><i class="m" style="transform:rotate(${(bm%60)*6}deg)"></i></div>`;
+  out.innerHTML=`<div class="ppHero lv-${o.lv||"no"}"><div class="ppHeroRow">${clk}<div class="ppHeroM"><div class="ppHeroL">${o.bigL}</div><div class="ppHeroT">${hm(o.big)}</div></div><div class="ppLeft" id="ppLeft" data-at="${o.at}"></div></div>${o.st?`<div class="ppHeroSt">${o.st}</div>`:""}</div>
+    <div class="ppSay"><img src="plan-bear.webp" alt=""><p>${o.say}</p></div>${chips}
     <ol class="ppLine">${o.rows.map((r,i)=>`<li class="${i===0||i===o.rows.length-1?"ppEnd":""}"><span class="ppTm">${hm(r[0])}</span><span class="ppDot" aria-hidden="true">${r[1]}</span><span class="ppTx"><b>${r[2]}</b>${r[3]?`<span class="ppSub">${r[3]}</span>`:""}</span></li>`).join("")}</ol>
-    <div class="ppDia">${PLAN.dia}で計算したよ</div>
-    <div class="ppSay"><img src="plan-bear.webp" alt=""><p>${o.say}</p></div>`;ppLeftTick(jstNow())}
+    <div class="ppDia">${PLAN.dia}で計算したよ</div>`;ppLeftTick(jstNow())}
 const plain0=h=>String(h).replace(/<[^>]+>/g,"").replace(/"/g,"");
 // 出るまで（帰りは着くまで）あと何時間何分か。24時間より先・過ぎたあとは出さない
 function ppLeftTick(now){const el=document.getElementById("ppLeft");if(!el)return;const d=Math.round((+el.dataset.at-+now)/60000);

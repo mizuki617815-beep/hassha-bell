@@ -1560,6 +1560,34 @@ body.dark .fzDone{background:rgba(255,216,107,.12)}body.dark .fzDone b{color:#ff
 #navFortune .tPickMsg{color:#f3ecff!important}#navFortune .tPickMsg small{color:#cfc3ee!important}
 .tThNote{margin:4px auto 0;font-size:11.5px;line-height:1.6;color:#cfc3ee}
 .tThHd{float:right;font-size:11px;font-weight:900;color:#7a5a00;background:#ffe9a6;border-radius:99px;padding:1px 9px;letter-spacing:0}
+/* 🃏 ④ タロットの見せ方（2026-11-30）：紙の質感・金のエッジ・立体でめくる・ふちが光る・逆位置 */
+.tStage{flex-direction:column;align-items:center}
+.tStage .fCard{flex:0 0 auto;width:164px;height:173px;perspective:900px}
+.fCard{perspective:900px}
+.fCardIn>div{border-radius:9px}
+.fFront{border:0!important;background:#fbf5e9!important;box-shadow:0 0 0 1px rgba(214,180,110,.9),0 8px 18px rgba(20,10,60,.35)}
+.fFront::before,.fFront::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+.fFront::before{z-index:1;opacity:.22;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .42 0 0 0 0 .28 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(120deg,rgba(255,255,255,.16),transparent 45%,rgba(120,90,40,.06))}
+.fFront::after{z-index:2;opacity:0;background:linear-gradient(105deg,transparent 30%,rgba(255,250,225,.75) 48%,rgba(255,230,160,.35) 54%,transparent 70%);background-size:250% 100%;background-position:120% 0}
+.fFront img{transition:transform .6s cubic-bezier(.3,.1,.2,1)}
+.fBack{border:0!important;font-size:0!important;background:radial-gradient(circle at 50% 50%,rgba(255,231,163,.22) 0 17%,transparent 18%),repeating-linear-gradient(45deg,rgba(232,207,142,.13) 0 1px,transparent 1px 9px),repeating-linear-gradient(-45deg,rgba(232,207,142,.13) 0 1px,transparent 1px 9px),linear-gradient(160deg,#241d4d,#3f3278 55%,#241d4d)!important;box-shadow:inset 0 0 0 5px #241d4d,inset 0 0 0 6px rgba(232,207,142,.8),inset 0 0 0 9px #241d4d,inset 0 0 0 10px rgba(232,207,142,.35),0 8px 18px rgba(20,10,60,.35)!important}
+.fBack::after{content:"✦";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:#ffe7a3;text-shadow:0 0 10px rgba(255,214,120,.8)}.fCard.sm .fBack::after{font-size:20px}
+.hasBack .fBack{background:url(tarot/back.webp?v=1) center/cover!important;box-shadow:0 8px 18px rgba(20,10,60,.35)!important}.hasBack .fBack::after{display:none}
+.hasBack .tC2{background:url(tarot/back.webp?v=1) center/cover!important}.hasBack .tC2::after{display:none}
+/* めくる：ふわっと持ち上がって、少しかたむきながら裏返る */
+.fCard.go .fCardIn{animation:tFlip3d 1.15s cubic-bezier(.3,.1,.2,1) both}
+@keyframes tFlip3d{0%{transform:rotateY(0)}38%{transform:translateY(-16px) rotateY(96deg) rotateZ(-4deg) scale(1.09)}72%{transform:translateY(-6px) rotateY(196deg) rotateZ(1.5deg) scale(1.05)}100%{transform:rotateY(180deg)}}
+.fCard.go .fFront{animation:tRim 2.4s .85s ease-out both}
+.fCard.go .fFront::after{animation:tSheen 1.3s 1s ease-out both}
+@keyframes tRim{0%{box-shadow:0 0 0 1px rgba(214,180,110,.9),0 8px 18px rgba(20,10,60,.35)}30%{box-shadow:0 0 0 2px #fff1c2,0 0 30px 10px rgba(255,214,120,.8)}100%{box-shadow:0 0 0 1px rgba(214,180,110,.9),0 8px 18px rgba(20,10,60,.35)}}
+@keyframes tSheen{0%{opacity:1;background-position:120% 0}100%{opacity:1;background-position:-30% 0}}
+.fCard.rev.go .fFront{animation-name:tRimR}
+@keyframes tRimR{0%{box-shadow:0 0 0 1px rgba(214,180,110,.9),0 8px 18px rgba(20,10,60,.35)}30%{box-shadow:0 0 0 2px #ffe0ef,0 0 30px 10px rgba(255,160,205,.7)}100%{box-shadow:0 0 0 1px rgba(214,180,110,.9),0 8px 18px rgba(20,10,60,.35)}}
+/* 逆位置：さかさまのまま。タップで絵だけ正しい向きに */
+.fCard.rev{cursor:pointer;-webkit-tap-highlight-color:transparent}.fCard.rev.up .fFront img{transform:none}
+.tRevNote{margin-top:12px;text-align:center;font-size:12.5px;font-weight:800;color:#ffc6de;line-height:1.5}.tRevNote small{display:block;font-size:11px;font-weight:600;color:#cfc3ee}
+.fAdv .tRevNote{color:#c2508a}.tRevNote .b,.tStage:has(.fCard.up) .tRevNote .a{display:none}.tStage:has(.fCard.up) .tRevNote .b{display:block}
+@media (prefers-reduced-motion:reduce){.fCard.go .fCardIn,.fCard.go .fFront,.fCard.go .fFront::after{animation:none}}
 </style>
 <script>
 // 🧸 お知らせ（下から出て消える。うまくいかなかったときはタップするまで残す）と確認（はい/いいえを Promise で返す）
@@ -1881,7 +1909,7 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
     <details id="verHist">
       <summary>📝 アップデート履歴 <span class="verBadge" id="verHistBadge">ver4.2</span></summary>
       <ul class="verList">
-        <li data-go="ファーちゃんの占いの館" data-short="🔮 占いの館とおしごと・おでかけ・設定がリニューアルしたよ！"><span class="vNo">ver5.3</span><span class="vDate">11/30</span><span class="vTxt">🔮 <b>占いの館をリニューアル</b>：いちばん上の「まとめ」で、順位・ファーちゃん・夫婦運/仕事運/金運（いつも同じ順番、総合運はなくしたよ）の★とひとこと・きょうのタロットがひと目でわかるよ。開いたときは順位がカウントアップ✨<br>🃏 <b>タロット</b>：紺のテーブルクロスの上に。22枚それぞれに「正位置の意味」「逆位置の意味」がついたよ。引く前に「おしごと・ふたり・わたし」のテーマをえらべるよ（えらんだ運勢がいちばん上に、ほかもぜんぶ見られるよ）。ファーちゃんが、その日がお仕事かお休みかに合わせてカードを読み解いてくれるよ。夜9時からは「当たった？」スタンプ💮<br>📖 これまで・運気の波・図鑑は、タブで切りかえる1枚に。22枚そろうとコンプリート記念🎉<br>✈︎ <b>おしごと</b>はクルーの搭乗券とフライトログ、🧳 <b>おでかけ</b>はクーポン券ときっぷ、⚙️ <b>設定</b>は手帳のもくじみたいになったよ<br>🔮 <b>占いの館</b>：天井の星空に自分の星座が光るよ。順位はタロットみたいな札に、はちみつ度はびんにたまるようになったよ。「運気の波」は「💮 当たった？」のふりかえりに入れかえたよ<br>🪟 <b>お天気ルームの空</b>：ふわふわの雲が流れて、雨の日は窓にしずく、夜は三日月と街の明かり、ときどき飛行機も✈︎ 朝・夕方・夜も天気で空の色が変わるよ</span></li>
+        <li data-go="ファーちゃんの占いの館" data-short="🔮 占いの館とおしごと・おでかけ・設定がリニューアルしたよ！"><span class="vNo">ver5.3</span><span class="vDate">11/30</span><span class="vTxt">🔮 <b>占いの館をリニューアル</b>：いちばん上の「まとめ」で、順位・ファーちゃん・夫婦運/仕事運/金運（いつも同じ順番、総合運はなくしたよ）の★とひとこと・きょうのタロットがひと目でわかるよ。開いたときは順位がカウントアップ✨<br>🃏 <b>タロット</b>：紺のテーブルクロスの上に。22枚それぞれに「正位置の意味」「逆位置の意味」がついたよ。引く前に「おしごと・ふたり・わたし」のテーマをえらべるよ（えらんだ運勢がいちばん上に、ほかもぜんぶ見られるよ）。ファーちゃんが、その日がお仕事かお休みかに合わせてカードを読み解いてくれるよ。夜9時からは「当たった？」スタンプ💮<br>📖 これまで・運気の波・図鑑は、タブで切りかえる1枚に。22枚そろうとコンプリート記念🎉<br>✈︎ <b>おしごと</b>はクルーの搭乗券とフライトログ、🧳 <b>おでかけ</b>はクーポン券ときっぷ、⚙️ <b>設定</b>は手帳のもくじみたいになったよ<br>🔮 <b>占いの館</b>：天井の星空に自分の星座が光るよ。順位はタロットみたいな札に、はちみつ度はびんにたまるようになったよ。「運気の波」は「💮 当たった？」のふりかえりに入れかえたよ<br>🪟 <b>お天気ルームの空</b>：ふわふわの雲が流れて、雨の日は窓にしずく、夜は三日月と街の明かり、ときどき飛行機も✈︎ 朝・夕方・夜も天気で空の色が変わるよ<br>🃏 <b>タロットのめくり</b>：カードがふわっと持ち上がって裏返って、ふちが金色に光るよ。カードに紙の手ざわりも。逆位置はさかさまのまま出て、タップすると絵の向きを直して見られるよ</span></li>
         <li data-go="あした何時に出る？" data-short="📒 あしたのページができたよ！"><span class="vNo">ver5.2</span><span class="vDate">11/30</span><span class="vTxt">📒「あした何時に出る？」が手帳の1ページになったよ。シフトはマスキングテープに、おうちを出る時刻を大きく、出るまであと何時間かも出るよ。ひとつ前・おすすめ・ひとつ後はボタンで切りかえ、おうち→京急蒲田→T3→お仕事スタートの流れが手帳の時間の欄みたいに見られるよ。日付・時刻の入力はふだんはたたんでおくね<br>📚 案内所が、天気・ことばの意味・旅行先・京急の運行情報は、資料（手帳の予報・Wikipedia・京急の公式）を見てから答えるようになったよ</span></li>
         <li data-go="電車" data-short="🚉 電車が「ゆめいろ駅」になったよ！"><span class="vNo">ver5.1</span><span class="vDate">11/29</span><span class="vTxt">🚉 電車が「ゆめいろ駅」になったよ。つぎの電車を駅の発車標みたいに表示（種別・時刻・行き先・番線、下に案内が流れるよ）。家を出るまでの線路のバーで、あとどのくらいかがパッとわかるよ。残り3分を切るとカウントダウンがピンクでチカチカ。種別の色は京急と同じ（快特は緑・特急は赤・急行は青）にしたよ<br>🌙 22時をすぎたら「少し早く明日を占う🧸🔮」ボタンが出るよ。早く寝たい日は、前の晩にあしたの星占いとタロットを先に見られるよ（あしたになってもそのままの結果、タロットは1日1枚のまま）</span></li>
         <li data-go="あしたの朝の天気・服装" data-short="🪟 天気が「ファーちゃんのお天気ルーム」になったよ！"><span class="vNo">ver5.0</span><span class="vDate">11/29</span><span class="vTxt">🪟 天気が「ファーちゃんのお天気ルーム」になったよ。空の窓の色が時間（朝焼け・昼・夕方・夜）と天気で変わって、雨の日は雨つぶ、雪の日は雪、晴れた夜は星がまたたくよ。クマちゃんはアーチ窓の中、朝・昼・夜は空の色のタイルに。服装アドバイスはひと言＋チップにして「くわしく見る」で開く形にしたから、開いてすぐ週間天気まで見えるよ</span></li>
@@ -3037,6 +3065,8 @@ document.querySelectorAll("#fDay button").forEach(b=>b.onclick=()=>{FOFF=+b.data
   p.addEventListener("click",e=>{const c=e.target.closest("[data-sg]");if(!c)return;FV_SIGN=c.dataset.sg===S.sign?null:c.dataset.sg;p.style.display="none";b.textContent="他の星座も見る ▾";renderFortune()})})();
 function fBearSet(rank,day){const el=document.getElementById("fRankBear");if(el)el.src=rank<=6?"fortune-happy.webp":"fortune-cheer.webp";const cap=document.getElementById("fBearCap");if(cap)cap.innerHTML="🧸 <b>ファーちゃん</b>：「"+bearComment(rank,day)+"」"} // 順位ファーちゃん(バンザイ/マグ)がコメントを喋る。占い師ファーちゃんは別枠で不変
 // 🔮 タロット（大アルカナ22枚・正位置だけ）：その日の日付で1枚に決まるよ（1日1枚で固定）。絵は tarot/00.webp〜21.webp、まだないカードは絵文字で出すよ（2026-11-27）
+/* 🃏 カードの裏面の絵（tarot/back.webp）があるときだけ使う。ないときはCSSの紺×金の裏面 */
+{const bi=new Image();bi.onload=()=>document.body.classList.add("hasBack");bi.src="tarot/back.webp?v=1"}
 const TAROT=[["愚者", "🎈"], ["魔術師", "🪄"], ["女教皇", "📖"], ["女帝", "🌸"], ["皇帝", "👑"], ["教皇", "🔔"], ["恋人", "💞"], ["戦車", "🏇"], ["力", "🦁"], ["隠者", "🏮"], ["運命の輪", "🎡"], ["正義", "⚖️"], ["吊るされた男", "🌀"], ["死神", "🦋"], ["節制", "🫖"], ["悪魔", "🍰"], ["塔", "⚡"], ["星", "⭐"], ["月", "🌙"], ["太陽", "☀️"], ["審判", "🎺"], ["世界", "🌍"]];
 const TAROT_MEAN={"愚者": "崖のふちで空を見上げて、楽しそうに一歩ふみ出す旅人のカード。こわさより「やってみたい」が勝つ、ゼロからのスタートを表すよ", "魔術師": "テーブルの上に道具を全部そろえて、杖を天にかかげる魔術師のカード。必要なものはもう手の中にある、という始まりの合図だよ", "女教皇": "白と黒の柱のあいだで、静かに巻物を読む巫女のカード。にぎやかな答えより、自分の心の声やひらめきを大切にする日だよ", "女帝": "実りの麦畑で、ゆったり玉座に座る女王のカード。ゆたかさ・やさしさ・満たされる気持ちを表すよ", "皇帝": "石の玉座にどっしり座り、笏と金の球を持つ王さまのカード。ルールや計画をしっかり立てて、物ごとをまとめる力を表すよ", "教皇": "法衣を着た教皇が、ひざまずく弟子たちに教えを伝えるカード。信頼できる人のアドバイスや、昔からの決まりごとがヒントになるよ", "恋人": "天使に見守られて、向かい合う2人のカード。心が通じ合うことと、「自分はどうしたいか」をえらぶことを表すよ", "戦車": "星の天蓋の戦車に乗り、白と黒のスフィンクスをまとめて進むカード。気持ちをひとつにして、まっすぐ前へ進む勢いを表すよ", "力": "花の冠をつけた人が、ライオンをやさしくなでるカード。力ずくじゃなく、やさしさとがまん強さで向き合う強さを表すよ", "隠者": "雪の山の上で、星のランタンを持ってひとり静かに立つ人のカード。立ち止まって、自分の道を照らし直す時間を表すよ", "運命の輪": "空にうかぶ大きな輪が、くるっと回るカード。めぐりあわせやタイミング、流れが変わる瞬間を表すよ", "正義": "剣と天秤を持って、まっすぐ前を見る裁判官のカード。バランス・公平さ・きちんとした判断を表すよ", "吊るされた男": "木にさかさまにぶら下がって、のんびり世界を見ているカード。立ち止まったり、見方を変えたりすることで気づける大切なことを表すよ", "死神": "白い馬に乗った騎士と、のぼる朝日が描かれたカード。こわい意味じゃなくて、ひとつの区切りと新しいスタートを表すよ", "節制": "天使が2つの杯のあいだで、水をやさしく移しかえるカード。ほどよさ・調和・心と体のバランスを表すよ", "悪魔": "角とコウモリの羽の悪魔と、ゆるい鎖でつながれた2人のカード。「やめられない誘惑」を表すけど、鎖はいつでも外せるくらいゆるいよ", "塔": "雷が落ちて、塔のてっぺんの冠が飛んでいくカード。予想外のできごとで今までの形が変わることを表すけど、新しくやり直すチャンスでもあるよ", "星": "夜空の大きな星の下で、池と地面に水を注ぐカード。希望・いやし・ねがいごとが少しずつかなっていくことを表すよ", "月": "夜空の月の下に、2本の塔と小道、犬と狼が描かれたカード。はっきり見えない不安や、ゆれる気持ちを表すよ", "太陽": "大きな笑顔の太陽の下で、子どもが白い馬に乗るカード。明るさ・元気・成功、まっすぐなよろこびを表すよ", "審判": "天使のラッパの音で、みんなが目覚めて空を見上げるカード。うれしい知らせや、前にがんばったことが報われることを表すよ", "世界": "月桂樹のリースの中で、しあわせそうに踊るカード。ひとつのことが完成して、満たされた気持ちになることを表すよ"};
 // [キーワード, メッセージ, 夫婦運, 仕事運, 金運, 人間関係, 体調, 今日のアドバイス]：キーワード以外は各4パターン。同じカード・同じ向きでも日によって文が変わる（2026-11-27）
@@ -3118,7 +3148,7 @@ function fTarotHtml(day,flip){const rc=tRec(day),today=tCanDraw(day),tmr=day===t
     return head+`<div class="tNone">この日はタロットを引いてないよ🧸</div>`}
   const n=rc.n,rev=!!rc.r,c=TAROT[n],nm=c[0],f=String(n).padStart(2,"0"),x=rev?TAROT_REV[nm]:TAROT_UP[nm];
   const T=[["💗","夫婦運",2],["💼","仕事運",3],["💰","金運",4],["🤝","人間関係",5],["🌙","体調",6]];
-  return head+`<div class="tStage"><div class="fCard${flip?" rise":" flip"}${rev?" rev":""}" id="fCard"><div class="fCardIn"><div class="fBack">🔮</div><div class="fFront"><img src="tarot/${f}.webp" alt="${nm}" onerror="this.outerHTML='<span class=&quot;em&quot;>${c[1]}</span><span class=&quot;nm&quot;>${nm}</span>'"></div></div></div></div>
+  return head+`<div class="tStage"><div class="fCard${flip?" rise":" flip"}${rev?" rev":""}" id="fCard"${rev?` onclick="this.classList.toggle('up')" role="button" aria-label="絵の向きを変える"`:""}><div class="fCardIn"><div class="fBack"></div><div class="fFront"><img src="tarot/${f}.webp" alt="${nm}" onerror="this.outerHTML='<span class=&quot;em&quot;>${c[1]}</span><span class=&quot;nm&quot;>${nm}</span>'"></div></div></div>${rev?`<div class="tRevNote">↻ さかさまに出たよ（逆位置）<small class="a">カードをタップすると絵の向きを直して見られるよ</small><small class="b">もう一回タップで、さかさまにもどるよ</small></div>`:""}</div>
     <div class="tName">${nm}<span class="pos${rev?" r":""}">${rev?"逆位置":"正位置"}</span></div><div class="tKw">${x[0].split("・").map(k=>`<i>${k}</i>`).join("")}</div>
     <div class="tPosNow${rev?" r":""}"><b>${nm}の${rev?"逆位置":"正位置"}の意味</b>${nob(TAROT_POS[nm][rev?1:0])}</div>
     <div class="talk tTalk"><img src="fortune-teller.webp?v=20261127" alt="占い師のクマちゃん"><div class="bubble" id="tRd1">${rc.rd1?`<b class="rdL">🧸 ファーちゃんの読み解き</b>${nob(rc.rd1)}`:nob(tPick(x,1,day))}</div></div>
@@ -3131,15 +3161,15 @@ function fAdvHtml(day,rc,anim){const today=tCanDraw(day);
   if(!rc.a){if(!today)return"";return`<div class="fAdv"><div class="fAdvHead">🃏 アドバイスカード</div><div class="fAdvNote">1枚目の意味をもっと知りたいときに、残りの21枚からもう1枚えらんでね。「どうしたらいい？」のヒントになるカードだよ（1日1回）</div>${tFanHtml(21,"tAdvFan",1)}</div>`}
   const m=TAROT[rc.n][0],mk=(rc.r?TAROT_REV:TAROT_UP)[m][0],a=rc.a,nm=TAROT[a.n][0],x=(a.r?TAROT_REV:TAROT_UP)[nm],f=String(a.n).padStart(2,"0");
   const sum=a.r?`「${nm}」の逆位置〈${x[0]}〉にならないよう気をつけると、1枚目の「${m}」〈${mk}〉をうまく乗りこえられるよ`:`1枚目の「${m}」〈${mk}〉に、「${nm}」の〈${x[0]}〉で向き合ってみよう`;
-  return`<div class="fAdv"><div class="fAdvHead">🃏 アドバイスカード</div><div class="fAdvRow"><div class="fCard sm${anim?"":" flip"}${a.r?" rev":""}" id="fAdvCard"><div class="fCardIn"><div class="fBack">🔮</div><div class="fFront"><img src="tarot/${f}.webp" alt="${nm}"></div></div></div>
+  return`<div class="fAdv"><div class="fAdvHead">🃏 アドバイスカード</div><div class="fAdvRow"><div class="fCard sm${anim?"":" flip"}${a.r?" rev":""}" id="fAdvCard"${a.r?` onclick="this.classList.toggle('up')" role="button" aria-label="絵の向きを変える"`:""}><div class="fCardIn"><div class="fBack"></div><div class="fFront"><img src="tarot/${f}.webp" alt="${nm}"></div></div></div>
     <div class="fTarotTxt"><b>${nm}</b><span class="pos${a.r?" r":""}">${a.r?"逆位置":"正位置"}</span><div class="kw">${x[0]}</div></div></div>
     <div class="fAdvSum${rc.rd2?" rd":""}" id="tRd2">${rc.rd2?`<b class="rdL">🧸 ファーちゃんの読み解き</b>${nob(rc.rd2)}`:"💡 "+nob(sum)}</div><div class="fAdvTip"><b>🍀 このカードからのヒント</b>${nob(tPick(x,7,day,"adv"))}</div><details class="tMean tAdvMean"><summary>📖 「${nm}」の${a.r?"逆位置":"正位置"}の意味</summary><div>${nob(TAROT_POS[nm][a.r?1:0])}</div></details></div>`}
 function tMotes(host){if(!host)return;for(let j=0;j<10;j++){const s=document.createElement("span");s.className="tMote";const sz=4+Math.random()*5;s.style.width=s.style.height=sz+"px";s.style.left=(38+Math.random()*24)+"%";s.style.top="44%";s.style.animationDelay=(Math.random()*.5)+"s";host.appendChild(s);setTimeout(()=>s.remove(),2900)}}
 function tConfirmDraw(id,day){const ft=document.getElementById("fTarot");
   if(id==="tFan"){tDraw(day);if(T_THEME){const o=tGet();if(o[day]){o[day].th=T_THEME;tSave(o)}}fTarotHist();fZukan();fTMiniSet(day);
-    setTimeout(()=>{ft.innerHTML=fTarotHtml(day,true);const stg=ft.querySelector(".tStage");if(stg){stg.classList.add("bloom");tMotes(stg)}setTimeout(()=>{const c=document.getElementById("fCard");if(c)c.classList.add("flip")},520)},420)}
+    setTimeout(()=>{ft.innerHTML=fTarotHtml(day,true);const stg=ft.querySelector(".tStage");if(stg){stg.classList.add("bloom");tMotes(stg)}setTimeout(()=>{const c=document.getElementById("fCard");if(c)c.classList.add("go","flip")},520)},420)}
   else{if(!tRec(day))return;tDrawAdv(day);fTarotHist();fZukan();fTMiniSet(day);setTimeout(()=>tReadEnsure(day),1600);
-    setTimeout(()=>{const box=document.querySelector("#fTarot .fAdv");if(box){box.outerHTML=fAdvHtml(day,tRec(day),true);box.classList.add("bloom");tMotes(box);setTimeout(()=>{const c=document.getElementById("fAdvCard");if(c)c.classList.add("flip")},300)}},420)}}
+    setTimeout(()=>{const box=document.querySelector("#fTarot .fAdv");if(box){box.outerHTML=fAdvHtml(day,tRec(day),true);box.classList.add("bloom");tMotes(box);setTimeout(()=>{const c=document.getElementById("fAdvCard");if(c)c.classList.add("go","flip")},300)}},420)}}
 function tStageInit(st){if(!st||st.dataset.init)return;st.dataset.init="1";
   const id=st.id,n=+st.dataset.n,cards=[...st.querySelectorAll(".tC2")],bar=document.querySelector(`[data-bar="${id}"]`),ft=document.getElementById("fTarot");
   const S2={mode:"shuffle",pick:-1,mag:-1};
@@ -3286,7 +3316,7 @@ function fPlay(){const n0=jstNow();n0.setDate(n0.getDate()-FOFF);const day=ymd(n
     // 100%になったら、すぐ切りかえずに少し余韻（とばしたときは短め）
     setTimeout(()=>{if(off===0){try{localStorage.setItem(FOPEN_K,day)}catch(e){}}else if(off===-1){try{localStorage.setItem(FEARLY_K,day);const jg0=FORT&&FORT.jugem&&FORT.jugem[day]&&FORT.jugem[day][S.sign];if(!jg0)localStorage.setItem("yumebell_flock_"+day,"calc")}catch(e){}} /* タロットはこのあと自分で1枚えらぶ */a.style.display="none";FOFF=off;renderFortune();setTimeout(fRankPop,120);
     const b=document.getElementById("fBody");b.classList.remove("fShow");void b.offsetWidth;b.classList.add("fShow");
-    document.getElementById("fTarot").innerHTML=fTarotHtml(day,true);document.getElementById("fTarot").dataset.day=day;setTimeout(()=>{const c=document.getElementById("fCard");if(c)c.classList.add("flip")},700)},skip===true?500:1800)};
+    document.getElementById("fTarot").innerHTML=fTarotHtml(day,true);document.getElementById("fTarot").dataset.day=day;setTimeout(()=>{const c=document.getElementById("fCard");if(c)c.classList.add("go","flip")},700)},skip===true?500:1800)};
   // もしものときの保険：動画が動かないまま止まっていたら、最後に動いてから20秒で結果へ
   const guard=()=>{clearTimeout(cap);cap=setTimeout(fin,20000)};
   const fallback=()=>{if(done)return;v.style.display="none";css.style.display="";clearTimeout(cap);const t0=Date.now(),D=3300;clearInterval(tk);

@@ -677,6 +677,7 @@ body.dark .fmPanel{background:#2a2340}
 .fmMsg.me span{background:var(--lav2);color:var(--ink);border-radius:16px 16px 4px 16px;padding:8px 12px;font-size:14px;max-width:80%;word-break:break-word}
 .fmMsg.bot .fb{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #ffc6df;background:#fff0f8}.fmMsg.bot .fs{background:#fdeef5;color:#7a2a50;border-radius:16px 16px 16px 4px;padding:9px 12px;font-size:13.5px;line-height:1.6;max-width:85%;word-break:break-word}
 .fmMsg.bot .fw{max-width:85%;min-width:0}.fmMsg.bot .fw .fs{max-width:none}.fmTag{font-size:10.5px;color:var(--sub);margin:3px 0 0 6px;font-weight:700}
+.fmSrc{display:block;margin-top:6px;font-size:11px;color:var(--sub)}.fmSrc a{color:#b0679a;text-decoration:none;border-bottom:1px dotted currentColor;font-weight:700}
 .fmMode{display:flex;gap:6px;margin:0 0 8px;flex:none}.fmMode button{flex:1;border:1.5px solid #e2d4ff;background:transparent;color:#a58bd8;font:inherit;font-size:13px;font-weight:900;border-radius:999px;padding:6px 8px;cursor:pointer}
 .fmMode button.on{background:linear-gradient(135deg,#ffb3d1,#c9a8ff);color:#fff;border-color:transparent}body.dark .fmMode button{border-color:#5a4d80;color:#b9a6e8}body.dark .fmMode button.on{color:#fff}
 #fmSheet.fur .fmChips{display:none}
@@ -4243,6 +4244,15 @@ window.fmKeiba=async(o)=>{const u=getU(),a=acGet();if(!u||!a.k)throw new Error("
   const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);
   try{const r=await fetch(u,{method:"POST",body:JSON.stringify({cmd:"keiba",place:o.place||"",race:o.race||0,k:a.k}),signal:ctl.signal});const j=await r.json();if(!j.ok)throw new Error(j.err||"送れなかったよ");return j}
   catch(e){throw new Error(e&&e.name==="AbortError"?"時間がかかりすぎたよ":(e&&e.message)||"送れなかったよ")}finally{clearTimeout(tm)}};
+/* 📚 資料つきで答える（2026-11-30）：天気＝手帳の予報、ものしり・旅行＝Wikipedia、京急＝公式の運行情報。GASが資料を取ってきて、ファーちゃんがそれだけを根拠に答える */
+window.fmWxCtx=()=>{try{const S=(WX&&WX.slots)||[];if(!S.length)return "";const f=(l,x)=>x?`${l} ${x.t}℃${x.f!=null?"（体感"+x.f+"℃）":""} ${x.w||""} 降水${x.p!=null?x.p+"%":"?"} 風${x.wind}m`:"";
+  const a=S.slice(0,3).map(s=>`${s.date}: ${[f("朝5〜7時",s.m),f("昼12〜15時",s.n),f("夜18〜21時",s.e)].filter(Boolean).join(" / ")}${s.rh&&s.rh.length?" / 雨っぽい時間 "+s.rh.join(",")+"時":" / 雨っぽい時間なし"}`);
+  const b=((WX.days)||[]).slice(0,7).map(d=>`${d.d} ${d.w||""} ${d.hi}℃/${d.lo}℃ 降水${d.p!=null?d.p+"%":"?"}`);
+  return `【大田区の天気予報（${WX.issued||""}）】\n`+a.join("\n")+"\n【週間】\n"+b.join("\n")}catch(e){return ""}};
+window.fmAsk=async(o)=>{const u=getU(),a=acGet();if(!u||!a.k)throw new Error("noconn");
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);
+  try{const r=await fetch(u,{method:"POST",body:JSON.stringify({cmd:"ask",kind:o.kind,topic:o.topic||"",q:o.q||"",ctx:o.ctx||"",k:a.k}),signal:ctl.signal});const j=await r.json();if(!j.ok)throw new Error(j.err||"送れなかったよ");return j}
+  catch(e){throw new Error(e&&e.name==="AbortError"?"時間がかかりすぎたよ":(e&&e.message)||"送れなかったよ")}finally{clearTimeout(tm)}};
 /* 🌳 TimeTree用：GAS→Googleカレンダー「ゆめいろシフト」にその月の予定を入れる（2026-11-23）。URLとパスワードはリモコンと同じ */
 window.ttGas=async(ym,ev)=>{const u=getU(),o=acGet();if(!u||!o.k)throw new Error("noconn");
   const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),60000);
@@ -4290,7 +4300,7 @@ setInterval(()=>{if(!document.hidden)load(false)},10*60*1000);
 })();
 </script>
 <script src="fm-help.js?v=20261127a"></script>
-<script src="fm.js?v=20261130a"></script>
+<script src="fm.js?v=20261130b"></script>
 <script src="shift-ocr-parse.js?v=20261127a"></script>
 <script src="shift-img.js?v=20261127a"></script>
 </body>

@@ -196,7 +196,7 @@ function faceOf(h){h=String(h);
   if(/みたいだよ|いまは<b>|きょうは<b>/.test(h))return"talk";
   if(/連れていくね|fmGoBtn|使い方|つかいかた/.test(h))return"guide";
   return"talk"}
-const TAG={sec:"📋 秘書モード",fur:"🧸 ファーちゃんモード",keiba:"🏇 競馬予想（JRAの出馬表から）"};
+const TAG={sec:"📋 秘書モード",fur:"🧸 ファーちゃんモード",keiba:"🏇 競馬予想（JRAの出馬表から）",wx:"☀️ 天気（手帳の予報から）",wiki:"📚 ものしり（Wikipediaから）",travel:"🗾 旅行（Wikipediaから）",keikyu:"🚃 京急の運行情報（公式から）"};
 const botHtml=(html,m,face)=>`<div class="fmMsg bot"><img class="fb" src="face-${face||faceOf(html)}.webp" alt=""><div class="fw"><div class="fs">${html}</div><div class="fmTag">${TAG[m||"sec"]}</div></div></div>`;
 function push(who,html,m){LOG.push(who==="me"?`<div class="fmMsg me"><span>${esc(html)}</span></div>`:botHtml(html,m));if(LOG.length>60)LOG=LOG.slice(-60);return LOG.length-1}
 // ===== 📋秘書モード（辞書）／🧸ファーちゃんモード（Gemini）の切り替え（2026-11-23）=====
@@ -239,8 +239,31 @@ async function askKeiba(t,kq){push("me",t);const wid="w"+Date.now();LOG.push(bot
   try{const r=await window.fmKeiba(kq);html=`<b>${esc(r.race||"")}</b><br>`+esc(r.text||"").replace(/\n/g,"<br>")+(kq.race?"":`<br><small>（レース番号がなかったから${esc(r.race||"11R")}にしたよ。「東京10R」みたいに聞くと、そのレースを予想するよ）</small>`)}
   catch(e){html=`ごめんね、予想できなかったよ…🧸<br><small>（${esc(String(e&&e.message||e).slice(0,80))}）</small>`;face="oops"}
   const j=LOG.findIndex(x=>x.includes(`data-wait="${wid}"`)),nh=botHtml(html,mt,face);if(j>=0)LOG[j]=nh;else LOG.push(nh);if(sh.classList.contains("show")&&grp===CHAT&&!q.value.trim())drawChat()}
+// 📚 資料つきで答える（2026-11-30）：京急の運行・天気・ことばの意味・旅行先は、本物の資料を取ってきてから答える
+function srcQ(t){const n=String(t);
+  if(/(京急|けいきゅう|ケイキュウ|電車|運行|空港線)/.test(n)&&/(止ま|とま|遅れ|おくれ|動いて|うごいて|運転|運行|乱れ|みだれ|大丈夫|だいじょうぶ|平常|見合わせ)/.test(n))return{kind:"keikyu"};
+  if(/(見方|みかた|使い方|つかいかた|設定|せってい|どこ|表示|カード|タブ|画面)/.test(n))return null;
+  if(/(傘|かさ|雨|あめ|天気|てんき|晴れ|はれ|雪|ゆき|寒い|さむい|暑い|あつい|服装|ふくそう|何着|なに着|上着|コート|気温|きおん)/.test(n)&&/(\?|？|いる|要る|かな|どう|何|なに|なん|降る|ふる|ある|ない|着|教えて|おしえて|大丈夫)/.test(n))return{kind:"wx"};
+  let m=n.match(/^(.{1,30}?)(って何|ってなに|ってなん|って何\?|の意味|って意味|いみ|の由来|の語源|とは)/);
+  if(m){const tp=m[1].replace(/^(ねえ|ねぇ|ファーちゃん|ふぁーちゃん)[、,\s]*/,"").replace(/[「」『』\s]/g,"");if(tp&&!/^(これ|それ|あれ|なに|何)$/.test(tp))return{kind:"wiki",topic:tp}}
+  m=n.match(/^(.{1,20}?)(で|の|に|へ)?(おすすめ|オススメ|観光|かんこう|見どころ|みどころ|名物|めいぶつ|名所|めいしょ)/);
+  if(m){const tp=m[1].replace(/^(ねえ|ねぇ|ファーちゃん|ふぁーちゃん)[、,\s]*/,"").replace(/[「」『』\s]/g,"").replace(/(旅行|りょこう|行く|いく)$/,"");
+    if(tp&&!/^(今日|きょう|明日|あした|いま|今|近く|ちかく|手帳|アプリ|ここ|なに|何|晩ごはん|ばんごはん|ごはん|ランチ|お昼)/.test(tp))return{kind:"travel",topic:tp}}
+  return null}
+async function askSrc(t,sq){push("me",t);const wid="w"+Date.now();
+  if(sq.kind==="wx"){sq.ctx=window.fmWxCtx?window.fmWxCtx():"";if(!sq.ctx){askFur2(t);return}}
+  LOG.push(botHtml(`<span class="fmDots" data-wait="${wid}">${{wx:"手帳の予報を見てるよ",wiki:"Wikipediaで調べてるよ",travel:"Wikipediaで調べてるよ",keikyu:"京急の運行情報を見てるよ"}[sq.kind]}<i>.</i><i>.</i><i>.</i></span>`,sq.kind,"talk"));if(LOG.length>60)LOG=LOG.slice(-60);
+  q.value="";grp=CHAT;drawChips();draw();try{q.blur()}catch(e){}
+  let html,face=null,mt=sq.kind;
+  try{const r=await window.fmAsk({...sq,q:t.slice(0,300)});HIST.push({r:"user",t:t.slice(0,300)},{r:"model",t:String(r.text).slice(0,500)});HIST=HIST.slice(-8);
+    html=esc(r.text||"").replace(/\n/g,"<br>")+(r.src?`<br><small class="fmSrc">出典：${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.src)}</a>`:esc(r.src)}</small>`:"")}
+  catch(e){const m=String(e&&e.message||e);
+    html=`ごめんね、${sq.kind==="keikyu"?"運行情報が読めなかった":"資料が見つからなかった"}よ…🧸<br><small>（${esc(m.slice(0,80))}）</small>`+(sq.kind==="keikyu"?`<br><small><a href="https://unkou.keikyu.co.jp/" target="_blank" rel="noopener">京急の運行情報を開く →</a></small>`:"");face="oops"}
+  const j=LOG.findIndex(x=>x.includes(`data-wait="${wid}"`)),nh=botHtml(html,mt,face);if(j>=0)LOG[j]=nh;else LOG.push(nh);if(sh.classList.contains("show")&&grp===CHAT&&!q.value.trim())drawChat()}
+function askFur2(t){LOG.pop();askFur(t)}
 function askFM(t){t=String(t||"").trim();if(!t)return;
   {const kq=keibaQ(t);if(kq&&window.fmKeiba){askKeiba(t,kq);return}}
+  {const sq=srcQ(t);if(sq&&window.fmAsk&&!((sq.kind==="wiki"||sq.kind==="travel")&&isAppQ(t))){askSrc(t,sq);return}}
   if(isAppQ(t)||!window.fmGem){askSec(t);return}
   askFur(t)}
 function drawChat(){say("");list.innerHTML=LOG.join("")||"";requestAnimationFrame(()=>{list.scrollTop=list.scrollHeight})}

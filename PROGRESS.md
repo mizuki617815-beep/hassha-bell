@@ -632,3 +632,10 @@
 - （追記 2026-11-29 23:34）GASを本人のPCの内蔵ブラウザで更新：エディタの中身が repo の前の版と完全一致するのを確かめてから、63aeb1c の switchbot-room.gs に置きかえ→保存→「デプロイを管理」で同じデプロイを新バージョンに＝**GASバージョン22**（URLは変わらない）
 - （追記 2026-11-30 0:46）本人：ファーちゃんモードにつながらない→原因は gemini-flash-latest が無料わくだと返事が1分以上こない（GASの実行数で doPost が2分以上「実行中」、テストでも30秒以上返らない。thinkingLevel minimal は未対応エラー、low でも返らず）。既定のモデルを gemini-flash-lite-latest に戻した（GEMINI_MODEL を入れたときだけ賢いモデル→ダメなら Lite）。新しい指示文（日本時間つき・具体的に・くり返さない・お金をすすめない）は Lite でも有効で、testChat で1.1秒で返事を確認。**GASバージョン23**。エディタの「実行」で testChat を選ぶと、返事と秒数をログで確認できる
 - （追記 2026-11-30）🏇 競馬予想（軽い版・本人の希望）：案内所で「競馬」「買い目」「馬券」「本命」「東京11R」などと聞くと keibaQ() が拾って fmKeiba → GAS {cmd:"keiba",place,race}。GAS keiba_() は JRA公式 JRADB/accessD.html に cname をPOSTして 開催一覧(pw01dli00/F3)→その日の開催(pw01drl…)→レース(pw01dde…)の順に3ページだけ読む（cnameの末尾2文字はチェック用なので一覧から拾う。GETだとエラーになる）。出馬表の各行（馬番・馬名・性齢・斤量・騎手・近走4つ）から**オッズ・人気を消して**Gemini Lite に渡し、◎○▲△と買い目の例（馬番の数字）＋「当日の馬体重やパドックも見てね」。場所・レース番号がなければ今日以降でいちばん近い開催の最初の場・11R。testKeiba で東京11R 初冬S が6.6秒で予想できるのを確認。**GASバージョン24**、fm.js?v=20261130a、sw yumebell-v88
+
+## 2026-11-30 案内所「資料つきで答える」（GAS v25）
+- GAS に cmd ask を追加（ask_ / wikiApi_ / wikiTitle_ / wikiText_ / testAsk）。資料を先に取ってきて、Gemini Lite に「資料にあることだけで答えて」と頼む。testAsk は4つとも1〜3秒。
+  - wx＝手帳の予報（クライアントの fmWxCtx が WX.slots 3日分＋週間を文字にして送る）／wiki＝Wikipedia冒頭／travel＝Wikipediaの観光の節／keikyu＝unkou.keikyu.co.jp
+- fm.js：srcQ() で振り分け（keiba → keikyu → wx → wiki/travel → isAppQ → fur）。wiki/travel は手帳の言葉（isAppQ）なら秘書モード優先。天気は「見方/設定/カード/画面」などが入ると除外。出典リンク（.fmSrc）を小さく表示。
+- ニュースは入れない：NHKはこっちから読めない、Yahoo!ニュースのRSSは公開アプリでの利用が規約で禁止。
+- fm.js?v=20261130b、sw v89。

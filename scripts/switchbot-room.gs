@@ -22,6 +22,8 @@
  *        {"cmd":"light_on"|"light_off","k":"パスワード"} でライト（ハブ2の赤外線。リモコンを覚えさせたもの）
  *        {"cmd":"light_night","k":"パスワード"} でライトを保安球に（SwitchBotアプリのシーン「保安球」を実行）
  *        {"cmd":"kotatsu_off","k":"パスワード"} でこたつをけす（hapicom → Alexa定型アクション）
+ *        {"cmd":"ask","kind":"wx"|"wiki"|"travel"|"keikyu","topic":"調べること","q":"質問の文","ctx":"(wxのとき)手帳の天気予報","k":"パスワード"}
+ *          → 資料を取ってきて（wx は手帳から届いた予報、wiki/travel はWikipedia、keikyu は京急の公式の運行情報）、それをもとにファーちゃんが答える
  *        {"cmd":"keiba","place":"東京","race":11,"date":"20261130","k":"パスワード"} → JRA公式の出馬表（近走4つつき）を読んで、ファーちゃんが◎○▲と買い目の例を出す（オッズ・人気は使わない）。place・race・date は省略OK（今日のいちばん近い開催・11R）
  *        {"cmd":"chat","q":"文章","h":[{"r":"user"|"model","t":"..."}],"k":"パスワード"} でファーちゃんモード（Gemini）のおしゃべり
  *        {"cmd":"tt_cal","ym":"2026-12","ev":[{"d":"2026-12-01","t":"CX FC 0615-1515"},{"d":"2026-12-01","t":"🐇"}],"k":"パスワード"}
@@ -83,6 +85,10 @@ function doPost(e) {
     }
     if (q.cmd === 'chat') {
       return ContentService.createTextOutput(JSON.stringify({ ok: true, text: chat_(q) }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    if (q.cmd === 'ask') {
+      return ContentService.createTextOutput(JSON.stringify(Object.assign({ ok: true }, ask_(q))))
         .setMimeType(ContentService.MimeType.JSON);
     }
     if (q.cmd === 'keiba') {
@@ -516,4 +522,88 @@ function testKeiba() {
   const t0 = Date.now();
   const r = keiba_({ place: '東京', race: 11 });
   Logger.log(((Date.now() - t0) / 1000).toFixed(1) + '秒 ' + r.race + '（' + r.n + '頭）\n' + r.text);
+}
+
+// ===== 📚 資料つきで答える（天気・ものしり・旅行・京急／2026-11-30）=====
+// 先に本物の資料を用意して、Geminiには「資料にあることだけで答えて」とお願いする（知ったかぶりをへらす）
+function wikiApi_(params) {
+  const qs = Object.keys(params).map(k => k + '=' + encodeURIComponent(params[k])).join('&');
+  const res = UrlFetchApp.fetch('https://ja.wikipedia.org/w/api.php?format=json&utf8=1&' + qs, { muteHttpExceptions: true, headers: { 'User-Agent': 'yumeiro-techo/1.0 (personal app)' } });
+  if (res.getResponseCode() !== 200) throw new Error('Wikipediaが開けなかったよ（' + res.getResponseCode() + '）');
+  return JSON.parse(res.getContentText());
+}
+function wikiTitle_(topic) {
+  const j = wikiApi_({ action: 'query', list: 'search', srsearch: topic, srlimit: 1 });
+  const hit = j.query && j.query.search && j.query.search[0];
+  if (!hit) throw new Error('「' + topic + '」はWikipediaで見つからなかったよ');
+  return hit.title;
+}
+function wikiText_(title, intro) {
+  const p = { action: 'query', prop: 'extracts', explaintext: 1, redirects: 1, titles: title };
+  if (intro) p.exintro = 1; else p.exsectionformat = 'wiki';
+  const j = wikiApi_(p);
+  const pg = j.query && j.query.pages && Object.keys(j.query.pages).map(k => j.query.pages[k])[0];
+  return String(pg && pg.extract || '');
+}
+function ask_(q) {
+  const kind = String(q.kind || '');
+  const topic = String(q.topic || '').slice(0, 40).trim();
+  const ques = String(q.q || '').slice(0, 300).trim();
+  let src = '', label = '', url = '';
+  if (kind === 'wx') {
+    src = String(q.ctx || '').slice(0, 3000);
+    if (!src) throw new Error('手帳の天気予報がまだ読みこめてないよ');
+    label = '手帳の天気予報（Open-Meteo）';
+  } else if (kind === 'wiki' || kind === 'travel') {
+    if (!topic) throw new Error('なにを調べるかわからなかったよ');
+    const title = wikiTitle_(kind === 'travel' ? topic + ' 観光' : topic);
+    let t = '';
+    if (kind === 'travel') {
+      const all = wikiText_(title, false);
+      const m = all.match(/\n==+\s*(観光|観光地|名所|観光・名所|主な観光地|文化・名物・観光)[^=]*==+\n([\s\S]*?)(?=\n==\s[^=])/);
+      t = (m ? '【観光】' + m[2] : all).replace(/\n==+[^=]+==+\n/g, '\n').slice(0, 2600);
+      if (!t.trim()) t = wikiText_(title, true).slice(0, 1600);
+    } else t = wikiText_(title, true).slice(0, 1600);
+    if (!t.trim()) throw new Error('「' + title + '」の説明が読めなかったよ');
+    src = '【Wikipedia「' + title + '」】\n' + t;
+    label = 'Wikipedia「' + title + '」';
+    url = 'https://ja.wikipedia.org/wiki/' + encodeURIComponent(title);
+  } else if (kind === 'keikyu') {
+    const res = UrlFetchApp.fetch('https://unkou.keikyu.co.jp/', { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) throw new Error('京急の運行情報が開けなかったよ（' + res.getResponseCode() + '）');
+    const txt = strip_(res.getContentText('UTF-8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' '));
+    const i = Math.max(0, txt.search(/\d{4}\/\d{1,2}\/\d{1,2}\s*\d{1,2}:\d{2}\s*更新/));
+    src = '【京急の運行情報（公式）】' + txt.slice(i, i + 700);
+    label = '京急の運行情報（公式）';
+    url = 'https://unkou.keikyu.co.jp/';
+  } else throw new Error('しらない種類だよ');
+  const P = PropertiesService.getScriptProperties();
+  const key = String(P.getProperty('GEMINI_KEY') || '').trim();
+  if (!key) throw new Error('GEMINI_KEY がGASに入ってないよ');
+  const lite = String(P.getProperty('GEMINI_LITE') || 'gemini-flash-lite-latest').trim();
+  const now = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy年M月d日(E) H時m分');
+  const rule = {
+    wx: '天気予報の資料をもとに、傘がいるか・何を着ればいいかなどを具体的に答えます（朝・昼・夜の気温差や雨の時間にふれる）。2〜4文。',
+    wiki: 'Wikipediaの資料をもとに、むずかしい言葉をかみくだいて2〜4文で説明します。資料にないことは言いません。',
+    travel: 'Wikipediaの資料に出てくる観光地・名物から3つくらい、ひとことずつ紹介します（箇条書き3つまで）。お店の営業時間・値段・混み具合は資料にないので言わず、最後に「行く前に公式サイトで営業日を確認してね」とそえます。',
+    keikyu: '京急の公式の運行情報をもとに、いま平常どおりか、遅れや止まっている区間があるかを1〜2文で伝えます。更新時刻があればそえます。'
+  }[kind];
+  const sys = FUR_SYS + '\nいまは日本時間で ' + now + ' です。\n' + rule + '\n答えは【資料】にあることだけを根拠にします。資料に答えがないときは、正直に「わからなかった」と言います。';
+  const body = { systemInstruction: { parts: [{ text: sys }] },
+    contents: [{ role: 'user', parts: [{ text: src + '\n\n【ママの質問】' + (ques || topic) }] }],
+    generationConfig: { maxOutputTokens: 900, temperature: 0.5 } };
+  const j = gemFetch_(key, lite, body);
+  const c = j.candidates && j.candidates[0];
+  const out = c && c.content && c.content.parts ? c.content.parts.map(x => x.text || '').join('').trim() : '';
+  if (!out) throw new Error('うまく答えが作れなかったよ');
+  return { text: out, src: label, url: url };
+}
+function testAsk() {
+  [['wiki', 'エスプレッソ', 'エスプレッソって何？'], ['travel', '金沢', '金沢でおすすめある？'], ['keikyu', '', '京急止まってない？'], ['wx', '', '明日傘いる？']].forEach(a => {
+    const t0 = Date.now();
+    try {
+      const r = ask_({ kind: a[0], topic: a[1], q: a[2], ctx: a[0] === 'wx' ? '【大田区の天気予報】\n2026-12-01: 朝5〜7時 6℃ 晴れ 降水10% / 昼12〜15時 14℃ くもり 降水30% / 夜18〜21時 10℃ 小雨 降水60% / 雨っぽい時間 19,20,21時' : '' });
+      Logger.log(a[0] + ' ' + ((Date.now() - t0) / 1000).toFixed(1) + '秒 [' + r.src + ']\n' + r.text);
+    } catch (e) { Logger.log(a[0] + ' NG: ' + e.message); }
+  });
 }

@@ -1030,6 +1030,91 @@ body.dark .ekiList li{border-top-color:#39406b}body.dark .ekiList .t{color:#ffcf
 .fEarlyBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:8px 12px;border-radius:14px;font-size:13px;font-weight:800;color:#6f4fc2;background:#efe7ff}
 .fEarlyBar button{font:inherit;font-size:12.5px;font-weight:800;color:#7a55c8;background:#fff;border:2px solid #d9c8ff;border-radius:999px;padding:4px 12px;white-space:nowrap;cursor:pointer}
 body.dark .fEarlyBar{background:#3a2f5c;color:#d2c0ff}body.dark .fEarlyBar button{background:rgba(255,255,255,.08);color:#d2c0ff;border-color:#5a4a80}
+
+/* 📒 あしたのページ（あした何時に出る？カード・2026-11-30）
+   手帳の1ページ：方眼のドット紙＋マスキングテープにシフト＋「おうちを出る」を大きく＋手帳の時間の欄みたいな流れ */
+.planPage{--pp-paper:#fffbff;--pp-dot:#eadcf7;--pp-tape:rgba(255,159,207,.42);--pp-tape2:rgba(255,255,255,.55);--pp-line:#d9c6f2;--pp-hero:#f0558c;--pp-soft:#fbf3ff;
+  background:radial-gradient(circle,var(--pp-dot) 1.1px,transparent 1.6px) 0 0/16px 16px,var(--pp-paper);padding:16px 16px 14px;overflow:hidden}
+body.dark .planPage{--pp-paper:#2a2446;--pp-dot:rgba(255,255,255,.07);--pp-tape:rgba(255,159,207,.34);--pp-tape2:rgba(255,159,207,.2);--pp-line:#5b4f86;--pp-hero:#ff8fbb;--pp-soft:rgba(255,255,255,.05);border-color:#3d3563}
+.ppHead{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.ppHead img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(255,159,207,.35);background:#fff;flex:none}
+body.dark .ppHead img{border-color:#4a3f6b}
+.ppTtl{font-size:19px;font-weight:900;letter-spacing:.02em;color:var(--ink)}
+.ppNow{font-size:12px;font-weight:700;color:var(--sub);margin-top:1px;font-variant-numeric:tabular-nums}
+/* マスキングテープ：シフトを手帳に貼ったラベル */
+.ppTape{position:relative;display:inline-flex;align-items:baseline;gap:10px;margin:2px 0 0 -4px;padding:7px 16px 8px;transform:rotate(-1.6deg);
+  background:repeating-linear-gradient(-45deg,var(--pp-tape) 0 7px,var(--pp-tape2) 7px 9px);
+  -webkit-mask:linear-gradient(90deg,transparent 0,#000 4px calc(100% - 4px),transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 4px calc(100% - 4px),transparent 100%)}
+.ppTapeD{font-size:15px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+.ppTapeS{font-size:17px;font-weight:900;color:var(--ink);letter-spacing:.02em}
+.ppTapeSub{font-size:12.5px;font-weight:700;color:var(--sub);line-height:1.6;margin:8px 2px 0}
+.ppTapeSub b{color:var(--ink)}
+.ppNen{display:block;margin-top:2px;color:#c98a00}body.dark .ppNen{color:#ffd27a}
+/* いちばん大事な数字 */
+.ppHero{margin:14px 2px 4px}
+.ppHeroL{font-size:14px;font-weight:900;color:var(--sub)}
+.ppHeroT{font-size:76px;line-height:.95;font-weight:900;letter-spacing:-.02em;color:var(--pp-hero);font-variant-numeric:tabular-nums;margin:2px 0 8px}
+.ppHeroRow{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.ppLeft{text-align:right;padding-bottom:12px;color:var(--sub);font-weight:800;line-height:1.2}
+.ppLeft:empty{display:none}
+.ppLeft span{display:block;font-size:12px}
+.ppLeft b{font-size:26px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+.ppLeft small{font-size:13px;font-weight:800;margin:0 1px}
+.ppHero.lv-warn .ppHeroT{color:#e08a00}.ppHero.lv-ng .ppHeroT{color:#d6336c}
+body.dark .ppHero.lv-warn .ppHeroT{color:#ffc65c}body.dark .ppHero.lv-ng .ppHeroT{color:#ff7aa8}
+.ppHeroSt .poSt{font-size:13px;padding:3px 11px}
+/* ひとつ前・おすすめ・ひとつ後の切りかえ */
+.ppPick{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin:12px 0 14px}
+.ppChip{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;border:1.5px solid var(--pp-line);background:var(--pp-soft);border-radius:14px;padding:6px 4px 7px;
+  display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink);position:relative;transition:background .15s,border-color .15s}
+.ppChip::after{content:"";position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:transparent}
+.ppChip.lv-ok::after{background:#55c9a8}.ppChip.lv-warn::after{background:#f2a623}.ppChip.lv-ng::after{background:#ef5a8a}
+.ppChipL{font-size:11.5px;font-weight:800;color:var(--sub)}
+.ppChipT{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}
+.ppChip.on{background:#fff;border-color:var(--pp-hero);box-shadow:0 0 0 2.5px rgba(255,111,159,.18)}
+body.dark .ppChip.on{background:rgba(255,143,187,.12)}
+.ppChip.on .ppChipL{color:var(--pp-hero)}
+.ppChip:focus-visible,.ppFormBtn:focus-visible,.ppDay:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+/* 手帳の時間の欄 */
+.ppLine{list-style:none;margin:0;padding:0;position:relative}
+.ppLine li{display:grid;grid-template-columns:50px 30px 1fr;align-items:start;column-gap:8px;padding:0 0 14px;position:relative}
+.ppLine li:last-child{padding-bottom:2px}
+.ppLine li:not(:last-child)::before{content:"";position:absolute;left:72px;top:26px;bottom:2px;border-left:2px dashed var(--pp-line)}
+.ppTm{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--ink);text-align:right;padding-top:3px}
+.ppDot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:var(--pp-paper);box-shadow:inset 0 0 0 2px var(--pp-line)}
+.ppEnd .ppDot{box-shadow:inset 0 0 0 2px var(--pp-hero)}
+.ppTx{padding-top:4px;min-width:0}
+.ppTx b{display:block;font-size:14.5px;font-weight:900;color:var(--ink);line-height:1.35}
+.ppSub{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--sub);margin-top:3px;line-height:1.5}
+.ppSub .pill,.ppSub .plat{font-size:11px;padding:1px 7px}
+.ppRide{margin-left:2px}
+.ppDia{font-size:11.5px;font-weight:700;color:var(--sub);margin:10px 0 0 2px}
+/* ファーちゃんのひとこと：手帳のすみの書きこみ */
+.ppSay{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:16px;background:var(--lav2)}
+body.dark .ppSay{background:rgba(183,156,255,.14)}
+.ppSay img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--pink);flex:none;background:#fff}
+.ppSay p{margin:0;font-size:13.5px;font-weight:700;line-height:1.65;color:var(--ink)}
+.ppEmpty{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:13.5px;font-weight:700;line-height:1.6}
+.ppEmpty img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--pink);background:#fff;flex:none}
+/* おやすみの日 */
+.planPage .pOff{margin:14px 0 2px;padding:6px 0 0;border:0;background:none;text-align:center;font-size:14px;line-height:1.7}
+.planPage .pOff img{width:52%;max-width:170px;border-radius:20px;transform:rotate(2deg);box-shadow:0 6px 16px rgba(183,156,255,.25);border:4px solid #fff}
+body.dark .planPage .pOff img{border-color:#3d3563}
+.pOffT{font-size:30px;font-weight:900;color:var(--pp-hero);margin:12px 0 2px}
+.planPage .pOff p{margin:0;font-weight:700}
+/* 日付・時刻の入力（ふだんはたたむ） */
+.ppFormBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1.5px dashed var(--pp-line)}
+.ppFormBtn{font-family:inherit;cursor:pointer;border:1.5px solid var(--pp-line);background:var(--pp-soft);color:var(--ink);font-size:13px;font-weight:800;border-radius:999px;padding:6px 13px}
+.ppFormBtn.on{border-color:var(--lav);background:var(--lav2)}body.dark .ppFormBtn.on{background:rgba(183,156,255,.18)}
+.ppAuto{font-size:11.5px;font-weight:700;color:var(--sub)}
+.ppForm{margin-top:10px}
+.ppHint{margin:0 2px 8px}
+.ppRow{display:flex;gap:6px;margin-top:6px}
+.ppRow input{flex:1;min-width:0}
+.ppDay{font-family:inherit;cursor:pointer;flex:0 0 auto;border:1.5px solid var(--pp-line);background:var(--pp-soft);color:var(--ink);font-size:13.5px;font-weight:800;border-radius:12px;padding:8px 14px}
+.ppGo{flex:1;margin:0}
+.planPage #pCheer{margin-top:12px}
+@media (prefers-reduced-motion:reduce){.ppChip{transition:none}}
 </style>
 <script>
 // 🧸 お知らせ（下から出て消える。うまくいかなかったときはタップするまで残す）と確認（はい/いいえを Promise で返す）
@@ -1161,22 +1246,16 @@ function yuAsk(msg,ok="OK",danger=false){return new Promise(res=>{let a=document
     <ul class="list ekiList" id="nextList"></ul>
   </div>
 
-  <div class="card" id="navPlan">
-    <div style="display:flex;align-items:center;gap:10px;margin:0 2px 8px"><img src="plan-bear.webp" alt="カレンダーと目覚まし時計であしたの準備をするファーちゃん" width="60" height="60" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--pink);background:#fff;flex:none"><div class="sec" style="margin:0">📅 あした何時に出る？</div></div>
-    <div class="note" id="pNow" style="font-size:13px;margin:0 2px 8px"></div>
-    <div class="row">
-      <input type="date" id="pDate">
-      <input type="time" id="pTime" value="09:00">
-      <button class="btn" id="pBtn">しらべる</button>
-    </div>
-    <div class="row" style="margin-top:6px;gap:6px">
-      <button class="btn2 sub" id="dToday" type="button" style="margin-top:0;font-family:inherit;cursor:pointer">今日</button>
-      <button class="btn2 sub" id="dTomorrow" type="button" style="margin-top:0;font-family:inherit;cursor:pointer">あした</button>
-      <span class="note" id="autoBadge" style="display:none;margin:0;align-self:center">🤖 自動で選んだ日付だよ</span>
-    </div>
-    <div class="note" id="planHint"></div>
-    <div class="note" id="shiftInfo"></div>
+  <div class="card planPage" id="navPlan">
+    <div class="ppHead"><img src="plan-bear.webp" alt="カレンダーと目覚まし時計であしたの準備をするファーちゃん" width="56" height="56"><div><div class="ppTtl">あした何時に出る？</div><div class="ppNow" id="pNow"></div></div></div>
+    <div id="shiftInfo"></div>
     <div class="result" id="pRes"></div>
+    <div class="ppFormBar"><button type="button" class="ppFormBtn" id="pFormBtn" aria-expanded="false" aria-controls="pForm">🗓️ 日付・時刻を変える</button><span class="ppAuto" id="autoBadge" style="display:none">🤖 自動でえらんだ日</span></div>
+    <div class="ppForm" id="pForm" hidden>
+      <div class="note ppHint" id="planHint"></div>
+      <div class="ppRow"><input type="date" id="pDate" aria-label="日付"><input type="time" id="pTime" value="09:00" aria-label="時刻"></div>
+      <div class="ppRow"><button class="ppDay" id="dToday" type="button">今日</button><button class="ppDay" id="dTomorrow" type="button">あした</button><button class="btn ppGo" id="pBtn" type="button">しらべる</button></div>
+    </div>
     <div id="pCheer"></div>
   </div>
 
@@ -1354,6 +1433,7 @@ function yuAsk(msg,ok="OK",danger=false){return new Promise(res=>{let a=document
     <details id="verHist">
       <summary>📝 アップデート履歴 <span class="verBadge" id="verHistBadge">ver4.2</span></summary>
       <ul class="verList">
+        <li data-go="あした" data-short="📒 あしたのページができたよ！"><span class="vNo">ver5.2</span><span class="vDate">11/30</span><span class="vTxt">📒「あした何時に出る？」が手帳の1ページになったよ。シフトはマスキングテープに、おうちを出る時刻を大きく、出るまであと何時間かも出るよ。ひとつ前・おすすめ・ひとつ後はボタンで切りかえ、おうち→京急蒲田→T3→お仕事スタートの流れが手帳の時間の欄みたいに見られるよ。日付・時刻の入力はふだんはたたんでおくね<br>📚 案内所が、天気・ことばの意味・旅行先・京急の運行情報は、資料（手帳の予報・Wikipedia・京急の公式）を見てから答えるようになったよ</span></li>
         <li data-go="電車" data-short="🚉 電車が「ゆめいろ駅」になったよ！"><span class="vNo">ver5.1</span><span class="vDate">11/29</span><span class="vTxt">🚉 電車が「ゆめいろ駅」になったよ。つぎの電車を駅の発車標みたいに表示（種別・時刻・行き先・番線、下に案内が流れるよ）。家を出るまでの線路のバーで、あとどのくらいかがパッとわかるよ。残り3分を切るとカウントダウンがピンクでチカチカ。種別の色は京急と同じ（快特は緑・特急は赤・急行は青）にしたよ<br>🌙 22時をすぎたら「少し早く明日を占う🧸🔮」ボタンが出るよ。早く寝たい日は、前の晩にあしたの星占いとタロットを先に見られるよ（あしたになってもそのままの結果、タロットは1日1枚のまま）</span></li>
         <li data-go="あしたの朝の天気・服装" data-short="🪟 天気が「ファーちゃんのお天気ルーム」になったよ！"><span class="vNo">ver5.0</span><span class="vDate">11/29</span><span class="vTxt">🪟 天気が「ファーちゃんのお天気ルーム」になったよ。空の窓の色が時間（朝焼け・昼・夕方・夜）と天気で変わって、雨の日は雨つぶ、雪の日は雪、晴れた夜は星がまたたくよ。クマちゃんはアーチ窓の中、朝・昼・夜は空の色のタイルに。服装アドバイスはひと言＋チップにして「くわしく見る」で開く形にしたから、開いてすぐ週間天気まで見えるよ</span></li>
         <li data-go="ファーちゃんの占いの館" data-short="🔮 占いが「ファーちゃんの占いの館」になったよ！"><span class="vNo">ver4.9</span><span class="vDate">11/28</span><span class="vTxt">🔮 占いが「ファーちゃんの占いの館」に生まれ変わったよ。夜空のヘッダーに今夜の月（月齢つき）、順位は金のバッジ、4つの運勢はバーで見やすくなったよ。他の星座の運勢も、設定を変えずにその場で見れるよ。タロットはシャッフルの演出がついて、なぞると近い1枚が大きくなるから選びやすく。引いたカードが集まる「タロット図鑑」と、今月の順位の「運気の波」もできたよ。今日の占いを画像にして残すこともできるよ🧸（その後、デモ画像の形がいちばん見やすいということで、バッジの横にバーを並べた形に作り直したよ。見出しはアプリのいつものフォントに戻したよ）</span></li>
@@ -1507,7 +1587,7 @@ function renderHead(now){
   const cls=(w===0||hol)?"sun":w===6?"sat":"";
   document.getElementById("date").innerHTML=`${now.getMonth()+1}月${now.getDate()}日<span class="dow ${cls}">${WEEK[w]}曜日</span>`;
   document.getElementById("clock").innerHTML=`${now.getHours()}:${pad(now.getMinutes())}<span class="sec2">:${pad(now.getSeconds())}</span>`;
-  const pn=document.getElementById("pNow");if(pn)pn.innerHTML=`🕐 いま：<b>${now.getFullYear()}/${now.getMonth()+1}/${now.getDate()}（${WEEK[w]}） ${now.getHours()}:${pad(now.getMinutes())}:${pad(now.getSeconds())}</b>`;
+  const pn=document.getElementById("pNow");if(pn)pn.textContent=`いま ${now.getMonth()+1}/${now.getDate()}（${WEEK[w]}） ${now.getHours()}:${pad(now.getMinutes())}`;if(typeof ppLeftTick==="function")ppLeftTick(now);
   const k=dia(svc(now).d);const b=document.getElementById("dtype");
   b.textContent=(k==="hd"?"土休日ダイヤ":"平日ダイヤ")+(S.dia!=="auto"?"(手動)":"");b.className="badge "+(k==="hd"?"b-hd":"b-wd");
   document.getElementById("holiName").textContent=hol?`🎌 ${hol}`:"";
@@ -1618,19 +1698,21 @@ function renderNow(){
 
 // ===== 逆算 =====
 function renderPlanUI(){
-  document.getElementById("planHint").textContent=S.tab==="go"?"T3に何時までに着きたい？(日付でダイヤを自動判定)":"何時にT3の改札に入れそう？";
-  document.getElementById("pRes").innerHTML="";
+  document.getElementById("planHint").textContent=S.tab==="go"?"T3に何時までに着きたい？（ダイヤは日付で自動で選ぶよ）":"何時にT3の改札に入れそう？";
+  document.getElementById("pRes").innerHTML="";PLAN=null;
 }
+function pFormOpen(v){const f=document.getElementById("pForm"),b=document.getElementById("pFormBtn");if(!f||!b)return;f.hidden=!v;b.setAttribute("aria-expanded",String(!!v));b.classList.toggle("on",!!v)}
 function plan(){
   const dv=document.getElementById("pDate").value,tv=document.getElementById("pTime").value;if(!dv||!tv)return;
   const [Y,M,D]=dv.split("-").map(Number);const [h,mi]=tv.split(":").map(Number);
   let day=new Date(Y,M-1,D);let target=h*60+mi;if(h<3){day.setDate(day.getDate()-1);target+=1440}
-  const k=dia(day);const lbl=`${M}/${D}(${WEEK[new Date(Y,M-1,D).getDay()]})は <b>${k==="hd"?"土休日":"平日"}ダイヤ</b>`;
+  const k=dia(day),diaL=`${k==="hd"?"土休日":"平日"}ダイヤ`;
   const out=document.getElementById("pRes");
   {const shx=SHIFTS[dv];if(shx&&shx.off){out.innerHTML=offMsg(dv,shx);return}} // お休みはタブ不問で表示
+  const none=t=>`<div class="ppEmpty"><img src="plan-bear.webp" alt="">${t}</div>`;
   if(S.tab==="go"){
     const list=table("go",day).filter(tr=>tr.m+rideGo(tr)<=target);
-    if(!list.length){out.innerHTML=lbl+"<br>間に合う電車がないみたい…";return}
+    if(!list.length){out.innerHTML=none(`${M}/${D}は、${hm(target)}までにT3に着ける電車がないみたい。時刻をおそくしてしらべてね`);return}
     const b=list[list.length-1],p=list[list.length-2];const n=table("go",day).find(tr=>tr.m>b.m);
     const shp=SHIFTS[dv],st0=(shp&&!shp.off&&shp.start!=null)?shp.start:null,WALK=+S.arrive||10,DASH=DASH_MIN;
     const startLine=a=>{if(st0==null)return"";const g=st0-a;
@@ -1643,22 +1725,39 @@ function plan(){
       if(kind==="prev")return`${nm}なら、目標の${d}分前に着くよ。${startLine(a)}コンビニに寄りたい日や、ゆっくり行きたい日はこれ🧸`;
       if(kind==="best")return`目標の${hm(target)}に間に合う中で、いちばんゆっくり家を出られる電車だよ。${hm(home)}に出ればOK！${startLine(a)}🧸`;
       return`${nm}は目標より${-d}分おそく着くよ。${startLine(a)}乗り遅れたときの次の手にしてね🧸`};
-    const opt=(tr,kind)=>{const a=tr.m+rideGo(tr),d=target-a,home=tr.m-S.walk-S.buf;
-      const tag={prev:"ひとつ前",best:"⭐ おすすめ",next:"ひとつ後"}[kind];
-      const st=arrTag(a,target,st0,kind==="best",true);
-      return`<div class="pOpt po-${kind}"><div class="poTop"><span class="poTag">${tag}</span>${st}</div>
-        <div class="poGrid"><div><div class="poL">🏠 おうちを出る</div><div class="poT poHome">${hm(home)}</div></div>
-        <div><div class="poL">🚃 京急蒲田発</div><div class="poT">${hm(tr.m)}</div><div class="poSub">${pill(tr.t)}${plat(tr)}</div></div>
-        <div><div class="poL">✈️ T3着</div><div class="poT">${hm(a)}</div></div></div>
-        <div class="poMsg"><img src="plan-bear.webp" alt=""><div>${say(tr,kind)}</div></div></div>`};
-    out.innerHTML=`${lbl}<div class="pOpts">${p?opt(p,"prev"):""}${opt(b,"best")}${n?opt(n,"next"):""}</div>`;
+    const opt=(tr,kind)=>{const a=tr.m+rideGo(tr),home=tr.m-S.walk-S.buf;
+      const lv=st0!=null?marginLv(st0-a)[0]:(target-a>=0?"ok":"ng"),st=arrTag(a,target,st0,false,true);
+      const rows=[[home,"🏠","おうちを出る",`京急蒲田まで あるいて${S.walk}分${S.buf?`（ゆとり${S.buf}分つき）`:""}`],
+        [tr.m,"🚃","京急蒲田",`${pill(tr.t)}${plat(tr)}<span class="ppRide">T3まで${rideGo(tr)}分</span>`],
+        [a,"✈️","羽田空港 第3ターミナル",st0!=null?"改札からオフィスまで あるいて7分":`目標は${hm(target)}着`]];
+      if(st0!=null)rows.push([st0,"🧸","お仕事スタート",esc(shp.title||"")]);
+      return{kind,at:+day+home*60000,lbl:{prev:"ひとつ前",best:"おすすめ",next:"ひとつ後"}[kind],big:home,bigL:"おうちを出る",lv,st,rows,say:say(tr,kind)}};
+    PLAN={opts:[p?opt(p,"prev"):null,opt(b,"best"),n?opt(n,"next"):null].filter(Boolean),sel:"best",dia:diaL};
   }else{
     const list=table("back",day).filter(tr=>tr.m>=target+S.t3).slice(0,3);
-    if(!list.length){out.innerHTML=lbl+"<br>この時間からの電車がないみたい…";return}
-    out.innerHTML=lbl+list.map((tr,i)=>{const a=tr.m+rideBk(tr);return i===0?`<div class="pTrain">${pill(tr.t)}<span class="pt">${hm(tr.m)}</span> T3発 <span class="pa">→ 蒲田 <b>${hm(a)}</b>着</span></div><div class="pHome">🏠 <span class="hl">${hm(a+S.walk)}</span> ごろおうちに着くよ</div>`:`<div class="note" style="font-size:13px">つぎは ${hm(tr.m)}発 → 蒲田 ${hm(a)} → 🏠 ${hm(a+S.walk)}</div>`}).join("");
+    if(!list.length){out.innerHTML=none(`${M}/${D}の${hm(target)}からは、もう電車がないみたい…`);return}
+    const L=["いちばん早い","つぎ","そのつぎ"];
+    PLAN={opts:list.map((tr,i)=>{const a=tr.m+rideBk(tr),home=a+S.walk;
+      return{kind:"b"+i,at:+day+home*60000,lbl:L[i],big:home,bigL:"おうちに着く",lv:"",st:"",
+        rows:[[target,"🎫","T3の改札に入る",`ホームまで${S.t3}分`],[tr.m,"🚃","羽田空港 第3ターミナル発",`${pill(tr.t)}${plat(tr)}<span class="ppRide">蒲田まで${rideBk(tr)}分</span>`],[a,"🚉","京急蒲田",`おうちまで あるいて${S.walk}分`],[home,"🏠","おうちに着く",""]],
+        say:i===0?`${hm(target)}に改札に入れたら、${hm(tr.m)}の${TNAME[tr.t]}に乗れるよ。${hm(home)}ごろにはおうちだよ。きょうもおつかれさま🧸`:`ひとつ乗りおくれても、${hm(tr.m)}の${TNAME[tr.t]}なら${hm(home)}ごろにおうちに着くよ🧸`}}),sel:"b0",dia:diaL};
   }
+  drawPlan();
 }
-
+let PLAN=null;
+function drawPlan(){const out=document.getElementById("pRes");if(!PLAN||!out)return;
+  const o=PLAN.opts.find(x=>x.kind===PLAN.sel)||PLAN.opts[0];
+  const chips=PLAN.opts.length>1?`<div class="ppPick" role="tablist" aria-label="ほかの電車">${PLAN.opts.map(x=>`<button type="button" role="tab" class="ppChip lv-${x.lv||"no"}${x===o?" on":""}" data-k="${x.kind}" aria-selected="${x===o}"${x.st?` title="${plain0(x.st)}" aria-label="${x.lbl} ${hm(x.big)} ${plain0(x.st)}"`:""}><span class="ppChipL">${x.kind==="best"?"⭐ ":""}${x.lbl}</span><span class="ppChipT">${hm(x.big)}</span></button>`).join("")}</div>`:"";
+  out.innerHTML=`<div class="ppHero lv-${o.lv||"no"}"><div class="ppHeroL">${o.bigL}</div><div class="ppHeroRow"><div class="ppHeroT">${hm(o.big)}</div><div class="ppLeft" id="ppLeft" data-at="${o.at}"></div></div>${o.st?`<div class="ppHeroSt">${o.st}</div>`:""}</div>${chips}
+    <ol class="ppLine">${o.rows.map((r,i)=>`<li class="${i===0||i===o.rows.length-1?"ppEnd":""}"><span class="ppTm">${hm(r[0])}</span><span class="ppDot" aria-hidden="true">${r[1]}</span><span class="ppTx"><b>${r[2]}</b>${r[3]?`<span class="ppSub">${r[3]}</span>`:""}</span></li>`).join("")}</ol>
+    <div class="ppDia">${PLAN.dia}で計算したよ</div>
+    <div class="ppSay"><img src="plan-bear.webp" alt=""><p>${o.say}</p></div>`;ppLeftTick(jstNow())}
+const plain0=h=>String(h).replace(/<[^>]+>/g,"").replace(/"/g,"");
+// 出るまで（帰りは着くまで）あと何時間何分か。24時間より先・過ぎたあとは出さない
+function ppLeftTick(now){const el=document.getElementById("ppLeft");if(!el)return;const d=Math.round((+el.dataset.at-+now)/60000);
+  const t=d<=0||d>1440?"":`<span>${PLAN&&/^b\d/.test(PLAN.sel)?"着くまで":"出るまで"}</span><b>${d>=60?`${Math.floor(d/60)}<small>時間</small>${d%60?`${d%60}<small>分</small>`:""}`:`${d}<small>分</small>`}</b>`;
+  if(el.innerHTML!==t)el.innerHTML=t}
+document.addEventListener("click",e=>{const c=e.target.closest(".ppChip");if(!c||!PLAN)return;PLAN.sel=c.dataset.k;drawPlan()});
 
 // ===== シフトCSV(月初に読み込んで逆算に自動反映) =====
 const SHIFT_KEY="yumebell_shifts_v1"; // T3にはシフト開始の S.arrive 分前に着く(設定で変更)
@@ -1846,8 +1945,9 @@ function renderBday(){const el=document.getElementById("bdayBar");if(!el)return;
   if(h===bdayCache)return;bdayCache=h;
   el.innerHTML=h;el.style.display=h?"":"none"}
 const OFFBEAR="offday-bear.webp?v=20261121";
-function offMsg(dv,sh){const[Y,M,D]=dv.split("-").map(Number);
-  return `<div class="pOff">🧸 <span class="sb">${M}/${D}</span> は <span class="sb">${sh.title}</span> だよ<br>電車に乗らなくてOK。会社にも行かなくて大丈夫だよ。<br>ゆっくり休んでね<br><img src="${OFFBEAR}" alt="Tomorrow is your day off!" style="width:62%;max-width:170px;border-radius:14px;margin-top:10px"></div>`}
+function offMsg(dv,sh){PLAN=null;
+  return `<div class="pOff"><img src="${OFFBEAR}" alt="おやすみの日のファーちゃん"><div class="pOffT">おやすみの日</div><p>電車にも乗らなくていいし、会社にも行かなくて大丈夫。ゆっくり休んでね🧸</p></div>`}
+const ppTape=(dv,t,sub)=>{const[Y,M,D]=dv.split("-").map(Number);return`<div class="ppTape"><span class="ppTapeD">${M}/${D}（${WEEK[new Date(Y,M-1,D).getDay()]}）</span><span class="ppTapeS">${esc(t)}</span></div>${sub?`<div class="ppTapeSub">${sub}</div>`:""}`};
 let pAuto=true;
 function homeLeaveFor(d,sh){const target=sh.start-(+S.arrive||0);if(target<0)return null;
   const list=table("go",d).filter(tr=>tr.m+rideGo(tr)<=target);if(!list.length)return null;
@@ -1864,24 +1964,22 @@ function setManualDate(){pAuto=false;const b=document.getElementById("autoBadge"
 let lastAutoMin="";
 function autoTick(now){if(!pAuto)return;const mk=ymd(now)+now.getHours()+":"+now.getMinutes();if(mk===lastAutoMin)return;lastAutoMin=mk;
   const t=autoTargetDate(now);const el=document.getElementById("pDate");if(el.value!==t){el.value=t;applyShiftForDate(true)}}
-const nenTag=d=>{const y=window.nenYenOf?window.nenYenOf(d):0;return y?`<br>🎍 この日は年末年始手当（¥${y.toLocaleString()}）が出る日だよ`:""};
+const nenTag=d=>{const y=window.nenYenOf?window.nenYenOf(d):0;return y?`<span class="ppNen">🎍 この日は年末年始手当（¥${y.toLocaleString()}）が出る日だよ</span>`:""};
 function applyShiftForDate(run){
   const info=document.getElementById("shiftInfo");if(!info)return;
   const dv=document.getElementById("pDate").value;info.innerHTML="";
   if(!dv)return;
   const sh=SHIFTS[dv];
-  const[Y,M,D]=dv.split("-").map(Number);
   // お休みの表示は「行き/帰り」タブどちらでも出す(タブ依存で出ないのが分かりにくいため)
-  if(sh&&sh.off){info.innerHTML=`🧸 <span class="sb">${M}/${D}</span> は <span class="sb">${sh.title}</span> だよ。逆算はいらないね`;
+  if(sh&&sh.off){info.innerHTML=ppTape(dv,sh.title);pFormOpen(false);
     if(run)document.getElementById("pRes").innerHTML=offMsg(dv,sh);return}
   // お休みでない日に切り替えたら、残っているお休み表示(.pOff)を消す(クマが残り続ける問題の対策)
   const pr=document.getElementById("pRes");if(pr&&pr.querySelector(".pOff"))pr.innerHTML="";
-  if(!sh)return;
-  if(sh.start==null)return;
+  if(!sh||sh.start==null){info.innerHTML=ppTape(dv,"シフトの予定なし","時刻を入れて「しらべる」を押してね");pFormOpen(true);return}
   const target=sh.start-(+S.arrive||0);
-  if(S.tab!=="go"){info.innerHTML=`🧸 <span class="sb">${M}/${D}</span> は <span class="sb">${sh.title}</span>（開始 ${hm(sh.start)}）だよ。帰りは、T3の改札に入れそうな時刻を入れて計算してね`+nenTag(dv);return}
+  if(S.tab!=="go"){info.innerHTML=ppTape(dv,sh.title,"帰りは、T3の改札に入れそうな時刻を入れてしらべてね"+nenTag(dv));pFormOpen(true);return}
   document.getElementById("pTime").value=`${pad(Math.floor(target/60))}:${pad(target%60)}`;
-  info.innerHTML=`🧸 <span class="sb">${M}/${D}</span> は <span class="sb">${sh.title}</span>（開始 ${hm(sh.start)}）→ T3到着目標 <b>${hm(target)}</b>（開始${(+S.arrive||0)}分前）でセットしたよ`+nenTag(dv);
+  info.innerHTML=ppTape(dv,sh.title,`開始 ${hm(sh.start)} の${(+S.arrive||0)}分前、<b>${hm(target)}</b>までにT3に着く電車をえらんだよ`+nenTag(dv));pFormOpen(false);
   if(run)plan();
 }
 
@@ -2241,10 +2339,11 @@ async function loadWx(){
 function setTab(t){S.tab=t;save();
   document.getElementById("tabGo").classList.toggle("on",t==="go");document.getElementById("tabBack").classList.toggle("on",t==="back");
   document.getElementById("heroImg").src=t==="go"?"hero-go.webp?v=20261127":"hero-back.webp?v=20261127";
-  document.getElementById("pTime").value=t==="go"?"07:00":"18:00";renderPlanUI();renderNow();if(t==="go")applyShiftForDate(false)}
+  document.getElementById("pTime").value=t==="go"?"07:00":"18:00";renderPlanUI();renderNow();applyShiftForDate(t==="go")}
 document.getElementById("tabGo").onclick=()=>setTab("go");
 document.getElementById("tabBack").onclick=()=>setTab("back");
 document.getElementById("pBtn").onclick=plan;
+document.getElementById("pFormBtn").onclick=()=>pFormOpen(document.getElementById("pForm").hidden);
 const sw=document.getElementById("sWalk"),sb=document.getElementById("sBuf"),st3=document.getElementById("sT3");
 sw.value=S.walk;sb.value=S.buf;st3.value=S.t3;
 const sar=document.getElementById("sArr");sar.value=S.arrive;

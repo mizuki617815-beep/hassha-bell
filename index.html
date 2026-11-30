@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="app-icon.jpg?v=20261121">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261201a">
+<link rel="stylesheet" href="style.css?v=20261201b">
 <script>
 // 🧸 お知らせ（下から出て消える。うまくいかなかったときはタップするまで残す）と確認（はい/いいえを Promise で返す）
 const YU_FACE="face-ask.webp"; // 場面ごとの顔（2026-11-22）：確認=ask・消す確認=really・お知らせ=yay・エラー=oops
@@ -386,7 +386,7 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
 </div>
 
 <nav id="jumpNav"><button data-t="navWx"><span class="nIco">🌤️</span><span class="nLbl">天気</span></button><button data-t="navFortune"><span class="nIco">🔮</span><span class="nLbl">占い</span></button><button data-t="navTrain"><span class="nIco">🚃</span><span class="nLbl">電車</span></button><button data-t="navPlan"><span class="nIco">📅</span><span class="nLbl">あした</span></button><button data-t="navKintai"><span class="nIco">🧸</span><span class="nLbl">おしごと</span></button><button data-t="navOtoku"><span class="nIco">🧳</span><span class="nLbl">おでかけ</span></button><button data-t="navSet"><span class="nIco">⚙️</span><span class="nLbl">設定</span></button></nav>
-<script src="app1.js?v=20261130a"></script>
+<script src="app1.js?v=20261201a"></script>
 <div id="ktSheet"><div class="ktPanel" id="ktPanel"></div></div>
 <div id="ktPrint"></div>
 <script src="app2.js?v=20261130a"></script>

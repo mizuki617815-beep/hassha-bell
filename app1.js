@@ -1114,7 +1114,7 @@ const tGet=()=>{try{return JSON.parse(localStorage.getItem(TAROT_K)||"{}")}catch
 const tRec=day=>{const o=tGet();return o[day]||null};
 // 🃏 自分で引く演出：裏むきのカードを扇形にならべて、タップした1枚を引く（中身は tDraw/tDrawAdv のまま。2026-11-27）
 const tFanHtml=(n,id,sm)=>`<div class="tStage2${sm?" sm":""}" id="${id}" data-n="${n}"><svg class="tCircle" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94" fill="none" stroke="#c9b3f2" stroke-width="1.4" stroke-dasharray="5 7"/><circle cx="100" cy="100" r="76" fill="none" stroke="#c9b3f2" stroke-width="1"/><polygon points="100,32 117,83 171,83 128,114 144,166 100,135 56,166 72,114 29,83 83,83" fill="none" stroke="#c9b3f2" stroke-width="1.1"/></svg>`+Array.from({length:n},(_,i)=>`<button type="button" class="tC2" data-i="${i}" aria-label="${i+1}枚目のカード"></button>`).join("")+`</div><div class="tBar2" data-bar="${id}"><span class="tMsg2">シャッフル中…✦</span></div>`;
-const tSave=o=>{const ks=Object.keys(o).sort();while(ks.length>92)delete o[ks.shift()];try{localStorage.setItem(TAROT_K,JSON.stringify(o))}catch(e){}};
+const tSave=(o,quiet)=>{const ks=Object.keys(o).sort();while(ks.length>92)delete o[ks.shift()];try{localStorage.setItem(TAROT_K,JSON.stringify(o))}catch(e){}if(!quiet&&window.ktTouch&&perWho())try{window.ktTouch()}catch(e){}}; /* 引いたらシートへ（2026-12-01） */
 const ZUKAN_K="yumebell_tarot_zukan";
 const zGet=()=>{try{const z=JSON.parse(localStorage.getItem(ZUKAN_K)||"null");if(z&&z.c)return z}catch(e){}
   const c={};Object.values(tGet()).forEach(rc=>{if(!rc)return;c[rc.n]=(c[rc.n]||0)+1;if(rc.a)c[rc.a.n]=(c[rc.a.n]||0)+1});
@@ -1623,3 +1623,40 @@ loadJMA();setInterval(loadJMA,30*60000);
 if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 setInterval(renderNow,1000);setInterval(renderWx,60000);setInterval(loadWx,30*60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadWx();loadJMA();renderCheer(true)}});
+
+/* 👤 人ごとのデータもスプレッドシートへ（2026-12-01 本人：アプリを消し直してもタロットの記録が消えないように。ふたりで別々に引くので人ごとに分ける）
+   キーは勤怠ノートの「このiPhoneで記録する人の名前」（KT.who）。名前が空なら人ごとの同期はしない。
+   人ごと：タロットの記録・カード図鑑・星座・ダークモード・ダイヤの手動切りかえ。勤怠の payload の data.per に入れる（Apps Script は data を丸ごと保存・返すので変更なし） */
+const PER_K="yumebell_per";
+const perGet=()=>{try{return Object.assign({su:0,sig:"",users:{}},JSON.parse(localStorage.getItem(PER_K)||"{}"))}catch(e){return{su:0,sig:"",users:{}}}};
+const perPut=p=>{try{localStorage.setItem(PER_K,JSON.stringify(p))}catch(e){}};
+const perWho=()=>{try{return(window.ktWho?window.ktWho():"").trim()}catch(e){return""}};
+const perSet=()=>({sign:S.sign,theme:S.theme,dia:S.dia});
+function perTouch(p){const g=JSON.stringify(perSet());if(g!==p.sig){if(p.sig)p.su=Date.now();p.sig=g}return p}
+function perMine(p){return{tarot:tGet(),zukan:zGet().c,set:perSet(),su:p.su||0}}
+window.perForSync=()=>{const p=perTouch(perGet());perPut(p);const w=perWho(),users=Object.assign({},p.users);if(w)users[w]=perMine(p);return{users}};
+window.perMerge=rp=>{let changed=false,remoteOld=false,redraw=false;const p=perTouch(perGet()),w=perWho();
+  const ru=(rp&&typeof rp==="object"&&rp.users&&typeof rp.users==="object")?rp.users:{};
+  for(const k in p.users)if(k!==w&&!ru[k])remoteOld=true;
+  const others={};for(const k in ru)if(k!==w)others[k]=ru[k];p.users=others;
+  if(w){const r=ru[w];
+    if(!r)remoteOld=true;
+    else{
+      /* タロット：日ごとに合体。片方にしかない日・項目（読み解き・アドバイスカードなど）はもう片方にも入れる */
+      const o=tGet(),rt=(r.tarot&&typeof r.tarot==="object")?r.tarot:{};let tc=false;
+      for(const d of new Set([...Object.keys(o),...Object.keys(rt)])){const a=o[d],b=rt[d];
+        if(!a&&b){o[d]=b;tc=true}else if(a&&!b)remoteOld=true;
+        else if(a&&b){for(const x in b)if(!(x in a)){a[x]=b[x];tc=true}for(const x in a)if(!(x in b))remoteOld=true}}
+      if(tc){tSave(o,true);changed=redraw=true}
+      /* 図鑑：カードごとに多いほう */
+      const z=zGet(),rz=(r.zukan&&typeof r.zukan==="object")?r.zukan:{};let zc=false;
+      for(const n of new Set([...Object.keys(z.c),...Object.keys(rz)])){const a=+z.c[n]||0,b=+rz[n]||0;if(b>a){z.c[n]=b;zc=true}else if(a>b)remoteOld=true}
+      if(zc){try{localStorage.setItem(ZUKAN_K,JSON.stringify(z))}catch(e){}changed=redraw=true}
+      /* 星座・ダークモード・ダイヤ：あとから変えたほう */
+      const rs=+r.su||0;
+      if(rs>(p.su||0)&&r.set&&typeof r.set==="object"){for(const x of["sign","theme","dia"])if(r.set[x]!=null)S[x]=r.set[x];p.su=rs;p.sig=JSON.stringify(perSet());save();changed=redraw=true;
+        try{applyTheme()}catch(e){}try{if(window.syncSettingsUI)window.syncSettingsUI()}catch(e){}}
+      else if((p.su||0)>rs)remoteOld=true}}
+  perPut(p);
+  if(redraw){try{renderFortune()}catch(e){}try{fTarotHist()}catch(e){}try{fZukan()}catch(e){}}
+  return{changed,remoteOld}};

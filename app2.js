@@ -116,7 +116,7 @@ window.ktDetail=key=>{const[y,m]=key.split("-").map(Number);const c=monthCalc(y,
     const miss=x.act?Math.max(0,stdBreak(x.act.span)-x.act.brk):0;
     days.push({d,extra:x.extra,miss,auto:x.auto,paid:!!(x.plan&&x.plan.paid),noShift:!x.plan&&!!x.act,hol:holCalc(d),night:x.night})}
   return{ot:c.ot,otH:c.otH,yen:c.yen,fixedDays:c.fixedDays,workDays:c.workDays,days}};
-window.ktTouch=()=>{KT.dirty=true;store();scheduleSync()};
+window.ktTouch=()=>{KT.dirty=true;store();scheduleSync()};window.ktWho=()=>KT.who||""; /* 人ごとの同期（app1.js perWho）用 */
 window.ktEst=key=>{const[y,m]=key.split("-").map(Number);const c=monthCalc(y,m);return c.fixedDays?{h:c.otH,y:c.yen}:null};
 
 function render(){
@@ -452,7 +452,7 @@ function scheduleSync(){if(!KT.url)return;clearTimeout(timer);timer=setTimeout((
 function payload(){const ms={};for(const d in KT.days)if(!KT.days[d].del)ms[d.slice(0,7)]=1;ms[mk(cur.y,cur.m)]=1;
   const tabs={};for(const k in ms){const[y,m]=k.split("-").map(Number);tabs[k]=monthRows(y,m)}
   return{app:"yumebell-kintai",v:2,at:new Date().toISOString(),
-    data:{days:KT.days,koukyu:KT.koukyu,paid8:KT.paid8,setU:KT.setU||0,cfg:cfgPayload(),shifts:SH(),shiftsAt:shiftsAt(),...(window.recForSync&&window.recForSync()?{rec:window.recForSync()}:{}),...(window.homeForSync?{home:window.homeForSync()}:{})},tabs}}
+    data:{days:KT.days,koukyu:KT.koukyu,paid8:KT.paid8,setU:KT.setU||0,cfg:cfgPayload(),shifts:SH(),shiftsAt:shiftsAt(),...(window.recForSync&&window.recForSync()?{rec:window.recForSync()}:{}),...(window.homeForSync?{home:window.homeForSync()}:{}),...(window.perForSync?{per:window.perForSync()}:{})},tabs}}
 let cfgChanged=false;
 function mergeRemote(j){let changed=false,remoteOld=false;
   const rd=(j&&j.days)||{};
@@ -469,6 +469,7 @@ function mergeRemote(j){let changed=false,remoteOld=false;
   else if(la>ra)remoteOld=true;
   {const c=cfgMerge(j&&j.cfg);if(c.changed){changed=true;cfgChanged=true}if(c.remoteOld)remoteOld=true}
   if(window.homeMerge){try{const r=window.homeMerge(j&&j.home);if(r.changed)changed=true;if(r.remoteOld)remoteOld=true}catch(e){}}
+  if(window.perMerge){try{const r=window.perMerge(j&&j.per);if(r.changed)changed=true;if(r.remoteOld)remoteOld=true}catch(e){}}
   if(window.recMerge){try{const r=window.recMerge(j&&j.rec);if(r.changed)changed=true;if(r.remoteOld)remoteOld=true}catch(e){}}
   return{changed,remoteOld,shChanged}}
 function refreshAll(shChanged){if(cfgChanged){cfgChanged=false;try{if(window.syncSettingsUI)window.syncSettingsUI();diaNotice(jstNow());renderPaid();renderOt()}catch(e){}}render();if(window.recRefresh)window.recRefresh();if(typeof renderOt==="function")renderOt();ktChip();

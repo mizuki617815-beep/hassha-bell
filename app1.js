@@ -1154,6 +1154,11 @@ function tReadCtx(day,rc){const C=(c,l)=>{const nm=TAROT[c.n][0],x=(c.r?TAROT_RE
 /* その瞬間・時刻の言い方（朝に作った文を夜に見るとずれる）が入っていたら頼みなおす */
 const T_NOW=/\d{1,2}\s*(時|:\d)|[０-９]{1,2}時|お疲れ|おつかれ|いまから|今から|さっき|今夜|今朝/;
 /* 課金・出費につながる言い方が入っていたら使わない（本人のルール：「好きなこと」「ごほうび」「欲しかった物」は使わない・2026-11-30） */
+/* お金の話そのものはOK。止めるのは課金・出費をすすめる言い方だけ（2026-12-02 本人：「課金誘導になりそうな設計はやめて」）。
+   「買い物をひかえる」「出費を見直す」みたいな、使わない方向の言い方はNGにしない */
+const T_SAVE=/(お?買い物|購入|出費|衝動買い|ムダ遣い|無駄遣い|むだづかい|使いすぎ|お金を(使|つか)うこと)(を|は|も|が)?(少し|ちょっと)?(ひかえ|控え|見直|みなお|減ら|へら|おさえ|抑え|しすぎ|ストップ|やめ|がまん|ガマン|我慢|気をつけ)/g;
+const tNg=t=>T_NG.test(String(t).replace(T_SAVE,""));
+window.tNg=tNg;
 const T_NG=/好きな(こと|事|もの|物)|ご ?ほうび|ご褒美|欲しかった|ほしかった|欲しい物|ほしい物|買い物|買って|買おう|買う|購入|課金|ガチャ|散財|奮発|贅沢|ぜいたく|ショッピング|セール|甘やかし|お金を(使|つか)|自分へのプレゼント|サプライズ|ポチ/;
 async function tReadEnsure(day){const rc=tRec(day);if(!rc||!tCanDraw(day)||typeof window.fmGem!=="function")return;
   const k=!rc.rd1?"rd1":rc.a&&!rc.rd2?"rd2":null;if(!k||tRdTried[day+k])return;tRdTried[day+k]=1;
@@ -1162,8 +1167,8 @@ async function tReadEnsure(day){const rc=tRec(day);if(!rc||!tCanDraw(day)||typeo
   const q=k==="rd1"?`1枚目のカードを、${c.dl}のママのために読み解いて。カードの絵や意味にふれながら、${c.dl}の予定に合わせた具体的なひとことを入れてね。${tail}`
     :`1枚目とアドバイスカードを組み合わせて、${c.dl}どうしたらいいかを読み解いて。アドバイスカードが逆位置なら「気をつけること」として伝えて、${c.dl}の予定に合わせた具体的なひとことを入れてね。${tail}`;
   /* NGの言い方が入っていたら、もう1回だけ頼みなおす（それでもダメなら今までの文のまま） */
-  let txt="";for(let n=0;n<2;n++){let t="";try{t=await window.fmGem(n?q+"（お金・買い物・ごほうびの話と、時刻・「お疲れさま」「これから」は入れないで）":q,[{r:"user",t:c.t.slice(0,500)},{r:"model",t:"うん、カードとママの予定、ちゃんと見たよ。お金や買い物の話はしないね🧸"}])}catch(e){break}
-    t=String(t||"").replace(/[*#>`_]/g,"").replace(/\s*\n+\s*/g,"").trim();if(t.length>=20&&!T_NG.test(t)&&!T_NOW.test(t)){txt=t;break}}
+  let txt="";for(let n=0;n<2;n++){let t="";try{t=await window.fmGem(n?q+"（買い物・ごほうび・課金をすすめる言い方と、時刻・「お疲れさま」「これから」は入れないで）":q,[{r:"user",t:c.t.slice(0,500)},{r:"model",t:"うん、カードとママの予定、ちゃんと見たよ。買い物やごほうびをすすめる言い方はしないね🧸"}])}catch(e){break}
+    t=String(t||"").replace(/[*#>`_]/g,"").replace(/\s*\n+\s*/g,"").trim();if(t.length>=20&&!tNg(t)&&!T_NOW.test(t)){txt=t;break}}
   const el=document.getElementById(k==="rd1"?"tRd1":"tRd2");if(el)el.classList.remove("tRdWait");
   if(!txt)return;
   if(txt.length>190){const cut=txt.slice(0,190),i=Math.max(cut.lastIndexOf("。"),cut.lastIndexOf("！"));txt=i>60?cut.slice(0,i+1):cut+"…"}

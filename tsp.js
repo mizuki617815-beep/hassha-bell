@@ -154,14 +154,25 @@ async function spRead(day){const rc=spRec(day);if(!rc||rc.rd||ST.busy||day!==ymd
   if(typeof window.fmGem!=="function"){spRdSet(day);return}
   ST.busy=true;{const b=box();if(b)b.innerHTML=`<span class="spWait">カードをじっくり読んでるよ…✦</span>`}
   const s=SPREADS[rc.k];
-  const lines=rc.c.map((c,i)=>{const nm=TAROT[c.n][0];return`${i+1}【${s.pos[i][0]}＝${s.pos[i][1]}】${nm}の${c.r?"逆位置":"正位置"}（${spX(c)[0]}）${String((TAROT_POS[nm]||[])[c.r?1:0]||"").slice(0,34)}`});
-  const chunks=[];let cur=`【ママの質問】${rc.q}\n【スプレッド】${s.nm}（${s.n}枚）`;
+  /* どんな質問にも合うように（2026-12-02 本人「どんな質問にもある程度対応可能に」）：
+     話題ごとの決め打ちはしないで、①質問が何を聞いているか読みとる ②質問に関係の深い位置のカードを選んで中心に読む
+     ③逆位置もごまかさない ④最後に質問の形に合わせた答えを1文。カードの説明は切らずに送る（1回500字までなので分けて送る） */
+  const lines=rc.c.map((c,i)=>{const nm=TAROT[c.n][0];return`${i+1}【${s.pos[i][0]}＝${s.pos[i][1]}】${nm}の${c.r?"逆位置":"正位置"}（${spX(c)[0]}）${String((TAROT_POS[nm]||[])[c.r?1:0]||"")}`});
+  const rule=`【読み解きのルール】
+1. まず、質問が何を聞いているか（この先どうなるか・どうしたらいいか・相手の気持ち など）と、話題（仕事・お金・ふたり・自分 など）を読みとる。
+2. 位置の意味を見て、その質問にいちばん関係の深いカードを3枚ほど選び、そこを中心に読む。最終結果・未来・アドバイスの位置には必ずふれる。
+3. 逆位置やきびしいカードもごまかさず、やさしい言葉で正直に伝える。結果が逆位置なら無理に明るくまとめず「気をつけること」として伝える。
+4. カードの意味は、送った説明にそって読む（説明にないことを作らない）。
+5. 最後に、質問の形に合わせた答えをはっきり1文で言う（例：「〜するかな？」なら「少しずつそうなりそう／まだ時間がかかりそう」）。
+6. これは占いの結果なので、ふだんの短い返事より長めでいい（4〜6文・220〜320字）。甘いもの・お散歩などのしめくくりは、質問に関係があるときだけ。
+7. 買い物・ごほうび・課金をすすめる言い方はしない（お金の質問なら、お金の流れや整え方には答えてよい）。`;
+  const chunks=[rule];let cur=`【ママの質問】${rc.q}\n【スプレッド】${s.nm}（${s.n}枚）`;
   lines.forEach(l=>{if((cur+"\n"+l).length>480){chunks.push(cur);cur=l}else cur+="\n"+l});chunks.push(cur);
-  const h=chunks.map(t=>({r:"user",t})).concat([{r:"model",t:"うん、質問とならんだカード、ぜんぶ見たよ。お金や買い物の話はしないね🧸"}]);
-  const q=`ママの質問に、このスプレッド全体で答えて。位置の意味にそってカードどうしをつなげて流れを読み、いちばん大事なカード（最終結果やアドバイスの位置）を中心に、最後に質問への答えと具体的なひとことでまとめてね。占い師らしくやさしく、決めつけすぎない言い方で。4〜6文・220〜320字。前置き・見出し・箇条書き・アプリの案内はなし。`;
+  const h=chunks.map(t=>({r:"user",t})).concat([{r:"model",t:"うん、質問とカードとルール、ぜんぶ見たよ。質問にちゃんと答えるね🧸"}]);
+  const q=`ママの質問「${rc.q}」に、ならんだカード全体で答えて。【読み解きのルール】のとおりに、位置の意味にそってカードどうしをつなげて読んでね。占い師らしくやさしく、決めつけすぎない言い方で。前置き・見出し・箇条書き・アプリの案内はなし。`;
   let txt="";
-  for(let n=0;n<2;n++){let t="";try{t=await window.fmGem(n?q.slice(0,240)+"（お金・買い物・ごほうびの話は入れないで）":q,h)}catch(e){break}
-    t=String(t||"").replace(/[*#>`_]/g,"").replace(/\s*\n+\s*/g,"").trim();if(t.length>=60&&!(typeof T_NG!=="undefined"&&T_NG.test(t))){txt=t;break}}
+  for(let n=0;n<2;n++){let t="";try{t=await window.fmGem(n?q+"（買い物・ごほうび・課金をすすめる言い方は入れないで）":q,h)}catch(e){break}
+    t=String(t||"").replace(/[*#>`_]/g,"").replace(/\s*\n+\s*/g,"").trim();if(t.length>=60&&!(typeof window.tNg==="function"&&window.tNg(t))){txt=t;break}}
   ST.busy=false;
   if(txt.length>420){const cut=txt.slice(0,420),i=Math.max(cut.lastIndexOf("。"),cut.lastIndexOf("！"));txt=i>100?cut.slice(0,i+1):cut+"…"}
   const o=spGet();if(txt&&o[day]){o[day].rd=txt;spSave(o)}

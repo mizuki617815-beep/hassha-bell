@@ -1177,7 +1177,7 @@ function tPosBoth(nm,rev){const P=TAROT_POS[nm],U=TAROT_UP[nm][0],R=TAROT_REV[nm
 /* 🎯 テーマを選んでから引く（2026-11-30）：おしごと・ふたり・わたし。選ばなくても引ける */
 /* 🔔 タロットの音（2026-12-02）：音のファイルは使わず、その場で作る（混ぜる・えらぶ・めくる・ひらく）。
    占い動画と同じく、サイレントモードでも鳴る（2026-12-02）。オン／オフは S.tsnd（0でオフ）。人ごとの同期に入れる */
-const tSnd=(()=>{let ctx=null;const on=()=>S.tsnd!==0;
+const tSnd=(()=>{let ctx=null;const on=()=>true; /* 音はいつもあり（オンオフのボタンはいらない 2026-12-02 本人） */
   const get=()=>{try{if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ctx=new A()}if(ctx.state==="suspended")ctx.resume().catch(()=>{})}catch(e){}return ctx};
   document.addEventListener("pointerdown",()=>{if(on())get()},{passive:true,capture:true});
   const ok=()=>{if(!(on()&&ctx&&ctx.state==="running"))return false;try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback"}catch(e){}return true}; /* 鳴らす直前だけ playback に：占い動画と同じく、サイレントモードでも鳴る（本人の希望 2026-12-02）。ambient にすると動画の音まで消えるので使わない */
@@ -1189,16 +1189,14 @@ const tSnd=(()=>{let ctx=null;const on=()=>S.tsnd!==0;
     shuffle(){if(!ok())return;const t=ctx.currentTime;[0,.52,1.14,1.77,2.57,3.17].forEach((s0,k)=>{for(let j=0;j<5;j++)swish(t+s0+j*.045,.07,2600,5200,.05)});},
     pick(){if(!ok())return;const t=ctx.currentTime;swish(t,.12,1500,3800,.08);tone(t+.02,1760,.25,.03)},
     flip(){if(!ok())return;swish(ctx.currentTime+.05,.2,900,2800,.12)},
-    reveal(){if(!ok())return;const t=ctx.currentTime+.15;[1318.5,1568,1975.5,2637].forEach((f,i)=>tone(t+i*.09,f,1.1-i*.15,.045))},
-    toggle(){S.tsnd=on()?0:1;save();if(on()){get();setTimeout(()=>{if(ok())tone(ctx.currentTime,1568,.4,.04)},60)}document.querySelectorAll(".tSnd").forEach(b=>{b.setAttribute("aria-pressed",String(on()));b.textContent=on()?"♪ 音あり":"♪ 音なし"})},
-    btn(){return`<button type="button" class="tSnd" aria-pressed="${on()}" onclick="tSnd.toggle()">${on()?"♪ 音あり":"♪ 音なし"}</button>`}}})();
+    reveal(){if(!ok())return;const t=ctx.currentTime+.15;[1318.5,1568,1975.5,2637].forEach((f,i)=>tone(t+i*.09,f,1.1-i*.15,.045))}}})();
 window.tSnd=tSnd;
 let T_THEME="";const TH_NM={work:"おしごと",love:"ふたり",me:"わたし（こころとからだ）"},TH_ROW={work:1,love:0,me:4};
 function tThemeHtml(){return`<div class="tTheme" role="radiogroup" aria-label="占いのテーマ"><span>気になるテーマ<small>（えらばなくてもOK）</small></span><div>${Object.keys(TH_NM).map(k=>`<button type="button" role="radio" data-th="${k}" aria-checked="${T_THEME===k}" class="${T_THEME===k?"on":""}">${{work:"💼",love:"💗",me:"🌙"}[k]} ${k==="me"?"わたし":TH_NM[k]}</button>`).join("")}</div></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-th]");if(!b)return;T_THEME=T_THEME===b.dataset.th?"":b.dataset.th;document.querySelectorAll("[data-th]").forEach(x=>{const on=x.dataset.th===T_THEME;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)})});
 function tSheetOrder(T,th){const a=T.map((r,j)=>[...r,j]);const k=TH_ROW[th];if(k==null)return a;return[a[k],...a.filter((r,j)=>j!==k)]}
 function fTarotHtml(day,flip){const rc=tRec(day),today=tCanDraw(day),tmr=day===tmrYmd(),dd=new Date(day+"T00:00:00");
-  const head=`<div class="tHead"><span class="tStars">✦ ✧ ✦</span><div class="tTtl">🔮 ${tmr?"あした":today?"きょう":"この日"}のタロット占い</div><div class="tSub">${dd.getMonth()+1}/${dd.getDate()}・大アルカナ22枚から1枚</div>${today?tSnd.btn():""}</div>`;
+  const head=`<div class="tHead"><span class="tStars">✦ ✧ ✦</span><div class="tTtl">🔮 ${tmr?"あした":today?"きょう":"この日"}のタロット占い</div><div class="tSub">${dd.getMonth()+1}/${dd.getDate()}・大アルカナ22枚から1枚</div></div>`;
   if(!rc){if(today&&fOpened(day))return head+`<div class="tPick"><div class="tPickMsg">${tmr?"あした":"きょう"}のことを、心に思いうかべてね</div>${tThemeHtml()}${tFanHtml(22,"tFan")}</div>`;
     return head+`<div class="tNone">この日はタロットを引いてないよ🧸</div>`}
   const n=rc.n,rev=!!rc.r,c=TAROT[n],nm=c[0],f=String(n).padStart(2,"0"),x=rev?TAROT_REV[nm]:TAROT_UP[nm];
@@ -1643,7 +1641,7 @@ const PER_K="yumebell_per";
 const perGet=()=>{try{return Object.assign({su:0,sig:"",users:{}},JSON.parse(localStorage.getItem(PER_K)||"{}"))}catch(e){return{su:0,sig:"",users:{}}}};
 const perPut=p=>{try{localStorage.setItem(PER_K,JSON.stringify(p))}catch(e){}};
 const perWho=()=>{try{return(window.ktWho?window.ktWho():"").trim()}catch(e){return""}};
-const perSet=()=>({sign:S.sign,theme:S.theme,dia:S.dia,tsnd:S.tsnd});
+const perSet=()=>({sign:S.sign,theme:S.theme,dia:S.dia});
 function perTouch(p){const g=JSON.stringify(perSet());if(g!==p.sig){if(p.sig)p.su=Date.now();p.sig=g}return p}
 function perMine(p){return{tarot:tGet(),sp:window.spGet?window.spGet():{},zukan:zGet().c,set:perSet(),su:p.su||0}}
 window.perForSync=()=>{const p=perTouch(perGet());perPut(p);const w=perWho(),users=Object.assign({},p.users);if(w)users[w]=perMine(p);return{users}};
@@ -1668,7 +1666,7 @@ window.perMerge=rp=>{let changed=false,remoteOld=false,redraw=false;const p=perT
       if(zc){try{localStorage.setItem(ZUKAN_K,JSON.stringify(z))}catch(e){}changed=redraw=true}
       /* 星座・ダークモード・ダイヤ：あとから変えたほう */
       const rs=+r.su||0;
-      if(rs>(p.su||0)&&r.set&&typeof r.set==="object"){for(const x of["sign","theme","dia","tsnd"])if(r.set[x]!=null)S[x]=r.set[x];p.su=rs;p.sig=JSON.stringify(perSet());save();changed=redraw=true;
+      if(rs>(p.su||0)&&r.set&&typeof r.set==="object"){for(const x of["sign","theme","dia"])if(r.set[x]!=null)S[x]=r.set[x];p.su=rs;p.sig=JSON.stringify(perSet());save();changed=redraw=true;
         try{applyTheme()}catch(e){}try{if(window.syncSettingsUI)window.syncSettingsUI()}catch(e){}}
       else if((p.su||0)>rs)remoteOld=true}}
   perPut(p);

@@ -1176,9 +1176,9 @@ function tPosBoth(nm,rev){const P=TAROT_POS[nm],U=TAROT_UP[nm][0],R=TAROT_REV[nm
   return`<div class="tPosBoth">${one(0,"正位置",U)}${one(1,"逆位置",R)}</div>`}
 /* 🎯 テーマを選んでから引く（2026-11-30）：おしごと・ふたり・わたし。選ばなくても引ける */
 /* 🔔 タロットの音（2026-12-02）：音のファイルは使わず、その場で作る（混ぜる・えらぶ・めくる・ひらく）。
-   iPhoneのマナーモード中は鳴らさない（audioSession を ambient に）。オン／オフは S.tsnd（0でオフ）。人ごとの同期に入れる */
+   iPhoneのマナーモード中は鳴らない（Web Audio はもともとマナーモードに従う。audioSession を変えると占い動画の音まで消えるので、さわらない 2026-12-02）。オン／オフは S.tsnd（0でオフ）。人ごとの同期に入れる */
 const tSnd=(()=>{let ctx=null;const on=()=>S.tsnd!==0;
-  const get=()=>{try{if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){}ctx=new A()}if(ctx.state==="suspended")ctx.resume().catch(()=>{})}catch(e){}return ctx};
+  const get=()=>{try{if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ctx=new A()}if(ctx.state==="suspended")ctx.resume().catch(()=>{})}catch(e){}return ctx};
   document.addEventListener("pointerdown",()=>{if(on())get()},{passive:true,capture:true});
   const ok=()=>on()&&ctx&&ctx.state==="running";
   const noise=d=>{const b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*d),ctx.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const s=ctx.createBufferSource();s.buffer=b;return s};

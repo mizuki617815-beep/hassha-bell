@@ -225,10 +225,12 @@ function lightDim_(lv) {
   const n = lv === 60 ? 1 : lv === 20 ? 2 : lv === 100 ? 0 : -1;
   if (n < 0) throw new Error('明るさは 100・60・20 のどれかだよ');
   const id = lightId_();
-  let viaScene = false;
+  let viaScene = false, upErr = '';
   const dim = () => {
-    if (!viaScene) { try { sbCmd_(id, 'brightnessUp', 'default'); return; } catch (e) { viaScene = true; } }
-    sb_('/scenes/' + dimSceneId_() + '/execute', {});
+    if (!viaScene) { try { sbCmd_(id, 'brightnessUp', 'default'); return; } catch (e) { viaScene = true; upErr = e.message; } }
+    let sc;
+    try { sc = dimSceneId_(); } catch (e) { throw new Error('明るく（brightnessUp）が送れなかったよ（' + upErr + '）。' + e.message); }
+    sb_('/scenes/' + sc + '/execute', {});
   };
   sbCmd_(id, 'turnOn', 'default');
   for (let i = 0; i < n; i++) {

@@ -32,7 +32,8 @@ window.spMerge=rs=>{let changed=false,remoteOld=false;const o=spGetReal(),r=(rs&
   for(const d of new Set([...Object.keys(o),...Object.keys(r)])){const a=o[d],b=r[d];
     if(!a&&b){o[d]=b;changed=true}else if(a&&!b)remoteOld=true;
     else if(a&&b){if((+b.o||0)>(+a.o||0)){a.o=b.o;changed=true}else if((+a.o||0)>(+b.o||0))remoteOld=true;
-      if(b.rd&&!a.rd){a.rd=b.rd;changed=true}else if(a.rd&&!b.rd)remoteOld=true}}
+      if(b.rd&&!a.rd){a.rd=b.rd;changed=true}else if(a.rd&&!b.rd)remoteOld=true;
+      if(b.ans&&!a.ans){a.ans=b.ans;changed=true}else if(a.ans&&!b.ans)remoteOld=true}}
   if(changed){try{localStorage.setItem(SP_K,JSON.stringify(o))}catch(e){}try{spRender(true)}catch(e){}}
   return{changed,remoteOld}};
 const spEsc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -80,7 +81,7 @@ function spLayHtml(day,rc,deal){const s=SPREADS[rc.k],today=day===ymd(jstNow()),
   return spHead(day,`<div class="spQShow">Q. ${spEsc(rc.q)}<small>${s.nm}</small></div>`)+`<div class="spTable lay">${msg}
     <div class="spLay${deal?" deal":""}" style="aspect-ratio:1/${s.h}">${cards}</div>
     ${today&&!all&&open<s.n-1?`<button type="button" class="spAuto" id="spAll">のこりをぜんぶめくる</button>`:""}</div>
-    <div id="spDet">${spDetHtml(rc)}</div>${all?spListHtml(rc)+spReadHtml(day,rc)+`<button type="button" class="fShare spShareB" id="spShare">🖼️ じっくりタロットを画像にする</button>`:""}`}
+    <div id="spDet">${spDetHtml(rc)}</div>${all?spListHtml(rc)+spAnsHtml(day,rc)+spReadHtml(day,rc)+`<button type="button" class="fShare spShareB" id="spShare">🖼️ じっくりタロットを画像にする</button>`:""}`}
 /* めくりかたの案内：カードの左上の番号の順に、1枚ずつ（光っているカードが次） */
 const spMsgTxt=(s,open)=>`カードは<b>番号の順</b>に1枚ずつタップしてめくってね<span class="spNext">つぎは ✦ <b>${spNum(open)} ${s.pos[open][0]}</b>（光ってるカード）</span>`;
 function spDetHtml(rc){const s=SPREADS[rc.k],open=+rc.o||0;const i=ST.sel>=0&&ST.sel<open?ST.sel:open-1;if(i<0)return"";
@@ -92,6 +93,11 @@ function spDetHtml(rc){const s=SPREADS[rc.k],open=+rc.o||0;const i=ST.sel>=0&&ST
 function spListHtml(rc){const s=SPREADS[rc.k];
   return`<div class="spList"><div class="spListHd">✦ 出たカード</div>${rc.c.map((c,i)=>{const nm=TAROT[c.n][0];
     return`<button type="button" class="spRow${ST.sel===i?" on":""}" data-spi="${i}"><span class="n">${spNum(i)}</span><span class="p">${s.pos[i][0]}</span><span class="c">${nm}<em class="${c.r?"r":""}">${c.r?"逆":"正"}</em></span><span class="k">${spX(c)[0]}</span></button>`}).join("")}</div>`}
+/* 🔮 こたえ（結論）：読み解きとは別に、質問への答えを1〜2文（2026-12-02 本人「結論的なのは欲しい」） */
+function spAnsHtml(day,rc){const today=day===ymd(jstNow());
+  if(rc.ans)return`<div class="spAns" id="spAnsW"><b>🔮 こたえ</b><p>${nob(rc.ans)}</p></div>`;
+  if(today&&rc.rd&&ST.busyA)return`<div class="spAns wait" id="spAnsW"><b>🔮 こたえ</b><p><span class="spWait">こたえをまとめてるよ…✦</span></p></div>`;
+  return`<div id="spAnsW"></div>`}
 function spReadHtml(day,rc){const today=day===ymd(jstNow());
   const body=rc.rd?`<b class="rdL">🧸 ファーちゃんの読み解き</b>${nob(rc.rd)}`:today?(ST.busy?`<span class="spWait">カードをじっくり読んでるよ…✦</span>`:`読み解きを作れなかったよ。電波がいいときに、もう一回たのんでみてね<button type="button" class="spRetry" id="spRetry">🔮 もう一回読み解いてもらう</button>`):"この日の読み解きはないよ";
   return`<div class="talk tTalk spTalk"><img src="fortune-teller.webp?v=20261127" alt="占い師のクマちゃん"><div class="bubble" id="spRd">${body}</div></div>`}
@@ -103,7 +109,7 @@ function spRender(force){const el=document.getElementById("tSp");if(!el)return;c
   if(!force&&ST.day===day&&el.innerHTML&&(ST.step==="shuffle"||ST.step==="cut"||ST.step==="form"&&!rc))return; /* 入力中・混ぜている途中は描きなおさない */
   if(ST.day!==day){ST.sel=-1;ST.step=""}
   ST.day=day;el.hidden=false;
-  if(rc){ST.step="lay";el.innerHTML=spLayHtml(day,rc,false);if(today&&(+rc.o||0)>=rc.c.length&&!rc.rd)spRead(day);return}
+  if(rc){ST.step="lay";el.innerHTML=spLayHtml(day,rc,false);if(today&&(+rc.o||0)>=rc.c.length){if(!rc.rd)spRead(day);else if(!rc.ans)spAns(day)}return}
   ST.step="form";el.innerHTML=spFormHtml(day)}
 window.spRender=spRender;
 
@@ -148,35 +154,52 @@ function spOpenAll(){const day=spDay();const o=spGet(),rc=o[day];if(!rc)return;c
   const b=document.getElementById("spAll");if(b)b.remove();
   const step=()=>{if(i>=s.n)return;spFlip(i);i++;if(i<s.n)setTimeout(step,420)};step()}
 
+  /* どんな質問にも合うように（2026-12-02 本人「どんな質問にもある程度対応可能に」）：
+     話題ごとの決め打ちはしないで、①質問が何を聞いているか読みとる ②質問に関係の深い位置のカードを選んで中心に読む
+     ③逆位置もごまかさない ④最後に質問の形に合わせた答えを1文。カードの説明は切らずに送る（1回500字までなので分けて送る） */
+function spCtx(rc){const s=SPREADS[rc.k];
+  const lines=rc.c.map((c,i)=>{const nm=TAROT[c.n][0];return`${i+1}【${s.pos[i][0]}＝${s.pos[i][1]}】${nm}の${c.r?"逆位置":"正位置"}（${spX(c)[0]}）${String((TAROT_POS[nm]||[])[c.r?1:0]||"")}`});
+  const rule=`【読み解きのルール】
+1. まず、質問が何を聞いているか（この先どうなる？・どうしたらいい？・相手の気持ち など）と話題（仕事・お金・ふたり・自分 など）を読みとる。
+2. 位置の意味を見て、その質問にいちばん関係の深いカードを3〜4枚えらび、そこを中心に読む（全部のカードを順番に説明しない）。最終結果・未来・アドバイスの位置には必ずふれる。
+3. 逆位置やきびしいカードもごまかさず、やさしい言葉で正直に伝える。結果が逆位置なら無理に明るくまとめず「気をつけること」として伝える。
+4. カードの意味は送った説明にそって読む（作らない）。
+5. 読み解きのあとに「【こたえ】」と書いて、質問の形に合わせた答えを1〜2文・70字くらいではっきり言う（例：「〜するかな？」なら「少しずつそうなりそう／まだ時間がかかりそう」）。
+6. これは占いの結果なので、ふだんの短い返事より長めでいい（読み解きは3〜5文・200〜300字）。甘いもの・お散歩のしめは、質問に関係あるときだけ。
+7. 買い物・ごほうび・課金をすすめる言い方はしない（お金の質問なら、お金の流れや整え方には答えてよい）。`;
+  const chunks=[rule];let cur=`【ママの質問】${rc.q}\n【スプレッド】${s.nm}（${s.n}枚）`;
+  lines.forEach(l=>{if((cur+"\n"+l).length>480){chunks.push(cur);cur=l}else cur+="\n"+l});chunks.push(cur);
+  return chunks.map(t=>({r:"user",t}))}
+
 /* ---------- ファーちゃんの読み解き（GAS→Gemini。質問は80字まで、1行500字の決まりに合わせて分けて送る） ---------- */
 async function spRead(day){const rc=spRec(day);if(!rc||rc.rd||ST.busy||day!==ymd(jstNow()))return;
   const box=()=>document.getElementById("spRd");
   if(typeof window.fmGem!=="function"){spRdSet(day);return}
   ST.busy=true;{const b=box();if(b)b.innerHTML=`<span class="spWait">カードをじっくり読んでるよ…✦</span>`}
-  const s=SPREADS[rc.k];
-  /* どんな質問にも合うように（2026-12-02 本人「どんな質問にもある程度対応可能に」）：
-     話題ごとの決め打ちはしないで、①質問が何を聞いているか読みとる ②質問に関係の深い位置のカードを選んで中心に読む
-     ③逆位置もごまかさない ④最後に質問の形に合わせた答えを1文。カードの説明は切らずに送る（1回500字までなので分けて送る） */
-  const lines=rc.c.map((c,i)=>{const nm=TAROT[c.n][0];return`${i+1}【${s.pos[i][0]}＝${s.pos[i][1]}】${nm}の${c.r?"逆位置":"正位置"}（${spX(c)[0]}）${String((TAROT_POS[nm]||[])[c.r?1:0]||"")}`});
-  const rule=`【読み解きのルール】
-1. まず、質問が何を聞いているか（この先どうなるか・どうしたらいいか・相手の気持ち など）と、話題（仕事・お金・ふたり・自分 など）を読みとる。
-2. 位置の意味を見て、その質問にいちばん関係の深いカードを3枚ほど選び、そこを中心に読む。最終結果・未来・アドバイスの位置には必ずふれる。
-3. 逆位置やきびしいカードもごまかさず、やさしい言葉で正直に伝える。結果が逆位置なら無理に明るくまとめず「気をつけること」として伝える。
-4. カードの意味は、送った説明にそって読む（説明にないことを作らない）。
-5. 最後に、質問の形に合わせた答えをはっきり1文で言う（例：「〜するかな？」なら「少しずつそうなりそう／まだ時間がかかりそう」）。
-6. これは占いの結果なので、ふだんの短い返事より長めでいい（4〜6文・220〜320字）。甘いもの・お散歩などのしめくくりは、質問に関係があるときだけ。
-7. 買い物・ごほうび・課金をすすめる言い方はしない（お金の質問なら、お金の流れや整え方には答えてよい）。`;
-  const chunks=[rule];let cur=`【ママの質問】${rc.q}\n【スプレッド】${s.nm}（${s.n}枚）`;
-  lines.forEach(l=>{if((cur+"\n"+l).length>480){chunks.push(cur);cur=l}else cur+="\n"+l});chunks.push(cur);
-  const h=chunks.map(t=>({r:"user",t})).concat([{r:"model",t:"うん、質問とカードとルール、ぜんぶ見たよ。質問にちゃんと答えるね🧸"}]);
-  const q=`ママの質問「${rc.q}」に、ならんだカード全体で答えて。【読み解きのルール】のとおりに、位置の意味にそってカードどうしをつなげて読んでね。占い師らしくやさしく、決めつけすぎない言い方で。前置き・見出し・箇条書き・アプリの案内はなし。`;
-  let txt="";
+  const h=spCtx(rc).concat([{r:"model",t:"うん、質問とカードとルール、ぜんぶ見たよ。質問にちゃんと答えるね🧸"}]);
+  const q=`ママの質問「${rc.q}」に、ならんだカード全体で答えて。【読み解きのルール】のとおりに、位置の意味にそってカードどうしをつなげて読んでね。占い師らしくやさしく、決めつけすぎない言い方で。前置き・見出し・箇条書き・アプリの案内はなし。最後に【こたえ】をわすれずに。`;
+  let txt="",ans="";
   for(let n=0;n<2;n++){let t="";try{t=await window.fmGem(n?q+"（買い物・ごほうび・課金をすすめる言い方は入れないで）":q,h)}catch(e){break}
-    t=String(t||"").replace(/[*#>`_]/g,"").replace(/\s*\n+\s*/g,"").trim();if(t.length>=60&&!(typeof window.tNg==="function"&&window.tNg(t))){txt=t;break}}
+    const cl=x=>String(x||"").replace(/[*#>`_]/g,"").replace(/\s*\n+\s*/g,"").trim();
+    const pr=String(t||"").split(/【\s*(?:こたえ|答え|結論)\s*】/),b0=cl(pr[0]),a0=cl(pr.slice(1).join(""));
+    if(b0.length>=60&&!(typeof window.tNg==="function"&&(window.tNg(b0)||window.tNg(a0)))){txt=b0;ans=a0;break}}
   ST.busy=false;
   if(txt.length>420){const cut=txt.slice(0,420),i=Math.max(cut.lastIndexOf("。"),cut.lastIndexOf("！"));txt=i>100?cut.slice(0,i+1):cut+"…"}
-  const o=spGet();if(txt&&o[day]){o[day].rd=txt;spSave(o)}
-  spRdSet(day,!!txt)}
+  ans=spAnsCut(ans);
+  const o=spGet();if(txt&&o[day]){o[day].rd=txt;if(ans)o[day].ans=ans;spSave(o)}
+  spRdSet(day,!!txt);if(ans)spAnsSet(day,true);else if(txt)spAns(day)}
+const spAnsCut=a=>{a=String(a||"").trim();if(a.length>110){const c=a.slice(0,110),i=Math.max(c.lastIndexOf("。"),c.lastIndexOf("！"));a=i>20?c.slice(0,i+1):c+"…"}return a};
+/* 読み解きはあるのに、こたえがないとき（前に作った分・こたえが入らなかったとき）は、こたえだけ作る */
+async function spAns(day){const rc=spRec(day);if(!rc||!rc.rd||rc.ans||ST.busyA||day!==ymd(jstNow())||typeof window.fmGem!=="function")return;
+  ST.busyA=true;spAnsSet(day);
+  const h=spCtx(rc).concat([{r:"model",t:rc.rd.slice(0,500)}]);
+  const q=`いまの読み解きをふまえて、ママの質問「${rc.q}」への答えを1〜2文・70字くらいで、はっきり言って（例：「〜するかな？」なら「少しずつそうなりそう／まだ時間がかかりそう」）。前置き・見出しはなし。買い物・ごほうび・課金をすすめる言い方はしない。`;
+  let ans="";for(let n=0;n<2;n++){let t="";try{t=await window.fmGem(q,h)}catch(e){break}
+    t=String(t||"").replace(/[*#>`_]/g,"").replace(/【\s*(?:こたえ|答え|結論)\s*】/g,"").replace(/\s*\n+\s*/g,"").trim();
+    if(t.length>=10&&!(typeof window.tNg==="function"&&window.tNg(t))){ans=spAnsCut(t);break}}
+  ST.busyA=false;const o=spGet();if(ans&&o[day]&&!o[day].ans){o[day].ans=ans;spSave(o)}
+  spAnsSet(day,!!ans)}
+function spAnsSet(day,anim){const w=document.getElementById("spAnsW"),rc=spRec(day);if(!w||!rc)return;w.outerHTML=spAnsHtml(day,rc);if(anim){const n=document.getElementById("spAnsW");if(n)n.classList.add("tRdIn")}}
 function spRdSet(day,anim){const b=document.getElementById("spRd"),rc=spRec(day);if(!b||!rc)return;
   b.innerHTML=spReadHtml(day,rc).replace(/^[\s\S]*?<div class="bubble" id="spRd">/,"").replace(/<\/div><\/div>$/,"");if(anim)b.classList.add("tRdIn")}
 
@@ -190,9 +213,9 @@ async function spShare(){const btn=document.getElementById("spShare");if(!btn||b
     const wrap=(t,font,mw)=>{cv0.font=font;const out=[];let cur="";for(const ch of String(t)){if(cv0.measureText(cur+ch).width>mw&&cur){out.push(cur);cur=ch}else cur+=ch}if(cur)out.push(cur);return out};
     const qL=wrap("Q. "+rc.q,`800 26px ${F}`,W-P*2-40).slice(0,3);
     const LW=W-P*2,LH=Math.round(LW*s.h),cw=LW*s.cw/100,ch=cw*380/360;
-    const rdL=rc.rd?wrap(rc.rd,`500 21px ${F}`,W-P*2-150):[];
+    const rdL=rc.rd?wrap(rc.rd,`500 21px ${F}`,W-P*2-150):[],anL=rc.ans?wrap(rc.ans,`800 23px ${F}`,W-P*2-48):[];
     const listH=rc.c.length*44;
-    const H=200+qL.length*36+30+LH+(s.lab?34:10)+40+listH+30+(rdL.length?Math.max(130,rdL.length*33+70):0)+70;
+    const H=200+qL.length*36+30+LH+(s.lab?34:10)+40+listH+30+(anL.length?anL.length*34+78:0)+(rdL.length?Math.max(130,rdL.length*33+70):0)+70;
     const cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
     const rr=(x,y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)};
     const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#241d4d");gr.addColorStop(.55,"#3a2f70");gr.addColorStop(1,"#5b4c9c");g.fillStyle=gr;g.fillRect(0,0,W,H);
@@ -222,6 +245,10 @@ async function spShare(){const btn=document.getElementById("spShare");if(!btn||b
       g.fillStyle="#fff";g.font=`800 20px ${F}`;g.fillText(`${nm}（${c.r?"逆":"正"}）`,P+230,ly+26);
       g.fillStyle="#d9cdf8";g.font=`600 17px ${F}`;const kw=spX(c)[0];g.textAlign="right";g.fillText(kw.length>12?kw.slice(0,12)+"…":kw,W-P-12,ly+26);g.textAlign="left"});
     y+=listH+30;
+    /* こたえ */
+    if(anL.length){const bh=anL.length*34+58;g.fillStyle="rgba(232,207,142,.16)";rr(P,y,W-P*2,bh,20);g.fill();g.strokeStyle="rgba(232,207,142,.8)";g.lineWidth=1.5;g.stroke();
+      g.fillStyle="#e8cf8e";g.font=`800 19px ${F}`;g.fillText("🔮 こたえ",P+24,y+34);
+      g.fillStyle="#fff";g.font=`800 23px ${F}`;anL.forEach((l,i)=>g.fillText(l,P+24,y+70+i*34));y+=bh+20}
     /* 読み解き */
     if(rdL.length){const bh=Math.max(130,rdL.length*33+70);g.fillStyle="#fffaf2";rr(P+120,y,W-P*2-120,bh,22);g.fill();
       g.fillStyle="#9b7cf0";g.font=`800 19px ${F}`;g.fillText("🧸 ファーちゃんの読み解き",P+140,y+36);
@@ -239,7 +266,7 @@ async function spShare(){const btn=document.getElementById("spShare");if(!btn||b
 window.spHistHtml=day=>{const rc=spGetReal()[day];if(!rc)return"";const s=SPREADS[rc.k];if(!s)return"";
   return`<div class="spHist"><div class="spHistHd">🔮 じっくりタロット<small>${s.nm}</small></div><div class="spHistQ">Q. ${spEsc(rc.q)}</div>
     <div class="spHistC">${rc.c.slice(0,+rc.o||0).map((c,i)=>`<span><img class="${c.r?"rev":""}" src="tarot/${String(c.n).padStart(2,"0")}.webp" alt="" loading="lazy"><small>${s.pos[i][0]}</small><b>${TAROT[c.n][0]}</b></span>`).join("")}</div>
-    ${rc.rd?`<div class="spHistR">🧸 ${nob(rc.rd)}</div>`:""}</div>`};
+    ${rc.ans?`<div class="spHistA">🔮 ${nob(rc.ans)}</div>`:""}${rc.rd?`<div class="spHistR">🧸 ${nob(rc.rd)}</div>`:""}</div>`};
 
 /* ---------- 操作 ---------- */
 document.addEventListener("input",e=>{if(e.target.id!=="spQ")return;ST.q=e.target.value;const g=document.getElementById("spGo"),can=ST.q.trim().length>=2;if(g){g.disabled=!can;const h=g.nextElementSibling;if(h)h.textContent=can?"質問を心に思いうかべながら混ぜてね":"質問を書くと混ぜられるよ"}});

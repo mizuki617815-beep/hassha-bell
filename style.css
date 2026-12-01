@@ -1723,3 +1723,10 @@ body.dark .tBack2{color:var(--gold,#e8cf8e);background:linear-gradient(160deg,#2
 #fTarot.tIn .tTalk,.fAdv.tIn .fAdvSum{animation-delay:1.2s}
 #fTarot.tIn .tSheet,#fTarot.tIn .tAdvice,#fTarot.tIn .tMean,#fTarot.tIn>.fAdv,.fAdv.tIn .fAdvTip,.fAdv.tIn .tAdvMean{animation-delay:1.6s}
 @media (prefers-reduced-motion:reduce){.tRv.wait .tRvGlow{animation:none;opacity:.8}.tRv.wait .fCard,.tRv.burst .tRvBurst{animation:none}}
+/* 🔮 じっくりタロットの「こたえ」（結論）：読み解きとは別に、質問への答えを1〜2文（2026-12-02） */
+.spAns{margin:14px 12px 4px;padding:12px 16px 13px;border-radius:var(--r-m);background:linear-gradient(160deg,#fff8e4,#fdf3ff);box-shadow:inset 0 0 0 1px #ecd59a,0 4px 12px rgba(160,122,42,.12);text-align:left}
+.spAns b{display:block;font-size:var(--fs-s);font-weight:900;letter-spacing:.08em;color:#a07a2a}
+.spAns p{margin:4px 0 0;font-size:var(--fs-l);font-weight:800;line-height:1.7;color:var(--ink);text-wrap:pretty}
+body.dark .spAns{background:linear-gradient(160deg,rgba(232,207,142,.14),rgba(183,156,255,.08));box-shadow:inset 0 0 0 1px var(--goldLine,rgba(232,207,142,.55))}
+body.dark .spAns b{color:var(--gold,#e8cf8e)}body.dark .spAns p{color:#f6efff}
+.spHistA{margin-top:8px;font-size:var(--fs-s);font-weight:800;line-height:1.65}

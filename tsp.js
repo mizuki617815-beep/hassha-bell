@@ -210,7 +210,7 @@ async function spShare(){const btn=document.getElementById("spShare");if(!btn||b
     const load=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src});
     const imgs=await Promise.all(rc.c.map(c=>load(`tarot/${String(c.n).padStart(2,"0")}.webp`).catch(()=>null)));
     const cv0=document.createElement("canvas").getContext("2d");
-    const wrap=(t,font,mw)=>{cv0.font=font;const out=[];let cur="";for(const ch of String(t)){if(cv0.measureText(cur+ch).width>mw&&cur){out.push(cur);cur=ch}else cur+=ch}if(cur)out.push(cur);return out};
+    const wrap=(t,font,mw)=>{cv0.font=font;const out=[];let cur="";for(const ch of String(t)){if(cv0.measureText(cur+ch).width>mw&&cur&&!/[。、！？!?」』）)…ー〜ぁぃぅぇぉっゃゅょァィゥェォッャュョ]/.test(ch)){out.push(cur);cur=ch}else cur+=ch} /* 句読点や小さい字だけが次の行に落ちないように */if(cur)out.push(cur);return out};
     const qL=wrap("Q. "+rc.q,`800 26px ${F}`,W-P*2-40).slice(0,3);
     const LW=W-P*2,LH=Math.round(LW*s.h),cw=LW*s.cw/100,ch=cw*380/360;
     const rdL=rc.rd?wrap(rc.rd,`500 21px ${F}`,W-P*2-150):[],anL=rc.ans?wrap(rc.ans,`800 23px ${F}`,W-P*2-48):[];

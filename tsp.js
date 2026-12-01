@@ -93,10 +93,10 @@ function spDetHtml(rc){const s=SPREADS[rc.k],open=+rc.o||0;const i=ST.sel>=0&&ST
 function spListHtml(rc){const s=SPREADS[rc.k];
   return`<div class="spList"><div class="spListHd">✦ 出たカード</div>${rc.c.map((c,i)=>{const nm=TAROT[c.n][0];
     return`<button type="button" class="spRow${ST.sel===i?" on":""}" data-spi="${i}"><span class="n">${spNum(i)}</span><span class="p">${s.pos[i][0]}</span><span class="c">${nm}<em class="${c.r?"r":""}">${c.r?"逆":"正"}</em></span><span class="k">${spX(c)[0]}</span></button>`}).join("")}</div>`}
-/* 🔮 こたえ（結論）：読み解きとは別に、質問への答えを1〜2文（2026-12-02 本人「結論的なのは欲しい」） */
+/* 🔮 ファーちゃんのお告げ（結論）：読み解きとは別に、質問への答えを1〜2文（2026-12-02 本人「結論的なのは欲しい」） */
 function spAnsHtml(day,rc){const today=day===ymd(jstNow());
-  if(rc.ans)return`<div class="spAns" id="spAnsW"><b>🔮 こたえ</b><p>${nob(rc.ans)}</p></div>`;
-  if(today&&rc.rd&&ST.busyA)return`<div class="spAns wait" id="spAnsW"><b>🔮 こたえ</b><p><span class="spWait">こたえをまとめてるよ…✦</span></p></div>`;
+  if(rc.ans)return`<div class="spAns" id="spAnsW"><b>🔮 ファーちゃんのお告げ</b><p>${nob(rc.ans)}</p></div>`;
+  if(today&&rc.rd&&ST.busyA)return`<div class="spAns wait" id="spAnsW"><b>🔮 ファーちゃんのお告げ</b><p><span class="spWait">お告げをまとめてるよ…✦</span></p></div>`;
   return`<div id="spAnsW"></div>`}
 function spReadHtml(day,rc){const today=day===ymd(jstNow());
   const body=rc.rd?`<b class="rdL">🧸 ファーちゃんの読み解き</b>${nob(rc.rd)}`:today?(ST.busy?`<span class="spWait">カードをじっくり読んでるよ…✦</span>`:`読み解きを作れなかったよ。電波がいいときに、もう一回たのんでみてね<button type="button" class="spRetry" id="spRetry">🔮 もう一回読み解いてもらう</button>`):"この日の読み解きはないよ";
@@ -247,7 +247,7 @@ async function spShare(){const btn=document.getElementById("spShare");if(!btn||b
     y+=listH+30;
     /* こたえ */
     if(anL.length){const bh=anL.length*34+58;g.fillStyle="rgba(232,207,142,.16)";rr(P,y,W-P*2,bh,20);g.fill();g.strokeStyle="rgba(232,207,142,.8)";g.lineWidth=1.5;g.stroke();
-      g.fillStyle="#e8cf8e";g.font=`800 19px ${F}`;g.fillText("🔮 こたえ",P+24,y+34);
+      g.fillStyle="#e8cf8e";g.font=`800 19px ${F}`;g.fillText("🔮 ファーちゃんのお告げ",P+24,y+34);
       g.fillStyle="#fff";g.font=`800 23px ${F}`;anL.forEach((l,i)=>g.fillText(l,P+24,y+70+i*34));y+=bh+20}
     /* 読み解き */
     if(rdL.length){const bh=Math.max(130,rdL.length*33+70);g.fillStyle="#fffaf2";rr(P+120,y,W-P*2-120,bh,22);g.fill();

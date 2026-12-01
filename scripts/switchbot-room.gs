@@ -21,7 +21,7 @@
  *        {"cmd":"set","temp":25,"mode":1〜5,"fan":1〜4,"k":"パスワード"} でモード・風量もえらんでつける
  *        {"cmd":"light_on"|"light_off","k":"パスワード"} でライト（ハブ2の赤外線。リモコンを覚えさせたもの）
  *        {"cmd":"light_night","k":"パスワード"} でライトを保安球に（SwitchBotアプリのシーン「保安球」を実行）
- *        {"cmd":"light_dim","lv":100|60|20,"k":"パスワード"} でライトの明るさ（全灯で100%にしてから、「調光」（明るく＝brightnessUp）を0〜2回）
+ *        {"cmd":"light_dim","lv":100|60|20,"k":"パスワード"} でライトの明るさ（シーン「全灯」で100%にしてから、シーン「調光」を0〜2回）
  *        {"cmd":"kotatsu_off","k":"パスワード"} でこたつをけす（hapicom → Alexa定型アクション）
  *        {"cmd":"ask","kind":"wx"|"wiki"|"travel"|"keikyu","topic":"調べること","q":"質問の文","ctx":"(wxのとき)手帳の天気予報","k":"パスワード"}
  *          → 資料を取ってきて（wx は手帳から届いた予報、wiki/travel はWikipedia、keikyu は京急の公式の運行情報）、それをもとにファーちゃんが答える
@@ -152,7 +152,8 @@ function sbCmd_(id, command, parameter) {
 // ライト：ハブ2に覚えさせた赤外線リモコン（＋スタイルのリモコンは ON/OFF が1つのボタン）
 //   SB_LIGHT … (なくてOK) ライトのリモコンID。空なら自動でさがして覚える
 //   SwitchBotアプリの「点灯」にリモコンの「全灯」、「消灯」にリモコンの「ON/OFF」を覚えさせてある
-//   「全灯」も「ON/OFF」も、ついているときに押すと消える（どちらも切りかえ）。なので送るのは「ON/OFF」（turnOff）だけ
+//   「ON/OFF」はついているときに押すと消える切りかえ。なので送るのは「ON/OFF」（turnOff）だけ
+//   「全灯」は消えていても60%・20%でも100%にする（100%のときはそのまま）。明るさは lightDim_ で
 //   夜：ハブ2の明るさ（消えてる≒1、ついてる≒12、いちばん暗くしてもついてる≒4）で今の状態を見て、ちがうときだけ1回送る。4以上ならついてる（2026-11-23 5→4）
 //   昼：日差しで状態がわからないので、1回送って約8秒後の明るさを見る。逆に動いた（けすで明るくなった等）ときはもう1回送る
 //   ハブ2の明るさは、ライトが変わってから6〜8秒くらいで反映される（2026-11-22 testLightLag で確認）→ 送ったあと9秒待って読みなおし、結果をアプリに返す
@@ -207,35 +208,29 @@ function lightNight_() {
   return { skip: false, room: room };
 }
 // 明るさ：＋スタイルのリモコンの「調光」は 100%→60%→20%→100%… とまわる。「全灯」は消えていても60%・20%でも100%にする（100%のときはそのまま・2026-12-01 本人が確認）
-//   なので「全灯」（SwitchBotアプリの「点灯」＝turnOn）で100%にそろえて、「調光」を 60%なら1回・20%なら2回
-//   「調光」は、SwitchBotアプリのライトリモコンの「明るく」（＋）にリモコンの「調光」を覚えさせたもの（brightnessUp）。
-//   brightnessUp が使えなかったときだけ、シーン「調光」（あれば）で送る
-//   SB_SCENE_DIM … (なくてOK) シーンID。空なら名前「調光」でさがして覚える
-const LIGHT_DIM_SCENE = '調光';
-function dimSceneId_() {
+//   なので「全灯」で100%にそろえて、「調光」を 60%なら1回・20%なら2回
+//   どちらもSwitchBotアプリの「シーン」で送る（APIの turnOn は「電源」＝ON/OFF が送られてライトが消えた。brightnessUp は 3005 で使えない・2026-12-01）
+//     シーン「全灯」… ライトリモコンの「点灯（ON）」を1回（点灯にリモコンの「全灯」を覚えさせてある）
+//     シーン「調光」… ライトリモコンの「明るく」を1回（明るくにリモコンの「調光」を覚えさせてある）
+//   SB_SCENE_FULL / SB_SCENE_DIM … (なくてOK) シーンID。空なら名前でさがして覚える
+function sceneIdByName_(prop, name) {
   const p = PropertiesService.getScriptProperties();
-  const saved = p.getProperty('SB_SCENE_DIM');
+  const saved = p.getProperty(prop);
   if (saved) return saved;
-  const sc = (sb_('/scenes') || []).find(x => String(x.sceneName || '').trim() === LIGHT_DIM_SCENE);
-  if (!sc) throw new Error('SwitchBotアプリにシーン「' + LIGHT_DIM_SCENE + '」が見つからないよ');
-  p.setProperty('SB_SCENE_DIM', sc.sceneId);
+  const sc = (sb_('/scenes') || []).find(x => String(x.sceneName || '').trim() === name);
+  if (!sc) throw new Error('SwitchBotアプリにシーン「' + name + '」が見つからないよ');
+  p.setProperty(prop, sc.sceneId);
   return sc.sceneId;
 }
 function lightDim_(lv) {
   const n = lv === 60 ? 1 : lv === 20 ? 2 : lv === 100 ? 0 : -1;
   if (n < 0) throw new Error('明るさは 100・60・20 のどれかだよ');
-  const id = lightId_();
-  let viaScene = false, upErr = '';
-  const dim = () => {
-    if (!viaScene) { try { sbCmd_(id, 'brightnessUp', 'default'); return; } catch (e) { viaScene = true; upErr = e.message; } }
-    let sc;
-    try { sc = dimSceneId_(); } catch (e) { throw new Error('明るく（brightnessUp）が送れなかったよ（' + upErr + '）。' + e.message); }
-    sb_('/scenes/' + sc + '/execute', {});
-  };
-  sbCmd_(id, 'turnOn', 'default');
+  /* シーンがなかったら、ライトにさわる前に止める */
+  const full = sceneIdByName_('SB_SCENE_FULL', '全灯'), dim = n ? sceneIdByName_('SB_SCENE_DIM', '調光') : null;
+  sb_('/scenes/' + full + '/execute', {});
   for (let i = 0; i < n; i++) {
-    Utilities.sleep(1500);  // ライトが赤外線を受けとってから次を送る
-    dim();
+    Utilities.sleep(2500);  /* シーンはクラウド経由なので、前のが届いてから次を送る */
+    sb_('/scenes/' + dim + '/execute', {});
   }
   Utilities.sleep(9000);
   let st1 = null;

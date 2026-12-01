@@ -1685,3 +1685,8 @@ body.dark #navFortune .tSnd[aria-pressed="false"]{color:#8f84ad;background:trans
 body.dark .fbSrc{color:var(--gold,#e8cf8e)}
 #navFortune .tPick{padding-top:14px}
 #navFortune .tTheme{margin-top:8px}
+/* 🎨 2026-12-02 C：見出しの色は2色に（ふだんはラベンダー、紺の布の上だけ金）。ピンクは逆位置の印だけ */
+#navFortune .tAdvice .tTk,#navFortune .tTalk .rdL,#navFortune .fbSrc,#navFortune .tSheetHd,#navFortune .fAdvSum .rdL{color:var(--lavInk)}
+body.dark #navFortune .tAdvice .tTk,body.dark #navFortune .tTalk .rdL,body.dark #navFortune .fbSrc,body.dark #navFortune .tSheetHd,body.dark #navFortune .fAdvSum .rdL{color:var(--lavInkD)}
+/* 小さいサムネは逆さまだと読めないので、絵は正しい向きで（逆位置は名前の横に出る） */
+.fTMiniB img.rev{transform:none}

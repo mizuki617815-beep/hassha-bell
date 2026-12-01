@@ -1106,7 +1106,7 @@ document.querySelectorAll("#fDay button").forEach(b=>b.onclick=()=>{FOFF=+b.data
   const sync=()=>p.querySelectorAll("button").forEach(x=>{x.classList.toggle("on",(FV_SIGN||S.sign)===x.dataset.sg);x.classList.toggle("mine",S.sign===x.dataset.sg)});
   b.onclick=()=>{const open=p.style.display!=="none";p.style.display=open?"none":"";b.textContent=open?"他の星座も見る ▾":"とじる ▴";if(!open)sync()};
   p.addEventListener("click",e=>{const c=e.target.closest("[data-sg]");if(!c)return;FV_SIGN=c.dataset.sg===S.sign?null:c.dataset.sg;p.style.display="none";b.textContent="他の星座も見る ▾";renderFortune()})})();
-function fBearSet(rank,day){const el=document.getElementById("fRankBear");if(el)el.src=rank<=6?"fortune-happy.webp":"fortune-cheer.webp";const cap=document.getElementById("fBearCap");if(cap)cap.innerHTML="「"+bearComment(rank,day)+"」"} // 順位ファーちゃん(バンザイ/マグ)がコメントを喋る。占い師ファーちゃんは別枠で不変
+function fBearSet(rank,day){const el=document.getElementById("fRankBear");if(el)el.src=rank<=6?"fortune-happy.webp":"fortune-cheer.webp";const cap=document.getElementById("fBearCap");if(cap)cap.innerHTML="「"+String(bearComment(rank,day)).replace(/\s*🧸\s*$/,"")+"」"} // 順位ファーちゃん(バンザイ/マグ)がコメントを喋る。占い師ファーちゃんは別枠で不変
 // 🔮 タロット（大アルカナ22枚・正位置だけ）：その日の日付で1枚に決まるよ（1日1枚で固定）。絵は tarot/00.webp〜21.webp、まだないカードは絵文字で出すよ（2026-11-27）
 /* 🃏 カードの裏面の絵（tarot/back.webp）があるときだけ使う。ないときはCSSの紺×金の裏面 */
 {const bi=new Image();bi.onload=()=>document.body.classList.add("hasBack");bi.src="tarot/back.webp?v=1"}

@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="app-icon.jpg?v=20261121">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261201f">
+<link rel="stylesheet" href="style.css?v=20261201g">
 <script>
 // 🧸 お知らせ（下から出て消える。うまくいかなかったときはタップするまで残す）と確認（はい/いいえを Promise で返す）
 const YU_FACE="face-ask.webp"; // 場面ごとの顔（2026-11-22）：確認=ask・消す確認=really・お知らせ=yay・エラー=oops
@@ -236,6 +236,7 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
         <div class="acLast" id="acLast"></div>
       </details>
       <div class="acBtns" id="ltBtns" style="display:none"><button type="button" class="l" data-ac="light_on">💡 ライトつける</button><button type="button" class="n" data-ac="light_night">🔅 保安球</button><button type="button" data-ac="light_off">🌙 ライトけす</button></div>
+      <div class="acBtns ltDim" id="ltDim" style="display:none"><span>明るさ</span><button type="button" class="l" data-ac="light_dim" data-lv="100">☀️ 100%</button><button type="button" class="l" data-ac="light_dim" data-lv="60">🌤 60%</button><button type="button" class="l" data-ac="light_dim" data-lv="20">🌥 20%</button></div>
       <div class="acBtns" id="ktBtns" style="display:none"><button type="button" data-ac="kotatsu_off">♨️ こたつけす</button></div>
       <div class="acMsg" id="acMsg" style="display:none"></div>
     </details>
@@ -587,7 +588,7 @@ let acUnl=false;
 const acUI=()=>{const o=acGet(),has=!!o.k,lk=has&&!acUnl;
   ak.readOnly=lk;ak.classList.toggle("ktLocked",lk);$("acLockTag").classList.toggle("on",lk);ak.value=lk?"••••••":"";
   $("acUnlock").style.display=lk?"":"none";$("acOff").style.display=has?"":"none";$("acSave").style.display=lk?"none":"";
-  ab.style.display=has&&getU()?"":"none";$("ltBtns").style.display=ab.style.display;$("ktBtns").style.display=ab.style.display;$("rcFold").style.display=ab.style.display;$("acMore").style.display=ab.style.display;acStUI();
+  ab.style.display=has&&getU()?"":"none";$("ltBtns").style.display=ab.style.display;$("ltDim").style.display=ab.style.display;$("ktBtns").style.display=ab.style.display;$("rcFold").style.display=ab.style.display;$("acMore").style.display=ab.style.display;acStUI();
   ab.querySelector(".c").textContent="❄️ 冷房"+(o.acCool||27)+"℃";ab.querySelector(".h").textContent="🔥 暖房"+(o.acHeat||25)+"℃"};
 $("acSave").onclick=()=>{const v=ak.value.trim();if(!v){ak.focus();return}const o=acGet();o.k=v;acPut(o);hTouch();acUnl=false;acUI()};
 $("acUnlock").onclick=async()=>{if(!await yuAsk("エアコンのパスワードを変える？\n（GASの SB_KEY も同じにしてね）","変える",true))return;acUnl=true;acUI();ak.focus()};
@@ -634,17 +635,17 @@ $("acMore").addEventListener("click",e=>{const b=e.target.closest("button");if(!
   else if(b.dataset.f)acStPut({f:+b.dataset.f});
   else if(b.dataset.t){const t=acSt().t+(+b.dataset.t);if(t>=16&&t<=30)acStPut({t})}});
 const acClick=async e=>{const b=e.target.closest("button[data-ac]");if(!b)return;
-  const cmd=b.dataset.ac,o=acGet(),st=acSt(),temp=cmd==="cool"?(o.acCool||27):cmd==="heat"?(o.acHeat||25):cmd==="set"?st.t:0,DV={light_on:"ライトをつける",light_night:"ライトを保安球にする",light_off:"ライトをけす",kotatsu_off:"こたつをけす"},lt=!!DV[cmd];
+  const cmd=b.dataset.ac,lv=+b.dataset.lv||0,o=acGet(),st=acSt(),temp=cmd==="cool"?(o.acCool||27):cmd==="heat"?(o.acHeat||25):cmd==="set"?st.t:0,DV={light_on:"ライトをつける",light_night:"ライトを保安球にする",light_off:"ライトをけす",light_dim:"ライトを明るさ"+lv+"%にする",kotatsu_off:"こたつをけす"},lt=!!DV[cmd];
   const lbl=lt?DV[cmd]:cmd==="off"?"エアコンをけす":cmd==="set"?acDesc(st)+"でつける":(cmd==="cool"?"冷房":"暖房")+temp+"℃でつける";
   if(!await yuAsk(lbl+"？","送る"))return;
-  const allB=document.querySelectorAll("#acBtns button,#ltBtns button,#ktBtns button,#acMore button");allB.forEach(x=>x.disabled=true);am.style.display="";am.textContent=cmd.startsWith("light")?"📡 送ってるよ…（ライトは消えたか・ついたか確かめるから10秒くらいかかるよ）":"📡 送ってるよ…";
-  try{const r=await fetch(getU(),{method:"POST",body:JSON.stringify({cmd,temp,mode:st.m,fan:st.f,k:o.k})});const j=await r.json();
+  const allB=document.querySelectorAll("#acBtns button,#ltBtns button,#ltDim button,#ktBtns button,#acMore button");allB.forEach(x=>x.disabled=true);am.style.display="";am.textContent=cmd.startsWith("light")?"📡 送ってるよ…（ライトは消えたか・ついたか確かめるから10秒くらいかかるよ）":"📡 送ってるよ…";
+  try{const r=await fetch(getU(),{method:"POST",body:JSON.stringify({cmd,temp,lv,mode:st.m,fan:st.f,k:o.k})});const j=await r.json();
     if(!j.ok)throw new Error(j.err||"送れなかったよ");
     if(!lt){const now=Date.now();acStPut(cmd==="off"?{on:false,at:now}:cmd==="set"?{on:true,at:now}:{m:cmd==="cool"?2:5,f:1,t:temp,on:true,at:now})}
     if(j.skip){const on=cmd==="light_on";am.textContent=(on?"💡 ":"🌙 ")+hm(Date.now())+(on?" もうついてたから":" もう消えてたから")+"、なにも送らなかったよ";yuAlert(on?"🧸 ライトはもうついてたよ":"🧸 ライトはもう消えてたよ")}else{am.textContent="✅ "+hm(Date.now())+" に「"+lbl+"」を送ったよ"+(lt?"":"（ついたかは部屋の温度で見てね）");yuAlert("🧸 「"+lbl+"」を送ったよ！")}if(j.room&&typeof j.room.t==="number"){try{localStorage.setItem(KC,JSON.stringify(j.room))}catch(e){}show(j.room)}}
   catch(err){am.textContent="⚠️ 送れなかったよ："+String(err.message||err).replace(/合言葉/g,"パスワード")}
   finally{allB.forEach(x=>x.disabled=false)}};
-ab.addEventListener("click",acClick);$("acGo").addEventListener("click",acClick);$("ltBtns").addEventListener("click",acClick);$("ktBtns").addEventListener("click",acClick);
+ab.addEventListener("click",acClick);$("acGo").addEventListener("click",acClick);$("ltBtns").addEventListener("click",acClick);$("ltDim").addEventListener("click",acClick);$("ktBtns").addEventListener("click",acClick);
 acUI();
 if(!hAt()&&(getU()||acGet().k)){try{localStorage.setItem(KH,"1")}catch(e){}} // 前からつないでいた端末：最初の1回はこの端末の内容をシートへ
 window.homeForSync=()=>({u:getU(),k:acGet().k||"",at:hAt()});

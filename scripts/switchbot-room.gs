@@ -21,6 +21,7 @@
  *        {"cmd":"set","temp":25,"mode":1〜5,"fan":1〜4,"k":"パスワード"} でモード・風量もえらんでつける
  *        {"cmd":"light_on"|"light_off","k":"パスワード"} でライト（ハブ2の赤外線。リモコンを覚えさせたもの）
  *        {"cmd":"light_night","k":"パスワード"} でライトを保安球に（SwitchBotアプリのシーン「保安球」を実行）
+ *        {"cmd":"light_dim","lv":100|60|20,"k":"パスワード"} でライトの明るさ（全灯で100%にしてから、「調光」（明るく＝brightnessUp）を0〜2回）
  *        {"cmd":"kotatsu_off","k":"パスワード"} でこたつをけす（hapicom → Alexa定型アクション）
  *        {"cmd":"ask","kind":"wx"|"wiki"|"travel"|"keikyu","topic":"調べること","q":"質問の文","ctx":"(wxのとき)手帳の天気予報","k":"パスワード"}
  *          → 資料を取ってきて（wx は手帳から届いた予報、wiki/travel はWikipedia、keikyu は京急の公式の運行情報）、それをもとにファーちゃんが答える
@@ -98,9 +99,9 @@ function doPost(e) {
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {
-      if (q.cmd === 'light_on' || q.cmd === 'light_off' || q.cmd === 'light_night' || q.cmd === 'kotatsu_off') {
+      if (q.cmd === 'light_on' || q.cmd === 'light_off' || q.cmd === 'light_night' || q.cmd === 'light_dim' || q.cmd === 'kotatsu_off') {
         const r = q.cmd === 'kotatsu_off' ? (hcTrigger_(q.cmd), { skip: false })
-          : q.cmd === 'light_night' ? lightNight_() : light_(q.cmd === 'light_on');
+          : q.cmd === 'light_night' ? lightNight_() : q.cmd === 'light_dim' ? lightDim_(Number(q.lv)) : light_(q.cmd === 'light_on');
         out = { ok: true, cmd: q.cmd, skip: r.skip, room: r.room || null, at: Date.now() };
         return ContentService.createTextOutput(JSON.stringify(out))
           .setMimeType(ContentService.MimeType.JSON);
@@ -205,6 +206,43 @@ function lightNight_() {
   if (room) cache.put('room', JSON.stringify(room), 120); else cache.remove('room');
   return { skip: false, room: room };
 }
+// 明るさ：＋スタイルのリモコンの「調光」は 100%→60%→20%→100%… とまわる。「全灯」は消えていても60%・20%でも100%にする（100%のときはそのまま・2026-12-01 本人が確認）
+//   なので「全灯」（SwitchBotアプリの「点灯」＝turnOn）で100%にそろえて、「調光」を 60%なら1回・20%なら2回
+//   「調光」は、SwitchBotアプリのライトリモコンの「明るく」（＋）にリモコンの「調光」を覚えさせたもの（brightnessUp）。
+//   brightnessUp が使えなかったときだけ、シーン「調光」（あれば）で送る
+//   SB_SCENE_DIM … (なくてOK) シーンID。空なら名前「調光」でさがして覚える
+const LIGHT_DIM_SCENE = '調光';
+function dimSceneId_() {
+  const p = PropertiesService.getScriptProperties();
+  const saved = p.getProperty('SB_SCENE_DIM');
+  if (saved) return saved;
+  const sc = (sb_('/scenes') || []).find(x => String(x.sceneName || '').trim() === LIGHT_DIM_SCENE);
+  if (!sc) throw new Error('SwitchBotアプリにシーン「' + LIGHT_DIM_SCENE + '」が見つからないよ');
+  p.setProperty('SB_SCENE_DIM', sc.sceneId);
+  return sc.sceneId;
+}
+function lightDim_(lv) {
+  const n = lv === 60 ? 1 : lv === 20 ? 2 : lv === 100 ? 0 : -1;
+  if (n < 0) throw new Error('明るさは 100・60・20 のどれかだよ');
+  const id = lightId_();
+  let viaScene = false;
+  const dim = () => {
+    if (!viaScene) { try { sbCmd_(id, 'brightnessUp', 'default'); return; } catch (e) { viaScene = true; } }
+    sb_('/scenes/' + dimSceneId_() + '/execute', {});
+  };
+  sbCmd_(id, 'turnOn', 'default');
+  for (let i = 0; i < n; i++) {
+    Utilities.sleep(1500);  // ライトが赤外線を受けとってから次を送る
+    dim();
+  }
+  Utilities.sleep(9000);
+  let st1 = null;
+  try { st1 = sb_('/devices/' + hubId_() + '/status'); } catch (e) {}
+  const room = st1 ? roomOf_(st1) : null;
+  const cache = CacheService.getScriptCache();
+  if (room) cache.put('room', JSON.stringify(room), 120); else cache.remove('room');
+  return { skip: false, room: room };
+}
 function roomOf_(st) {
   return { ok: true, t: st.temperature, h: st.humidity, l: st.lightLevel, at: Date.now() };
 }
@@ -246,6 +284,7 @@ function hcTrigger_(cmd) {
 function testLightOn() { Logger.log(light_(true).skip ? 'もうついてたので送らなかったよ' : 'ライト：つける を送ったよ'); }
 function testLightOff() { Logger.log(light_(false).skip ? 'もう消えてたので送らなかったよ' : 'ライト：けす を送ったよ'); }
 function testLightNight() { lightNight_(); Logger.log('ライト：保安球（常夜灯）を送ったよ'); }
+function testLightDim60() { lightDim_(60); Logger.log('ライト：明るさ60% を送ったよ'); }
 function testKotatsuOff() { hcTrigger_('kotatsu_off'); Logger.log('こたつけす を送ったよ'); }
 // 診断用：消灯（ON/OFF）を1回だけ送って、明るさが何秒で変わるか見る
 function testLightLag() {

@@ -1656,3 +1656,22 @@ body.dark .spRetry{background:rgba(183,156,255,.12);border-color:#4d3f74;color:v
 .spTestB button{min-height:30px;padding:2px 10px;border:0;border-radius:var(--r-pill);background:#fff;color:#7357c4;font:inherit;font-size:var(--fs-xs);font-weight:900;cursor:pointer}
 .spShareB{margin-top:14px!important}
 .ltDim{align-items:center}.ltDim>span{flex:none;font-size:var(--fs-s);font-weight:800;color:var(--sub);padding:0 2px}
+/* 🃏 2026-12-02 A：館のテーブル
+   見出しは帯にしないでカードと同じ地の色に。紺のベルベットは「テーブルにしいた布」として内側に置く（端まで敷かない）。
+   ライトモードで紺の帯が浮く・見出しだけ紺で中身が白っぽい・下にすき間の帯が出る、を直す */
+#navFortune .tHead{background:none!important;border-bottom:0!important;padding:16px 12px 8px}
+body:not(.dark) #navFortune .tHead .tTtl{color:var(--lavInk)!important}
+body:not(.dark) #navFortune .tHead .tSub{color:var(--sub)!important}
+body:not(.dark) #navFortune .tHead .tStars{color:#d4a84a!important}
+body:not(.dark) #navFortune .spQShow{background:#f6f1ff;border-color:#e3d6fb;color:var(--ink)}
+body:not(.dark) #navFortune .spQShow small{color:#a07a2a}
+#navFortune .tPick,#navFortune .tStage,#navFortune .tSp>.spTable{margin:4px 12px 0!important;border-radius:var(--r-l);box-shadow:inset 0 0 0 1px var(--goldLine),0 6px 16px rgba(42,33,82,.18)}
+#navFortune .tPick{padding:16px 8px 8px}
+#navFortune .tStage:before{display:none}
+body.dark #navFortune .tPick,body.dark #navFortune .tStage,body.dark #navFortune .tSp>.spTable{box-shadow:inset 0 0 0 1px var(--goldLine)}
+/* 押せないときの「カードを混ぜる」：くすんだ茶色ではなく、はっきり「まだ」とわかる色に */
+.spGo:disabled{opacity:1;background:#ece6f7;color:#9d92ba;box-shadow:none}
+body.dark .spGo:disabled{background:rgba(255,255,255,.08);color:#8f84ad}
+/* 1文字だけ次の行に落ちないように */
+#navFortune p,#navFortune .tPosNow,#navFortune .tRow p,#navFortune .tTalk,#navFortune .tAdvice,#navFortune .spHint,#navFortune .spPt small,#navFortune .tThNote,#navFortune .fbTx,#navFortune .tMean div,#navFortune .spDet p{text-wrap:pretty}
+#navFortune .spPt b{word-break:keep-all;text-wrap:balance}

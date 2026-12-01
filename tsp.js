@@ -56,7 +56,7 @@ function spFormHtml(day){
   <p class="spHint">ひとつのことにしぼって聞くと、カードの答えがはっきりするよ</p>
   <div class="spStep"><b>2</b>カードのならべかたをえらんでね</div>
   <div class="spPick" role="radiogroup" aria-label="スプレッド">${Object.keys(SPREADS).map(k=>{const s=SPREADS[k];
-    return`<button type="button" role="radio" data-spk="${k}" aria-checked="${ST.k===k}" class="${ST.k===k?"on":""}">${spMini(k)}<span class="spPt"><b>${s.nm}</b><small>${s.n}枚・${s.ds}</small></span></button>`}).join("")}</div>
+    return`<button type="button" role="radio" data-spk="${k}" aria-checked="${ST.k===k}" class="${ST.k===k?"on":""}">${spMini(k)}<span class="spPt"><b>${s.nm.replace(/・/g,"・<wbr>")}</b><small>${s.n}枚・${s.ds}</small></span></button>`}).join("")}</div>
   <button type="button" class="spGo" id="spGo"${can?"":" disabled"}>🔮 カードを混ぜる</button>
   <p class="spHint c">${can?"質問を心に思いうかべながら混ぜてね":"質問を書くと混ぜられるよ"}</p></div>`}
 function spShuffleHtml(day){

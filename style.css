@@ -1675,3 +1675,8 @@ body.dark .spGo:disabled{background:rgba(255,255,255,.08);color:#8f84ad}
 /* 1文字だけ次の行に落ちないように */
 #navFortune p,#navFortune .tPosNow,#navFortune .tRow p,#navFortune .tTalk,#navFortune .tAdvice,#navFortune .spHint,#navFortune .spPt small,#navFortune .tThNote,#navFortune .fbTx,#navFortune .tMean div,#navFortune .spDet p{text-wrap:pretty}
 #navFortune .spPt b{word-break:keep-all;text-wrap:balance}
+/* 🔔 タロットの音のオン／オフ（見出しの右上） */
+#navFortune .tSnd{position:absolute;right:12px;top:12px;min-height:32px;padding:3px 11px;border-radius:var(--r-pill);font:inherit;font-size:var(--fs-xs);font-weight:800;cursor:pointer;color:var(--lavInk);background:#f6f1ff;border:1px solid #e3d6fb}
+#navFortune .tSnd[aria-pressed="false"]{color:var(--sub);background:transparent}
+body.dark #navFortune .tSnd{color:var(--lavInkD);background:rgba(255,255,255,.08);border-color:#4d3f74}
+body.dark #navFortune .tSnd[aria-pressed="false"]{color:#8f84ad;background:transparent}

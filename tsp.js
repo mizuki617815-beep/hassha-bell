@@ -135,7 +135,7 @@ function spFlip(i){const day=spDay();const o=spGet(),rc=o[day];if(!rc||day!==ymd
   if(i!==open){const m=document.getElementById("spMsg");if(m){m.classList.remove("shake");void m.offsetWidth;m.classList.add("shake")}return}
   rc.o=open+1;spSave(o);ST.sel=i;
   const slot=document.querySelector(`.spSlot[data-spi="${i}"]`),c=slot&&slot.querySelector(".fCard");
-  if(c){c.classList.add("go","flip");slot.classList.remove("next");try{tMotes(slot)}catch(e){}}
+  if(c){c.classList.add("go","flip");try{tSnd.flip();setTimeout(()=>tSnd.reveal(),350)}catch(e){}slot.classList.remove("next");try{tMotes(slot)}catch(e){}}
   setTimeout(()=>spRefresh(day,rc,rc.o>=rc.c.length),c?650:0)}
 function spRefresh(day,rc,end){if(end){el2().innerHTML=spLayHtml(day,rc,false);spRead(day);const d=document.getElementById("spDet");if(d)try{d.scrollIntoView({behavior:"smooth",block:"nearest"})}catch(e){}return}
   const s=SPREADS[rc.k],open=+rc.o||0;

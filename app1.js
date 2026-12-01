@@ -1132,8 +1132,8 @@ const zGet=()=>{try{const z=JSON.parse(localStorage.getItem(ZUKAN_K)||"null");if
   const z={c};try{localStorage.setItem(ZUKAN_K,JSON.stringify(z))}catch(e){}return z};
 const zBump=n=>{try{const z=zGet();z.c[n]=(z.c[n]||0)+1;localStorage.setItem(ZUKAN_K,JSON.stringify(z))}catch(e){}};
 // 🃏 アドバイスカード（補足カード）：本物と同じく、残りの21枚をまぜてもう1枚引く。正位置・逆位置もそのまま。1日1回、1枚目はそのまま（2026-11-27）
-const tDrawAdv=day=>{const o=tGet(),rc=o[day];if(!rc)return null;if(rc.a)return rc.a;const a=new Uint32Array(2);crypto.getRandomValues(a);let n=a[0]%21;if(n>=rc.n)n++;rc.a={n,r:a[1]%2};tSave(o);zBump(n);return rc.a};
-const tDraw=day=>{const o=tGet();if(o[day])return o[day];const a=new Uint32Array(2);crypto.getRandomValues(a);o[day]={n:a[0]%22,r:a[1]%2};tSave(o);zBump(o[day].n);return o[day]};
+const tDrawAdv=(day,pk)=>{const o=tGet(),rc=o[day];if(!rc)return null;if(rc.a)return rc.a;const a=new Uint32Array(2);crypto.getRandomValues(a);let n=pk?pk.n:a[0]%21;if(n>=rc.n)n++;rc.a={n,r:pk?pk.r:a[1]%2};tSave(o);zBump(n);return rc.a};
+const tDraw=(day,pk)=>{const o=tGet();if(o[day])return o[day];const a=new Uint32Array(2);crypto.getRandomValues(a);o[day]=pk?{n:pk.n,r:pk.r}:{n:a[0]%22,r:a[1]%2};tSave(o);zBump(o[day].n);return o[day]};
 const FEARLY_K="yumebell_fearly"; // 「少し早く明日を占う」で先に占った日（2026-11-29）
 const fOpened=day=>{try{return localStorage.getItem(FOPEN_K)===day||localStorage.getItem(FEARLY_K)===day}catch(e){return true}};
 const tmrYmd=()=>{const d=jstNow();d.setDate(d.getDate()+1);return ymd(d)};
@@ -1175,12 +1175,30 @@ function tPosBoth(nm,rev){const P=TAROT_POS[nm],U=TAROT_UP[nm][0],R=TAROT_REV[nm
   const one=(i,lab,kw)=>`<div class="tPosR${i?" r":""}${rev!=null&&!!rev===!!i?" on":""}"><b>${lab}<small>${kw}</small>${rev!=null&&!!rev===!!i?'<em>きょう出たのはこっち</em>':""}</b>${nob(P[i])}</div>`;
   return`<div class="tPosBoth">${one(0,"正位置",U)}${one(1,"逆位置",R)}</div>`}
 /* 🎯 テーマを選んでから引く（2026-11-30）：おしごと・ふたり・わたし。選ばなくても引ける */
+/* 🔔 タロットの音（2026-12-02）：音のファイルは使わず、その場で作る（混ぜる・えらぶ・めくる・ひらく）。
+   iPhoneのマナーモード中は鳴らさない（audioSession を ambient に）。オン／オフは S.tsnd（0でオフ）。人ごとの同期に入れる */
+const tSnd=(()=>{let ctx=null;const on=()=>S.tsnd!==0;
+  const get=()=>{try{if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;try{if(navigator.audioSession)navigator.audioSession.type="ambient"}catch(e){}ctx=new A()}if(ctx.state==="suspended")ctx.resume().catch(()=>{})}catch(e){}return ctx};
+  document.addEventListener("pointerdown",()=>{if(on())get()},{passive:true,capture:true});
+  const ok=()=>on()&&ctx&&ctx.state==="running";
+  const noise=d=>{const b=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*d),ctx.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const s=ctx.createBufferSource();s.buffer=b;return s};
+  const env=(g,t,a,v,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d)};
+  const swish=(t,d,f0,f1,v)=>{const s=noise(d),f=ctx.createBiquadFilter(),g=ctx.createGain();f.type="bandpass";f.Q.value=1.1;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);env(g,t,d*.35,v,d);s.connect(f).connect(g).connect(ctx.destination);s.start(t);s.stop(t+d+.02)};
+  const tone=(t,fr,d,v)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.value=fr;env(g,t,.015,v,d);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+d+.02)};
+  return{
+    shuffle(){if(!ok())return;const t=ctx.currentTime;[0,.52,1.14,1.77,2.57,3.17].forEach((s0,k)=>{for(let j=0;j<5;j++)swish(t+s0+j*.045,.07,2600,5200,.05)});},
+    pick(){if(!ok())return;const t=ctx.currentTime;swish(t,.12,1500,3800,.08);tone(t+.02,1760,.25,.03)},
+    flip(){if(!ok())return;swish(ctx.currentTime+.05,.2,900,2800,.12)},
+    reveal(){if(!ok())return;const t=ctx.currentTime+.15;[1318.5,1568,1975.5,2637].forEach((f,i)=>tone(t+i*.09,f,1.1-i*.15,.045))},
+    toggle(){S.tsnd=on()?0:1;save();if(on()){get();setTimeout(()=>{if(ok())tone(ctx.currentTime,1568,.4,.04)},60)}document.querySelectorAll(".tSnd").forEach(b=>{b.setAttribute("aria-pressed",String(on()));b.textContent=on()?"♪ 音あり":"♪ 音なし"})},
+    btn(){return`<button type="button" class="tSnd" aria-pressed="${on()}" onclick="tSnd.toggle()">${on()?"♪ 音あり":"♪ 音なし"}</button>`}}})();
+window.tSnd=tSnd;
 let T_THEME="";const TH_NM={work:"おしごと",love:"ふたり",me:"わたし（こころとからだ）"},TH_ROW={work:1,love:0,me:4};
 function tThemeHtml(){return`<div class="tTheme" role="radiogroup" aria-label="占いのテーマ"><span>テーマをえらぶ<small>（えらばなくてもOK）</small></span><p class="tThNote">えらんだ運勢をいちばん上にして、<br>ファーちゃんがそのテーマを中心に読み解くよ。<br>ほかの運勢もぜんぶ見られるよ</p><div>${Object.keys(TH_NM).map(k=>`<button type="button" role="radio" data-th="${k}" aria-checked="${T_THEME===k}" class="${T_THEME===k?"on":""}">${{work:"💼",love:"💗",me:"🌙"}[k]} ${k==="me"?"わたし":TH_NM[k]}</button>`).join("")}</div></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-th]");if(!b)return;T_THEME=T_THEME===b.dataset.th?"":b.dataset.th;document.querySelectorAll("[data-th]").forEach(x=>{const on=x.dataset.th===T_THEME;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)})});
 function tSheetOrder(T,th){const a=T.map((r,j)=>[...r,j]);const k=TH_ROW[th];if(k==null)return a;return[a[k],...a.filter((r,j)=>j!==k)]}
 function fTarotHtml(day,flip){const rc=tRec(day),today=tCanDraw(day),tmr=day===tmrYmd(),dd=new Date(day+"T00:00:00");
-  const head=`<div class="tHead"><span class="tStars">✦ ✧ ✦</span><div class="tTtl">🔮 ${tmr?"あした":today?"きょう":"この日"}のタロット占い</div><div class="tSub">${dd.getMonth()+1}/${dd.getDate()}・大アルカナ22枚から1枚</div></div>`;
+  const head=`<div class="tHead">${today?tSnd.btn():""}<span class="tStars">✦ ✧ ✦</span><div class="tTtl">🔮 ${tmr?"あした":today?"きょう":"この日"}のタロット占い</div><div class="tSub">${dd.getMonth()+1}/${dd.getDate()}・大アルカナ22枚から1枚</div></div>`;
   if(!rc){if(today&&fOpened(day))return head+`<div class="tPick"><div class="tPickMsg">${tmr?"あした":"きょう"}のことを心に思いうかべて、<br>ピンときた1枚をタップしてね🧸<small>22枚のカードを裏むきにならべたよ（1日1枚）</small></div>${tThemeHtml()}${tFanHtml(22,"tFan")}</div>`;
     return head+`<div class="tNone">この日はタロットを引いてないよ🧸</div>`}
   const n=rc.n,rev=!!rc.r,c=TAROT[n],nm=c[0],f=String(n).padStart(2,"0"),x=rev?TAROT_REV[nm]:TAROT_UP[nm];
@@ -1201,14 +1219,16 @@ function fAdvHtml(day,rc,anim){const today=tCanDraw(day);
     <div class="fTarotTxt"><b>${nm}</b><span class="pos${a.r?" r":""}">${a.r?"逆位置":"正位置"}</span><div class="kw">${x[0]}</div></div></div>
     <div class="fAdvSum${rc.rd2?" rd":""}" id="tRd2">${rc.rd2?`<b class="rdL">🧸 ファーちゃんの読み解き</b>${nob(rc.rd2)}`:"💡 "+nob(sum)}</div><div class="fAdvTip"><b>🍀 このカードからのヒント</b>${nob(tPick(x,7,day,"adv"))}</div><details class="tMean tAdvMean"><summary>📖 「${nm}」の${a.r?"逆位置":"正位置"}の意味</summary><div>${nob(TAROT_POS[nm][a.r?1:0])}</div></details></div>`}
 function tMotes(host){if(!host)return;for(let j=0;j<10;j++){const s=document.createElement("span");s.className="tMote";const sz=4+Math.random()*5;s.style.width=s.style.height=sz+"px";s.style.left=(38+Math.random()*24)+"%";s.style.top="44%";s.style.animationDelay=(Math.random()*.5)+"s";host.appendChild(s);setTimeout(()=>s.remove(),2900)}}
-function tConfirmDraw(id,day){const ft=document.getElementById("fTarot");
-  if(id==="tFan"){tDraw(day);if(T_THEME){const o=tGet();if(o[day]){o[day].th=T_THEME;tSave(o)}}fTarotHist();fZukan();fTMiniSet(day);
-    setTimeout(()=>{ft.innerHTML=fTarotHtml(day,true);const stg=ft.querySelector(".tStage");if(stg){stg.classList.add("bloom");tMotes(stg)}setTimeout(()=>{const c=document.getElementById("fCard");if(c)c.classList.add("go","flip")},520)},420)}
-  else{if(!tRec(day))return;tDrawAdv(day);fTarotHist();fZukan();fTMiniSet(day);setTimeout(()=>tReadEnsure(day),1600);
-    setTimeout(()=>{const box=document.querySelector("#fTarot .fAdv");if(box){box.outerHTML=fAdvHtml(day,tRec(day),true);box.classList.add("bloom");tMotes(box);setTimeout(()=>{const c=document.getElementById("fAdvCard");if(c)c.classList.add("go","flip")},300)}},420)}}
+function tConfirmDraw(id,day,pk){const ft=document.getElementById("fTarot");
+  if(id==="tFan"){tDraw(day,pk);tSnd.flip();if(T_THEME){const o=tGet();if(o[day]){o[day].th=T_THEME;tSave(o)}}fTarotHist();fZukan();fTMiniSet(day);
+    setTimeout(()=>{ft.innerHTML=fTarotHtml(day,true);const stg=ft.querySelector(".tStage");if(stg){stg.classList.add("bloom");tMotes(stg)}setTimeout(()=>{const c=document.getElementById("fCard");if(c){c.classList.add("go","flip");tSnd.reveal()}},520)},420)}
+  else{if(!tRec(day))return;tDrawAdv(day,pk);tSnd.flip();fTarotHist();fZukan();fTMiniSet(day);setTimeout(()=>tReadEnsure(day),1600);
+    setTimeout(()=>{const box=document.querySelector("#fTarot .fAdv");if(box){box.outerHTML=fAdvHtml(day,tRec(day),true);box.classList.add("bloom");tMotes(box);setTimeout(()=>{const c=document.getElementById("fAdvCard");if(c){c.classList.add("go","flip");tSnd.reveal()}},300)}},420)}}
+/* 🃏 扇のカードは混ぜたときに並び順と向きが決まる。えらんだ1枚がそのまま結果になる（2026-12-02 本人：どれをタップしても同じ、をやめる） */
+function tDeck(n){const a=new Uint32Array(n*2);crypto.getRandomValues(a);const d=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=a[i]%(i+1);[d[i],d[j]]=[d[j],d[i]]}return d.map((v,i)=>({n:v,r:a[n+i]%2}))}
 function tStageInit(st){if(!st||st.dataset.init)return;st.dataset.init="1";
   const id=st.id,n=+st.dataset.n,cards=[...st.querySelectorAll(".tC2")],bar=document.querySelector(`[data-bar="${id}"]`),ft=document.getElementById("fTarot");
-  const S2={mode:"shuffle",pick:-1,mag:-1};
+  const S2={mode:"shuffle",pick:-1,mag:-1},deck=tDeck(n);st._deck=deck;
   const fanT=(i,magI)=>{const a=-30+60*i/(n-1);let lift=0,sc=1;
     if(magI>=0){const ma=-30+60*magI/(n-1),df=Math.abs(a-ma),k=Math.max(0,1-df/7.5);lift=-14*k;sc=1+.5*k*k}
     return `rotate(${a}deg) translateY(${lift.toFixed(1)}px) scale(${sc.toFixed(3)})`};
@@ -1219,6 +1239,7 @@ function tStageInit(st){if(!st||st.dataset.init)return;st.dataset.init="1";
   const finishShuffle=()=>{cards.forEach((c,i)=>{c.style.transform=fanT(i,-1);c.style.opacity="1";c.getAnimations().forEach(a=>a.cancel())});S2.mode="idle";if(bar)bar.innerHTML=`<span class="tMsg2">なぞって、ピンときた1枚をタップしてね</span>`};
   if(RM){finishShuffle()}
   else{
+    tSnd.shuffle();
     cards.forEach((c,i)=>{c.animate([{opacity:"0",transform:stackT()},{opacity:"1",transform:`rotate(${(Math.random()*16-8).toFixed(1)}deg) translateY(6px) scale(.98)`}],{duration:420,delay:i*12,fill:"forwards"})});
     setTimeout(()=>{cards.forEach((c,i)=>{const side=i%2?1:-1;anim(c,`rotate(${side*6}deg) translate(${side*36}px,-4px) scale(.98)`,430,i*8)})},520);
     setTimeout(()=>{cards.forEach((c,i)=>{anim(c,`rotate(${(Math.random()*8-4).toFixed(1)}deg) translate(0px,4px) scale(.99)`,380,i*30)})},1140);
@@ -1239,13 +1260,13 @@ function tStageInit(st){if(!st||st.dataset.init)return;st.dataset.init="1";
     const c=cards[Math.round(Math.max(0,Math.min(1,(e.clientX-r0.left)/r0.width))*(n-1))]; // 大きくなっているカード＝指の位置のカードを選ぶ（重なりで隣が選ばれないように）
     if(!c)return;
     const day=ft.dataset.day;if(!tCanDraw(day))return;
-    S2.mode="lift";S2.pick=+c.dataset.i;st.classList.add("lift");c.classList.add("pick");
+    S2.mode="lift";S2.pick=+c.dataset.i;tSnd.pick();st.classList.add("lift");c.classList.add("pick");
     S2.mag=-1;cards.forEach((x,i)=>{x.style.zIndex="";if(x!==c){x.style.transform=fanT(i,-1);x.style.opacity=".35"}});
     {const a=-30+60*(+c.dataset.i)/(n-1);c.style.transform=`rotate(${a}deg) translateY(-34px) scale(1.18)`} /* えらんだ場所・角度のまま浮かせる（真ん中に動かさない） */
     if(!bar)return;
     bar.innerHTML=`<button type="button" class="tGo2">このカードにする</button><button type="button" class="tBack2">もどす</button>`;
     bar.querySelector(".tBack2").onclick=()=>{S2.mode="idle";S2.pick=-1;st.classList.remove("lift");c.classList.remove("pick");cards.forEach((x,i)=>{x.style.transform=fanT(i,-1);x.style.opacity="1"});bar.innerHTML=`<span class="tMsg2">なぞって、ピンときた1枚をタップしてね</span>`};
-    bar.querySelector(".tGo2").onclick=()=>{S2.mode="done";tConfirmDraw(id,day)}});
+    bar.querySelector(".tGo2").onclick=()=>{S2.mode="done";tConfirmDraw(id,day,deck[S2.pick])}});
 }
 new MutationObserver(()=>{document.querySelectorAll(".tStage2:not([data-init])").forEach(tStageInit)}).observe(document.getElementById("fTarot"),{childList:true,subtree:true});
 document.querySelectorAll(".tStage2").forEach(tStageInit);
@@ -1623,7 +1644,7 @@ const PER_K="yumebell_per";
 const perGet=()=>{try{return Object.assign({su:0,sig:"",users:{}},JSON.parse(localStorage.getItem(PER_K)||"{}"))}catch(e){return{su:0,sig:"",users:{}}}};
 const perPut=p=>{try{localStorage.setItem(PER_K,JSON.stringify(p))}catch(e){}};
 const perWho=()=>{try{return(window.ktWho?window.ktWho():"").trim()}catch(e){return""}};
-const perSet=()=>({sign:S.sign,theme:S.theme,dia:S.dia});
+const perSet=()=>({sign:S.sign,theme:S.theme,dia:S.dia,tsnd:S.tsnd});
 function perTouch(p){const g=JSON.stringify(perSet());if(g!==p.sig){if(p.sig)p.su=Date.now();p.sig=g}return p}
 function perMine(p){return{tarot:tGet(),sp:window.spGet?window.spGet():{},zukan:zGet().c,set:perSet(),su:p.su||0}}
 window.perForSync=()=>{const p=perTouch(perGet());perPut(p);const w=perWho(),users=Object.assign({},p.users);if(w)users[w]=perMine(p);return{users}};
@@ -1648,7 +1669,7 @@ window.perMerge=rp=>{let changed=false,remoteOld=false,redraw=false;const p=perT
       if(zc){try{localStorage.setItem(ZUKAN_K,JSON.stringify(z))}catch(e){}changed=redraw=true}
       /* 星座・ダークモード・ダイヤ：あとから変えたほう */
       const rs=+r.su||0;
-      if(rs>(p.su||0)&&r.set&&typeof r.set==="object"){for(const x of["sign","theme","dia"])if(r.set[x]!=null)S[x]=r.set[x];p.su=rs;p.sig=JSON.stringify(perSet());save();changed=redraw=true;
+      if(rs>(p.su||0)&&r.set&&typeof r.set==="object"){for(const x of["sign","theme","dia","tsnd"])if(r.set[x]!=null)S[x]=r.set[x];p.su=rs;p.sig=JSON.stringify(perSet());save();changed=redraw=true;
         try{applyTheme()}catch(e){}try{if(window.syncSettingsUI)window.syncSettingsUI()}catch(e){}}
       else if((p.su||0)>rs)remoteOld=true}}
   perPut(p);

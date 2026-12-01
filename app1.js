@@ -756,11 +756,19 @@ function slotBox(lbl,time,x,cls){
   return `<div class="mbox ${cls||""}"><span class="h">${lbl} ${time}</span><span class="ic">${icon(x.w)}</span><span class="tmp">${x.t}<small>℃</small></span><span class="p">☂${x.p??"-"}%<br>風${x.wind}m</span></div>`;
 }
 // 空の窓：いまの時間帯（朝焼け・昼・夕方・夜）と、その日の天気（クマの絵と同じ判定）で空の色と降りものを変える
-function wxSkySet(img){const el=document.getElementById("wxSky");if(!el)return;const h=jstNow().getHours();
-  const tod=h>=4&&h<9?"dawn":h>=9&&h<16?"day":h>=16&&h<19?"eve":"night";
-  const w=img||"cloudy",g=w==="sunny"?"clear":w==="snow"?"snow":(w==="cloudy"||w==="wind")?"over":"storm";
+/* 空の時間帯は、その日の東京の日の出・日の入り（Open-Meteo）で決める。
+   朝焼け＝日の出36分前〜日の出30分後、夕方＝日の入り30分前〜日の入り36分後（36分は国立天文台の暦の「夜明け・日暮れ」）。
+   データがないときは前の決め方（4・9・16・19時）にする */
+const SKY_PRE=36,SKY_POST=30;let SKY_IMG=null;
+function skyTod(now){const m=now.getHours()*60+now.getMinutes();const s=WX&&WX.sun&&WX.sun[ymd(now)];
+  if(!s){const h=now.getHours();return h>=4&&h<9?"dawn":h>=9&&h<16?"day":h>=16&&h<19?"eve":"night"}
+  const [r,st]=s;return m>=r-SKY_PRE&&m<r+SKY_POST?"dawn":m>=r+SKY_POST&&m<st-SKY_POST?"day":m>=st-SKY_POST&&m<st+SKY_PRE?"eve":"night"}
+function wxSkySet(img){const el=document.getElementById("wxSky");if(!el)return;if(img!==undefined)SKY_IMG=img;
+  const tod=skyTod(jstNow());
+  const w=SKY_IMG||"cloudy",g=w==="sunny"?"clear":w==="snow"?"snow":(w==="cloudy"||w==="wind")?"over":"storm";
   el.className="wxSky "+tod+" w-"+w+" g-"+g;
   el.querySelectorAll(".sx-c1,.sx-c2").forEach(c=>{c.classList.toggle("s",g==="clear");c.classList.toggle("d",g!=="clear")})}
+setInterval(()=>{try{wxSkySet()}catch(e){}},60000); /* 開きっぱなしでも時間が来たら空を切り替える */
 function renderWx(){
   const now=jstNow();const today=ymd(now);
   const p7=new Date(now);p7.setDate(p7.getDate()-7);const from=ymd(p7);
@@ -803,7 +811,7 @@ async function loadWx(){
   const base=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&timezone=Asia%2FTokyo&wind_speed_unit=ms&forecast_days=8&past_days=7`;
   try{
     const hv="temperature_2m,precipitation_probability,weather_code,wind_speed_10m,relative_humidity_2m,apparent_temperature,precipitation,wind_gusts_10m";
-    const dv="weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max";
+    const dv="weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset";
     const [a,j]=await Promise.all([
       getJSON(`${base}&hourly=${hv}&daily=${dv}`),
       getJSON(`${base}&hourly=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&models=jma_seamless`).catch(()=>null)
@@ -843,8 +851,11 @@ async function loadWx(){
     const days=D.time.map((d,i)=>({d,w:wmo(pick(JD&&JD.weather_code[i],D.weather_code[i])),
       hi:Math.round(pick(JD&&JD.temperature_2m_max[i],D.temperature_2m_max[i])),lo:Math.round(pick(JD&&JD.temperature_2m_min[i],D.temperature_2m_min[i])),
       p:D.precipitation_probability_max?D.precipitation_probability_max[i]:null}));
+    /* 日の出・日の入り（日付ごと、0時からの分） */
+    const hm=t=>{const x=String(t||"").slice(11,16).split(":");return x.length===2?(+x[0])*60+(+x[1]):null};
+    const sun={};if(D.sunrise&&D.sunset)D.time.forEach((d,i)=>{const r=hm(D.sunrise[i]),st=hm(D.sunset[i]);if(r!=null&&st!=null)sun[d]=[r,st]});
     const n=jstNow();
-    WX={issued:`${n.getMonth()+1}/${n.getDate()} ${n.getHours()}:${pad(n.getMinutes())} 取得`,source:"Open-Meteo(気象庁モデルほか)",slots,days};
+    WX={sun,issued:`${n.getMonth()+1}/${n.getDate()} ${n.getHours()}:${pad(n.getMinutes())} 取得`,source:"Open-Meteo(気象庁モデルほか)",slots,days};
     try{localStorage.setItem("yumebell_wx4",JSON.stringify(WX))}catch(e){}
     renderWx();
   }catch(e){

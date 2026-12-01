@@ -1612,8 +1612,8 @@ body.dark .tSp{background:linear-gradient(180deg,#2c2444,#2a2140);border-color:#
 .spSlot.x .fCard{transform:rotate(90deg)}
 .spLay.deal .spSlot{animation:spDeal .55s cubic-bezier(.3,1.2,.5,1) backwards}
 @keyframes spDeal{from{opacity:0;transform:translate(-50%,-50%) translateY(-70px) scale(.5)}}
-.spSlot.next .fBack{animation:spPulse 1.6s ease-in-out infinite}
-@keyframes spPulse{50%{box-shadow:0 0 0 2px #ffe7a3,0 0 16px 5px rgba(255,214,120,.6)!important}}
+.spSlot.next::after{content:"";position:absolute;inset:-3px;z-index:4;border-radius:10px;pointer-events:none;box-shadow:0 0 0 2px #ffe7a3,0 0 18px 6px rgba(255,214,120,.65);animation:spPulse 1.6s ease-in-out infinite}
+@keyframes spPulse{0%,100%{opacity:.25}50%{opacity:1}}
 .spSlot.sel .fFront{box-shadow:0 0 0 2px #ffe7a3,0 0 16px 4px rgba(255,214,120,.6)!important}
 .spNo{position:absolute;left:-6px;top:-6px;z-index:5;min-width:18px;height:18px;padding:0 3px;box-sizing:border-box;border-radius:9px;background:#e8cf8e;color:#3a2a10;font-size:11px;font-weight:900;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .spSlot.x .spNo{left:auto;right:-6px;top:auto;bottom:-6px}
@@ -1649,5 +1649,5 @@ body.dark .spDet{border-left-color:#b79cff}body.dark .spDet.r{border-left-color:
 body.dark .spListHd{border-color:#43386a}body.dark .spRow{color:#e8dff2;border-color:#43386a}body.dark .spRow.on{background:rgba(183,156,255,.10)}
 body.dark .spDetN .pos,body.dark .spRow .c em{background:rgba(183,156,255,.18);color:var(--lavInkD)}body.dark .spDetN .pos.r,body.dark .spRow .c em.r{background:rgba(255,159,207,.18);color:#ffb0d2}
 body.dark .spRetry{background:rgba(183,156,255,.12);border-color:#4d3f74;color:var(--lavInkD)}
-@media (prefers-reduced-motion: reduce){.spLay.deal .spSlot,.spSlot.next .fBack,.spWait{animation:none}}
+@media (prefers-reduced-motion: reduce){.spLay.deal .spSlot,.spSlot.next::after,.spWait{animation:none}}
 .spTalk .rdL{display:block;font-size:var(--fs-s);color:#9b7cf0;margin-bottom:3px}body.dark .spTalk .rdL{color:var(--lavInkD)}

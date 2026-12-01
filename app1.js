@@ -1106,7 +1106,7 @@ document.querySelectorAll("#fDay button").forEach(b=>b.onclick=()=>{FOFF=+b.data
   const sync=()=>p.querySelectorAll("button").forEach(x=>{x.classList.toggle("on",(FV_SIGN||S.sign)===x.dataset.sg);x.classList.toggle("mine",S.sign===x.dataset.sg)});
   b.onclick=()=>{const open=p.style.display!=="none";p.style.display=open?"none":"";b.textContent=open?"他の星座も見る ▾":"とじる ▴";if(!open)sync()};
   p.addEventListener("click",e=>{const c=e.target.closest("[data-sg]");if(!c)return;FV_SIGN=c.dataset.sg===S.sign?null:c.dataset.sg;p.style.display="none";b.textContent="他の星座も見る ▾";renderFortune()})})();
-function fBearSet(rank,day){const el=document.getElementById("fRankBear");if(el)el.src=rank<=6?"fortune-happy.webp":"fortune-cheer.webp";const cap=document.getElementById("fBearCap");if(cap)cap.innerHTML="🧸 <b>ファーちゃん</b>：「"+bearComment(rank,day)+"」"} // 順位ファーちゃん(バンザイ/マグ)がコメントを喋る。占い師ファーちゃんは別枠で不変
+function fBearSet(rank,day){const el=document.getElementById("fRankBear");if(el)el.src=rank<=6?"fortune-happy.webp":"fortune-cheer.webp";const cap=document.getElementById("fBearCap");if(cap)cap.innerHTML="「"+bearComment(rank,day)+"」"} // 順位ファーちゃん(バンザイ/マグ)がコメントを喋る。占い師ファーちゃんは別枠で不変
 // 🔮 タロット（大アルカナ22枚・正位置だけ）：その日の日付で1枚に決まるよ（1日1枚で固定）。絵は tarot/00.webp〜21.webp、まだないカードは絵文字で出すよ（2026-11-27）
 /* 🃏 カードの裏面の絵（tarot/back.webp）があるときだけ使う。ないときはCSSの紺×金の裏面 */
 {const bi=new Image();bi.onload=()=>document.body.classList.add("hasBack");bi.src="tarot/back.webp?v=1"}
@@ -1194,22 +1194,21 @@ const tSnd=(()=>{let ctx=null;const on=()=>S.tsnd!==0;
     btn(){return`<button type="button" class="tSnd" aria-pressed="${on()}" onclick="tSnd.toggle()">${on()?"♪ 音あり":"♪ 音なし"}</button>`}}})();
 window.tSnd=tSnd;
 let T_THEME="";const TH_NM={work:"おしごと",love:"ふたり",me:"わたし（こころとからだ）"},TH_ROW={work:1,love:0,me:4};
-function tThemeHtml(){return`<div class="tTheme" role="radiogroup" aria-label="占いのテーマ"><span>テーマをえらぶ<small>（えらばなくてもOK）</small></span><p class="tThNote">えらんだ運勢をいちばん上にして、<br>ファーちゃんがそのテーマを中心に読み解くよ。<br>ほかの運勢もぜんぶ見られるよ</p><div>${Object.keys(TH_NM).map(k=>`<button type="button" role="radio" data-th="${k}" aria-checked="${T_THEME===k}" class="${T_THEME===k?"on":""}">${{work:"💼",love:"💗",me:"🌙"}[k]} ${k==="me"?"わたし":TH_NM[k]}</button>`).join("")}</div></div>`}
+function tThemeHtml(){return`<div class="tTheme" role="radiogroup" aria-label="占いのテーマ"><span>気になるテーマ<small>（えらばなくてもOK）</small></span><div>${Object.keys(TH_NM).map(k=>`<button type="button" role="radio" data-th="${k}" aria-checked="${T_THEME===k}" class="${T_THEME===k?"on":""}">${{work:"💼",love:"💗",me:"🌙"}[k]} ${k==="me"?"わたし":TH_NM[k]}</button>`).join("")}</div></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-th]");if(!b)return;T_THEME=T_THEME===b.dataset.th?"":b.dataset.th;document.querySelectorAll("[data-th]").forEach(x=>{const on=x.dataset.th===T_THEME;x.classList.toggle("on",on);x.setAttribute("aria-checked",on)})});
 function tSheetOrder(T,th){const a=T.map((r,j)=>[...r,j]);const k=TH_ROW[th];if(k==null)return a;return[a[k],...a.filter((r,j)=>j!==k)]}
 function fTarotHtml(day,flip){const rc=tRec(day),today=tCanDraw(day),tmr=day===tmrYmd(),dd=new Date(day+"T00:00:00");
-  const head=`<div class="tHead">${today?tSnd.btn():""}<span class="tStars">✦ ✧ ✦</span><div class="tTtl">🔮 ${tmr?"あした":today?"きょう":"この日"}のタロット占い</div><div class="tSub">${dd.getMonth()+1}/${dd.getDate()}・大アルカナ22枚から1枚</div></div>`;
-  if(!rc){if(today&&fOpened(day))return head+`<div class="tPick"><div class="tPickMsg">${tmr?"あした":"きょう"}のことを心に思いうかべて、<br>ピンときた1枚をタップしてね🧸<small>22枚のカードを裏むきにならべたよ（1日1枚）</small></div>${tThemeHtml()}${tFanHtml(22,"tFan")}</div>`;
+  const head=`<div class="tHead"><span class="tStars">✦ ✧ ✦</span><div class="tTtl">🔮 ${tmr?"あした":today?"きょう":"この日"}のタロット占い</div><div class="tSub">${dd.getMonth()+1}/${dd.getDate()}・大アルカナ22枚から1枚</div>${today?tSnd.btn():""}</div>`;
+  if(!rc){if(today&&fOpened(day))return head+`<div class="tPick"><div class="tPickMsg">${tmr?"あした":"きょう"}のことを、心に思いうかべてね</div>${tThemeHtml()}${tFanHtml(22,"tFan")}</div>`;
     return head+`<div class="tNone">この日はタロットを引いてないよ🧸</div>`}
   const n=rc.n,rev=!!rc.r,c=TAROT[n],nm=c[0],f=String(n).padStart(2,"0"),x=rev?TAROT_REV[nm]:TAROT_UP[nm];
   const T=[["💗","夫婦運",2],["💼","仕事運",3],["💰","金運",4],["🤝","人間関係",5],["🌙","体調",6]];
   return head+`<div class="tStage"><div class="fCard${flip?" rise":" flip"}${rev?" rev":""}" id="fCard"${rev?` onclick="this.classList.toggle('up')" role="button" aria-label="絵の向きを変える"`:""}><div class="fCardIn"><div class="fBack"></div><div class="fFront"><img src="tarot/${f}.webp" alt="${nm}" onerror="this.outerHTML='<span class=&quot;em&quot;>${c[1]}</span><span class=&quot;nm&quot;>${nm}</span>'"></div></div></div>${rev?`<div class="tRevNote">↻ さかさまに出たよ（逆位置）<small class="a">カードをタップすると絵の向きを直して見られるよ</small><small class="b">もう一回タップで、さかさまにもどるよ</small></div>`:""}</div>
     <div class="tName">${nm}<span class="pos${rev?" r":""}">${rev?"逆位置":"正位置"}</span></div><div class="tKw">${x[0].split("・").map(k=>`<i>${k}</i>`).join("")}</div>
-    <div class="tPosNow${rev?" r":""}"><b>${nm}の${rev?"逆位置":"正位置"}の意味</b>${nob(TAROT_POS[nm][rev?1:0])}</div>
     <div class="talk tTalk"><img src="fortune-teller.webp?v=20261127" alt="占い師のクマちゃん"><div class="bubble" id="tRd1">${rc.rd1?`<b class="rdL">🧸 ファーちゃんの読み解き</b>${nob(rc.rd1)}`:nob(tPick(x,1,day))}</div></div>
-    <div class="tSheet"><div class="tSheetHd">✦ ${nm}のリーディング${rc.th?`<span class="tThHd">テーマ：${TH_NM[rc.th].replace(/（.*）/,"")}</span>`:""}</div>${tSheetOrder(T,rc.th).map(([e,t,i,j])=>`<div class="tRow c${j}${TH_ROW[rc.th]===j?" th":""}"><span class="tRi">${e}</span><b>${t}${TH_ROW[rc.th]===j?'<em class="tThB">テーマ</em>':""}</b><p>${nob(tPick(x,i,day))}</p></div>`).join("")}</div>
-    <div class="tAdvice"><div class="tTk">🍀 ${tmr?"あした":"きょう"}のアドバイス</div>${nob(tPick(x,7,day))}</div>
-    <details class="tMean"><summary>📖 「${nm}」ってどんなカード？</summary><div>${TAROT_MEAN[nm]}${tPosBoth(nm,rev)}<button type="button" class="tMeanClose" onclick="this.closest('details').open=false">とじる ▴</button></div></details>
+    <div class="tSheet"><div class="tSheetHd">✦ 「${nm}」からみた運勢${rc.th?`<span class="tThHd">テーマ：${TH_NM[rc.th].replace(/（.*）/,"")}</span>`:""}</div>${tSheetOrder(T,rc.th).map(([e,t,i,j])=>`<div class="tRow c${j}${TH_ROW[rc.th]===j?" th":""}"><span class="tRi">${e}</span><b>${t}${TH_ROW[rc.th]===j?'<em class="tThB">テーマ</em>':""}</b><p>${nob(tPick(x,i,day))}</p></div>`).join("")}</div>
+    <div class="tAdvice"><div class="tTk">🍀 ${tmr?"あした":"きょう"}できること</div>${nob(tPick(x,7,day))}</div>
+    <details class="tMean"><summary>📖 「${nm}」の意味（正位置・逆位置）</summary><div>${TAROT_MEAN[nm]}${tPosBoth(nm,rev)}<button type="button" class="tMeanClose" onclick="this.closest('details').open=false">とじる ▴</button></div></details>
     ${fAdvHtml(day,rc,false)}`+(setTimeout(()=>tReadEnsure(day),900),"")}
 function fAdvHtml(day,rc,anim){const today=tCanDraw(day);
   if(!rc.a){if(!today)return"";return`<div class="fAdv"><div class="fAdvHead">🃏 アドバイスカード</div><div class="fAdvNote">1枚目の意味をもっと知りたいときに、残りの21枚からもう1枚えらんでね。「どうしたらいい？」のヒントになるカードだよ（1日1回）</div>${tFanHtml(21,"tAdvFan",1)}</div>`}
@@ -1382,7 +1381,7 @@ function moonSvg(el){const r=15,cx=17,cy=17,rx=Math.max(.6,r*Math.abs(Math.cos(e
 function fSetMoon(day){try{const {L}=fRank(day),el=((L.moon-L.sun)%360+360)%360;document.getElementById("fMoon").innerHTML=moonSvg(el);document.getElementById("fMoonAge").textContent=`月齢${(el*.08203).toFixed(1)}`}catch(e){}}
 function fStarSpans(v){v=Math.max(0,Math.min(5,Math.round(v||0)));return `<span class="fbOn">${"★".repeat(v)}</span>${v<5?`<span class="fbOff">${"★".repeat(5-v)}</span>`:""}`}
 /* 並びは毎日同じ（夫婦運→仕事運→金運、タロットのリーディングと同じ順）。いちばん高いものに「今日いちばん」（2026-11-30 本人：順番が変わるのがわかりにくい・総合運は順位とかぶるのでなし） */
-function fBarsSet(rows){const box=document.getElementById("fBars");if(!box)return;const rs=rows.map(r=>[r[0],Math.max(0,Math.min(5,Math.round(r[1]||0)))]);const mx=Math.max(...rs.map(r=>r[1])),bi=rs.findIndex(r=>r[1]===mx);const IC={夫婦運:"💞",仕事運:"💼",金運:"🪙"};box.innerHTML=rs.map(([k,v],i)=>`<div class="fbRow${i===bi?" best":""}${rows[i][2]?" tx":""}"><div class="fbLab"><span><i class="fbIc">${IC[k]||"✦"}</i>${k}${i===bi?'<span class="fbBest">今日いちばん</span>':""}</span><span class="fbSt">${fStarSpans(v)}</span></div><div class="fbTrack"><i style="width:${v*20}%"></i></div>${rows[i][2]?`<div class="fbTx">${rows[i][2]}</div>`:""}</div>`).join("")}
+function fBarsSet(rows){const box=document.getElementById("fBars");if(!box)return;const rs=rows.map(r=>[r[0],Math.max(0,Math.min(5,Math.round(r[1]||0)))]);const mx=Math.max(...rs.map(r=>r[1])),bi=rs.findIndex(r=>r[1]===mx);const IC={夫婦運:"💞",仕事運:"💼",金運:"🪙"};box.innerHTML=`<div class="fbSrc">✦ 星うらないの運勢</div>`;box.innerHTML+=rs.map(([k,v],i)=>`<div class="fbRow${i===bi?" best":""}${rows[i][2]?" tx":""}"><div class="fbLab"><span><i class="fbIc">${IC[k]||"✦"}</i>${k}${i===bi?'<span class="fbBest">今日いちばん</span>':""}</span><span class="fbSt">${fStarSpans(v)}</span></div><div class="fbTrack"><i style="width:${v*20}%"></i></div>${rows[i][2]?`<div class="fbTx">${rows[i][2]}</div>`:""}</div>`).join("")}
 const ZGL="♈♉♊♋♌♍♎♏♐♑♒♓";var FSIGN_NOW="";
 function fBadgeSet(rank,total){const b=document.getElementById("fBadge");if(!b)return;const si=Math.max(0,SIGNS.indexOf(FSIGN_NOW||""));
   /* 順位の札：タロットと同じ紺×金、うしろに星座の記号。1位は光がすべる（2026-11-30） */

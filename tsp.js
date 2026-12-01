@@ -53,7 +53,7 @@ function spFormHtml(day){
   <div class="spStep"><b>1</b>聞きたいことを書いてね</div>
   <textarea id="spQ" class="spQ" maxlength="80" rows="2" placeholder="例：来月のおしごとはどうなる？">${spEsc(ST.q)}</textarea>
   <div class="spChips">${Object.keys(SP_Q).map(k=>`<button type="button" data-spq="${k}">${SP_Q[k][0]}</button>`).join("")}</div>
-  <p class="spHint">ひとつのことにしぼって聞くと、カードの答えがはっきりするよ</p>
+  <p class="spHint">ひとつにしぼって聞くと、答えがはっきりするよ</p>
   <div class="spStep"><b>2</b>カードのならべかたをえらんでね</div>
   <div class="spPick" role="radiogroup" aria-label="スプレッド">${Object.keys(SPREADS).map(k=>{const s=SPREADS[k];
     return`<button type="button" role="radio" data-spk="${k}" aria-checked="${ST.k===k}" class="${ST.k===k?"on":""}">${spMini(k)}<span class="spPt"><b>${s.nm.replace(/・/g,"・<wbr>")}</b><small>${s.n}枚・${s.ds}</small></span></button>`}).join("")}</div>

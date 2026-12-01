@@ -66,7 +66,7 @@ function upcoming(kind,now){
   for(let k=0;k<2&&res.length<5;k++){
     const day=new Date(d);day.setDate(day.getDate()+k);const off=k*1440;
     for(const tr of table(kind,day)){
-      const need=kind==="go"?(S.walk+S.buf):S.t3;
+      const need=kind==="go"?(S.walk+S.buf):0; /* 帰りは今の時刻から発車する電車をそのまま出す（2026-12-01 本人：3分の余裕で16:08発が消えたため） */
       const deadline=tr.m+off-need;
       if(deadline>=m-0.01)res.push({...tr,abs:tr.m+off,deadline,k});
       if(res.length>=5)break;

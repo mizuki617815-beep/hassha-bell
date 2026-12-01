@@ -1685,3 +1685,41 @@ body.dark .fbSrc{color:var(--gold,#e8cf8e)}
 body.dark #navFortune .tAdvice .tTk,body.dark #navFortune .tTalk .rdL,body.dark #navFortune .fbSrc,body.dark #navFortune .tSheetHd,body.dark #navFortune .fAdvSum .rdL{color:var(--lavInkD)}
 /* 小さいサムネは逆さまだと読めないので、絵は正しい向きで（逆位置は名前の横に出る） */
 .fTMiniB img.rev{transform:none}
+/* 🃏 引く演出（2026-12-02 作り直し）：山→混ぜる→扇→えらぶ→真ん中で光って待つ→めくる→ふわっと */
+.tBar2{min-height:76px;flex-wrap:wrap}
+.tMixUi{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.tMixUi .spMix{width:190px;margin:2px auto 0;background:rgba(120,100,180,.18)}
+.tAuto{min-height:36px;padding:4px 16px;border-radius:var(--r-pill);border:1px solid var(--goldLine,#d9c08a);background:transparent;color:var(--lavInk);font:inherit;font-size:var(--fs-s);font-weight:800;cursor:pointer}
+.tAuto:disabled{opacity:.5}
+body.dark .tAuto{color:var(--lavInkD)}
+.tStage2.mix{cursor:grab}.tStage2.mix .tC2{cursor:grab}
+#navFortune .tPick .tMsg2{color:#efe6ff}
+#navFortune .tPick .tMixUi .spMix{background:rgba(255,255,255,.14)}
+#navFortune .tPick .tAuto{color:var(--gold);background:rgba(255,255,255,.04)}
+/* 金と紺のボタン */
+.tGo2{color:#241d4d;background:linear-gradient(180deg,#fff2c6,#e8cf8e 55%,#d6b46a);border:1px solid #f6e3ad;box-shadow:0 0 0 1px rgba(36,29,77,.55),0 4px 14px rgba(232,207,142,.35);letter-spacing:.04em}
+.tBack2{color:var(--gold,#e8cf8e);background:linear-gradient(160deg,#241d4d,#3f3278);border:1px solid var(--goldLine,rgba(232,207,142,.55))}
+body.dark .tBack2{color:var(--gold,#e8cf8e);background:linear-gradient(160deg,#241d4d,#3f3278)}
+/* 真ん中で光りながら待つカード */
+.tRv{position:absolute;left:50%;top:50%;width:132px;height:139px;margin:-70px 0 0 -66px;z-index:45;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none;will-change:transform}
+.tStage2.sm .tRv{width:98px;height:103px;margin:-52px 0 0 -49px}
+.tRv .fCard{position:relative;width:100%;height:100%;flex:none}
+.tRvGlow{position:absolute;inset:-44px;border-radius:50%;background:radial-gradient(circle,rgba(255,232,160,.95) 0 30%,rgba(255,206,110,.45) 48%,transparent 70%);opacity:0;pointer-events:none}
+.tRv.wait .tRvGlow{animation:tRvPulse 1.8s ease-in-out infinite}
+.tRv.wait .fCard{animation:tRvBob 2.6s ease-in-out infinite}
+@keyframes tRvPulse{0%,100%{opacity:.6;transform:scale(.94)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes tRvBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.tRvBurst{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;background:radial-gradient(circle,rgba(255,248,220,.95),rgba(255,214,120,.5) 35%,transparent 68%);opacity:0;pointer-events:none;mix-blend-mode:screen}
+.tRv.burst .tRvBurst{animation:tRvBurst 1.1s .42s ease-out both}
+@keyframes tRvBurst{0%{opacity:0;transform:scale(.2)}25%{opacity:1}100%{opacity:0;transform:scale(2.6)}}
+/* 結果：名前→札→キーワード→読み解きの順にふわっと */
+@keyframes tFadeUp{from{opacity:0;transform:translateY(10px)}}
+#fTarot.tIn .tName,#fTarot.tIn .tName .pos,#fTarot.tIn .tRevNote,#fTarot.tIn .tKw,#fTarot.tIn .tTalk,#fTarot.tIn .tSheet,#fTarot.tIn .tAdvice,#fTarot.tIn .tMean,#fTarot.tIn>.fAdv,
+.fAdv.tIn .fTarotTxt b,.fAdv.tIn .fTarotTxt .pos,.fAdv.tIn .fTarotTxt .kw,.fAdv.tIn .tRevNote,.fAdv.tIn .fAdvSum,.fAdv.tIn .fAdvTip,.fAdv.tIn .tAdvMean{animation:tFadeUp .55s ease-out both}
+#fTarot.tIn .tName,.fAdv.tIn .fTarotTxt b{animation-delay:.15s}
+#fTarot.tIn .tName .pos,.fAdv.tIn .fTarotTxt .pos,#fTarot.tIn .tRevNote{display:inline-block;animation-delay:.5s}
+#fTarot.tIn .tRevNote{display:block}
+#fTarot.tIn .tKw,.fAdv.tIn .fTarotTxt .kw{animation-delay:.85s}
+#fTarot.tIn .tTalk,.fAdv.tIn .fAdvSum{animation-delay:1.2s}
+#fTarot.tIn .tSheet,#fTarot.tIn .tAdvice,#fTarot.tIn .tMean,#fTarot.tIn>.fAdv,.fAdv.tIn .fAdvTip,.fAdv.tIn .tAdvMean{animation-delay:1.6s}
+@media (prefers-reduced-motion:reduce){.tRv.wait .tRvGlow{animation:none;opacity:.8}.tRv.wait .fCard,.tRv.burst .tRvBurst{animation:none}}

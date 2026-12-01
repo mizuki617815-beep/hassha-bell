@@ -1189,6 +1189,9 @@ const tSnd=(()=>{let ctx=null;const on=()=>true; /* 音はいつもあり（オ�
     shuffle(){if(!ok())return;const t=ctx.currentTime;[0,.52,1.14,1.77,2.57,3.17].forEach((s0,k)=>{for(let j=0;j<5;j++)swish(t+s0+j*.045,.07,2600,5200,.05)});},
     pick(){if(!ok())return;const t=ctx.currentTime;swish(t,.12,1500,3800,.08);tone(t+.02,1760,.25,.03)},
     flip(){if(!ok())return;swish(ctx.currentTime+.05,.2,900,2800,.12)},
+    rub(){if(!ok())return;const t=ctx.currentTime;swish(t,.09,1800+Math.random()*900,4200,.04)},
+    tap(){if(!ok())return;const t=ctx.currentTime;swish(t,.05,700,400,.12);tone(t,196,.12,.05)},
+    spread(){if(!ok())return;const t=ctx.currentTime;for(let k=0;k<9;k++)swish(t+k*.065,.06,2400,4800,.035)},
     reveal(){if(!ok())return;const t=ctx.currentTime+.15;[1318.5,1568,1975.5,2637].forEach((f,i)=>tone(t+i*.09,f,1.1-i*.15,.045))}}})();
 window.tSnd=tSnd;
 let T_THEME="";const TH_NM={work:"おしごと",love:"ふたり",me:"わたし（こころとからだ）"},TH_ROW={work:1,love:0,me:4};
@@ -1201,7 +1204,7 @@ function fTarotHtml(day,flip){const rc=tRec(day),today=tCanDraw(day),tmr=day===t
     return head+`<div class="tNone">この日はタロットを引いてないよ🧸</div>`}
   const n=rc.n,rev=!!rc.r,c=TAROT[n],nm=c[0],f=String(n).padStart(2,"0"),x=rev?TAROT_REV[nm]:TAROT_UP[nm];
   const T=[["💗","夫婦運",2],["💼","仕事運",3],["💰","金運",4],["🤝","人間関係",5],["🌙","体調",6]];
-  return head+`<div class="tStage"><div class="fCard${flip?" rise":" flip"}${rev?" rev":""}" id="fCard"${rev?` onclick="this.classList.toggle('up')" role="button" aria-label="絵の向きを変える"`:""}><div class="fCardIn"><div class="fBack"></div><div class="fFront"><img src="tarot/${f}.webp" alt="${nm}" onerror="this.outerHTML='<span class=&quot;em&quot;>${c[1]}</span><span class=&quot;nm&quot;>${nm}</span>'"></div></div></div>${rev?`<div class="tRevNote">↻ さかさまに出たよ（逆位置）<small class="a">カードをタップすると絵の向きを直して見られるよ</small><small class="b">もう一回タップで、さかさまにもどるよ</small></div>`:""}</div>
+  return head+`<div class="tStage"><div class="fCard${flip===true?" rise":" flip"}${rev?" rev":""}" id="fCard"${rev?` onclick="this.classList.toggle('up')" role="button" aria-label="絵の向きを変える"`:""}><div class="fCardIn"><div class="fBack"></div><div class="fFront"><img src="tarot/${f}.webp" alt="${nm}" onerror="this.outerHTML='<span class=&quot;em&quot;>${c[1]}</span><span class=&quot;nm&quot;>${nm}</span>'"></div></div></div>${rev?`<div class="tRevNote">↻ さかさまに出たよ（逆位置）<small class="a">カードをタップすると絵の向きを直して見られるよ</small><small class="b">もう一回タップで、さかさまにもどるよ</small></div>`:""}</div>
     <div class="tName">${nm}<span class="pos${rev?" r":""}">${rev?"逆位置":"正位置"}</span></div><div class="tKw">${x[0].split("・").map(k=>`<i>${k}</i>`).join("")}</div>
     <div class="talk tTalk"><img src="fortune-teller.webp?v=20261127" alt="占い師のクマちゃん"><div class="bubble" id="tRd1">${rc.rd1?`<b class="rdL">🧸 ファーちゃんの読み解き</b>${nob(rc.rd1)}`:nob(tPick(x,1,day))}</div></div>
     <div class="tSheet"><div class="tSheetHd">✦ 「${nm}」からみた運勢${rc.th?`<span class="tThHd">テーマ：${TH_NM[rc.th].replace(/（.*）/,"")}</span>`:""}</div>${tSheetOrder(T,rc.th).map(([e,t,i,j])=>`<div class="tRow c${j}${TH_ROW[rc.th]===j?" th":""}"><span class="tRi">${e}</span><b>${t}${TH_ROW[rc.th]===j?'<em class="tThB">テーマ</em>':""}</b><p>${nob(tPick(x,i,day))}</p></div>`).join("")}</div>
@@ -1212,58 +1215,106 @@ function fAdvHtml(day,rc,anim){const today=tCanDraw(day);
   if(!rc.a){if(!today)return"";return`<div class="fAdv"><div class="fAdvHead">🃏 アドバイスカード</div><div class="fAdvNote">1枚目の意味をもっと知りたいときに、残りの21枚からもう1枚えらんでね。「どうしたらいい？」のヒントになるカードだよ（1日1回）</div>${tFanHtml(21,"tAdvFan",1)}</div>`}
   const m=TAROT[rc.n][0],mk=(rc.r?TAROT_REV:TAROT_UP)[m][0],a=rc.a,nm=TAROT[a.n][0],x=(a.r?TAROT_REV:TAROT_UP)[nm],f=String(a.n).padStart(2,"0");
   const sum=a.r?`「${nm}」の逆位置〈${x[0]}〉にならないよう気をつけると、1枚目の「${m}」〈${mk}〉をうまく乗りこえられるよ`:`1枚目の「${m}」〈${mk}〉に、「${nm}」の〈${x[0]}〉で向き合ってみよう`;
-  return`<div class="fAdv"><div class="fAdvHead">🃏 アドバイスカード</div><div class="fAdvRow"><div class="fCard sm${anim?"":" flip"}${a.r?" rev":""}" id="fAdvCard"${a.r?` onclick="this.classList.toggle('up')" role="button" aria-label="絵の向きを変える"`:""}><div class="fCardIn"><div class="fBack"></div><div class="fFront"><img src="tarot/${f}.webp" alt="${nm}"></div></div></div>
+  return`<div class="fAdv"><div class="fAdvHead">🃏 アドバイスカード</div><div class="fAdvRow"><div class="fCard sm${anim===true?"":" flip"}${a.r?" rev":""}" id="fAdvCard"${a.r?` onclick="this.classList.toggle('up')" role="button" aria-label="絵の向きを変える"`:""}><div class="fCardIn"><div class="fBack"></div><div class="fFront"><img src="tarot/${f}.webp" alt="${nm}"></div></div></div>
     <div class="fTarotTxt"><b>${nm}</b><span class="pos${a.r?" r":""}">${a.r?"逆位置":"正位置"}</span><div class="kw">${x[0]}</div></div></div>
     <div class="fAdvSum${rc.rd2?" rd":""}" id="tRd2">${rc.rd2?`<b class="rdL">🧸 ファーちゃんの読み解き</b>${nob(rc.rd2)}`:"💡 "+nob(sum)}</div><div class="fAdvTip"><b>🍀 このカードからのヒント</b>${nob(tPick(x,7,day,"adv"))}</div><details class="tMean tAdvMean"><summary>📖 「${nm}」の${a.r?"逆位置":"正位置"}の意味</summary><div>${nob(TAROT_POS[nm][a.r?1:0])}</div></details></div>`}
 function tMotes(host){if(!host)return;for(let j=0;j<10;j++){const s=document.createElement("span");s.className="tMote";const sz=4+Math.random()*5;s.style.width=s.style.height=sz+"px";s.style.left=(38+Math.random()*24)+"%";s.style.top="44%";s.style.animationDelay=(Math.random()*.5)+"s";host.appendChild(s);setTimeout(()=>s.remove(),2900)}}
-function tConfirmDraw(id,day,pk){const ft=document.getElementById("fTarot");
-  if(id==="tFan"){tDraw(day,pk);tSnd.flip();if(T_THEME){const o=tGet();if(o[day]){o[day].th=T_THEME;tSave(o)}}fTarotHist();fZukan();fTMiniSet(day);
-    setTimeout(()=>{ft.innerHTML=fTarotHtml(day,true);const stg=ft.querySelector(".tStage");if(stg){stg.classList.add("bloom");tMotes(stg)}setTimeout(()=>{const c=document.getElementById("fCard");if(c){c.classList.add("go","flip");tSnd.reveal()}},520)},420)}
-  else{if(!tRec(day))return;tDrawAdv(day,pk);tSnd.flip();fTarotHist();fZukan();fTMiniSet(day);setTimeout(()=>tReadEnsure(day),1600);
-    setTimeout(()=>{const box=document.querySelector("#fTarot .fAdv");if(box){box.outerHTML=fAdvHtml(day,tRec(day),true);box.classList.add("bloom");tMotes(box);setTimeout(()=>{const c=document.getElementById("fAdvCard");if(c){c.classList.add("go","flip");tSnd.reveal()}},300)}},420)}}
+/* 🃏 引く演出（2026-12-02 作り直し・本人と決めた流れ）：
+   布の真ん中に裏向きの山 → 自分で指で混ぜる（おまかせも）→ 「とん」とそろって左から右へ扇 → なぞって浮かせて「このカードにする／もどす」
+   → えらんだカードがカーブで真ん中へ（画面は作りなおさずFLIP）・ほかは山にもどって消える → 光りながら待つ → タップでめくる（逆位置は半回転）
+   → 光が広がる → 名前→札→キーワード→読み解きの順にふわっと。混ぜる以外は5〜6秒。transformとopacityだけ。へらす設定は短い版 */
+const T_RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function tSaveDraw(id,day,pk){
+  if(id==="tFan"){tDraw(day,pk);if(T_THEME){const o=tGet();if(o[day]){o[day].th=T_THEME;tSave(o)}}}
+  else{if(!tRec(day))return false;tDrawAdv(day,pk)}
+  fTarotHist();fZukan();fTMiniSet(day);return true}
 /* 🃏 扇のカードは混ぜたときに並び順と向きが決まる。えらんだ1枚がそのまま結果になる（2026-12-02 本人：どれをタップしても同じ、をやめる） */
 function tDeck(n){const a=new Uint32Array(n*2);crypto.getRandomValues(a);const d=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=a[i]%(i+1);[d[i],d[j]]=[d[j],d[i]]}return d.map((v,i)=>({n:v,r:a[n+i]%2}))}
 function tStageInit(st){if(!st||st.dataset.init)return;st.dataset.init="1";
   const id=st.id,n=+st.dataset.n,cards=[...st.querySelectorAll(".tC2")],bar=document.querySelector(`[data-bar="${id}"]`),ft=document.getElementById("fTarot");
-  const S2={mode:"shuffle",pick:-1,mag:-1},deck=tDeck(n);st._deck=deck;
-  const fanT=(i,magI)=>{const a=-30+60*i/(n-1);let lift=0,sc=1;
-    if(magI>=0){const ma=-30+60*magI/(n-1),df=Math.abs(a-ma),k=Math.max(0,1-df/7.5);lift=-14*k;sc=1+.5*k*k}
+  const RM=T_RM(),S2={mode:"mix",pick:-1,mag:-1,mix:0},deck=tDeck(n);st._deck=deck;
+  const ang=i=>-30+60*i/(n-1);
+  const fanT=(i,magI)=>{const a=ang(i);let lift=0,sc=1;
+    if(magI>=0){const df=Math.abs(a-ang(magI)),k=Math.max(0,1-df/7.5);lift=-14*k;sc=1+.5*k*k}
     return `rotate(${a}deg) translateY(${lift.toFixed(1)}px) scale(${sc.toFixed(3)})`};
-  const stackT=()=>`rotate(0deg) translateY(12px) scale(.96)`;
-  cards.forEach(c=>{c.style.transform=stackT();c.style.opacity="0"});
-  const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const anim=(c,to,dur,delay)=>c.animate([{transform:to}],{duration:dur,delay:delay||0,easing:"cubic-bezier(.4,0,.3,1)",fill:"forwards"}).finished.catch(()=>{});
-  const finishShuffle=()=>{cards.forEach((c,i)=>{c.style.transform=fanT(i,-1);c.style.opacity="1";c.getAnimations().forEach(a=>a.cancel())});S2.mode="idle";if(bar)bar.innerHTML=`<span class="tMsg2">なぞって、ピンときた1枚をタップしてね</span>`};
-  if(RM){finishShuffle()}
-  else{
-    tSnd.shuffle();
-    cards.forEach((c,i)=>{c.animate([{opacity:"0",transform:stackT()},{opacity:"1",transform:`rotate(${(Math.random()*16-8).toFixed(1)}deg) translateY(6px) scale(.98)`}],{duration:420,delay:i*12,fill:"forwards"})});
-    setTimeout(()=>{cards.forEach((c,i)=>{const side=i%2?1:-1;anim(c,`rotate(${side*6}deg) translate(${side*36}px,-4px) scale(.98)`,430,i*8)})},520);
-    setTimeout(()=>{cards.forEach((c,i)=>{anim(c,`rotate(${(Math.random()*8-4).toFixed(1)}deg) translate(0px,4px) scale(.99)`,380,i*30)})},1140);
-    setTimeout(()=>{cards.forEach(c=>{anim(c,`rotate(${(Math.random()*70-35).toFixed(0)}deg) translate(${(Math.random()*130-65).toFixed(0)}px,${(Math.random()*22-14).toFixed(0)}px) scale(1)`,520,Math.random()*90)})},1770);
-    setTimeout(()=>{cards.forEach((c,i)=>{anim(c,`rotate(${(Math.random()*10-5).toFixed(1)}deg) translateY(6px) scale(.98)`,460,i*10)})},2570);
-    setTimeout(()=>{cards.forEach((c,i)=>{c.animate([{transform:fanT(i,-1)}],{duration:560,delay:i*42,easing:"cubic-bezier(.3,1.25,.5,1)",fill:"forwards"})});setTimeout(finishShuffle,n*42+580)},3170);
-  }
-  let raf=0,pendX=null;
+  const pileT=i=>`translate(${(-i*.35).toFixed(2)}px,${(-20-i*.45).toFixed(2)}px)`; /* 布の真ん中に、少しずつずれた山 */
+  const setBar=h=>{if(bar)bar.innerHTML=h};
+  const msg=t=>setBar(`<span class="tMsg2">${t}</span>`);
+  /* 1. 山 */
+  cards.forEach((c,i)=>{c.getAnimations().forEach(a=>a.cancel());c.style.transformOrigin="50% 50%";c.style.transition="none";c.style.opacity="1";c.style.transform=pileT(i);c.style.zIndex=""});
+  st.classList.add("mix");st.style.touchAction="none";
+  setBar(`<div class="tMixUi"><span class="tMsg2">山を指でぐるぐるなでて、混ぜてね</span><div class="spMix"><i></i></div><button type="button" class="tAuto">おまかせで混ぜる</button></div>`);
+  const bf=bar&&bar.querySelector(".spMix i");
+  /* 2. 自分で混ぜる（じっくりタロットの spDeck と同じ手ざわり） */
+  let last=null,raf=0,lastSnd=0;
+  const jig=()=>{if(RM)return;for(let k=0;k<6;k++){const c=cards[Math.floor(Math.random()*n)];c.style.transition="transform .24s ease-out";
+    c.style.transform=`translate(${(Math.random()*56-28).toFixed(0)}px,${(Math.random()*20-30).toFixed(0)}px) rotate(${(Math.random()*36-18).toFixed(0)}deg)`;c.style.zIndex=String(1+Math.floor(Math.random()*n))}};
+  const add=v=>{if(S2.mode!=="mix")return;S2.mix=Math.min(1,S2.mix+v);if(bf)bf.style.width=(S2.mix*100).toFixed(0)+"%";
+    const now=performance.now();if(now-lastSnd>160){lastSnd=now;tSnd.rub()}
+    if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(S2.mode==="mix")jig()});
+    if(S2.mix>=1)gather()};
+  const au=bar&&bar.querySelector(".tAuto");
+  if(au)au.onclick=()=>{au.disabled=true;if(RM){add(1);return}let k=0;const tm=setInterval(()=>{add(.06);if(++k>24||S2.mode!=="mix")clearInterval(tm)},100)};
+  /* 3. 「とん」とそろって、左から右へ扇 */
+  const gather=()=>{S2.mode="gather";st.style.touchAction="pan-y";st.classList.remove("mix");msg("よく混ざったよ✦");
+    cards.forEach((c,i)=>{c.style.transition=RM?"none":`transform .34s cubic-bezier(.4,0,.3,1) ${i*6}ms`;c.style.transform=pileT(i);c.style.zIndex=""});
+    setTimeout(()=>{tSnd.tap();cards.forEach(c=>{c.style.transformOrigin=""}); /* 山は平行移動だけなので、ここで回転の中心を戻しても見た目は動かない */
+      if(!RM)st.animate([{transform:"none"},{transform:"translateY(5px) scale(.985)"},{transform:"none"}],{duration:200,easing:"ease-out"});
+      setTimeout(()=>{if(!RM)tSnd.spread();
+        cards.forEach((c,i)=>{c.style.transition=RM?"none":`transform .5s cubic-bezier(.3,1.2,.5,1) ${i*28}ms`;c.style.transform=fanT(i,-1)});
+        setTimeout(idle,RM?0:n*28+520)},RM?0:260)},RM?0:480)};
+  const idle=()=>{S2.mode="idle";S2.mag=-1;cards.forEach(c=>{c.style.transition="transform .14s ease-out, opacity .3s"});msg("なぞって、ピンときた1枚をタップしてね")};
+  /* 4. なぞって浮かせる */
+  let rf=0,pendX=null;
   const applyMag=x=>{const r=st.getBoundingClientRect(),f=Math.max(0,Math.min(1,(x-r.left)/r.width)),mi=Math.round(f*(n-1));
     if(mi===S2.mag)return;S2.mag=mi;
     cards.forEach((c,i)=>{c.style.transform=fanT(i,mi);c.style.zIndex=i===mi?"30":""})};
-  st.style.touchAction="pan-y"; // 横になぞるとカードが追いかける（縦はふつうにスクロール）
-  st.addEventListener("pointerdown",e=>{if(S2.mode==="idle")applyMag(e.clientX)});
-  st.addEventListener("pointermove",e=>{if(S2.mode!=="idle")return;pendX=e.clientX;if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(pendX!=null&&S2.mode==="idle")applyMag(pendX)})});
+  st.addEventListener("pointerdown",e=>{if(S2.mode==="mix"){last=[e.clientX,e.clientY];try{st.setPointerCapture(e.pointerId)}catch(x){}}else if(S2.mode==="idle")applyMag(e.clientX)});
+  st.addEventListener("pointermove",e=>{
+    if(S2.mode==="mix"){if(!last)return;const dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];add(Math.hypot(dx,dy)/1100);return}
+    if(S2.mode!=="idle")return;pendX=e.clientX;if(!rf)rf=requestAnimationFrame(()=>{rf=0;if(pendX!=null&&S2.mode==="idle")applyMag(pendX)})});
+  ["pointerup","pointercancel"].forEach(t=>st.addEventListener(t,()=>{last=null}));
   st.addEventListener("pointerleave",e=>{if(S2.mode!=="idle"||e.pointerType!=="mouse")return;S2.mag=-1;cards.forEach((c,i)=>{c.style.transform=fanT(i,-1);c.style.zIndex=""})});
+  const unlift=c=>{S2.mode="idle";S2.pick=-1;st.classList.remove("lift");c.classList.remove("pick");cards.forEach((x,i)=>{x.style.transform=fanT(i,-1);x.style.opacity="1"});msg("なぞって、ピンときた1枚をタップしてね")};
   st.addEventListener("click",e=>{if(S2.mode!=="idle")return;
     const r0=st.getBoundingClientRect();if(e.clientY<r0.top||e.clientY>r0.bottom)return;
-    const c=cards[Math.round(Math.max(0,Math.min(1,(e.clientX-r0.left)/r0.width))*(n-1))]; // 大きくなっているカード＝指の位置のカードを選ぶ（重なりで隣が選ばれないように）
-    if(!c)return;
-    const day=ft.dataset.day;if(!tCanDraw(day))return;
+    const c=cards[Math.round(Math.max(0,Math.min(1,(e.clientX-r0.left)/r0.width))*(n-1))]; /* 大きくなっているカード＝指の位置のカードを選ぶ（重なりで隣が選ばれないように） */
+    if(!c)return;const day=ft.dataset.day;if(!tCanDraw(day))return;
     S2.mode="lift";S2.pick=+c.dataset.i;tSnd.pick();st.classList.add("lift");c.classList.add("pick");
-    S2.mag=-1;cards.forEach((x,i)=>{x.style.zIndex="";if(x!==c){x.style.transform=fanT(i,-1);x.style.opacity=".35"}});
-    {const a=-30+60*(+c.dataset.i)/(n-1);c.style.transform=`rotate(${a}deg) translateY(-34px) scale(1.18)`} /* えらんだ場所・角度のまま浮かせる（真ん中に動かさない） */
-    if(!bar)return;
-    bar.innerHTML=`<button type="button" class="tGo2">このカードにする</button><button type="button" class="tBack2">もどす</button>`;
-    bar.querySelector(".tBack2").onclick=()=>{S2.mode="idle";S2.pick=-1;st.classList.remove("lift");c.classList.remove("pick");cards.forEach((x,i)=>{x.style.transform=fanT(i,-1);x.style.opacity="1"});bar.innerHTML=`<span class="tMsg2">なぞって、ピンときた1枚をタップしてね</span>`};
-    bar.querySelector(".tGo2").onclick=()=>{S2.mode="done";tConfirmDraw(id,day,deck[S2.pick])}});
+    S2.mag=-1;cards.forEach((x,i)=>{x.style.zIndex="";x.style.transition="transform .3s cubic-bezier(.3,1.2,.5,1), opacity .3s";if(x!==c){x.style.transform=fanT(i,-1);x.style.opacity=".35"}});
+    c.style.transform=`rotate(${ang(S2.pick)}deg) translateY(-34px) scale(1.18)`; /* えらんだ場所・角度のまま浮かせる */
+    setBar(`<button type="button" class="tGo2">✦ このカードにする</button><button type="button" class="tBack2">もどす</button>`);
+    bar.querySelector(".tBack2").onclick=()=>{if(S2.mode==="lift")unlift(c)};
+    bar.querySelector(".tGo2").onclick=()=>{if(S2.mode!=="lift"||!tCanDraw(day))return;S2.mode="done";if(!tSaveDraw(id,day,deck[S2.pick]))return;fly(c,day)}});
+  /* 5. えらんだカードがカーブで真ん中へ（FLIP）、ほかは山にもどって消える → 6. 光りながら待つ */
+  const fly=(c,day)=>{const adv=id!=="tFan",rc=tRec(day),cd=adv?rc.a:rc,nm=TAROT[cd.n][0],f=String(cd.n).padStart(2,"0"),i0=S2.pick;
+    setBar(`<span class="tMsg2">&nbsp;</span>`);
+    const v=document.createElement("div");v.className="tRv";v.tabIndex=0;v.setAttribute("role","button");v.setAttribute("aria-label","カードをタップしてめくる");
+    v.innerHTML=`<i class="tRvGlow"></i><div class="fCard"><div class="fCardIn"><div class="fBack"></div><div class="fFront"><img src="tarot/${f}.webp" alt="${nm}"></div></div></div><i class="tRvBurst"></i>`;
+    st.appendChild(v);
+    const cr=c.getBoundingClientRect(),vr=v.getBoundingClientRect();
+    const dx=cr.left+cr.width/2-(vr.left+vr.width/2),dy=cr.top+cr.height/2-(vr.top+vr.height/2),sx=c.offsetWidth*1.18/v.offsetWidth,sy=c.offsetHeight*1.18/v.offsetHeight,a=ang(i0);
+    c.style.transition="none";c.style.opacity="0";
+    cards.forEach((x,i)=>{if(x===c)return;x.style.transition=RM?"none":`transform .5s cubic-bezier(.4,0,.3,1) ${(n-i)*10}ms, opacity .4s ${200+(n-i)*10}ms`;x.style.transform=pileT(i);x.style.opacity="0"});
+    if(!RM){tSnd.pick();v.animate([
+      {transform:`translate(${dx}px,${dy}px) rotate(${a}deg) scale(${sx},${sy})`,easing:"cubic-bezier(.3,0,.6,1)"},
+      {transform:`translate(${(dx*.4).toFixed(1)}px,${(Math.min(dy,0)*.5-44).toFixed(1)}px) rotate(${(a*.3).toFixed(1)}deg) scale(${((sx+1)/2*.92).toFixed(3)},${((sy+1)/2*.92).toFixed(3)})`,offset:.5,easing:"cubic-bezier(.3,0,.2,1)"},
+      {transform:"none"}],{duration:820})}
+    setTimeout(()=>{v.classList.add("wait");msg("光っているカードをタップして、めくってね")},RM?0:840);
+    const go=()=>{if(v.dataset.o)return;v.dataset.o="1";open(v,day,adv,!!cd.r)};
+    v.addEventListener("click",go);v.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}})};
+  /* 7. めくると光が広がる（逆位置はめくりながら半回転）→ 8. 結果がふわっと */
+  const open=(v,day,adv,rev)=>{const card=v.querySelector(".fCard");v.classList.remove("wait");msg("&nbsp;");
+    card.classList.add("go","flip");v.classList.add("burst");tSnd.flip();setTimeout(()=>tSnd.reveal(),420);
+    if(rev&&!RM)card.animate([{transform:"rotate(0)"},{transform:"rotate(180deg)"}],{duration:1150,easing:"cubic-bezier(.3,.1,.2,1)",fill:"forwards"});
+    else if(rev)card.querySelector("img").style.transform="rotate(180deg)";
+    if(!RM)setTimeout(()=>tMotes(st),420);
+    setTimeout(()=>{const r0=card.getBoundingClientRect();let host;
+      if(!adv){ft.innerHTML=fTarotHtml(day,"in");host=ft}
+      else{const box=st.closest(".fAdv");if(!box)return;box.outerHTML=fAdvHtml(day,tRec(day),"in");host=ft.querySelector(".fAdv");setTimeout(()=>tReadEnsure(day),1600)}
+      if(!host||RM)return;host.classList.add("tIn");setTimeout(()=>host.classList.remove("tIn"),3600);
+      const nc=document.getElementById(adv?"fAdvCard":"fCard");if(!nc)return;const r1=nc.getBoundingClientRect();if(!r1.width)return;
+      nc.animate([{transform:`translate(${(r0.left+r0.width/2-r1.left-r1.width/2).toFixed(1)}px,${(r0.top+r0.height/2-r1.top-r1.height/2).toFixed(1)}px) scale(${(r0.width/r1.width).toFixed(3)},${(r0.height/r1.height).toFixed(3)})`},{transform:"none"}],{duration:560,easing:"cubic-bezier(.3,0,.2,1)"})},RM?350:1500)};
 }
 new MutationObserver(()=>{document.querySelectorAll(".tStage2:not([data-init])").forEach(tStageInit)}).observe(document.getElementById("fTarot"),{childList:true,subtree:true});
 document.querySelectorAll(".tStage2").forEach(tStageInit);
@@ -1358,7 +1409,7 @@ function fPlay(){const n0=jstNow();n0.setDate(n0.getDate()-FOFF);const day=ymd(n
     // 100%になったら、すぐ切りかえずに少し余韻（とばしたときは短め）
     setTimeout(()=>{if(off===0){try{localStorage.setItem(FOPEN_K,day)}catch(e){}}else if(off===-1){try{localStorage.setItem(FEARLY_K,day);const jg0=FORT&&FORT.jugem&&FORT.jugem[day]&&FORT.jugem[day][S.sign];if(!jg0)localStorage.setItem("yumebell_flock_"+day,"calc")}catch(e){}} /* タロットはこのあと自分で1枚えらぶ */a.style.display="none";FOFF=off;renderFortune();setTimeout(fRankPop,120);
     const b=document.getElementById("fBody");b.classList.remove("fShow");void b.offsetWidth;b.classList.add("fShow");
-    document.getElementById("fTarot").innerHTML=fTarotHtml(day,true);document.getElementById("fTarot").dataset.day=day;setTimeout(()=>{const c=document.getElementById("fCard");if(c)c.classList.add("go","flip")},700)},skip===true?500:1800)};
+    document.getElementById("fTarot").innerHTML=fTarotHtml(day,false);document.getElementById("fTarot").dataset.day=day /* 同じ日の2回目は演出なし（2026-12-02） */},skip===true?500:1800)};
   // もしものときの保険：動画が動かないまま止まっていたら、最後に動いてから20秒で結果へ
   const guard=()=>{clearTimeout(cap);cap=setTimeout(fin,20000)};
   const fallback=()=>{if(done)return;v.style.display="none";css.style.display="";clearTimeout(cap);const t0=Date.now(),D=3300;clearInterval(tk);

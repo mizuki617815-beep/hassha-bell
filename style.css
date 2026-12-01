@@ -1651,3 +1651,4 @@ body.dark .spDetN .pos,body.dark .spRow .c em{background:rgba(183,156,255,.18);c
 body.dark .spRetry{background:rgba(183,156,255,.12);border-color:#4d3f74;color:var(--lavInkD)}
 @media (prefers-reduced-motion: reduce){.spLay.deal .spSlot,.spSlot.next::after,.spWait{animation:none}}
 .spTalk .rdL{display:block;font-size:var(--fs-s);color:#9b7cf0;margin-bottom:3px}body.dark .spTalk .rdL{color:var(--lavInkD)}
+.spNext{display:block;margin-top:4px;font-size:var(--fs-base);color:#f3ecff}

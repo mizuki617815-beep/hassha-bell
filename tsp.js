@@ -71,11 +71,13 @@ function spLayHtml(day,rc,deal){const s=SPREADS[rc.k],today=day===ymd(jstNow()),
     return`<div class="spSlot${rot?" x":""}${nx&&today?" next":""}${ST.sel===i&&on?" sel":""}" style="left:${x}%;top:${y}%;width:${s.cw}%${deal?`;animation-delay:${i*.16}s`:""}" data-spi="${i}">
       <div class="fCard spC${on?" flip":""}${c.r?" rev":""}"><div class="fCardIn"><div class="fBack"></div><div class="fFront"><img src="tarot/${f}.webp" alt="${on?nm:""}" loading="lazy"></div></div></div>
       <span class="spNo">${i+1}</span>${s.lab?`<span class="spLab">${s.pos[i][0]}</span>`:""}</div>`}).join("");
-  const msg=!today||all?"":`<div class="spMsg sm" id="spMsg">${open?"つぎは":"1枚目から順に"} <b>${spNum(open)} ${s.pos[open][0]}</b> をタップしてめくってね</div>`;
+  const msg=!today||all?"":`<div class="spMsg sm" id="spMsg">${spMsgTxt(s,open)}</div>`;
   return spHead(day,`<div class="spQShow">Q. ${spEsc(rc.q)}<small>${s.nm}</small></div>`)+`<div class="spTable lay">${msg}
     <div class="spLay${deal?" deal":""}" style="aspect-ratio:1/${s.h}">${cards}</div>
     ${today&&!all&&open<s.n-1?`<button type="button" class="spAuto" id="spAll">のこりをぜんぶめくる</button>`:""}</div>
     <div id="spDet">${spDetHtml(rc)}</div>${all?spListHtml(rc)+spReadHtml(day,rc):""}`}
+/* めくりかたの案内：カードの左上の番号の順に、1枚ずつ（光っているカードが次） */
+const spMsgTxt=(s,open)=>`カードは<b>番号の順</b>に1枚ずつタップしてめくってね<span class="spNext">つぎは ✦ <b>${spNum(open)} ${s.pos[open][0]}</b>（光ってるカード）</span>`;
 function spDetHtml(rc){const s=SPREADS[rc.k],open=+rc.o||0;const i=ST.sel>=0&&ST.sel<open?ST.sel:open-1;if(i<0)return"";
   const c=rc.c[i],nm=TAROT[c.n][0],x=spX(c),rev=!!c.r;
   return`<div class="spDet${rev?" r":""}"><div class="spDetP"><span>${spNum(i)}</span><b>${s.pos[i][0]}</b><small>${s.pos[i][1]}</small></div>
@@ -134,7 +136,7 @@ function spRefresh(day,rc,end){if(end){el2().innerHTML=spLayHtml(day,rc,false);s
   const s=SPREADS[rc.k],open=+rc.o||0;
   document.querySelectorAll(".spSlot").forEach(x=>{const j=+x.dataset.spi;x.classList.toggle("sel",j===ST.sel&&j<open);x.classList.toggle("next",j===open);if(j<open){const img=x.querySelector("img");if(img)img.alt=TAROT[rc.c[j].n][0]}});
   document.querySelectorAll(".spRow").forEach(x=>x.classList.toggle("on",+x.dataset.spi===ST.sel));
-  const m=document.getElementById("spMsg");if(m&&open<s.n)m.innerHTML=`つぎは <b>${spNum(open)} ${s.pos[open][0]}</b> をタップしてめくってね`;
+  const m=document.getElementById("spMsg");if(m&&open<s.n)m.innerHTML=spMsgTxt(s,open);
   const all=document.getElementById("spAll");if(all&&open>=s.n-1)all.remove();
   const d=document.getElementById("spDet");if(d)d.innerHTML=spDetHtml(rc)}
 function spOpenAll(){const day=spDay();const o=spGet(),rc=o[day];if(!rc)return;const s=SPREADS[rc.k];let i=+rc.o||0;

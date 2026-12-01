@@ -159,7 +159,6 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
 
   <div class="card" id="navKintai">
     <div style="display:flex;align-items:center;gap:10px;margin:0 2px 8px"><img src="kintai-top.webp" alt="ノートに勤務時間を書きこむファーちゃん" width="60" height="60" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--pink);background:#fff;flex:none"><div class="sec" style="margin:0">🗒️ 勤怠ノート<span class="ktBeta">β版</span></div></div>
-    <div class="ktNote" style="margin-top:0">計算のたしかめ中なので、記録はタイムシートとタイムツリーにも残してね。</div>
     <div class="ktChips" id="ktChips"></div>
     <div id="ktTodayWrap"></div>
     <div class="ktMon" style="margin-top:12px">
@@ -175,7 +174,7 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
       <div class="ktDays" id="ktDays"></div>
     </details>
     <button type="button" class="recOpen" style="margin-top:12px" id="recOpen"><span class="ri"><img src="rec-bear.webp" alt="本棚の前で資料を整理するファーちゃん" width="58" height="58"></span><span class="rt"><b>📚 ファーちゃんの記録室</b><small>給料・ボーナスの明細／源泉徴収票／年度のまとめ</small></span><span class="ra">›</span></button>
-    <div class="impBox"><button type="button" class="impBtn" id="impBtn">📥 ファイルを読み込む<small>シフトのスクショ・タイムシート・明細PDF、なんでもOK</small></button><input type="file" id="impAll" multiple style="display:none"><div id="impList"></div>
+    <div class="impBox"><button type="button" class="impBtn" id="impBtn">📥 ファイルを読み込む<small>シフトのスクショ・明細PDF、なんでもOK</small></button><input type="file" id="impAll" multiple style="display:none"><div id="impList"></div>
       <details class="impShift"><summary>🗓 読み込んだシフトを見る・消す</summary>
         <div class="note" id="csvStatus"></div>
         <div class="row" style="margin-top:6px;gap:6px">
@@ -330,7 +329,7 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
     <details id="verHist">
       <summary>📝 アップデート履歴 <span class="verBadge" id="verHistBadge">ver4.2</span></summary>
       <ul class="verList">
-        <li data-go="ファーちゃんの占いの館" data-short="🔮 占いの館とおしごと・おでかけ・設定がリニューアルしたよ！"><span class="vNo">ver5.3</span><span class="vDate">11/30</span><span class="vTxt">🔮 <b>占いの館をリニューアル</b>：いちばん上の「まとめ」で、順位・ファーちゃん・夫婦運/仕事運/金運（いつも同じ順番、総合運はなくしたよ）の★とひとこと・きょうのタロットがひと目でわかるよ。開いたときは順位がカウントアップ✨<br>🃏 <b>タロット</b>：紺のテーブルクロスの上に。22枚それぞれに「正位置の意味」「逆位置の意味」がついたよ。引く前に「おしごと・ふたり・わたし」のテーマをえらべるよ（えらんだ運勢がいちばん上に、ほかもぜんぶ見られるよ）。ファーちゃんが、その日がお仕事かお休みかに合わせてカードを読み解いてくれるよ。夜9時からは「当たった？」スタンプ💮<br>📖 これまで・運気の波・図鑑は、タブで切りかえる1枚に。22枚そろうとコンプリート記念🎉<br>✈︎ <b>おしごと</b>はクルーの搭乗券とフライトログ、🧳 <b>おでかけ</b>はクーポン券ときっぷ、⚙️ <b>設定</b>は手帳のもくじみたいになったよ<br>🔮 <b>占いの館</b>：天井の星空に自分の星座が光るよ。順位はタロットみたいな札に、はちみつ度はびんにたまるようになったよ。「運気の波」は「💮 当たった？」のふりかえりに入れかえたよ<br>🪟 <b>お天気ルームの空</b>：ふわふわの雲が流れて、雨の日は窓にしずく、夜は三日月と街の明かり、ときどき飛行機も✈︎ 朝・夕方・夜も天気で空の色が変わるよ<br>🃏 <b>タロットのめくり</b>：カードがふわっと持ち上がって裏返って、ふちが金色に光るよ。カードに紙の手ざわりも。逆位置はさかさまのまま出て、タップすると絵の向きを直して見られるよ<br>☁️ タロットの記録・カード図鑑・星座・ダークモードも、記録する人の名前ごとにスプレッドシートに入るようになったよ。アプリを入れ直しても元にもどるよ</span></li>
+        <li data-go="ファーちゃんの占いの館" data-short="🔮 占いの館とおしごと・おでかけ・設定がリニューアルしたよ！"><span class="vNo">ver5.3</span><span class="vDate">11/30</span><span class="vTxt">🔮 <b>占いの館をリニューアル</b>：いちばん上の「まとめ」で、順位・ファーちゃん・夫婦運/仕事運/金運（いつも同じ順番、総合運はなくしたよ）の★とひとこと・きょうのタロットがひと目でわかるよ。開いたときは順位がカウントアップ✨<br>🃏 <b>タロット</b>：紺のテーブルクロスの上に。22枚それぞれに「正位置の意味」「逆位置の意味」がついたよ。引く前に「おしごと・ふたり・わたし」のテーマをえらべるよ（えらんだ運勢がいちばん上に、ほかもぜんぶ見られるよ）。ファーちゃんが、その日がお仕事かお休みかに合わせてカードを読み解いてくれるよ。夜9時からは「当たった？」スタンプ💮<br>📖 これまで・運気の波・図鑑は、タブで切りかえる1枚に。22枚そろうとコンプリート記念🎉<br>✈︎ <b>おしごと</b>はクルーの搭乗券とフライトログ、🧳 <b>おでかけ</b>はクーポン券ときっぷ、⚙️ <b>設定</b>は手帳のもくじみたいになったよ<br>🔮 <b>占いの館</b>：天井の星空に自分の星座が光るよ。順位はタロットみたいな札に、はちみつ度はびんにたまるようになったよ。「運気の波」は「💮 当たった？」のふりかえりに入れかえたよ<br>🪟 <b>お天気ルームの空</b>：ふわふわの雲が流れて、雨の日は窓にしずく、夜は三日月と街の明かり、ときどき飛行機も✈︎ 朝・夕方・夜も天気で空の色が変わるよ<br>🃏 <b>タロットのめくり</b>：カードがふわっと持ち上がって裏返って、ふちが金色に光るよ。カードに紙の手ざわりも。逆位置はさかさまのまま出て、タップすると絵の向きを直して見られるよ<br>☁️ タロットの記録・カード図鑑・星座・ダークモードも、記録する人の名前ごとにスプレッドシートに入るようになったよ。アプリを入れ直しても元にもどるよ<br>⏱ タイムシートの読み込みとお知らせをやめたよ。勤怠は勤怠ノートだけで記録するよ</span></li>
         <li data-go="あした何時に出る？" data-short="📒 あしたのページができたよ！"><span class="vNo">ver5.2</span><span class="vDate">11/30</span><span class="vTxt">📒「あした何時に出る？」が手帳の1ページになったよ。シフトはマスキングテープに、おうちを出る時刻を大きく、出るまであと何時間かも出るよ。ひとつ前・おすすめ・ひとつ後はボタンで切りかえ、おうち→京急蒲田→T3→お仕事スタートの流れが手帳の時間の欄みたいに見られるよ。日付・時刻の入力はふだんはたたんでおくね<br>📚 案内所が、天気・ことばの意味・旅行先・京急の運行情報は、資料（手帳の予報・Wikipedia・京急の公式）を見てから答えるようになったよ</span></li>
         <li data-go="電車" data-short="🚉 電車が「ゆめいろ駅」になったよ！"><span class="vNo">ver5.1</span><span class="vDate">11/29</span><span class="vTxt">🚉 電車が「ゆめいろ駅」になったよ。つぎの電車を駅の発車標みたいに表示（種別・時刻・行き先・番線、下に案内が流れるよ）。家を出るまでの線路のバーで、あとどのくらいかがパッとわかるよ。残り3分を切るとカウントダウンがピンクでチカチカ。種別の色は京急と同じ（快特は緑・特急は赤・急行は青）にしたよ<br>🌙 22時をすぎたら「少し早く明日を占う🧸🔮」ボタンが出るよ。早く寝たい日は、前の晩にあしたの星占いとタロットを先に見られるよ（あしたになってもそのままの結果、タロットは1日1枚のまま）</span></li>
         <li data-go="あしたの朝の天気・服装" data-short="🪟 天気が「ファーちゃんのお天気ルーム」になったよ！"><span class="vNo">ver5.0</span><span class="vDate">11/29</span><span class="vTxt">🪟 天気が「ファーちゃんのお天気ルーム」になったよ。空の窓の色が時間（朝焼け・昼・夕方・夜）と天気で変わって、雨の日は雨つぶ、雪の日は雪、晴れた夜は星がまたたくよ。クマちゃんはアーチ窓の中、朝・昼・夜は空の色のタイルに。服装アドバイスはひと言＋チップにして「くわしく見る」で開く形にしたから、開いてすぐ週間天気まで見えるよ</span></li>
@@ -389,16 +388,15 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
 <script src="app1.js?v=20261201c"></script>
 <div id="ktSheet"><div class="ktPanel" id="ktPanel"></div></div>
 <div id="ktPrint"></div>
-<script src="app2.js?v=20261201a"></script>
+<script src="app2.js?v=20261201b"></script>
 <script src="app3.js?v=20261130a"></script>
 
 
 <script>
 // ===== 📥 ファイルの読み込みをひとつに＋読み込むタイミングのお知らせ (2026-11-17) =====
-// 選んだファイルを中身で見分ける：PDF・zip→記録室の明細／CSV→勤怠ノートの読み込み（タイムシート・シフト・勤怠CSVを中で見分ける）／json→記録室の控え
+// 選んだファイルを中身で見分ける：PDF・zip→記録室の明細／CSV→勤怠ノートの読み込み（シフト・勤怠CSVを中で見分ける）／json→記録室の控え
 // お知らせ（トップのファーちゃんのひとこと、いちばん急ぎの1つだけ）：
 //  シフト：来月分が入っていなければ27日から（本人の希望）。月末の前日・当日は強め。今月分がないときもすぐ
-//  タイムシート：先月分を読んでいなければ1日から、20日からは強め（25日の明細の照らし合わせに間に合うように）。「もう使わない」にしたら出さない
 //  明細：給料日・賞与の日から1週間後から（記録室の recMissing）
 (function(){
 const IK="yumebell_imp",P2=n=>String(n).padStart(2,"0");
@@ -412,9 +410,7 @@ function status(){const t=jstNow(),y=t.getFullYear(),m=t.getMonth()+1,d=t.getDat
   else if(d>=27)sh=hasShift(nextK)?{ok:true,txt:`${nm}月のシフト`}:{ok:false,lv:d>=last-1?3:2,txt:`${nm}月のシフト`,when:`${m}/${last}までに`};
   else if(d>=20)sh=hasShift(nextK)?{ok:true,txt:`${nm}月のシフト`}:{ok:false,lv:0,soon:true,txt:`${nm}月のシフト`,when:"27日ごろから"};
   else sh={ok:true,txt:`${m}月のシフト`};
-  if(!o.ts){try{const D=(JSON.parse(localStorage.getItem("yumebell_kintai_v1")||"{}").days)||{};const ks=Object.keys(D).filter(k=>D[k]&&D[k].fixed).sort();if(ks.length){o.ts=ks.pop();sv(o)}}catch(e){}} // 前に読み込んだぶん（勤怠ノートの記録ずみの日）から
-  let ts=null;if(!o.tsOff){const done=!!o.ts&&o.ts.slice(0,7)>=prevK;ts={ok:done,lv:done?0:d>=20?2:1,txt:`${+prevK.slice(5)}月のタイムシート`,when:done?"":d>=20?`${m}/25の明細までに`:`${m}/20ごろまでに`}}
-  return{sh,ts}}
+  return{sh,ts:null}} /* タイムシートのお知らせはやめた（2026-12-01） */
 // 大きいアップデート（ver が上がったとき）は、トップのひとことでファーちゃんが1回だけ教える。タップで履歴をひらいて、見たことにする
 const VK="yumebell_seenVer";
 // data-quiet の ver はトップでお知らせしない（ver4.1は案内所のお知らせのまま。2026-11-22）
@@ -431,17 +427,13 @@ window.verNag=verNag;window.impNag=()=>impNag0();
 function impNag0(){const{sh,ts}=status(),btn=(t,s)=>`<button type="button" class="recNag" onclick="window.impPick()">${t}<span>›</span></button>`;
   if(!sh.ok&&sh.lv>=3)return btn(`🗓 <b>${sh.txt}</b>がまだだよ！`,"");
   if(!sh.ok&&sh.lv===2)return btn(`🗓 <b>${sh.txt}</b>、もう出たかな？`,"");
-  if(ts&&!ts.ok&&ts.lv===2)return btn(`⏱ <b>${ts.txt}</b>、そろそろ入れてね`,"");
   if(window.recMissing&&window.recMissing())return"";// 明細は記録室のお知らせにまかせる
-  if(ts&&!ts.ok&&ts.lv===1)return btn(`⏱ 手があいたら<b>${ts.txt}</b>を入れてね`,"");
   return""}
 function drawList(){const el=document.getElementById("impList");if(!el)return;const{sh,ts}=status(),r=window.recMissing&&window.recMissing();
   const row=(ic,txt,ok,when,extra,soon)=>`<div class="impRow">${ic} <span class="impT">${txt}${extra||""}</span><span class="st ${ok?"ok":soon?"wait":when?"ng":"wait"}">${ok?"✅ 入ってるよ":when?"⏳ "+when:""}</span></div>`;
   let h=row("🗓",sh.txt,sh.ok,sh.when,"",sh.soon);
-  if(ts)h+=row("⏱",ts.txt,ts.ok,ts.when,` <button type="button" class="impOff" id="impTsOff">もう使わない</button>`);
   h+=r?row("📄",`${r.t}明細`,false,"まだだよ"):row("📄","給料の明細",true,"");
-  el.innerHTML=h;const off=document.getElementById("impTsOff");
-  if(off)off.onclick=async()=>{if(!await yuAsk("タイムシートのお知らせを止める？（勤怠ノートだけで記録するようになったら）","止める"))return;const o=ld();o.tsOff=true;sv(o);refresh()}}
+  el.innerHTML=h}
 function refresh(){drawList();if(typeof renderShiftStatus==="function")renderShiftStatus();if(typeof renderCheer==="function")renderCheer(true)}
 window.impRefresh=refresh;
 window.impPick=()=>{const i=document.getElementById("impAll");if(i)i.click()};
@@ -456,7 +448,7 @@ async function handle(files){const pdf=[],csv=[],js=[],other=[],img=[];
   for(const f of csv){if(!kt)break;const dt=new DataTransfer();dt.items.add(f);kt.files=dt.files;kt.dispatchEvent(new Event("change"));await new Promise(r=>setTimeout(r,800))}
   for(const f of js)if(window.recImportJson)window.recImportJson(f);
   if(pdf.length&&window.recReadSlips)window.recReadSlips(pdf);
-  if(other.length)yuAlert(`🧸 ${other.map(f=>f.name).join("、")} は読めないファイルみたい（シフトのスクショ・CSV、タイムシート、明細のPDF・zipを選んでね）`);
+  if(other.length)yuAlert(`🧸 ${other.map(f=>f.name).join("、")} は読めないファイルみたい（シフトのスクショ・CSV、明細のPDF・zipを選んでね）`);
   setTimeout(refresh,1500)}
 document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("impBtn"),i=document.getElementById("impAll");
   if(b)b.onclick=()=>i.click();if(i)i.onchange=()=>{const fs=[...i.files];i.value="";if(fs.length)handle(fs)};
@@ -658,8 +650,8 @@ load(false);document.addEventListener("visibilitychange",()=>{if(!document.hidde
 setInterval(()=>{if(!document.hidden)load(false)},10*60*1000);
 })();
 </script>
-<script src="fm-help.js?v=20261127a"></script>
-<script src="fm.js?v=20261130e"></script>
+<script src="fm-help.js?v=20261201a"></script>
+<script src="fm.js?v=20261201a"></script>
 <script src="shift-ocr-parse.js?v=20261127a"></script>
 <script src="shift-img.js?v=20261127a"></script>
 </body>

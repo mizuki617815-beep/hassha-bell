@@ -348,35 +348,9 @@ function parseCSV(text){const rows=[];let row=[],cell="",q=false;text=String(tex
     else if(c==='"')q=true;else if(c===","){row.push(cell);cell=""}
     else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell);rows.push(row);row=[];cell=""}else cell+=c}
   if(cell!==""||row.length){row.push(cell);rows.push(row)}return rows}
-// タイムシートアプリのテキスト出力（「日付,出勤,退勤,休憩,備考」）を読む。タイムシートが正なので、その日の記録を上書きする
-function parseTimesheet(t){
-  t=String(t).replace(/^﻿/,"").replace(/\r\n?/g,"\n");
-  const tot=t.match(/就業時間[^:：]*[:：]\s*(\d+):(\d{2})/);
-  const body=t.split(/\n\s*交通費/)[0];const rows=[];let last=null;
-  for(const line of body.split("\n")){
-    const m=line.match(/^\s*(\d{4}-\d{2}-\d{2})\s*,\s*(\d{1,2}:\d{2})\s*,\s*(\d{1,2}:\d{2})\s*,\s*(\d*)\s*,?(.*)$/);
-    if(m){last={d:m[1],in:toMin(m[2]),out:toMin(m[3]),brk:m[4]===""?null:+m[4],memo:m[5].trim()};rows.push(last);continue}
-    if(/^\s*(日付|期間|就業時間|タイムシート)/.test(line)||!line.trim()){if(!line.trim())last=last;continue}
-    if(last)last.memo=(last.memo?last.memo+" ":"")+line.trim(); // 備考が複数行のとき
-  }
-  return{rows,total:tot?(+tot[1])*60+(+tot[2]):null};
-}
 $("ktCsvIn").onchange=ev=>{const f=ev.target.files[0];if(!f)return;
   f.text().then(async t=>{
-    if(/^\s*﻿?\s*タイムシート/.test(t)||/日付\s*,\s*出勤\s*,\s*退勤\s*,\s*休憩/.test(t)){
-      const pr=parseTimesheet(t);const today=YMD(NOW());const rows=pr.rows.filter(r=>r.d<=today),skip=pr.rows.length-rows.length,total=skip?null:pr.total; // 今日より先の日はまだ働いていないので読み込まない
-      if(!rows.length){yuAlert(skip?"今日より先の日だけだったから、読み込まなかったよ":"タイムシートの記録が見つからなかったよ");return}
-      const over=rows.filter(r=>KT.days[r.d]&&KT.days[r.d].fixed).length;
-      if(over&&!await yuAsk(`入力済みの${over}日も、タイムシートの内容で上書きするよ。いい？`,"上書きする",true))return;
-      const ms={};
-      for(const r of rows){setDay(r.d,{in:r.in,out:r.out,brk:r.brk,memo:r.memo,fixed:true});
-        let sp=r.out-r.in;if(sp<0)sp+=1440;const b=r.brk!=null?r.brk:stdBreak(sp);const k=r.d.slice(0,7);
-        ms[k]=ms[k]||{n:0,w:0};ms[k].n++;ms[k].w+=sp-b}
-      ktSave();try{const mx=rows.map(r=>r.d).sort().pop();const o=JSON.parse(localStorage.getItem("yumebell_imp")||"{}");if(!o.ts||mx>o.ts){o.ts=mx;localStorage.setItem("yumebell_imp",JSON.stringify(o))}}catch(e){}const ks=Object.keys(ms).sort();const[y,m]=ks[ks.length-1].split("-").map(Number);cur={y,m};render();if(typeof renderOt==="function")renderOt();
-      let msg=ks.map(k=>`${+k.slice(5)}月：${ms[k].n}日分・実働 ${JDUR(ms[k].w)}`).join("\n");
-      if(total!=null&&ks.length===1)msg+=ms[ks[0]].w===total?`\nタイムシートの就業時間 ${JDUR(total)} と一致✓`:`\n⚠️ タイムシートの就業時間 ${JDUR(total)} とちがうよ`;
-      if(skip)msg+=`\n今日より先の${skip}日は、まだ働いてないから読み込まなかったよ（予定はシフトから出るよ）`;
-      yuAlert("🧸 タイムシートを読み込んだよ\n"+msg);return}
+    if(/^\s*﻿?\s*タイムシート/.test(t)||/日付\s*,\s*出勤\s*,\s*退勤\s*,\s*休憩/.test(t)){yuAlert("🧸 タイムシートの読み込みはやめたよ（勤怠ノートだけで記録するようになったから）");return} /* 2026-12-01 本人：タイムシートはもうやめ */
     if(/^\s*\uFEFF?\s*date\s*,\s*title/i.test(t)&&typeof importShiftCSV==="function"){
       const r=importShiftCSV(t);
       if(r){render();if(typeof renderOt==="function")renderOt();if(typeof renderShiftStatus==="function")renderShiftStatus();yuAlert(window.__siImport?`🧸 スクショからシフトを${r.added}日分読み込んだよ（${r.from}〜${r.to}）`:`🧸 これはシフト（タイムツリー）のCSVだったから、シフトとして${r.added}件読み込んだよ（${r.from}〜${r.to}）`);window.__siImport=false}
@@ -387,7 +361,7 @@ $("ktCsvIn").onchange=ev=>{const f=ev.target.files[0];if(!f)return;
       const a=toMin(r[2]),b=toMin(r[3]);
       if(a!=null&&b!=null){setDay(d,{in:a,out:b,brk:(r[4]||"")===""?null:+r[4],memo:r[8]||"",fixed:r[9]==="✓"});n++}
       else if(r[8]){setDay(d,{memo:r[8],fixed:false});n++}}
-    if(n){ktSave();render();yuAlert(`${n}日分を読み込んだよ`)}else yuAlert("読み込める行が見つからなかったよ（勤怠ノートで保存したCSVか、タイムシートのテキストか確認してね）")});
+    if(n){ktSave();render();yuAlert(`${n}日分を読み込んだよ`)}else yuAlert("読み込める行が見つからなかったよ（勤怠ノートで保存したCSVか確認してね）")});
   ev.target.value=""};
 // iPhoneのホーム画面アプリだと印刷のPDF名がアプリ名になるので、表を画像にしてPDFを作り「YYYY年M月勤務実績.pdf」で共有する（2026-11-22）
 function ktPdfShare(s,rows){

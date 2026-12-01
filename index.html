@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="app-icon.jpg?v=20261121">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261201e">
+<link rel="stylesheet" href="style.css?v=20261201f">
 <script>
 // 🧸 お知らせ（下から出て消える。うまくいかなかったときはタップするまで残す）と確認（はい/いいえを Promise で返す）
 const YU_FACE="face-ask.webp"; // 場面ごとの顔（2026-11-22）：確認=ask・消す確認=really・お知らせ=yay・エラー=oops
@@ -312,6 +312,10 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
       <div class="ktNote">ボタンを押すと、ハブ2からエアコンに赤外線を送るよ。ほんまについたかはわからないから、おうちの温度の変わり方で見てね。パスワードとおうちの温度のURLは、勤怠のスプレッドシートにつないでいれば、同じシートの端末（2台）にもそろうよ。消すと天気カードのエアコンのボタンも消えるよ</div>
       </div>
       </details>
+      <details class="setGrp" id="setTest"><summary><span class="sgT">🛠 テストモード<small>じっくりタロットを何回でも試す</small></span></summary>
+      <div class="set"><span>テストモード</span><div class="seg" id="sTest"><button type="button" data-v="0">オフ</button><button type="button" data-v="1">オン</button></div></div>
+      <div class="ktNote">オンのあいだは、じっくりタロットに「🔄 やりなおす」ボタンが出て、何回でも最初から試せるよ。テストで引いたカードは、記録・図鑑・スプレッドシートには残らないよ（本番の1日1回はそのまま）。ファーちゃんの読み解きはテストでも毎回作るから、Geminiの回数を使うよ。このiPhoneだけの設定だよ</div>
+      </details>
       <details class="setGrp manFix" id="setMoney"><summary><span class="sgT">💴 お金<small>ふだんは自動・🔒カギつき</small></span></summary>
           <div class="note" style="margin:4px 0 6px">有休はシフト・勤怠ノートから、残業の時間・残業代・時給は記録室の明細から自動で出してるよ。明細やシフトがない月だけ、ここで直してね</div>
           <button class="ktLinkBtn" id="moneyUnlock" type="button">🔓 カギをあけて手で直す</button>
@@ -329,7 +333,7 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
     <details id="verHist">
       <summary>📝 アップデート履歴 <span class="verBadge" id="verHistBadge">ver4.2</span></summary>
       <ul class="verList">
-        <li data-go="じっくりタロット" data-short="🔮 じっくりタロットができたよ！"><span class="vNo">ver5.4</span><span class="vDate">12/1</span><span class="vTxt">🔮 <b>じっくりタロット</b>：占いの館のタロットの下に追加したよ（1日1回）。聞きたいことを書いて、ならべかた（過去・現在・未来／原因・いま・アドバイス／ヘキサグラム7枚／ケルト十字10枚）をえらんでね<br>🃏 カードの山を指でぐるぐるなでて混ぜて、3つに分けた山から好きな山をえらんでカット。上から順にならんだカードを、1枚目から順にめくっていくよ<br>🧸 ぜんぶめくると、ファーちゃんが質問とカード全体をつなげて読み解くよ。出たカードは図鑑にも入って、これまでの占いのカレンダーに✦がつくよ（スプレッドシートにも人ごとに残るよ）<br>・「当たった？」のスタンプとふりかえりはなくしたよ</span></li>
+        <li data-go="じっくりタロット" data-short="🔮 じっくりタロットができたよ！"><span class="vNo">ver5.4</span><span class="vDate">12/1</span><span class="vTxt">🔮 <b>じっくりタロット</b>：占いの館のタロットの下に追加したよ（1日1回）。聞きたいことを書いて、ならべかた（過去・現在・未来／原因・いま・アドバイス／ヘキサグラム7枚／ケルト十字10枚）をえらんでね<br>🃏 カードの山を指でぐるぐるなでて混ぜて、3つに分けた山から好きな山をえらんでカット。上から順にならんだカードを、1枚目から順にめくっていくよ<br>🧸 ぜんぶめくると、ファーちゃんが質問とカード全体をつなげて読み解くよ。出たカードは図鑑にも入って、これまでの占いのカレンダーに✦がつくよ（スプレッドシートにも人ごとに残るよ）<br>・「当たった？」のスタンプとふりかえりはなくしたよ<br>🖼️ じっくりタロットの結果を画像にできるように（ならべたカード・出たカード・読み解き）<br>🛠 ⚙️設定に「テストモード」：オンのあいだは、じっくりタロットを何回でもやりなおせるよ（記録には残らないよ）</span></li>
         <li data-go="ファーちゃんの占いの館" data-short="🔮 占いの館とおしごと・おでかけ・設定がリニューアルしたよ！"><span class="vNo">ver5.3</span><span class="vDate">11/30</span><span class="vTxt">🔮 <b>占いの館をリニューアル</b>：いちばん上の「まとめ」で、順位・ファーちゃん・夫婦運/仕事運/金運（いつも同じ順番、総合運はなくしたよ）の★とひとこと・きょうのタロットがひと目でわかるよ。開いたときは順位がカウントアップ✨<br>🃏 <b>タロット</b>：紺のテーブルクロスの上に。22枚それぞれに「正位置の意味」「逆位置の意味」がついたよ。引く前に「おしごと・ふたり・わたし」のテーマをえらべるよ（えらんだ運勢がいちばん上に、ほかもぜんぶ見られるよ）。ファーちゃんが、その日がお仕事かお休みかに合わせてカードを読み解いてくれるよ。夜9時からは「当たった？」スタンプ💮<br>📖 これまで・運気の波・図鑑は、タブで切りかえる1枚に。22枚そろうとコンプリート記念🎉<br>✈︎ <b>おしごと</b>はクルーの搭乗券とフライトログ、🧳 <b>おでかけ</b>はクーポン券ときっぷ、⚙️ <b>設定</b>は手帳のもくじみたいになったよ<br>🔮 <b>占いの館</b>：天井の星空に自分の星座が光るよ。順位はタロットみたいな札に、はちみつ度はびんにたまるようになったよ。「運気の波」は「💮 当たった？」のふりかえりに入れかえたよ<br>🪟 <b>お天気ルームの空</b>：ふわふわの雲が流れて、雨の日は窓にしずく、夜は三日月と街の明かり、ときどき飛行機も✈︎ 朝・夕方・夜も天気で空の色が変わるよ<br>🃏 <b>タロットのめくり</b>：カードがふわっと持ち上がって裏返って、ふちが金色に光るよ。カードに紙の手ざわりも。逆位置はさかさまのまま出て、タップすると絵の向きを直して見られるよ<br>☁️ タロットの記録・カード図鑑・星座・ダークモードも、記録する人の名前ごとにスプレッドシートに入るようになったよ。アプリを入れ直しても元にもどるよ<br>⏱ タイムシートの読み込みとお知らせをやめたよ。勤怠は勤怠ノートだけで記録するよ<br>🌅 天気の窓の空（朝焼け・昼・夕方・夜）を、その日の東京の日の出・日の入りで切りかえるように。開いたままでも時間が来たら変わるよ</span></li>
         <li data-go="あした何時に出る？" data-short="📒 あしたのページができたよ！"><span class="vNo">ver5.2</span><span class="vDate">11/30</span><span class="vTxt">📒「あした何時に出る？」が手帳の1ページになったよ。シフトはマスキングテープに、おうちを出る時刻を大きく、出るまであと何時間かも出るよ。ひとつ前・おすすめ・ひとつ後はボタンで切りかえ、おうち→京急蒲田→T3→お仕事スタートの流れが手帳の時間の欄みたいに見られるよ。日付・時刻の入力はふだんはたたんでおくね<br>📚 案内所が、天気・ことばの意味・旅行先・京急の運行情報は、資料（手帳の予報・Wikipedia・京急の公式）を見てから答えるようになったよ</span></li>
         <li data-go="電車" data-short="🚉 電車が「ゆめいろ駅」になったよ！"><span class="vNo">ver5.1</span><span class="vDate">11/29</span><span class="vTxt">🚉 電車が「ゆめいろ駅」になったよ。つぎの電車を駅の発車標みたいに表示（種別・時刻・行き先・番線、下に案内が流れるよ）。家を出るまでの線路のバーで、あとどのくらいかがパッとわかるよ。残り3分を切るとカウントダウンがピンクでチカチカ。種別の色は京急と同じ（快特は緑・特急は赤・急行は青）にしたよ<br>🌙 22時をすぎたら「少し早く明日を占う🧸🔮」ボタンが出るよ。早く寝たい日は、前の晩にあしたの星占いとタロットを先に見られるよ（あしたになってもそのままの結果、タロットは1日1枚のまま）</span></li>
@@ -387,7 +391,7 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
 
 <nav id="jumpNav"><button data-t="navWx"><span class="nIco">🌤️</span><span class="nLbl">天気</span></button><button data-t="navFortune"><span class="nIco">🔮</span><span class="nLbl">占い</span></button><button data-t="navTrain"><span class="nIco">🚃</span><span class="nLbl">電車</span></button><button data-t="navPlan"><span class="nIco">📅</span><span class="nLbl">あした</span></button><button data-t="navKintai"><span class="nIco">🧸</span><span class="nLbl">おしごと</span></button><button data-t="navOtoku"><span class="nIco">🧳</span><span class="nLbl">おでかけ</span></button><button data-t="navSet"><span class="nIco">⚙️</span><span class="nLbl">設定</span></button></nav>
 <script src="app1.js?v=20261201e"></script>
-<script src="tsp.js?v=20261201b"></script>
+<script src="tsp.js?v=20261201c"></script>
 <div id="ktSheet"><div class="ktPanel" id="ktPanel"></div></div>
 <div id="ktPrint"></div>
 <script src="app2.js?v=20261201b"></script>

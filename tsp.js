@@ -17,18 +17,23 @@ const SPREADS={
     pos:[["いまの状況","いま起きていること"],["障害・試練","じゃまになっていること"],["目標・意識","頭で考えていること・目指すこと"],["心の奥","心の底で感じていること"],["過去","これまでの流れ"],["近い未来","これから起こりそうなこと"],["自分の立場","自分がどう向き合っているか"],["まわりの環境","まわりの人や状況"],["願い・不安","望んでいること・心配なこと"],["最終結果","この先の答え"]],
     at:[[28,50],[44,50],[36,18],[36,82],[9,50],[63,50],[88,87],[88,63],[88,39],[88,15]]}};
 const SP_Q={work:["💼 おしごと","今月のおしごとはどうなる？"],love:["💗 ふたり","ふたりの関係をもっとよくするには？"],me:["🌙 わたし","いまのわたしに必要なことは？"]};
-const spGet=()=>{try{const o=JSON.parse(localStorage.getItem(SP_K)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}};
-const spSave=(o,quiet)=>{const ks=Object.keys(o).sort();while(ks.length>60)delete o[ks.shift()];try{localStorage.setItem(SP_K,JSON.stringify(o))}catch(e){}
-  if(!quiet&&window.ktTouch&&perWho())try{window.ktTouch()}catch(e){}};
+/* 🛠 テストモード（このiPhoneだけ）：オンのあいだは別の置き場（yumebell_tspread_test）を使うので、本番の記録・図鑑・シートには入らない */
+const SP_TK="yumebell_tspread_test",SP_TEST_K="yumebell_testmode";
+const spTest=()=>{try{return localStorage.getItem(SP_TEST_K)==="1"}catch(e){return false}};
+const spRead0=k=>{try{const o=JSON.parse(localStorage.getItem(k)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}};
+const spGetReal=()=>spRead0(SP_K);
+const spGet=()=>spRead0(spTest()?SP_TK:SP_K);
+const spSave=(o,quiet)=>{const t=spTest(),ks=Object.keys(o).sort();while(ks.length>60)delete o[ks.shift()];try{localStorage.setItem(t?SP_TK:SP_K,JSON.stringify(o))}catch(e){}
+  if(!t&&!quiet&&window.ktTouch&&perWho())try{window.ktTouch()}catch(e){}};
 const spRec=day=>spGet()[day]||null;
-window.spGet=spGet;window.spHas=day=>!!spRec(day);
+window.spGet=spGetReal;window.spHas=day=>!!spGetReal()[day];
 /* 同期：日ごとに合体。めくった枚数は多いほう、読み解きはあるほう */
-window.spMerge=rs=>{let changed=false,remoteOld=false;const o=spGet(),r=(rs&&typeof rs==="object")?rs:{};
+window.spMerge=rs=>{let changed=false,remoteOld=false;const o=spGetReal(),r=(rs&&typeof rs==="object")?rs:{};
   for(const d of new Set([...Object.keys(o),...Object.keys(r)])){const a=o[d],b=r[d];
     if(!a&&b){o[d]=b;changed=true}else if(a&&!b)remoteOld=true;
     else if(a&&b){if((+b.o||0)>(+a.o||0)){a.o=b.o;changed=true}else if((+a.o||0)>(+b.o||0))remoteOld=true;
       if(b.rd&&!a.rd){a.rd=b.rd;changed=true}else if(a.rd&&!b.rd)remoteOld=true}}
-  if(changed){spSave(o,true);try{spRender(true)}catch(e){}}
+  if(changed){try{localStorage.setItem(SP_K,JSON.stringify(o))}catch(e){}try{spRender(true)}catch(e){}}
   return{changed,remoteOld}};
 const spEsc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const spNum=i=>"①②③④⑤⑥⑦⑧⑨⑩"[i]||String(i+1);
@@ -39,7 +44,7 @@ const ST={day:null,step:"",k:"tf",q:"",sel:-1,mix:0,busy:false};
 
 /* ---------- 画面 ---------- */
 function spHead(day,sub){const dd=new Date(day+"T00:00:00"),today=day===ymd(jstNow());
-  return`<div class="tHead spHead"><span class="tStars">✦ ✧ ✦</span><div class="tTtl">🔮 じっくりタロット</div><div class="tSub">${today?"質問を決めて、カードをならべて占うよ（1日1回）":`${dd.getMonth()+1}/${dd.getDate()}の記録`}</div>${sub||""}</div>`}
+  return`<div class="tHead spHead"><span class="tStars">✦ ✧ ✦</span>${spTest()&&today?`<span class="spTestB">🛠 テスト中<button type="button" id="spRedo">🔄 やりなおす</button></span>`:""}<div class="tTtl">🔮 じっくりタロット</div><div class="tSub">${today?(spTest()?"テストモード：記録には残らないよ":"質問を決めて、カードをならべて占うよ（1日1回）"):`${dd.getMonth()+1}/${dd.getDate()}の記録`}</div>${sub||""}</div>`}
 function spMini(k){const s=SPREADS[k];
   return`<span class="spMini" style="aspect-ratio:1/${s.h}">${s.at.map(([x,y],i)=>`<i style="left:${(6+x*.88).toFixed(1)}%;top:${(9+y*.82).toFixed(1)}%;width:${(s.cw*.8).toFixed(1)}%${k==="cc"&&i===1?";transform:translate(-50%,-50%) rotate(90deg)":""}"></i>`).join("")}</span>`}
 function spFormHtml(day){
@@ -75,7 +80,7 @@ function spLayHtml(day,rc,deal){const s=SPREADS[rc.k],today=day===ymd(jstNow()),
   return spHead(day,`<div class="spQShow">Q. ${spEsc(rc.q)}<small>${s.nm}</small></div>`)+`<div class="spTable lay">${msg}
     <div class="spLay${deal?" deal":""}" style="aspect-ratio:1/${s.h}">${cards}</div>
     ${today&&!all&&open<s.n-1?`<button type="button" class="spAuto" id="spAll">のこりをぜんぶめくる</button>`:""}</div>
-    <div id="spDet">${spDetHtml(rc)}</div>${all?spListHtml(rc)+spReadHtml(day,rc):""}`}
+    <div id="spDet">${spDetHtml(rc)}</div>${all?spListHtml(rc)+spReadHtml(day,rc)+`<button type="button" class="fShare spShareB" id="spShare">🖼️ じっくりタロットを画像にする</button>`:""}`}
 /* めくりかたの案内：カードの左上の番号の順に、1枚ずつ（光っているカードが次） */
 const spMsgTxt=(s,open)=>`カードは<b>番号の順</b>に1枚ずつタップしてめくってね<span class="spNext">つぎは ✦ <b>${spNum(open)} ${s.pos[open][0]}</b>（光ってるカード）</span>`;
 function spDetHtml(rc){const s=SPREADS[rc.k],open=+rc.o||0;const i=ST.sel>=0&&ST.sel<open?ST.sel:open-1;if(i<0)return"";
@@ -122,7 +127,7 @@ function spCut(i){const day=spDay();if(!day||spRec(day)||ST.step!=="cut")return;
   const s=SPREADS[ST.k],a=new Uint32Array(44);crypto.getRandomValues(a);const deck=[...Array(22).keys()];
   for(let j=21;j>0;j--){const r=a[j]%(j+1);[deck[j],deck[r]]=[deck[r],deck[j]]}
   const rc={q:ST.q.trim().slice(0,80),k:ST.k,c:deck.slice(0,s.n).map((n,j)=>({n,r:a[22+j]%2})),o:0,t:Date.now()};
-  const o=spGet();o[day]=rc;spSave(o);rc.c.forEach(c=>{try{zBump(c.n)}catch(e){}});try{fZukan()}catch(e){}try{fTarotHist()}catch(e){}
+  const o=spGet();o[day]=rc;spSave(o);if(!spTest()){rc.c.forEach(c=>{try{zBump(c.n)}catch(e){}});try{fZukan()}catch(e){}try{fTarotHist()}catch(e){}}
   setTimeout(()=>{ST.step="lay";ST.sel=-1;el2().innerHTML=spLayHtml(day,rc,true)},1300)}
 const el2=()=>document.getElementById("tSp");
 function spFlip(i){const day=spDay();const o=spGet(),rc=o[day];if(!rc||day!==ymd(jstNow()))return;const open=+rc.o||0;
@@ -164,8 +169,63 @@ async function spRead(day){const rc=spRec(day);if(!rc||rc.rd||ST.busy||day!==ymd
 function spRdSet(day,anim){const b=document.getElementById("spRd"),rc=spRec(day);if(!b||!rc)return;
   b.innerHTML=spReadHtml(day,rc).replace(/^[\s\S]*?<div class="bubble" id="spRd">/,"").replace(/<\/div><\/div>$/,"");if(anim)b.classList.add("tRdIn")}
 
+/* ---------- 画像にする（ならべたカード・出たカード・読み解き） ---------- */
+async function spShare(){const btn=document.getElementById("spShare");if(!btn||btn.dataset.busy)return;const day=spDay(),rc=spRec(day);if(!rc)return;
+  btn.dataset.busy="1";const old=btn.textContent;btn.textContent="作ってるよ…✦";
+  try{const s=SPREADS[rc.k],W=720,P=40,F="'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif";
+    const load=src=>new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src});
+    const imgs=await Promise.all(rc.c.map(c=>load(`tarot/${String(c.n).padStart(2,"0")}.webp`).catch(()=>null)));
+    const cv0=document.createElement("canvas").getContext("2d");
+    const wrap=(t,font,mw)=>{cv0.font=font;const out=[];let cur="";for(const ch of String(t)){if(cv0.measureText(cur+ch).width>mw&&cur){out.push(cur);cur=ch}else cur+=ch}if(cur)out.push(cur);return out};
+    const qL=wrap("Q. "+rc.q,`800 26px ${F}`,W-P*2-40).slice(0,3);
+    const LW=W-P*2,LH=Math.round(LW*s.h),cw=LW*s.cw/100,ch=cw*380/360;
+    const rdL=rc.rd?wrap(rc.rd,`500 21px ${F}`,W-P*2-150):[];
+    const listH=rc.c.length*44;
+    const H=200+qL.length*36+30+LH+(s.lab?34:10)+40+listH+30+(rdL.length?Math.max(130,rdL.length*33+70):0)+70;
+    const cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
+    const rr=(x,y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)};
+    const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,"#241d4d");gr.addColorStop(.55,"#3a2f70");gr.addColorStop(1,"#5b4c9c");g.fillStyle=gr;g.fillRect(0,0,W,H);
+    let sd=7;const rnd=()=>{sd=(sd*1103515245+12345)%2147483648;return sd/2147483648};
+    g.fillStyle="#fff";for(let i=0;i<90;i++){g.globalAlpha=.2+rnd()*.6;g.beginPath();g.arc(rnd()*W,rnd()*H,rnd()*1.6+.5,0,7);g.fill()}g.globalAlpha=1;
+    g.strokeStyle="rgba(232,207,142,.55)";g.lineWidth=2;rr(14,14,W-28,H-28,26);g.stroke();
+    const dd=new Date(day+"T00:00:00");
+    g.textAlign="center";g.fillStyle="#e8cf8e";g.font=`800 38px ${F}`;g.fillText("🔮 じっくりタロット",W/2,84);
+    g.fillStyle="#d9cdf8";g.font=`600 21px ${F}`;g.fillText(`${dd.getFullYear()}/${dd.getMonth()+1}/${dd.getDate()}（${"日月火水木金土"[dd.getDay()]}）・${s.nm}`,W/2,124);
+    let y=158;const qh=qL.length*36+28;g.fillStyle="rgba(255,255,255,.08)";rr(P+20,y,W-P*2-40,qh,18);g.fill();g.strokeStyle="rgba(232,207,142,.55)";g.lineWidth=1.5;g.stroke();
+    g.fillStyle="#fff";g.font=`800 26px ${F}`;qL.forEach((l,i)=>g.fillText(l,W/2,y+40+i*36));y+=qh+30;
+    /* ならべたカード */
+    const oy=y;rc.c.forEach((c,i)=>{const [px,py]=s.at[i],cx=P+LW*px/100,cy=oy+LH*py/100,im=imgs[i];
+      g.save();g.translate(cx,cy);if(rc.k==="cc"&&i===1)g.rotate(Math.PI/2);if(c.r)g.rotate(Math.PI);
+      g.shadowColor="rgba(10,5,40,.5)";g.shadowBlur=12;g.shadowOffsetY=4;g.fillStyle="#fbf5e9";rr(-cw/2,-ch/2,cw,ch,8);g.fill();g.shadowColor="transparent";
+      if(im){g.save();rr(-cw/2,-ch/2,cw,ch,8);g.clip();g.drawImage(im,-cw/2,-ch/2,cw,ch);g.restore()}
+      g.strokeStyle="rgba(214,180,110,.95)";g.lineWidth=1.5;rr(-cw/2,-ch/2,cw,ch,8);g.stroke();g.restore();
+      const bx=rc.k==="cc"&&i===1?cx+ch/2-4:cx-cw/2+4,by=rc.k==="cc"&&i===1?cy+cw/2-4:cy-ch/2+4;
+      g.fillStyle="#e8cf8e";g.beginPath();g.arc(bx,by,15,0,7);g.fill();g.fillStyle="#3a2a10";g.font=`900 17px ${F}`;g.fillText(String(i+1),bx,by+6);
+      if(s.lab){g.fillStyle="#e8cf8e";g.font=`800 21px ${F}`;g.fillText(s.pos[i][0],cx,cy+ch/2+30)}});
+    y=oy+LH+(s.lab?34:10)+20;
+    /* 出たカード */
+    g.textAlign="left";rc.c.forEach((c,i)=>{const nm=TAROT[c.n][0],ly=y+i*44;
+      g.fillStyle="rgba(255,255,255,.06)";rr(P,ly,W-P*2,38,10);g.fill();
+      g.fillStyle="#e8cf8e";g.font=`900 19px ${F}`;g.fillText(spNum(i),P+12,ly+26);
+      g.fillStyle="#cfc3ee";g.font=`700 18px ${F}`;g.fillText(s.pos[i][0],P+44,ly+26);
+      g.fillStyle="#fff";g.font=`800 20px ${F}`;g.fillText(`${nm}（${c.r?"逆":"正"}）`,P+230,ly+26);
+      g.fillStyle="#d9cdf8";g.font=`600 17px ${F}`;const kw=spX(c)[0];g.textAlign="right";g.fillText(kw.length>12?kw.slice(0,12)+"…":kw,W-P-12,ly+26);g.textAlign="left"});
+    y+=listH+30;
+    /* 読み解き */
+    if(rdL.length){const bh=Math.max(130,rdL.length*33+70);g.fillStyle="#fffaf2";rr(P+120,y,W-P*2-120,bh,22);g.fill();
+      g.fillStyle="#9b7cf0";g.font=`800 19px ${F}`;g.fillText("🧸 ファーちゃんの読み解き",P+140,y+36);
+      g.fillStyle="#3b3150";g.font=`500 21px ${F}`;rdL.forEach((l,i)=>g.fillText(l,P+140,y+70+i*33));
+      try{const im=await load("fortune-teller.webp?v=20261127");g.save();g.beginPath();g.arc(P+52,y+bh-52,52,0,7);g.clip();g.drawImage(im,P,y+bh-104,104,104);g.restore()}catch(e){}
+      y+=bh}
+    g.textAlign="right";g.fillStyle="rgba(255,255,255,.65)";g.font=`600 16px ${F}`;g.fillText("ゆめいろ手帳",W-P,H-30);
+    const blob=await new Promise(r=>cv.toBlob(r,"image/png"));const file=new File([blob],`jikkuri-tarot-${day}.png`,{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}}
+    else{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+  }catch(e){}
+  delete btn.dataset.busy;btn.textContent=old}
+
 /* ---------- これまでの占い（カレンダーの詳細）に出す ---------- */
-window.spHistHtml=day=>{const rc=spRec(day);if(!rc)return"";const s=SPREADS[rc.k];if(!s)return"";
+window.spHistHtml=day=>{const rc=spGetReal()[day];if(!rc)return"";const s=SPREADS[rc.k];if(!s)return"";
   return`<div class="spHist"><div class="spHistHd">🔮 じっくりタロット<small>${s.nm}</small></div><div class="spHistQ">Q. ${spEsc(rc.q)}</div>
     <div class="spHistC">${rc.c.slice(0,+rc.o||0).map((c,i)=>`<span><img class="${c.r?"rev":""}" src="tarot/${String(c.n).padStart(2,"0")}.webp" alt="" loading="lazy"><small>${s.pos[i][0]}</small><b>${TAROT[c.n][0]}</b></span>`).join("")}</div>
     ${rc.rd?`<div class="spHistR">🧸 ${nob(rc.rd)}</div>`:""}</div>`};
@@ -179,7 +239,13 @@ document.addEventListener("click",e=>{const t=e.target;if(!t.closest||!t.closest
   const pb=t.closest("[data-pile]");if(pb){spCut(+pb.dataset.pile);return}
   if(t.closest("#spAll")){spOpenAll();return}
   if(t.closest("#spRetry")){spRead(spDay());return}
+  if(t.closest("#spRedo")){if(!spTest())return;const day=spDay(),o=spGet();delete o[day];spSave(o);ST.step="";ST.sel=-1;ST.busy=false;spRender(true);return}
+  if(t.closest("#spShare")){spShare();return}
   const sl=t.closest("[data-spi]");if(sl){const day=spDay(),rc=spRec(day);if(!rc)return;const i=+sl.dataset.spi,open=+rc.o||0;
     if(i<open){ST.sel=i;spRefresh(day,rc);if(sl.classList.contains("spRow")){const d=document.getElementById("spDet");if(d)try{d.scrollIntoView({behavior:"smooth",block:"nearest"})}catch(x){}}}
     else spFlip(i)}});
+/* 設定のテストモード */
+function spTestUI(){document.querySelectorAll("#sTest button").forEach(b=>b.classList.toggle("on",b.dataset.v===(spTest()?"1":"0")))}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#sTest button");if(!b)return;try{localStorage.setItem(SP_TEST_K,b.dataset.v)}catch(x){}spTestUI();ST.step="";ST.sel=-1;spRender(true)});
+spTestUI();
 spRender(true);

@@ -1225,24 +1225,20 @@ function fAdvHtml(day,rc,anim){const today=tCanDraw(day);
     <div class="fAdvSum${rc.rd2?" rd":""}" id="tRd2">${rc.rd2?`<b class="rdL">🧸 ファーちゃんの読み解き</b>${nob(rc.rd2)}`:"💡 "+nob(sum)}</div><div class="fAdvTip"><b>🍀 このカードからのヒント</b>${nob(tPick(x,7,day,"adv"))}</div><details class="tMean tAdvMean"><summary>📖 「${nm}」の${a.r?"逆位置":"正位置"}の意味</summary><div>${nob(TAROT_POS[nm][a.r?1:0])}</div></details></div>`}
 function tMotes(host){if(!host)return;for(let j=0;j<10;j++){const s=document.createElement("span");s.className="tMote";const sz=4+Math.random()*5;s.style.width=s.style.height=sz+"px";s.style.left=(38+Math.random()*24)+"%";s.style.top="44%";s.style.animationDelay=(Math.random()*.5)+"s";host.appendChild(s);setTimeout(()=>s.remove(),2900)}}
 /* 🃏 引く演出（2026-12-02 作り直し・本人と決めた流れ）：
-   布の真ん中に裏向きの山 → 自分で指で混ぜる（おまかせも）→ 「とん」とそろって左から右へ扇 → なぞって浮かせて「このカードにする／もどす」
-   → えらんだカードがカーブで真ん中へ（画面は作りなおさずFLIP）・ほかは山にもどって消える → 光りながら待つ → タップでめくる（逆位置は半回転）
+   布の真ん中に裏向きの山 → 自分で指で混ぜる（おまかせも）→ 「とん」とそろって3つの山に分ける → ピンときた山をタップ（じっくりタロットと同じ・2026-12-02 本人）
+   → その山のいちばん上のカードがカーブで真ん中へ（画面は作りなおさずFLIP）・ほかは山にもどって消える → 光りながら待つ → タップでめくる（逆位置は半回転）
    → 光が広がる → 名前→札→キーワード→読み解きの順にふわっと。混ぜる以外は5〜6秒。transformとopacityだけ。へらす設定は短い版 */
 const T_RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function tSaveDraw(id,day,pk){
   if(id==="tFan"){tDraw(day,pk);if(T_THEME){const o=tGet();if(o[day]){o[day].th=T_THEME;tSave(o)}}}
   else{if(!tRec(day))return false;tDrawAdv(day,pk)}
   fTarotHist();fZukan();fTMiniSet(day);return true}
-/* 🃏 扇のカードは混ぜたときに並び順と向きが決まる。えらんだ1枚がそのまま結果になる（2026-12-02 本人：どれをタップしても同じ、をやめる） */
+/* 🃏 カードは混ぜたときに並び順と向きが決まる。えらんだ山のいちばん上の1枚がそのまま結果になる（2026-12-02 本人：どれをタップしても同じ、をやめる） */
 function tDeck(n){const a=new Uint32Array(n*2);crypto.getRandomValues(a);const d=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=a[i]%(i+1);[d[i],d[j]]=[d[j],d[i]]}return d.map((v,i)=>({n:v,r:a[n+i]%2}))}
 function tStageInit(st){if(!st||st.dataset.init)return;st.dataset.init="1";
   const id=st.id,n=+st.dataset.n,cards=[...st.querySelectorAll(".tC2")],bar=document.querySelector(`[data-bar="${id}"]`),ft=document.getElementById("fTarot");
-  const RM=T_RM(),S2={mode:"mix",pick:-1,mag:-1,mix:0},deck=tDeck(n);st._deck=deck;
-  const ang=i=>-30+60*i/(n-1);
-  const fanT=(i,magI)=>{const a=ang(i);let lift=0,sc=1;
-    if(magI>=0){const df=Math.abs(a-ang(magI)),k=Math.max(0,1-df/7.5);lift=-14*k;sc=1+.5*k*k}
-    return `rotate(${a}deg) translateY(${lift.toFixed(1)}px) scale(${sc.toFixed(3)})`};
-  const pileT=i=>`translate(${(-i*.35).toFixed(2)}px,${(-20-i*.45).toFixed(2)}px)`; /* 布の真ん中に、少しずつずれた山 */
+  const RM=T_RM(),S2={mode:"mix",pick:-1,mix:0},deck=tDeck(n);st._deck=deck;
+    const pileT=i=>`translate(${(-i*.35).toFixed(2)}px,${(-20-i*.45).toFixed(2)}px)`; /* 布の真ん中に、少しずつずれた山 */
   const setBar=h=>{if(bar)bar.innerHTML=h};
   const msg=t=>setBar(`<span class="tMsg2">${t}</span>`);
   /* 1. 山 */
@@ -1260,45 +1256,40 @@ function tStageInit(st){if(!st||st.dataset.init)return;st.dataset.init="1";
     if(S2.mix>=1)gather()};
   const au=bar&&bar.querySelector(".tAuto");
   if(au)au.onclick=()=>{au.disabled=true;if(RM){add(1);return}let k=0;const tm=setInterval(()=>{add(.06);if(++k>24||S2.mode!=="mix")clearInterval(tm)},100)};
-  /* 3. 「とん」とそろって、左から右へ扇 */
+  /* 3. 「とん」とそろって、3つの山に分ける（じっくりタロットと同じ流れ） */
+  const G=(st.classList.contains("sm")?46:58)+24;
+  const pileOf=i=>i%3;
+  const pile3T=(i,up)=>{const p=pileOf(i),k=Math.floor(i/3);return `translate(${((p-1)*G-k*1.1).toFixed(2)}px,${(-14-k*1.5-(up?16:0)).toFixed(2)}px)`};
+  const topOf=p=>{let t=-1;for(let i=0;i<n;i++)if(pileOf(i)===p)t=i;return t}; /* あとに並ぶカードほど上に重なるので、いちばん大きい番号が山のいちばん上 */
   const gather=()=>{S2.mode="gather";st.style.touchAction="pan-y";st.classList.remove("mix");msg("よく混ざったよ✦");
     cards.forEach((c,i)=>{c.style.transition=RM?"none":`transform .34s cubic-bezier(.4,0,.3,1) ${i*6}ms`;c.style.transform=pileT(i);c.style.zIndex=""});
-    setTimeout(()=>{tSnd.tap();cards.forEach(c=>{c.style.transformOrigin=""}); /* 山は平行移動だけなので、ここで回転の中心を戻しても見た目は動かない */
+    setTimeout(()=>{tSnd.tap();
       if(!RM)st.animate([{transform:"none"},{transform:"translateY(5px) scale(.985)"},{transform:"none"}],{duration:200,easing:"ease-out"});
       setTimeout(()=>{if(!RM)tSnd.spread();
-        cards.forEach((c,i)=>{c.style.transition=RM?"none":`transform .5s cubic-bezier(.3,1.2,.5,1) ${i*28}ms`;c.style.transform=fanT(i,-1)});
-        setTimeout(idle,RM?0:n*28+520)},RM?0:260)},RM?0:480)};
-  const idle=()=>{S2.mode="idle";S2.mag=-1;cards.forEach(c=>{c.style.transition="transform .14s ease-out, opacity .3s"});msg("なぞって、ピンときた1枚をタップしてね")};
-  /* 4. なぞって浮かせる */
-  let rf=0,pendX=null;
-  const applyMag=x=>{const r=st.getBoundingClientRect(),f=Math.max(0,Math.min(1,(x-r.left)/r.width)),mi=Math.round(f*(n-1));
-    if(mi===S2.mag)return;S2.mag=mi;
-    cards.forEach((c,i)=>{c.style.transform=fanT(i,mi);c.style.zIndex=i===mi?"30":""})};
-  st.addEventListener("pointerdown",e=>{if(S2.mode==="mix"){last=[e.clientX,e.clientY];try{st.setPointerCapture(e.pointerId)}catch(x){}}else if(S2.mode==="idle")applyMag(e.clientX)});
-  st.addEventListener("pointermove",e=>{
-    if(S2.mode==="mix"){if(!last)return;const dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];add(Math.hypot(dx,dy)/1100);return}
-    if(S2.mode!=="idle")return;pendX=e.clientX;if(!rf)rf=requestAnimationFrame(()=>{rf=0;if(pendX!=null&&S2.mode==="idle")applyMag(pendX)})});
+        cards.forEach((c,i)=>{c.style.transition=RM?"none":`transform .5s cubic-bezier(.3,1.2,.5,1) ${pileOf(i)*90+Math.floor(i/3)*12}ms`;c.style.transform=pile3T(i)});
+        setTimeout(idle,RM?0:700)},RM?0:260)},RM?0:480)};
+  const idle=()=>{S2.mode="idle";cards.forEach(c=>{c.style.transition="transform .4s cubic-bezier(.3,1.2,.5,1), opacity .4s"});msg("山を3つに分けたよ。<br>ピンときた山をタップしてね")};
+  st.addEventListener("pointerdown",e=>{if(S2.mode==="mix"){last=[e.clientX,e.clientY];try{st.setPointerCapture(e.pointerId)}catch(x){}}});
+  st.addEventListener("pointermove",e=>{if(S2.mode!=="mix"||!last)return;const dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];add(Math.hypot(dx,dy)/1100)});
   ["pointerup","pointercancel"].forEach(t=>st.addEventListener(t,()=>{last=null}));
-  st.addEventListener("pointerleave",e=>{if(S2.mode!=="idle"||e.pointerType!=="mouse")return;S2.mag=-1;cards.forEach((c,i)=>{c.style.transform=fanT(i,-1);c.style.zIndex=""})});
-  const unlift=c=>{S2.mode="idle";S2.pick=-1;st.classList.remove("lift");c.classList.remove("pick");cards.forEach((x,i)=>{x.style.transform=fanT(i,-1);x.style.opacity="1"});msg("なぞって、ピンときた1枚をタップしてね")};
+  /* 4. ピンときた山をタップ → その山が浮いて、ほかはうすくなる → いちばん上の1枚に決まる */
   st.addEventListener("click",e=>{if(S2.mode!=="idle")return;
     const r0=st.getBoundingClientRect();if(e.clientY<r0.top||e.clientY>r0.bottom)return;
-    const c=cards[Math.round(Math.max(0,Math.min(1,(e.clientX-r0.left)/r0.width))*(n-1))]; /* 大きくなっているカード＝指の位置のカードを選ぶ（重なりで隣が選ばれないように） */
-    if(!c)return;const day=ft.dataset.day;if(!tCanDraw(day))return;
-    S2.mode="lift";S2.pick=+c.dataset.i;tSnd.pick();st.classList.add("lift");c.classList.add("pick");
-    S2.mag=-1;cards.forEach((x,i)=>{x.style.zIndex="";x.style.transition="transform .3s cubic-bezier(.3,1.2,.5,1), opacity .3s";if(x!==c){x.style.transform=fanT(i,-1);x.style.opacity=".35"}});
-    c.style.transform=`rotate(${ang(S2.pick)}deg) translateY(-34px) scale(1.18)`; /* えらんだ場所・角度のまま浮かせる */
-    setBar(`<button type="button" class="tGo2">✦ このカードにする</button><button type="button" class="tBack2">もどす</button>`);
-    bar.querySelector(".tBack2").onclick=()=>{if(S2.mode==="lift")unlift(c)};
-    bar.querySelector(".tGo2").onclick=()=>{if(S2.mode!=="lift"||!tCanDraw(day))return;S2.mode="done";if(!tSaveDraw(id,day,deck[S2.pick]))return;fly(c,day)}});
+    const x=e.clientX-(r0.left+r0.width/2);if(Math.abs(x)>G*1.5+30)return;
+    const p=x<-G/2?0:x>G/2?2:1,top=topOf(p),day=ft.dataset.day;if(top<0||!tCanDraw(day))return;
+    S2.mode="done";S2.pick=top;tSnd.pick();
+    cards.forEach((c,i)=>{if(pileOf(i)===p){c.style.transform=pile3T(i,true)}else c.style.opacity=".3"});
+    cards[top].classList.add("pick");
+    msg("えらんだ山の、いちばん上のカードにするね✦");
+    setTimeout(()=>{if(!tSaveDraw(id,day,deck[top]))return;fly(cards[top],day)},RM?0:900)});
   /* 5. えらんだカードがカーブで真ん中へ（FLIP）、ほかは山にもどって消える → 6. 光りながら待つ */
-  const fly=(c,day)=>{const adv=id!=="tFan",rc=tRec(day),cd=adv?rc.a:rc,nm=TAROT[cd.n][0],f=String(cd.n).padStart(2,"0"),i0=S2.pick;
+  const fly=(c,day)=>{const adv=id!=="tFan",rc=tRec(day),cd=adv?rc.a:rc,nm=TAROT[cd.n][0],f=String(cd.n).padStart(2,"0");
     setBar(`<span class="tMsg2">&nbsp;</span>`);
     const v=document.createElement("div");v.className="tRv";v.tabIndex=0;v.setAttribute("role","button");v.setAttribute("aria-label","カードをタップしてめくる");
     v.innerHTML=`<i class="tRvGlow"></i><div class="fCard"><div class="fCardIn"><div class="fBack"></div><div class="fFront"><img src="tarot/${f}.webp" alt="${nm}"></div></div></div><i class="tRvBurst"></i>`;
     st.appendChild(v);
     const cr=c.getBoundingClientRect(),vr=v.getBoundingClientRect();
-    const dx=cr.left+cr.width/2-(vr.left+vr.width/2),dy=cr.top+cr.height/2-(vr.top+vr.height/2),sx=c.offsetWidth*1.18/v.offsetWidth,sy=c.offsetHeight*1.18/v.offsetHeight,a=ang(i0);
+    const dx=cr.left+cr.width/2-(vr.left+vr.width/2),dy=cr.top+cr.height/2-(vr.top+vr.height/2),sx=c.offsetWidth/v.offsetWidth,sy=c.offsetHeight/v.offsetHeight,a=0;
     c.style.transition="none";c.style.opacity="0";
     cards.forEach((x,i)=>{if(x===c)return;x.style.transition=RM?"none":`transform .5s cubic-bezier(.4,0,.3,1) ${(n-i)*10}ms, opacity .4s ${200+(n-i)*10}ms`;x.style.transform=pileT(i);x.style.opacity="0"});
     if(!RM){tSnd.pick();v.animate([

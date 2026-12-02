@@ -1741,3 +1741,6 @@ body.dark .sec,body.dark .ocTtl,body.dark .srchTtl,body.dark .askTtl,body.dark .
 .sec.secT,.ppTtl{font-size:var(--fs-xl);font-weight:900;color:var(--lavInk);letter-spacing:.02em;line-height:1.4}
 .sec.secT{word-break:keep-all;overflow-wrap:anywhere} /* 折り返すなら言葉のきれめ（<wbr>）で */
 body.dark .sec.secT,body.dark .ppTtl{color:var(--lavInkD)}
+/* 🃏 きょうのタロットも3つの山からえらぶ（2026-12-02） */
+.tBar2 .tMsg2{text-align:center;line-height:1.5}
+.tStage2 .tC2.pick{box-shadow:0 0 0 2px #ffe7a3,0 0 22px 6px rgba(255,214,120,.6);z-index:40}

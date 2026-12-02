@@ -1730,3 +1730,14 @@ body.dark .tBack2{color:var(--gold,#e8cf8e);background:linear-gradient(160deg,#2
 body.dark .spAns{background:linear-gradient(160deg,rgba(232,207,142,.14),rgba(183,156,255,.08));box-shadow:inset 0 0 0 1px var(--goldLine,rgba(232,207,142,.55))}
 body.dark .spAns b{color:var(--gold,#e8cf8e)}body.dark .spAns p{color:#f6efff}
 .spHistA{margin-top:8px;font-size:var(--fs-s);font-weight:800;line-height:1.65}
+/* 📐 見出しの型をそろえる（2026-12-02 本人「コーナーごとに見出しがちょっとずつちがう」）
+   見出し＝14px・太字・濃いラベンダー（ダークは明るいラベンダー）。帯はチケット風の紙カード（CREW PASS・乗車券・カウンター）だけ。小さいラベルはグレー */
+.sec,.ocTtl,.srchTtl,#navOtoku .srchTtl,.askTtl,.odAtTtl,.paidPanel .pTtl,.otPanel .pTtl,.lgHd,#navSet .sgT{font-size:var(--fs-base);font-weight:900;color:var(--lavInk);letter-spacing:.02em;line-height:1.5}
+body.dark .sec,body.dark .ocTtl,body.dark .srchTtl,body.dark .askTtl,body.dark .odAtTtl,body.dark .paidPanel .pTtl,body.dark .otPanel .pTtl,body.dark .lgHd,body.dark #navSet .sgT{color:var(--lavInkD)}
+.lgHd small,.odAtTtl small{color:var(--sub)}
+.psBand,.otkHd,#navCount .pTtl{font-size:var(--fs-m);font-weight:900;padding:9px 14px;letter-spacing:.04em;line-height:1.4}
+.odMapTtl{font-size:var(--fs-s);font-weight:900;color:var(--sub);letter-spacing:.06em}
+/* コーナーのタイトル（ファーちゃんの顔の横）＝17px・太字・濃いラベンダー。「あした何時に出る？」も同じ型に */
+.sec.secT,.ppTtl{font-size:var(--fs-xl);font-weight:900;color:var(--lavInk);letter-spacing:.02em;line-height:1.4}
+.sec.secT{word-break:keep-all;overflow-wrap:anywhere} /* 折り返すなら言葉のきれめ（<wbr>）で */
+body.dark .sec.secT,body.dark .ppTtl{color:var(--lavInkD)}

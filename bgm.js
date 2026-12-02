@@ -12,7 +12,7 @@
   /* 🔈 音量の上限（2026-12-02 本人：iPhoneの音量がマックスでも一定の大きさにしたい）
      iPhoneは audio.volume を受けつけないので、Web Audio の「音量のつまみ（gain）」を通して小さくする。
      iPhone本体の音量に「かけ算」でかかるので、本体がマックスでも、えらんだ%より大きくはならない */
-  const getVol=()=>{let v=30;try{const x=parseInt(localStorage.getItem(KV),10);if(x>=5&&x<=100)v=x}catch(e){}return v};
+  const getVol=()=>{let v=30;try{const x=parseInt(localStorage.getItem(KV),10);if(x>=1&&x<=100)v=x}catch(e){}return v};
   let ctx=null,gain=null;
   const level=()=>getVol()/100*(vidOn()?DUCK:1);
   const applyVol=()=>{if(gain&&ctx){gain.gain.setTargetAtTime(level(),ctx.currentTime,.08)}else if(au)au.volume=level()};
@@ -61,7 +61,9 @@
   /* 前の曲へ（3秒より先まで聞いていたら、その曲の最初にもどる） */
   function prev(){if(au&&au.currentTime>3){au.currentTime=0;prog();return}
     if(pos>0)pos--;else if(hist.length){order.unshift(hist.pop());pos=0}else{if(au)au.currentTime=0;return}load();if(isOn())play()}
-  const set=on=>{try{localStorage.setItem(K,on?"1":"0")}catch(e){}if(on)play();else stop();ui()};
+  /* オンオフ・音量を変えたら、スプレッドシートの人ごとの同期へ（勤怠ノートで名前を入れているときだけ） */
+  let tsT=0;const touchSync=()=>{clearTimeout(tsT);tsT=setTimeout(()=>{try{if(window.ktTouch&&window.ktWho&&window.ktWho())window.ktTouch()}catch(e){}},1500)};
+  const set=on=>{try{localStorage.setItem(K,on?"1":"0")}catch(e){}if(on)play();else stop();ui();touchSync()};
   document.addEventListener("click",e=>{const t=e.target.closest&&e.target;if(!t)return;
     const b=t.closest("#sBgm button");if(b){set(b.dataset.v==="1");return}
     if(t.closest("#bgmNext,#bgmNextP")){if(!isOn())set(true);next(false);return}
@@ -75,8 +77,10 @@
     bar.addEventListener("keydown",e=>{if(!au)return;if(e.key==="ArrowRight")au.currentTime+=10;else if(e.key==="ArrowLeft")au.currentTime-=10;prog()})}
   /* 設定の音量スライダー */
   const vr=document.getElementById("bgmVol"),vo=document.getElementById("bgmVolOut");
-  const vp=()=>{vr.style.setProperty("--p",((vr.value-5)/95*100).toFixed(1)+"%")};
-  if(vr){vr.value=getVol();vp();if(vo)vo.textContent=getVol()+"%";vr.addEventListener("input",()=>{try{localStorage.setItem(KV,String(vr.value))}catch(e){}vp();if(vo)vo.textContent=vr.value+"%";applyVol()})}
+  const vp=()=>{vr.style.setProperty("--p",((vr.value-1)/99*100).toFixed(1)+"%")};
+  if(vr){vr.value=getVol();vp();if(vo)vo.textContent=getVol()+"%";vr.addEventListener("input",()=>{try{localStorage.setItem(KV,String(vr.value))}catch(e){}vp();if(vo)vo.textContent=vr.value+"%";applyVol()});vr.addEventListener("change",touchSync)}
+  /* 同期でほかの端末の設定が来たとき（app1.js perMerge から） */
+  window.bgmApply=()=>{if(vr){vr.value=getVol();vp();if(vo)vo.textContent=getVol()+"%"}applyVol();if(!isOn())stop();ui()};
   const gesture=e=>{if(e.target&&e.target.closest&&e.target.closest("#bgmPlayer,#sBgm,#bgmNext"))return;if(!unlocked||au&&au.paused&&isOn())play()};
   ["touchend","click","keydown"].forEach(t=>document.addEventListener(t,gesture,{capture:true,passive:true}));
   document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else{if(ctx&&ctx.state!=="running"){try{ctx.resume()}catch(e){}}if(unlocked)play()}});

@@ -96,7 +96,6 @@ function spListHtml(rc){const s=SPREADS[rc.k];
 /* 🔮 ファーちゃんのお告げ（結論）：読み解きとは別に、質問への答えを1〜2文（2026-12-02 本人「結論的なのは欲しい」） */
 function spAnsHtml(day,rc){const today=day===ymd(jstNow());
   if(rc.ans)return`<div class="spAns" id="spAnsW"><b>🔮 ファーちゃんのお告げ</b><p>${nob(rc.ans)}</p></div>`;
-  if(today&&rc.rd&&ST.busyA)return`<div class="spAns wait" id="spAnsW"><b>🔮 ファーちゃんのお告げ</b><p><span class="spWait">お告げをまとめてるよ…✦</span></p></div>`;
   return`<div id="spAnsW"></div>`}
 function spReadHtml(day,rc){const today=day===ymd(jstNow());
   const body=rc.rd?`<b class="rdL">🧸 ファーちゃんの読み解き</b>${nob(rc.rd)}`:today?(ST.busy?`<span class="spWait">カードをじっくり読んでるよ…✦</span>`:`読み解きを作れなかったよ。電波がいいときに、もう一回たのんでみてね<button type="button" class="spRetry" id="spRetry">🔮 もう一回読み解いてもらう</button>`):"この日の読み解きはないよ";
@@ -178,27 +177,26 @@ async function spRead(day){const rc=spRec(day);if(!rc||rc.rd||ST.busy||day!==ymd
   ST.busy=true;{const b=box();if(b)b.innerHTML=`<span class="spWait">カードをじっくり読んでるよ…✦</span>`}
   const h=spCtx(rc).concat([{r:"model",t:"うん、質問とカードとルール、ぜんぶ見たよ。質問にちゃんと答えるね🧸"}]);
   const q=`ママの質問「${rc.q}」に、ならんだカード全体で答えて。【読み解きのルール】のとおりに、位置の意味にそってカードどうしをつなげて読んでね。占い師らしくやさしく、決めつけすぎない言い方で。前置き・見出し・箇条書き・アプリの案内はなし。最後に【こたえ】をわすれずに。`;
-  let txt="",ans="";
-  for(let n=0;n<2;n++){let t="";try{t=await window.fmGem(n?q+"（買い物・ごほうび・課金をすすめる言い方は入れないで）":q,h)}catch(e){break}
+  /* 読み解きとお告げ（【こたえ】）は必ず同じ1回の返事から取り出す。【こたえ】がなければ両方まとめて頼みなおす（2026-12-02：別々に作るとバラバラになるため） */
+  let txt="",ans="",keep="";
+  for(let n=0;n<3;n++){let t="";try{t=await window.fmGem(n?q+"（読み解きのあとに【こたえ】を必ず書いて。買い物・ごほうび・課金をすすめる言い方は入れないで）":q,h,"tarot")}catch(e){break}
     const cl=x=>String(x||"").replace(/[*#>`_]/g,"").replace(/\s*\n+\s*/g,"").trim();
     const pr=String(t||"").split(/【\s*(?:こたえ|答え|結論)\s*】/),b0=cl(pr[0]),a0=cl(pr.slice(1).join(""));
-    if(b0.length>=60&&!(typeof window.tNg==="function"&&(window.tNg(b0)||window.tNg(a0)))){txt=b0;ans=a0;break}}
+    if(b0.length<60||(typeof window.tNg==="function"&&(window.tNg(b0)||window.tNg(a0))))continue;
+    if(a0.length>=10){txt=b0;ans=a0;break}
+    if(!keep)keep=b0}
+  if(!txt&&keep){txt=keep;ans=spLastSent(keep)} /* 3回とも【こたえ】がなければ、読み解きのしめの1文をお告げにする */
   ST.busy=false;
   if(txt.length>420){const cut=txt.slice(0,420),i=Math.max(cut.lastIndexOf("。"),cut.lastIndexOf("！"));txt=i>100?cut.slice(0,i+1):cut+"…"}
   ans=spAnsCut(ans);
   const o=spGet();if(txt&&o[day]){o[day].rd=txt;if(ans)o[day].ans=ans;spSave(o)}
-  spRdSet(day,!!txt);if(ans)spAnsSet(day,true);else if(txt)spAns(day)}
+  spRdSet(day,!!txt);if(ans)spAnsSet(day,true)}
 const spAnsCut=a=>{a=String(a||"").trim();if(a.length>110){const c=a.slice(0,110),i=Math.max(c.lastIndexOf("。"),c.lastIndexOf("！"));a=i>20?c.slice(0,i+1):c+"…"}return a};
-/* 読み解きはあるのに、こたえがないとき（前に作った分・こたえが入らなかったとき）は、こたえだけ作る */
-async function spAns(day){const rc=spRec(day);if(!rc||!rc.rd||rc.ans||ST.busyA||day!==ymd(jstNow())||typeof window.fmGem!=="function")return;
-  ST.busyA=true;spAnsSet(day);
-  const h=spCtx(rc).concat([{r:"model",t:rc.rd.slice(0,500)}]);
-  const q=`いまの読み解きをふまえて、ママの質問「${rc.q}」への答えを1〜2文・70字くらいで、はっきり言って（例：「〜するかな？」なら「少しずつそうなりそう／まだ時間がかかりそう」）。前置き・見出しはなし。買い物・ごほうび・課金をすすめる言い方はしない。`;
-  let ans="";for(let n=0;n<2;n++){let t="";try{t=await window.fmGem(q,h)}catch(e){break}
-    t=String(t||"").replace(/[*#>`_]/g,"").replace(/【\s*(?:こたえ|答え|結論)\s*】/g,"").replace(/\s*\n+\s*/g,"").trim();
-    if(t.length>=10&&!(typeof window.tNg==="function"&&window.tNg(t))){ans=spAnsCut(t);break}}
-  ST.busyA=false;const o=spGet();if(ans&&o[day]&&!o[day].ans){o[day].ans=ans;spSave(o)}
-  spAnsSet(day,!!ans)}
+/* 読み解きのしめの1文（絵文字だけの終わりは前の文にくっつける） */
+const spLastSent=t=>{const ss=String(t||"").match(/[^。！？!?]+[。！？!?]*[🧸✦]*/g)||[];return(ss.filter(x=>x.replace(/[🧸✦\s]/g,"").length>=6).pop()||"").trim()};
+/* 前に作った分で、読み解きはあるのにこたえがないとき：Geminiで別に作らず、読み解きのしめの1文を出す */
+function spAns(day){const rc=spRec(day);if(!rc||!rc.rd||rc.ans)return;const ans=spAnsCut(spLastSent(rc.rd));if(!ans)return;
+  const o=spGet();if(o[day]&&!o[day].ans){o[day].ans=ans;spSave(o)}spAnsSet(day,true)}
 function spAnsSet(day,anim){const w=document.getElementById("spAnsW"),rc=spRec(day);if(!w||!rc)return;w.outerHTML=spAnsHtml(day,rc);if(anim){const n=document.getElementById("spAnsW");if(n)n.classList.add("tRdIn")}}
 function spRdSet(day,anim){const b=document.getElementById("spRd"),rc=spRec(day);if(!b||!rc)return;
   b.innerHTML=spReadHtml(day,rc).replace(/^[\s\S]*?<div class="bubble" id="spRd">/,"").replace(/<\/div><\/div>$/,"");if(anim)b.classList.add("tRdIn")}

@@ -392,8 +392,8 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
 </div>
 
 <nav id="jumpNav"><button data-t="navWx"><span class="nIco">🌤️</span><span class="nLbl">天気</span></button><button data-t="navFortune"><span class="nIco">🔮</span><span class="nLbl">占い</span></button><button data-t="navTrain"><span class="nIco">🚃</span><span class="nLbl">電車</span></button><button data-t="navPlan"><span class="nIco">📅</span><span class="nLbl">あした</span></button><button data-t="navKintai"><span class="nIco">🧸</span><span class="nLbl">おしごと</span></button><button data-t="navOtoku"><span class="nIco">🧳</span><span class="nLbl">おでかけ</span></button><button data-t="navSet"><span class="nIco">⚙️</span><span class="nLbl">設定</span></button></nav>
-<script src="app1.js?v=20261202h"></script>
-<script src="tsp.js?v=20261202e"></script>
+<script src="app1.js?v=20261202i"></script>
+<script src="tsp.js?v=20261202i"></script>
 <div id="ktSheet"><div class="ktPanel" id="ktPanel"></div></div>
 <div id="ktPrint"></div>
 <script src="app2.js?v=20261201b"></script>
@@ -595,9 +595,9 @@ $("acSave").onclick=()=>{const v=ak.value.trim();if(!v){ak.focus();return}const 
 $("acUnlock").onclick=async()=>{if(!await yuAsk("エアコンのパスワードを変える？\n（GASの SB_KEY も同じにしてね）","変える",true))return;acUnl=true;acUI();ak.focus()};
 $("acOff").onclick=async()=>{if(!await yuAsk("エアコンのパスワードを消す？\n（お得チェッカーのリモコンも消えるよ。またパスワードを入れればもどせるよ）","消す",true))return;const o=acGet();delete o.k;acPut(o);hTouch();acUnl=false;acUI()};
 /* 🧸 ファーちゃんモード：打った文章だけをGAS→Geminiへ（2026-11-23）。URLとパスワードはリモコンと同じものを使う */
-window.fmGem=async(q,h)=>{const u=getU(),o=acGet();if(!u||!o.k)throw new Error("noconn");
-  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),25000);
-  try{const r=await fetch(u,{method:"POST",body:JSON.stringify({cmd:"chat",q,h,k:o.k}),signal:ctl.signal});const j=await r.json();if(!j.ok)throw new Error(j.err||"送れなかったよ");return j.text}
+window.fmGem=async(q,h,mode)=>{const u=getU(),o=acGet();if(!u||!o.k)throw new Error("noconn");
+  const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),mode==="tarot"?60000:25000); /* タロットはGASで賢いモデルを使うので長めに待つ（2026-12-02） */
+  try{const r=await fetch(u,{method:"POST",body:JSON.stringify(mode?{cmd:"chat",q,h,k:o.k,mode}:{cmd:"chat",q,h,k:o.k}),signal:ctl.signal});const j=await r.json();if(!j.ok)throw new Error(j.err||"送れなかったよ");return j.text}
   catch(e){throw new Error(e&&e.name==="AbortError"?"時間がかかりすぎたよ":(e&&e.message)||"送れなかったよ")}finally{clearTimeout(tm)}};
 window.fmKeiba=async(o)=>{const u=getU(),a=acGet();if(!u||!a.k)throw new Error("おうちの温度のURLとパスワードが設定にないよ");
   const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),45000);

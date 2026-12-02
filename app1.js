@@ -1167,7 +1167,7 @@ async function tReadEnsure(day){const rc=tRec(day);if(!rc||!tCanDraw(day)||typeo
   const q=k==="rd1"?`1枚目のカードを、${c.dl}のママのために読み解いて。カードの絵や意味にふれながら、${c.dl}の予定に合わせた具体的なひとことを入れてね。${tail}`
     :`1枚目とアドバイスカードを組み合わせて、${c.dl}どうしたらいいかを読み解いて。アドバイスカードが逆位置なら「気をつけること」として伝えて、${c.dl}の予定に合わせた具体的なひとことを入れてね。${tail}`;
   /* NGの言い方が入っていたら、もう1回だけ頼みなおす（それでもダメなら今までの文のまま） */
-  let txt="";for(let n=0;n<2;n++){let t="";try{t=await window.fmGem(n?q+"（買い物・ごほうび・課金をすすめる言い方と、時刻・「お疲れさま」「これから」は入れないで）":q,[{r:"user",t:c.t.slice(0,500)},{r:"model",t:"うん、カードとママの予定、ちゃんと見たよ。買い物やごほうびをすすめる言い方はしないね🧸"}])}catch(e){break}
+  let txt="";for(let n=0;n<2;n++){let t="";try{t=await window.fmGem(n?q+"（買い物・ごほうび・課金をすすめる言い方と、時刻・「お疲れさま」「これから」は入れないで）":q,[{r:"user",t:c.t.slice(0,500)},{r:"model",t:"うん、カードとママの予定、ちゃんと見たよ。買い物やごほうびをすすめる言い方はしないね🧸"}],"tarot")}catch(e){break}
     t=String(t||"").replace(/[*#>`_]/g,"").replace(/\s*\n+\s*/g,"").trim();if(t.length>=20&&!tNg(t)&&!T_NOW.test(t)){txt=t;break}}
   const el=document.getElementById(k==="rd1"?"tRd1":"tRd2");if(el)el.classList.remove("tRdWait");
   if(!txt)return;

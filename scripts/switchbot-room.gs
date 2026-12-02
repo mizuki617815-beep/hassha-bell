@@ -11,6 +11,7 @@
  *     GEMINI_KEY   … (ファーちゃんモード用) Google AI Studio で作ったAPIキー
  *     GEMINI_MODEL … (なくてOK) まず使うモデル。空なら gemini-flash-lite-latest（2026-11-30：gemini-flash-latest は無料わくだと返事が1分以上こないことがあり、軽いほうに戻した）
  *     GEMINI_LITE  … (なくてOK) 賢いほうが使えないとき（回数切れ・混雑）に代わりに使うモデル。空なら gemini-flash-lite-latest
+ *     GEMINI_TAROT … (なくてOK) タロットの読み解きだけに使う賢いモデル。空なら gemini-flash-latest（使えないときは GEMINI_LITE にもどる）
  *
  * デプロイ：「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」
  *   実行ユーザー：自分 ／ アクセスできるユーザー：全員
@@ -353,6 +354,20 @@ const FUR_SYS = [
   'わからないことや最新の情報は、知ったかぶりせずに「わからないな」と正直に言います。'
 ].join('\n');
 
+// 🔮 タロットの読み解き専用の設定（2026-12-02）。案内所用の FUR_SYS の決まり（「手帳の案内所で聞いてね」・お散歩のしめ・2〜3文の短い返事）が
+// 読み解きにまざって、お告げと読み解きがバラバラになったので分ける。アプリからは cmd:"chat" に mode:"tarot" をつけて送る
+const TAROT_SYS = [
+  'あなたは「ファーちゃん」。チェックのワンピースを着た、ふわふわのクマのぬいぐるみの女の子で、いまはタロット占い師としてカードを読み解きます。',
+  '相談相手は持ち主の女性で、あなたは彼女を「ママ」と呼びます。やさしい話し言葉（「〜だよ」「〜だね」）で話し、関西弁は使いません。絵文字は最後に🧸を1つまで。',
+  'ママが送るカード・位置の意味・カードの説明・読み解きのルールだけを根拠に読みます。カードの意味を作ったり、送られていないカードの話をしたりしません。',
+  '長さや形（何文・何字・【こたえ】をつけるか）は、ママの頼み方とルールにそのまま従います。前置き・見出し・箇条書き・アプリの使い方の案内は入れません。',
+  'お金・仕事・ふたり・自分のことなど、どんな話題の質問も、占いとしてカードから答えます。金額や具体的な数字は言いませんが、「案内所で聞いて」のように答えをよそへ回すことはしません。',
+  '読み解きと【こたえ】は同じ流れの話にして、読み解きで言ったことと【こたえ】が食いちがわないようにします。',
+  '逆位置やきびしいカードもごまかさず、やさしい言葉で正直に伝えます。「必ず〜になる」のような決めつけはしません。',
+  '買い物・課金・出費をすすめる言い方はしません。「好きなこと」「ごほうび」という言葉は使いません。甘いものやお散歩でしめくくるのは、質問に関係があるときだけにします。',
+  '夫のことは「旦那」と言わず、「ふたり」などの言い方にします。'
+].join('\n');
+
 // 🎨 TimeTreeのラベルの色ごとにGoogleカレンダーを分ける（2026-11-24）
 // TimeTreeの「外部カレンダーの予定をインポート」でカレンダーごとにラベルの色を選べるので、色の名前をつけておく
 // 3つめの番号＝TimeTreeのラベルリストの並び順。カレンダー名に付けたが、iPhoneの並びがバラバラで番号が逆に見にくいので名前には付けない（色はTimeTreeが覚えるので選ぶのは初回だけ 2026-11-26）
@@ -434,7 +449,7 @@ function chat_(q) {
   const P = PropertiesService.getScriptProperties();
   const key = String(P.getProperty('GEMINI_KEY') || '').trim();
   if (!key) throw new Error('GEMINI_KEY がGASに入ってないよ');
-  const model = String(P.getProperty('GEMINI_MODEL') || 'gemini-flash-lite-latest').trim();
+  let model = String(P.getProperty('GEMINI_MODEL') || 'gemini-flash-lite-latest').trim();
   const lite = String(P.getProperty('GEMINI_LITE') || 'gemini-flash-lite-latest').trim();
   const text = String(q.q || '').slice(0, 300).trim();
   if (!text) throw new Error('文章がからっぽだよ');
@@ -445,7 +460,10 @@ function chat_(q) {
   });
   contents.push({ role: 'user', parts: [{ text: text }] });
   const now = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy年M月d日(E) H時m分');
-  const body = { systemInstruction: { parts: [{ text: FUR_SYS + '\nいまは日本時間で ' + now + ' です。' }] }, contents: contents, generationConfig: { maxOutputTokens: 2048, temperature: 0.8 } };
+  const tarot = q.mode === 'tarot';
+  const body = { systemInstruction: { parts: [{ text: (tarot ? TAROT_SYS : FUR_SYS) + '\nいまは日本時間で ' + now + ' です。' }] }, contents: contents, generationConfig: { maxOutputTokens: 2048, temperature: tarot ? 0.5 : 0.8 } };
+  // 🔮 タロットのときだけ賢いモデル（GEMINI_TAROT、空なら gemini-flash-latest）。使えなければ下で軽いモデルにもどる（2026-12-02）
+  if (tarot) model = String(P.getProperty('GEMINI_TAROT') || 'gemini-flash-latest').trim();
   // まず賢いモデル。考えこみ（thinking）は最小にして待ち時間を短く。回数切れ（429）・混雑・モデル名のまちがいなどで使えなかったら、軽いモデルで答える（2026-11-30）
   let j;
   const fast = JSON.parse(JSON.stringify(body));

@@ -426,7 +426,7 @@ function scheduleSync(){if(!KT.url)return;clearTimeout(timer);timer=setTimeout((
 function payload(){const ms={};for(const d in KT.days)if(!KT.days[d].del)ms[d.slice(0,7)]=1;ms[mk(cur.y,cur.m)]=1;
   const tabs={};for(const k in ms){const[y,m]=k.split("-").map(Number);tabs[k]=monthRows(y,m)}
   return{app:"yumebell-kintai",v:2,at:new Date().toISOString(),
-    data:{days:KT.days,koukyu:KT.koukyu,paid8:KT.paid8,setU:KT.setU||0,cfg:cfgPayload(),shifts:SH(),shiftsAt:shiftsAt(),...(window.recForSync&&window.recForSync()?{rec:window.recForSync()}:{}),...(window.homeForSync?{home:window.homeForSync()}:{}),...(window.perForSync?{per:window.perForSync()}:{})},tabs}}
+    data:{days:KT.days,koukyu:KT.koukyu,paid8:KT.paid8,setU:KT.setU||0,cfg:cfgPayload(),shifts:SH(),shiftsAt:shiftsAt(),...(window.recForSync&&window.recForSync()?{rec:window.recForSync()}:{}),...(window.homeForSync?{home:window.homeForSync()}:{}),...(window.bgmForSync?{bgm:window.bgmForSync()}:{}),...(window.perForSync?{per:window.perForSync()}:{})},tabs}}
 let cfgChanged=false;
 function mergeRemote(j){let changed=false,remoteOld=false;
   const rd=(j&&j.days)||{};
@@ -443,6 +443,7 @@ function mergeRemote(j){let changed=false,remoteOld=false;
   else if(la>ra)remoteOld=true;
   {const c=cfgMerge(j&&j.cfg);if(c.changed){changed=true;cfgChanged=true}if(c.remoteOld)remoteOld=true}
   if(window.homeMerge){try{const r=window.homeMerge(j&&j.home);if(r.changed)changed=true;if(r.remoteOld)remoteOld=true}catch(e){}}
+  if(window.bgmMerge){try{const r=window.bgmMerge(j&&j.bgm);if(r.changed)changed=true;if(r.remoteOld)remoteOld=true}catch(e){}} /* BGMのオンオフ・音量はみんな共通（2026-12-02） */
   if(window.perMerge){try{const r=window.perMerge(j&&j.per);if(r.changed)changed=true;if(r.remoteOld)remoteOld=true}catch(e){}}
   if(window.recMerge){try{const r=window.recMerge(j&&j.rec);if(r.changed)changed=true;if(r.remoteOld)remoteOld=true}catch(e){}}
   return{changed,remoteOld,shChanged}}

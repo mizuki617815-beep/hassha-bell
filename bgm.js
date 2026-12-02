@@ -61,8 +61,13 @@
   /* 前の曲へ（3秒より先まで聞いていたら、その曲の最初にもどる） */
   function prev(){if(au&&au.currentTime>3){au.currentTime=0;prog();return}
     if(pos>0)pos--;else if(hist.length){order.unshift(hist.pop());pos=0}else{if(au)au.currentTime=0;return}load();if(isOn())play()}
-  /* オンオフ・音量を変えたら、スプレッドシートの人ごとの同期へ（勤怠ノートで名前を入れているときだけ） */
-  let tsT=0;const touchSync=()=>{clearTimeout(tsT);tsT=setTimeout(()=>{try{if(window.ktTouch&&window.ktWho&&window.ktWho())window.ktTouch()}catch(e){}},1500)};
+  /* オンオフ・音量を変えたら、スプレッドシートへ同期（みんな共通・あとから変えたほうが勝ち。2026-12-02 本人：いまは全ユーザー共通） */
+  const KA="yumebell_bgm_at",lg=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+  let tsT=0;const touchSync=()=>{try{localStorage.setItem(KA,String(Date.now()))}catch(e){}clearTimeout(tsT);tsT=setTimeout(()=>{try{if(window.ktTouch)window.ktTouch()}catch(e){}},1500)};
+  window.bgmForSync=()=>({on:lg(K),vol:lg(KV),at:+lg(KA)||0});
+  window.bgmMerge=rb=>{const la=+lg(KA)||0;if(!rb||typeof rb!=="object")return{changed:false,remoteOld:la>0};const ra=+rb.at||0;
+    if(ra>la){try{if(rb.on!=null)localStorage.setItem(K,String(rb.on));if(rb.vol!=null)localStorage.setItem(KV,String(rb.vol));localStorage.setItem(KA,String(ra))}catch(e){}if(window.bgmApply)window.bgmApply();return{changed:true,remoteOld:false}}
+    return{changed:false,remoteOld:la>ra}};
   const set=on=>{try{localStorage.setItem(K,on?"1":"0")}catch(e){}if(on)play();else stop();ui();touchSync()};
   document.addEventListener("click",e=>{const t=e.target.closest&&e.target;if(!t)return;
     const b=t.closest("#sBgm button");if(b){set(b.dataset.v==="1");return}

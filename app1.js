@@ -1683,14 +1683,12 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadWx();
 
 /* 👤 人ごとのデータもスプレッドシートへ（2026-12-01 本人：アプリを消し直してもタロットの記録が消えないように。ふたりで別々に引くので人ごとに分ける）
    キーは勤怠ノートの「このiPhoneで記録する人の名前」（KT.who）。名前が空なら人ごとの同期はしない。
-   人ごと：タロットの記録・カード図鑑・星座・ダークモード・ダイヤの手動切りかえ・BGMのオンオフと音量の上限。勤怠の payload の data.per に入れる（Apps Script は data を丸ごと保存・返すので変更なし） */
+   人ごと：タロットの記録・カード図鑑・星座・ダークモード・ダイヤの手動切りかえ。勤怠の payload の data.per に入れる（Apps Script は data を丸ごと保存・返すので変更なし） */
 const PER_K="yumebell_per";
 const perGet=()=>{try{return Object.assign({su:0,sig:"",users:{}},JSON.parse(localStorage.getItem(PER_K)||"{}"))}catch(e){return{su:0,sig:"",users:{}}}};
 const perPut=p=>{try{localStorage.setItem(PER_K,JSON.stringify(p))}catch(e){}};
 const perWho=()=>{try{return(window.ktWho?window.ktWho():"").trim()}catch(e){return""}};
-const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
-/* BGMのオン/オフと音量の上限も人ごとに同期（2026-12-02 本人：スプレッドシートで同期できるように） */
-const perSet=()=>({sign:S.sign,theme:S.theme,dia:S.dia,bgm:lsG("yumebell_bgm"),bgmVol:lsG("yumebell_bgm_vol")});
+const perSet=()=>({sign:S.sign,theme:S.theme,dia:S.dia});
 function perTouch(p){const g=JSON.stringify(perSet());if(g!==p.sig){if(p.sig)p.su=Date.now();p.sig=g}return p}
 function perMine(p){return{tarot:tGet(),sp:window.spGet?window.spGet():{},zukan:zGet().c,set:perSet(),su:p.su||0}}
 window.perForSync=()=>{const p=perTouch(perGet());perPut(p);const w=perWho(),users=Object.assign({},p.users);if(w)users[w]=perMine(p);return{users}};
@@ -1715,8 +1713,7 @@ window.perMerge=rp=>{let changed=false,remoteOld=false,redraw=false;const p=perT
       if(zc){try{localStorage.setItem(ZUKAN_K,JSON.stringify(z))}catch(e){}changed=redraw=true}
       /* 星座・ダークモード・ダイヤ：あとから変えたほう */
       const rs=+r.su||0;
-      if(rs>(p.su||0)&&r.set&&typeof r.set==="object"){for(const x of["sign","theme","dia"])if(r.set[x]!=null)S[x]=r.set[x];
-        try{if(r.set.bgm!=null)localStorage.setItem("yumebell_bgm",String(r.set.bgm));if(r.set.bgmVol!=null)localStorage.setItem("yumebell_bgm_vol",String(r.set.bgmVol));if(window.bgmApply)window.bgmApply()}catch(e){}p.su=rs;p.sig=JSON.stringify(perSet());save();changed=redraw=true;
+      if(rs>(p.su||0)&&r.set&&typeof r.set==="object"){for(const x of["sign","theme","dia"])if(r.set[x]!=null)S[x]=r.set[x];p.su=rs;p.sig=JSON.stringify(perSet());save();changed=redraw=true;
         try{applyTheme()}catch(e){}try{if(window.syncSettingsUI)window.syncSettingsUI()}catch(e){}}
       else if((p.su||0)>rs)remoteOld=true}}
   perPut(p);

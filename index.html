@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="app-icon.jpg?v=20261121">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261202k">
+<link rel="stylesheet" href="style.css?v=20261202l">
 <script>
 // 🧸 お知らせ（下から出て消える。うまくいかなかったときはタップするまで残す）と確認（はい/いいえを Promise で返す）
 const YU_FACE="face-ask.webp"; // 場面ごとの顔（2026-11-22）：確認=ask・消す確認=really・お知らせ=yay・エラー=oops
@@ -35,7 +35,7 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
   <div class="top">
     <img class="avatar" src="avatar.webp?v=20261127" alt="クマちゃん">
     <div class="brand">
-      <h1>ゆめいろ手帳</h1><span class="verBadge verTop" id="verTop"></span>
+      <h1>ゆめいろ手帳</h1><span class="brandSub" id="bgmSlot"><span class="verBadge verTop" id="verTop"></span></span>
     </div>
     <div id="payCd" role="button" title="給料日・ボーナスまでのカウントダウン"></div>
     <img class="banner" id="bannerImg" src="banner.webp?v=20261127" alt="アトリエコットン Atelier Cotton">
@@ -312,6 +312,10 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
       <div class="ktRow"><button class="ktBtn main" id="acSave" type="button">🔐 パスワードを保存</button> <button class="ktBtn" id="acOff" type="button" style="display:none">🗑 パスワードを消す</button></div>
       <div class="ktNote">ボタンを押すと、ハブ2からエアコンに赤外線を送るよ。ほんまについたかはわからないから、おうちの温度の変わり方で見てね。パスワードとおうちの温度のURLは、勤怠のスプレッドシートにつないでいれば、同じシートの端末（2台）にもそろうよ。消すと天気カードのエアコンのボタンも消えるよ</div>
       </div>
+      </details>
+      <details class="setGrp" id="setBgm" hidden><summary><span class="sgT">🎵 BGM<small>アプリで流れる音楽</small></span></summary>
+      <div class="set"><span>BGM</span><div class="seg" id="sBgm"><button type="button" data-v="0">オフ</button><button type="button" data-v="1">オン</button></div></div>
+      <div class="ktNote">いちばん上の「ゆめいろ手帳」の下の♪でも止めたり流したりできるよ。iPhoneは、画面をさわったときに流れはじめるよ。</div>
       </details>
       <details class="setGrp" id="setTest"><summary><span class="sgT">🛠 テストモード<small>じっくりタロットを何回でも試す</small></span></summary>
       <div class="set"><span>テストモード</span><div class="seg" id="sTest"><button type="button" data-v="0">オフ</button><button type="button" data-v="1">オン</button></div></div>
@@ -661,6 +665,7 @@ setInterval(()=>{if(!document.hidden)load(false)},10*60*1000);
 <script src="fm-help.js?v=20261201b"></script>
 <script src="fm.js?v=20261201b"></script>
 <script src="shift-ocr-parse.js?v=20261127a"></script>
+<script src="bgm.js?v=20261202b"></script>
 <script src="shift-img.js?v=20261127a"></script>
 </body>
 </html>

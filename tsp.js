@@ -187,15 +187,26 @@ async function spRead(day){const rc=spRec(day);if(!rc||rc.rd||ST.busy||day!==ymd
     if(a0.length>=10){txt=b0;ans=a0;break}
     if(!keep)keep=b0}
   if(!txt&&keep){txt=keep;ans=spLastSent(keep)} /* 3回とも【こたえ】がなければ、読み解きのしめの1文をお告げにする */
-  ST.busy=false;clearInterval(ST.wt);
+  await spWaitDone(!!txt);ST.busy=false;
   if(txt.length>420){const cut=txt.slice(0,420),i=Math.max(cut.lastIndexOf("。"),cut.lastIndexOf("！"));txt=i>100?cut.slice(0,i+1):cut+"…"}
   ans=spAnsCut(ans);
   const o=spGet();if(txt&&o[day]){o[day].rd=txt;if(ans)o[day].ans=ans;spSave(o)}
   spRdSet(day,!!txt);if(ans)spAnsSet(day,true)}
-/* ⏳ 読み解きを待つあいだのバー（だいたい20〜30秒。時間がたつほどゆっくり進んで、9割くらいで待つ）と、変わっていくひとこと（2026-12-02） */
-const SP_WAIT=["カードをならべて見てるよ…✦","カードどうしのつながりを読んでるよ…✦","質問への答えをさがしてるよ…✦","お告げのことばをまとめてるよ…✦","もうすこしだけ待ってね…✦"];
-const spWaitHtml=()=>{const el=Date.now()-(ST.t0||Date.now());return`<span class="spWait" id="spWaitT">${SP_WAIT[Math.min(SP_WAIT.length-1,Math.floor(el/6000))]}</span><span class="spRdBar" aria-hidden="true"><i style="animation-delay:-${(el/1000).toFixed(1)}s"></i></span>`};
-function spWaitTick(){clearInterval(ST.wt);ST.wt=setInterval(()=>{if(!ST.busy){clearInterval(ST.wt);return}const t=document.getElementById("spWaitT");if(!t)return;const i=Math.min(SP_WAIT.length-1,Math.floor((Date.now()-ST.t0)/6000));if(t.textContent!==SP_WAIT[i])t.textContent=SP_WAIT[i]},1000)}
+/* ⏳ 読み解きを待つあいだのゲージ：シフトの読みとりと同じ見た目で、占い師のファーちゃんの丸アイコンがバーに乗ってぴょこぴょこ進む（2026-12-02）
+   GASは進み具合を返さないので時間で進める（20秒で8割・30秒で9割くらい、95%の手前で待つ）。返事がきたら100%にしてから読み解きに切りかえる */
+const spRM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SP_WAIT=["カードをならべて見てるよ…✦","つながりを読んでるよ…✦","質問の答えをさがしてるよ…✦","お告げをまとめてるよ…✦","もうすこし待ってね…✦"];
+const spWaitP=()=>.95*(1-Math.exp(-(Date.now()-(ST.t0||Date.now()))/12500));
+const spWaitHtml=()=>{const el=Date.now()-(ST.t0||Date.now()),pc=Math.floor(spWaitP()*100);
+  return`<div class="spGW"><div class="spWaitT" id="spWaitT">${SP_WAIT[Math.min(SP_WAIT.length-1,Math.floor(el/6000))]}</div><div class="fGWrap"><div class="fGauge"><i id="spGBar" style="width:${pc}%"></i></div><img class="fGBear" id="spGBear" src="fortune-teller.webp?v=20261127" alt="" style="left:calc(${pc}% - 18px)"></div><div class="fGPct" id="spGPct">${pc}%</div></div>`};
+function spWaitTick(){clearInterval(ST.wt);let k=0;ST.wt=setInterval(()=>{if(!ST.busy){clearInterval(ST.wt);return}
+  const t=document.getElementById("spWaitT"),f=document.getElementById("spGBar"),bb=document.getElementById("spGBear"),pp=document.getElementById("spGPct");if(!f)return;
+  const pc=spWaitP()*100,i=Math.min(SP_WAIT.length-1,Math.floor((Date.now()-ST.t0)/6000));
+  f.style.width=pc.toFixed(1)+"%";bb.style.left=`calc(${pc.toFixed(1)}% - 18px)`;pp.textContent=Math.floor(pc)+"%";if(t.textContent!==SP_WAIT[i])t.textContent=SP_WAIT[i];
+  if(!spRM())bb.classList.toggle("hop",++k%2===0)},260)}
+/* 返事がきたら100%にして、ちょっと見せてから切りかえる */
+const spWaitDone=ok=>new Promise(r=>{clearInterval(ST.wt);const f=document.getElementById("spGBar"),bb=document.getElementById("spGBear"),pp=document.getElementById("spGPct"),t=document.getElementById("spWaitT");
+  if(!f||!ok){r();return}f.style.width="100%";bb.style.left="calc(100% - 18px)";bb.classList.remove("hop");pp.textContent="100%";if(t)t.textContent="読めたよ！🧸✨";setTimeout(r,spRM()?0:650)});
 const spAnsCut=a=>{a=String(a||"").trim();if(a.length>110){const c=a.slice(0,110),i=Math.max(c.lastIndexOf("。"),c.lastIndexOf("！"));a=i>20?c.slice(0,i+1):c+"…"}return a};
 /* 読み解きのしめの1文（絵文字だけの終わりは前の文にくっつける） */
 const spLastSent=t=>{const ss=String(t||"").match(/[^。！？!?]+[。！？!?]*[🧸✦]*/g)||[];return(ss.filter(x=>x.replace(/[🧸✦\s]/g,"").length>=6).pop()||"").trim()};

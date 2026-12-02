@@ -1744,8 +1744,9 @@ body.dark .sec.secT,body.dark .ppTtl{color:var(--lavInkD)}
 /* 🃏 きょうのタロットも3つの山からえらぶ（2026-12-02） */
 .tBar2 .tMsg2{text-align:center;line-height:1.5}
 .tStage2 .tC2.pick{box-shadow:0 0 0 2px #ffe7a3,0 0 22px 6px rgba(255,214,120,.6);z-index:40}
-/* ⏳ じっくりタロットの読み解きを待つあいだのバー（2026-12-02） */
-.spRdBar{display:block;height:6px;margin:10px 0 2px;border-radius:99px;background:rgba(150,120,210,.2);overflow:hidden}
-.spRdBar i{display:block;height:100%;width:92%;border-radius:inherit;background:linear-gradient(90deg,#c9b3f2,#ffd98a);transform-origin:left center;animation:spRdFill 32s cubic-bezier(.15,.7,.3,1) forwards}
-@keyframes spRdFill{from{transform:scaleX(.03)}to{transform:scaleX(1)}}
-@media (prefers-reduced-motion: reduce){.spRdBar i{animation-duration:.01s}}
+/* ⏳ じっくりタロットの読み解きを待つあいだのゲージ（占い中のゲージ .fGWrap と同じ見た目、2026-12-02） */
+.spGW{text-align:center;padding:4px 0 2px}
+.spGW .spWaitT{font-size:var(--fs-m);font-weight:700;color:var(--sub);min-height:1.6em}
+.spGW .fGWrap{margin:32px 18px 0}
+.spGW .spWaitT{white-space:nowrap}
+.talk .spGW img.fGBear{width:40px!important;height:40px!important;flex:none;margin:0;box-shadow:none;border:3px solid var(--pink)}

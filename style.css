@@ -1759,3 +1759,6 @@ body.dark .sec.secT,body.dark .ppTtl{color:var(--lavInkD)}
 #bgmBtn.off::after{content:"";position:absolute;width:15px;height:1.8px;border-radius:2px;background:currentColor;transform:rotate(-45deg)}
 body.dark #bgmBtn{background:#2a2146;border-color:#4a3f6b;color:#d9c8ff}
 body.dark #bgmBtn.off{color:var(--sub)}
+.bgmNowRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 4px;font-size:var(--fs-s)}
+.bgmNowRow .bgmNowL{flex:1;color:var(--sub);font-weight:700}.bgmNowRow b{order:3;flex-basis:100%;color:var(--ink);font-size:var(--fs-m);word-break:keep-all;overflow-wrap:anywhere}
+.bgmNowRow .ktBtn{flex:none;padding:6px 12px;font-size:var(--fs-s)}

@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="app-icon.jpg?v=20261121">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261202v">
+<link rel="stylesheet" href="style.css?v=20261202w">
 <script>
 // 🧸 お知らせ（下から出て消える。うまくいかなかったときはタップするまで残す）と確認（はい/いいえを Promise で返す）
 const YU_FACE="face-ask.webp"; // 場面ごとの顔（2026-11-22）：確認=ask・消す確認=really・お知らせ=yay・エラー=oops
@@ -317,8 +317,9 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
       </details>
       <details class="setGrp" id="setBgm" hidden><summary><span class="sgT">🎵 BGM<small>アプリで流れる音楽</small></span></summary>
       <div class="set"><span>BGM</span><div class="seg" id="sBgm"><button type="button" data-v="0">オフ</button><button type="button" data-v="1">オン</button></div></div>
+      <div class="set bgmVolRow"><span>音量の上限</span><input type="range" id="bgmVol" min="5" max="100" step="5" value="30" aria-label="BGMの音量の上限"><b id="bgmVolOut">30%</b></div>
       <div class="bgmNowRow"><span class="bgmNowL">♪ いまの曲</span><b id="bgmNow">—</b><button class="ktBtn" id="bgmNext" type="button">⏭ 次の曲</button></div>
-      <div class="ktNote">天気のカードの「おうち」の横のプレイヤーで、止めたり流したり・曲を送ったりできるよ。iPhoneは、画面をさわったときに流れはじめるよ。曲はクラシック10曲（著作権の切れた録音）を順番に流すよ。</div>
+      <div class="ktNote">天気のカードの「おうち」の横のプレイヤーで、止めたり流したり・曲を送ったりできるよ。iPhoneは、画面をさわったときに流れはじめるよ。音量の上限は、iPhoneの音量をいちばん大きくしても、これより大きくならないよ。曲はクラシック10曲（著作権の切れた録音）を順番に流すよ。</div>
       </details>
       <details class="setGrp" id="setTest"><summary><span class="sgT">🛠 テストモード<small>じっくりタロットを何回でも試す</small></span></summary>
       <div class="set"><span>テストモード</span><div class="seg" id="sTest"><button type="button" data-v="0">オフ</button><button type="button" data-v="1">オン</button></div></div>
@@ -668,7 +669,7 @@ setInterval(()=>{if(!document.hidden)load(false)},10*60*1000);
 <script src="fm-help.js?v=20261201b"></script>
 <script src="fm.js?v=20261201b"></script>
 <script src="shift-ocr-parse.js?v=20261127a"></script>
-<script src="bgm.js?v=20261202p"></script>
+<script src="bgm.js?v=20261202q"></script>
 <script src="shift-img.js?v=20261127a"></script>
 </body>
 </html>

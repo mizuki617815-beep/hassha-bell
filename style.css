@@ -1840,3 +1840,14 @@ body.dark .bgmPlayMark{box-shadow:0 0 0 1.5px #2a2146}
 /* iPhoneの「文字の自動拡大」を止める（2026-12-02：曲名が長い横ながの行だと、最初だけ文字が大きくなっていた） */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .bgmTtl,.bgmTtlIn,.bgmTtlIn span{-webkit-text-size-adjust:100%;text-size-adjust:100%;max-height:1.4em}
+/* 🔈 BGMの音量の上限スライダー（2026-12-02） */
+.bgmVolRow{gap:10px}
+.bgmVolRow input[type=range]{flex:1;min-width:0;accent-color:#c9a8ff;height:24px}
+.bgmVolRow b{flex:none;min-width:3em;text-align:right;color:var(--ink);font-size:var(--fs-s)}
+.set.bgmVolRow{display:flex;flex-wrap:nowrap;align-items:center}
+.set.bgmVolRow>span{flex:none;width:auto;margin:0}
+.set.bgmVolRow input[type=range]{width:auto;flex:1 1 auto;margin:0}
+.set.bgmVolRow input[type=range]{-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;background:linear-gradient(90deg,#ffb6d9,#c9a8ff) 0/var(--p,30%) 100% no-repeat,rgba(183,156,255,.25);outline:none}
+.set.bgmVolRow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #ffa8d4;box-shadow:0 2px 6px rgba(255,159,207,.45)}
+.set.bgmVolRow input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid #ffa8d4}
+body.dark .set.bgmVolRow input[type=range]{background:linear-gradient(90deg,#ffb6d9,#c9a8ff) 0/var(--p,30%) 100% no-repeat,rgba(201,179,242,.22)}

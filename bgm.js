@@ -4,11 +4,21 @@
    ・iPhoneは「タップの中で呼んだ play()」しか音を出させてくれないので、鳴るまではさわるたびにためす
    ・ほかのアプリに切りかえたら止めて、もどったら続きから。占いの動画が鳴っているあいだは小さくする */
 (function(){
-  const K="yumebell_bgm",VOL=.32,DUCK=.06,V="?v=2"; /* v=2：G線上のアリアを新しい録音に入れかえた（2026-12-02） */
+  const K="yumebell_bgm",KV="yumebell_bgm_vol",DUCK=.2,V="?v=2"; /* DUCK：占いの動画のあいだは、えらんだ音量のさらに2割 */ /* v=2：G線上のアリアを新しい録音に入れかえた（2026-12-02） */
   const TRACKS=[
     ["moonlight","ベートーヴェン「月光」第1楽章"],["spring1","ヴィヴァルディ「四季」春 第1楽章"],
     ["winter1","ヴィヴァルディ「四季」冬 第1楽章"],["canon","パッヘルベル「カノン」"],["horn1","モーツァルト「ホルン協奏曲第1番」"],
     ["gymnopedie","サティ「ジムノペディ第1番」"],["traumerei","シューマン「トロイメライ」"],["air","バッハ「G線上のアリア」"],["nocturne","ショパン「ノクターン 作品55-1」"],["fantaisie","ショパン「幻想即興曲」"]];
+  /* 🔈 音量の上限（2026-12-02 本人：iPhoneの音量がマックスでも一定の大きさにしたい）
+     iPhoneは audio.volume を受けつけないので、Web Audio の「音量のつまみ（gain）」を通して小さくする。
+     iPhone本体の音量に「かけ算」でかかるので、本体がマックスでも、えらんだ%より大きくはならない */
+  const getVol=()=>{let v=30;try{const x=parseInt(localStorage.getItem(KV),10);if(x>=5&&x<=100)v=x}catch(e){}return v};
+  let ctx=null,gain=null;
+  const level=()=>getVol()/100*(vidOn()?DUCK:1);
+  const applyVol=()=>{if(gain&&ctx){gain.gain.setTargetAtTime(level(),ctx.currentTime,.08)}else if(au)au.volume=level()};
+  const wire=a=>{if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){} /* マナーモードのスイッチで消えないように（iOS 17〜） */
+    try{ctx=new AC();const src=ctx.createMediaElementSource(a);gain=ctx.createGain();gain.gain.value=level();src.connect(gain);gain.connect(ctx.destination);a.volume=1}catch(e){ctx=null;gain=null}};
   const isOn=()=>{try{return localStorage.getItem(K)!=="0"}catch(e){return true}};
   /* 順番をまぜる（同じ曲が続かないように、ひとまわりしたらまぜなおす） */
   let order=[],pos=0;
@@ -39,10 +49,10 @@
     const pl=$("bgmPlay");if(pl){const go=playing();pl.innerHTML=go?IC.pause:IC.play;pl.setAttribute("aria-label",go?"一時停止":"再生");}
     if(P)P.classList.toggle("on",playing());setTtl()};
   const prog=()=>{const f=$("bgmFill"),k=$("bgmKnob");if(!f||!au)return;const r=au.duration>0?Math.min(1,au.currentTime/au.duration):0;f.style.width=(r*100).toFixed(2)+"%";if(k)k.style.left=(r*100).toFixed(2)+"%"};
-  const get=()=>{if(!au){au=new Audio("bgm/"+cur()[0]+".mp3"+V);au.preload="auto";au.volume=VOL;au.addEventListener("ended",()=>next(true));
+  const get=()=>{if(!au){au=new Audio("bgm/"+cur()[0]+".mp3"+V);au.preload="auto";au.volume=level();wire(au);au.addEventListener("ended",()=>next(true));
     ["play","pause"].forEach(t=>au.addEventListener(t,ui));au.addEventListener("timeupdate",prog);au.addEventListener("loadedmetadata",prog)}return au};
   const vidOn=()=>{const v=document.getElementById("fVid");return!!(v&&!v.paused&&!v.ended)};
-  const play=()=>{if(!ok||!isOn()||document.hidden)return;const a=get();a.volume=vidOn()?DUCK:VOL;if(!a.paused)return;
+  const play=()=>{if(!ok||!isOn()||document.hidden)return;const a=get();if(ctx&&ctx.state!=="running"){try{ctx.resume()}catch(e){}}applyVol();if(!a.paused)return;
     const p=a.play();if(p&&p.then)p.then(()=>{unlocked=true;ui()},()=>{});else unlocked=true};
   const stop=()=>{if(au)au.pause()};
   const load=()=>{const a=get();a.src="bgm/"+cur()[0]+".mp3"+V;prog();ui()};
@@ -63,12 +73,16 @@
     let drag=false;bar.addEventListener("pointerdown",e=>{drag=true;try{bar.setPointerCapture(e.pointerId)}catch(x){}seek(e.clientX)});
     bar.addEventListener("pointermove",e=>{if(drag)seek(e.clientX)});["pointerup","pointercancel"].forEach(t=>bar.addEventListener(t,()=>{drag=false}));
     bar.addEventListener("keydown",e=>{if(!au)return;if(e.key==="ArrowRight")au.currentTime+=10;else if(e.key==="ArrowLeft")au.currentTime-=10;prog()})}
+  /* 設定の音量スライダー */
+  const vr=document.getElementById("bgmVol"),vo=document.getElementById("bgmVolOut");
+  const vp=()=>{vr.style.setProperty("--p",((vr.value-5)/95*100).toFixed(1)+"%")};
+  if(vr){vr.value=getVol();vp();if(vo)vo.textContent=getVol()+"%";vr.addEventListener("input",()=>{try{localStorage.setItem(KV,String(vr.value))}catch(e){}vp();if(vo)vo.textContent=vr.value+"%";applyVol()})}
   const gesture=e=>{if(e.target&&e.target.closest&&e.target.closest("#bgmPlayer,#sBgm,#bgmNext"))return;if(!unlocked||au&&au.paused&&isOn())play()};
   ["touchend","click","keydown"].forEach(t=>document.addEventListener(t,gesture,{capture:true,passive:true}));
-  document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else if(unlocked)play()});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else{if(ctx&&ctx.state!=="running"){try{ctx.resume()}catch(e){}}if(unlocked)play()}});
   addEventListener("pagehide",stop);
   const v=document.getElementById("fVid");
-  if(v){v.addEventListener("play",()=>{if(au)au.volume=DUCK});["pause","ended"].forEach(t=>v.addEventListener(t,()=>{if(au)au.volume=VOL}))}
+  if(v){["play","pause","ended"].forEach(t=>v.addEventListener(t,applyVol))}
   /* 曲のファイルがあるときだけ出す */
   fetch("bgm/"+TRACKS[0][0]+".mp3"+V,{method:"HEAD",cache:"no-store"}).then(r=>{if(!r.ok)return;ok=true;ui()}).catch(()=>{});
   ui();

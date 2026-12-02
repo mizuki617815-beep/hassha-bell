@@ -1,7 +1,7 @@
 // ゆめいろ手帳（旧ゆめいろ発車ベル）:電波がなくても開けるようにするための仕組み
 // オンラインのときは毎回最新のページを取りに行き、取れなかったときだけ保存しておいたページを使う
-const CACHE="yumebell-v148";
-self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["./","./index.html","./style.css?v=20261202v","./app1.js?v=20261202i","./tsp.js?v=20261202k","./app2.js?v=20261201b","./app3.js?v=20261130a","./fm-help.js?v=20261201b","./fm.js?v=20261201b","./shift-ocr-parse.js?v=20261127a","./bgm.js?v=20261202p","./shift-img.js?v=20261127a"])).then(()=>self.skipWaiting()))});
+const CACHE="yumebell-v149";
+self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["./","./index.html","./style.css?v=20261202w","./app1.js?v=20261202i","./tsp.js?v=20261202k","./app2.js?v=20261201b","./app3.js?v=20261130a","./fm-help.js?v=20261201b","./fm.js?v=20261201b","./shift-ocr-parse.js?v=20261127a","./bgm.js?v=20261202q","./shift-img.js?v=20261127a"])).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
   const u=new URL(e.request.url);

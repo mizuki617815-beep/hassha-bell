@@ -5,7 +5,7 @@
 (function(){
   const K="yumebell_bgm",SRC="bgm.mp3?v=1",VOL=.32,DUCK=.06;
   const isOn=()=>{try{return localStorage.getItem(K)!=="0"}catch(e){return true}};
-  let au=null,unlocked=false,ok=true; /* ok：曲のファイルが読めるか（読めなかったら♪も設定も消す） */
+  let au=null,unlocked=false,ok=false; /* ok：曲のファイル（bgm.mp3）があるか。ないあいだは♪も設定も出さず、鳴らさない */
   const btn=document.createElement("button");btn.type="button";btn.id="bgmBtn";(document.getElementById("bgmSlot")||document.body).appendChild(btn); /* 「ゆめいろ手帳」の下、verの横 */
   const ui=()=>{const on=isOn();btn.hidden=!ok;const g=document.getElementById("setBgm");if(g)g.hidden=!ok;btn.classList.toggle("off",!on);btn.textContent="♪";btn.setAttribute("aria-label",on?"BGMを止める":"BGMを流す");btn.setAttribute("aria-pressed",on?"true":"false");
     document.querySelectorAll("#sBgm button").forEach(b=>b.classList.toggle("on",b.dataset.v===(on?"1":"0")))};
@@ -25,5 +25,7 @@
   /* 占いの動画が鳴っているあいだは小さく */
   const v=document.getElementById("fVid");
   if(v){v.addEventListener("play",()=>{if(au)au.volume=DUCK});["pause","ended"].forEach(t=>v.addEventListener(t,()=>{if(au)au.volume=VOL}))}
+  /* 曲のファイルがあるときだけ出す（2026-12-02：いまは音源を消してあるので出ない。bgm.mp3 を置けばまた動く） */
+  fetch(SRC,{method:"HEAD",cache:"no-store"}).then(r=>{if(!r.ok)return;ok=true;ui()}).catch(()=>{});
   ui();
 })();

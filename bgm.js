@@ -30,7 +30,7 @@
   /* 曲名：入りきらないときだけ右から左へ流す（同じ文字を2つならべて、つなぎめなく） */
   let lastTtl="";
   /* 曲名：いつも右から左へ流す（同じ文字を2つならべて、つなぎめなく。はやさは文字の長さで決める） */
-  const setTtl=()=>{const t=$("bgmTtl");if(!t)return;const name="♪ "+cur()[1]+(isOn()&&!unlocked?"　画面をタップすると流れるよ":"");if(name===lastTtl)return;lastTtl=name;
+  const setTtl=()=>{const t=$("bgmTtl");if(!t)return;const name="♪ "+cur()[1]+(isOn()&&!unlocked?"　タップで再生":"");if(name===lastTtl)return;lastTtl=name;
     t.classList.remove("run");t.innerHTML=`<span>${name}</span><span aria-hidden="true">${name}</span>`;
     requestAnimationFrame(()=>{const w=t.firstChild.getBoundingClientRect().width||120;t.style.setProperty("--mq",Math.max(6,w/28).toFixed(1)+"s");t.classList.add("run")})};
   const ui=()=>{const on=isOn();if(P)P.hidden=!ok;const g=document.getElementById("setBgm");if(g)g.hidden=!ok;

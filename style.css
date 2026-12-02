@@ -1837,3 +1837,6 @@ body.dark .bgmPlayMark{box-shadow:0 0 0 1.5px #2a2146}
 .homeRow .homeEnv{flex:0 1 46%;row-gap:0;align-content:center;line-height:1.35} /* 入りきらなければ2行に折り返す */
 .homeRow .bgmP{flex:1 1 54%}
 .homeEnv .nw{white-space:nowrap}
+/* iPhoneの「文字の自動拡大」を止める（2026-12-02：曲名が長い横ながの行だと、最初だけ文字が大きくなっていた） */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.bgmTtl,.bgmTtlIn,.bgmTtlIn span{-webkit-text-size-adjust:100%;text-size-adjust:100%;max-height:1.4em}

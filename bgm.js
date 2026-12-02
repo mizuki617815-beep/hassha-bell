@@ -23,8 +23,8 @@
     play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.3v13.4a1.1 1.1 0 0 0 1.68.93l10.4-6.7a1.1 1.1 0 0 0 0-1.86L9.68 4.37A1.1 1.1 0 0 0 8 5.3z"/></svg>',
     pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.6"/><rect x="13.5" y="5" width="4" height="14" rx="1.6"/></svg>'};
   const P=document.getElementById("bgmPlayer");
-  /* 「ゆめいろ手帳」の下（verは題名の横へ）に入る細いメディアバー：回るファーちゃん・ずっと流れる曲名・すすみ具合の線・▶/⏸・⏭（2026-12-02 本人の案） */
-  if(P)P.innerHTML=`<span class="bgmDisc" aria-hidden="true"><img src="player-bear.webp?v=1" alt=""></span><span class="bgmMid"><span class="bgmTtl"><span class="bgmTtlIn" id="bgmTtl"></span></span><span class="bgmBar" id="bgmBar" aria-hidden="true"><i id="bgmFill"></i></span></span><button type="button" class="bgmB main" id="bgmPlay" aria-label="再生">${IC.play}</button><button type="button" class="bgmB" id="bgmNextP" aria-label="次の曲">${IC.next}</button>`;
+  /* 天気のカードの「おうち」の横に入る細いメディアバー：回るファーちゃん・ずっと流れる曲名・すすみ具合の線・▶/⏸・⏭（2026-12-02 本人の案） */
+  if(P)P.innerHTML=`<span class="bgmDisc" aria-hidden="true"><img src="player-bear.webp?v=1" alt=""></span><span class="bgmMid"><span class="bgmTtl"><span class="bgmTtlIn" id="bgmTtl"></span></span><span class="bgmRow2"><span class="bgmBar" id="bgmBar" aria-hidden="true"><i id="bgmFill"></i></span><button type="button" class="bgmB" id="bgmPrev" aria-label="前の曲">${IC.prev}</button><button type="button" class="bgmB main" id="bgmPlay" aria-label="再生">${IC.play}</button><button type="button" class="bgmB" id="bgmNextP" aria-label="次の曲">${IC.next}</button></span></span>`;
   const $=id=>document.getElementById(id);
   const playing=()=>!!(au&&!au.paused);
   /* 曲名：入りきらないときだけ右から左へ流す（同じ文字を2つならべて、つなぎめなく） */

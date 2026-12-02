@@ -1811,16 +1811,29 @@ body.dark .bgmB:not(.main){background:transparent}
 .bgmP.on .bgmPlayMark{opacity:0;transform:scale(.5)}
 .bgmP .bgmB{width:22px;height:22px}.bgmP .bgmB svg{width:11px;height:11px}
 body.dark .bgmPlayMark{box-shadow:0 0 0 1.5px #2a2146}
-/* 🎀 メディアバーは「ゆめいろ手帳」の下、verは題名の横（2026-12-02 本人の案）。曲名はいつも流れる */
-.brand{min-width:0;flex:1}
-.brandTop{display:flex;align-items:center;gap:4px;min-width:0}
-.brandTop .verTop{flex:none;font-size:9px!important;padding:1px 5px!important;margin:0!important;transform:translateY(-5px)}
-.bgmP{display:flex;align-items:center;gap:3px;width:100%;max-width:240px;margin:1px 0 0;padding:2px 3px 2px 2px;border-radius:999px}
-.bgmP .bgmDisc{width:22px;height:22px;padding:2px;flex:none;cursor:default}
-.bgmP .bgmDisc::after{display:none}
-.bgmP .bgmMid{flex:1;min-width:0;gap:2px;margin-left:2px}
-.bgmP .bgmTtl{font-size:10px;line-height:1.25}
-.bgmP .bgmBar{height:2px;margin:0 2px 0 0}.bgmP .bgmBar::before{display:none}
-.bgmP .bgmB{width:20px;height:20px}.bgmP .bgmB svg{width:10px;height:10px}
-.bgmP .bgmB.main{width:22px;height:22px}.bgmP .bgmB.main svg{width:10px;height:10px}
-@media (max-width:385px){.brand h1{font-size:15.5px!important}}
+/* 🎀 メディアバーは天気のカードの「おうち」の横（2026-12-02 本人の案）。おうちの温度がないときは1行まるごと使う。曲名はいつも流れる */
+.homeRow{display:flex;align-items:stretch;gap:8px;margin:-4px 0 10px}
+#navWx .homeRow{margin-top:10px}
+.homeRow .homeEnv{margin:0!important;flex:0 1 auto;min-width:0}
+.homeRow .bgmP{flex:1 1 0;min-width:120px;display:flex;align-items:center;gap:4px;margin:0;padding:3px 5px 3px 3px;border-radius:999px}
+.homeRow .bgmP[hidden]{display:none}
+.homeRow .bgmP .bgmDisc{width:28px;height:28px;padding:2px;flex:none;cursor:default}
+.homeRow .bgmP .bgmDisc::after{display:none}
+.homeRow .bgmP .bgmMid{flex:1;min-width:0;gap:3px;margin-left:2px}
+.homeRow .bgmP .bgmTtl{font-size:11px;line-height:1.3}
+.homeRow .bgmP .bgmBar{height:2px;margin:0 2px 0 0}.homeRow .bgmP .bgmBar::before{display:none}
+.homeRow .bgmP .bgmB{width:24px;height:24px}.homeRow .bgmP .bgmB svg{width:11px;height:11px}
+.homeRow .bgmP .bgmB.main{width:28px;height:28px}.homeRow .bgmP .bgmB.main svg{width:12px;height:12px}
+/* 2段にする：上に流れる曲名、下にすすみ具合の線と ⏮ ▶ ⏭。おうちの行は少しつめる */
+.homeRow .homeEnv{gap:4px;padding:6px 9px;font-size:13px}.homeRow .homeEnv b{font-size:14px}.homeRow .homeEnv small{font-size:10px}
+.homeRow .bgmP{min-width:0;padding:3px 8px 3px 3px;border-radius:20px}
+.homeRow .bgmP .bgmDisc{width:32px;height:32px}
+.homeRow .bgmP .bgmMid{gap:1px}
+.homeRow .bgmP .bgmTtl{font-size:11px}
+.bgmRow2{display:flex;align-items:center;gap:3px}
+.bgmRow2 .bgmBar{flex:1;min-width:16px;margin:0 3px 0 0!important}
+.homeRow .bgmP .bgmB{width:20px;height:20px}.homeRow .bgmP .bgmB svg{width:10px;height:10px}
+.homeRow .bgmP .bgmB.main{width:22px;height:22px}.homeRow .bgmP .bgmB.main svg{width:10px;height:10px}
+.homeRow .homeEnv{flex:0 1 46%;row-gap:0;align-content:center;line-height:1.35} /* 入りきらなければ2行に折り返す */
+.homeRow .bgmP{flex:1 1 54%}
+.homeEnv .nw{white-space:nowrap}

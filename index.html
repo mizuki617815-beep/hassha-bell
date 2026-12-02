@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="app-icon.jpg?v=20261121">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261202s">
+<link rel="stylesheet" href="style.css?v=20261202u">
 <script>
 // 🧸 お知らせ（下から出て消える。うまくいかなかったときはタップするまで残す）と確認（はい/いいえを Promise で返す）
 const YU_FACE="face-ask.webp"; // 場面ごとの顔（2026-11-22）：確認=ask・消す確認=really・お知らせ=yay・エラー=oops
@@ -35,7 +35,7 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
   <div class="top">
     <img class="avatar" src="avatar.webp?v=20261127" alt="クマちゃん">
     <div class="brand">
-      <span class="brandTop"><h1>ゆめいろ手帳</h1><span class="verBadge verTop" id="verTop"></span></span><span id="bgmPlayer" class="bgmP" hidden></span>
+      <h1>ゆめいろ手帳</h1><span class="verBadge verTop" id="verTop"></span>
     </div>
     <div id="payCd" role="button" title="給料日・ボーナスまでのカウントダウン"></div>
     <img class="banner" id="bannerImg" src="banner.webp?v=20261127" alt="アトリエコットン Atelier Cotton">
@@ -59,7 +59,9 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
     <div class="wxHead"><span class="ttl" id="mTitle">🌙 あしたの朝 5:30〜6:30</span><span class="mini">大田区</span></div>
     <div class="wxTop"><div class="wxBearBox" id="wxBearBox" style="display:none"><img class="wxBear" id="wxBear" alt="天気に合わせたクマちゃんの挿絵"><div class="wxBearCap" id="wxBearCap"></div></div><div class="morning" id="morning"></div></div>
     </div>
-    <div class="homeEnv" id="homeEnv" style="display:none" role="button" tabindex="0" aria-label="おうちの温度と湿度（タップで読みなおす）"></div>
+    <div class="homeRow">
+      <div class="homeEnv" id="homeEnv" style="display:none" role="button" tabindex="0" aria-label="おうちの温度と湿度（タップで読みなおす）"></div>
+    <div id="bgmPlayer" class="bgmP" hidden></div></div>
     <div class="cheer" id="cheer" style="display:none"><div class="note" id="cheerLbl" style="margin:0 0 4px;display:none"></div><div id="cheerTxt"></div><div class="chips" id="cheerChips"></div></div>
     <div id="alertBox"></div>
     <div class="talk" style="margin-top:8px">
@@ -316,7 +318,7 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
       <details class="setGrp" id="setBgm" hidden><summary><span class="sgT">🎵 BGM<small>アプリで流れる音楽</small></span></summary>
       <div class="set"><span>BGM</span><div class="seg" id="sBgm"><button type="button" data-v="0">オフ</button><button type="button" data-v="1">オン</button></div></div>
       <div class="bgmNowRow"><span class="bgmNowL">♪ いまの曲</span><b id="bgmNow">—</b><button class="ktBtn" id="bgmNext" type="button">⏭ 次の曲</button></div>
-      <div class="ktNote">いちばん上の「ゆめいろ手帳」の下のプレイヤーで、止めたり流したり・次の曲にできるよ。iPhoneは、画面をさわったときに流れはじめるよ。曲はクラシック10曲（著作権の切れた録音）を順番に流すよ。</div>
+      <div class="ktNote">天気のカードの「おうち」の横のプレイヤーで、止めたり流したり・曲を送ったりできるよ。iPhoneは、画面をさわったときに流れはじめるよ。曲はクラシック10曲（著作権の切れた録音）を順番に流すよ。</div>
       </details>
       <details class="setGrp" id="setTest"><summary><span class="sgT">🛠 テストモード<small>じっくりタロットを何回でも試す</small></span></summary>
       <div class="set"><span>テストモード</span><div class="seg" id="sTest"><button type="button" data-v="0">オフ</button><button type="button" data-v="1">オン</button></div></div>
@@ -555,7 +557,7 @@ const isNight=ms=>{const d=new Date(ms),N=Math.floor((d-new Date(d.getFullYear()
 const ltRow=d=>typeof d.l!=="number"?"":'<span class="ltRow">💡 寝室のライト '+(!isNight(d.at)?'<span class="sw na">☀️ 昼はわからへん</span>':d.l>=4?'<span class="sw on">ON<i></i></span>':'<span class="sw"><i></i>OFF</span>')+' <small>明るさ '+d.l+'/20</small></span>';
 const show=d=>{if(!d||typeof d.t!=="number"){box.style.display="none";return}
   const old=Date.now()-d.at>30*60*1000,c=cmt(d.t,d.h);
-  const env='🏠 おうち <b>'+d.t.toFixed(1)+'℃</b> 💧<b>'+Math.round(d.h)+'%</b> <small>'+hm(d.at)+(old?' 時点（ちょっと前）':'')+'</small>';
+  const env='🏠 おうち <b>'+d.t.toFixed(1)+'℃</b> <span class="nw">💧<b>'+Math.round(d.h)+'%</b></span> <small>'+hm(d.at)+(old?' 時点（ちょっと前）':'')+'</small>';
   box.innerHTML=env+(c?'<span class="hc">'+c+'</span>':''); // トップはライトの行なし（2026-11-22 本人の希望）。ライトはリモコンの中だけ
   box.style.display="";const rc=$("rcEnv");if(rc)rc.innerHTML=env+ltRow(d)};
 let busy=false,lastTry=0;
@@ -666,7 +668,7 @@ setInterval(()=>{if(!document.hidden)load(false)},10*60*1000);
 <script src="fm-help.js?v=20261201b"></script>
 <script src="fm.js?v=20261201b"></script>
 <script src="shift-ocr-parse.js?v=20261127a"></script>
-<script src="bgm.js?v=20261202j"></script>
+<script src="bgm.js?v=20261202k"></script>
 <script src="shift-img.js?v=20261127a"></script>
 </body>
 </html>

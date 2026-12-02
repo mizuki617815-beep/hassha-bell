@@ -17,13 +17,13 @@
   mix();
   const cur=()=>TRACKS[order[pos]];
   let au=null,unlocked=false,ok=false,hist=[];
-  /* 🎀 ミニプレイヤー（いちばん上、日付の上）：ゆめかわの丸いガラス風。くまのレコードが回る・曲名が流れる・すすみ具合のバー・⏮ ▶/⏸ ⏭（2026-12-02） */
+  /* 🎀 ミニプレイヤー（いちばん上、日付の上）：ゆめかわの丸いガラス風。バンザイのファーちゃんのまわりで虹の輪が回る（顔はまっすぐのまま）・曲名が流れる・すすみ具合のバー・⏮ ▶/⏸ ⏭（2026-12-02） */
   const IC={prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="2.6" height="14" rx="1.3"/><path d="M19 6.2v11.6a1 1 0 0 1-1.55.83L9.3 12.83a1 1 0 0 1 0-1.66l8.15-5.8A1 1 0 0 1 19 6.2z"/></svg>',
     next:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="16.4" y="5" width="2.6" height="14" rx="1.3"/><path d="M5 6.2v11.6a1 1 0 0 0 1.55.83l8.15-5.8a1 1 0 0 0 0-1.66L6.55 5.37A1 1 0 0 0 5 6.2z"/></svg>',
     play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.3v13.4a1.1 1.1 0 0 0 1.68.93l10.4-6.7a1.1 1.1 0 0 0 0-1.86L9.68 4.37A1.1 1.1 0 0 0 8 5.3z"/></svg>',
     pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.6"/><rect x="13.5" y="5" width="4" height="14" rx="1.6"/></svg>'};
   const P=document.getElementById("bgmPlayer");
-  if(P)P.innerHTML=`<span class="bgmDisc" aria-hidden="true"><img src="avatar.webp?v=20261127" alt=""></span>
+  if(P)P.innerHTML=`<span class="bgmDisc" aria-hidden="true"><img src="player-bear.webp?v=1" alt=""></span>
     <span class="bgmMid"><span class="bgmTtl"><span class="bgmTtlIn" id="bgmTtl"></span></span><span class="bgmBar" id="bgmBar" role="slider" aria-label="曲のすすみ具合" tabindex="0"><i id="bgmFill"></i><b id="bgmKnob">♥</b></span></span>
     <span class="bgmBtns"><button type="button" class="bgmB" id="bgmPrev" aria-label="前の曲">${IC.prev}</button><button type="button" class="bgmB main" id="bgmPlay" aria-label="再生">${IC.play}</button><button type="button" class="bgmB" id="bgmNextP" aria-label="次の曲">${IC.next}</button></span>`;
   const $=id=>document.getElementById(id);

@@ -13,4 +13,4 @@
 | air.mp3 | バッハ「G線上のアリア」 | Air (Bach).ogg | Public domain |
 | nocturne.mp3 | ショパン「ノクターン 作品55-1」 | Chopin - Nocturne-op-55-no-1.ogg | CC0 |
 | canon.mp3 | パッヘルベル「カノン」 | Canon (2004) - Strolling Strings - United States Air Force Band.mp3（アメリカ空軍軍楽隊・米国政府の作品） | Public domain |
-| horn1.mp3 | モーツァルト「ホルン協奏曲第1番」 | 本人がMusopenなどで見つけて用意した録音（2026-12-02）。出どころ・ライセンスは本人が確認 | — |
+| horn1.mp3 | モーツァルト「ホルン協奏曲第1番」 | 本人が見つけて用意した録音（2026-12-02）。本人の確認では完全フリー（自由に使える） | フリー（本人確認） |

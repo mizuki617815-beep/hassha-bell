@@ -23,20 +23,22 @@
     play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.3v13.4a1.1 1.1 0 0 0 1.68.93l10.4-6.7a1.1 1.1 0 0 0 0-1.86L9.68 4.37A1.1 1.1 0 0 0 8 5.3z"/></svg>',
     pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.6"/><rect x="13.5" y="5" width="4" height="14" rx="1.6"/></svg>'};
   const P=document.getElementById("bgmPlayer");
-  /* verの横に入る小さいカプセル：ファーちゃん（タップで再生／一時停止、流れているあいだは回る）＋⏭（2026-12-02 本人：verの横に入れたい）。曲名は設定の「いまの曲」に出す */
-  if(P)P.innerHTML=`<button type="button" class="bgmDisc" id="bgmPlay" aria-label="再生"><img src="player-bear.webp?v=1" alt=""><i class="bgmPlayMark" aria-hidden="true">${IC.play}</i></button><button type="button" class="bgmB" id="bgmNextP" aria-label="次の曲">${IC.next}</button>`;
+  /* 「ゆめいろ手帳」の下（verは題名の横へ）に入る細いメディアバー：回るファーちゃん・ずっと流れる曲名・すすみ具合の線・▶/⏸・⏭（2026-12-02 本人の案） */
+  if(P)P.innerHTML=`<span class="bgmDisc" aria-hidden="true"><img src="player-bear.webp?v=1" alt=""></span><span class="bgmMid"><span class="bgmTtl"><span class="bgmTtlIn" id="bgmTtl"></span></span><span class="bgmBar" id="bgmBar" aria-hidden="true"><i id="bgmFill"></i></span></span><button type="button" class="bgmB main" id="bgmPlay" aria-label="再生">${IC.play}</button><button type="button" class="bgmB" id="bgmNextP" aria-label="次の曲">${IC.next}</button>`;
   const $=id=>document.getElementById(id);
   const playing=()=>!!(au&&!au.paused);
   /* 曲名：入りきらないときだけ右から左へ流す（同じ文字を2つならべて、つなぎめなく） */
   let lastTtl="";
-  const setTtl=()=>{const t=$("bgmTtl");if(!t)return;const name="♪ "+cur()[1]+(isOn()&&!unlocked?"　（画面をタップすると流れるよ）":"");if(name===lastTtl)return;lastTtl=name;
-    t.classList.remove("run");t.textContent=name;requestAnimationFrame(()=>{const box=t.parentElement;if(t.scrollWidth>box.clientWidth+2){t.innerHTML=`<span>${name}</span><span aria-hidden="true">${name}</span>`;t.style.setProperty("--mq",Math.max(8,name.length*.45).toFixed(1)+"s");t.classList.add("run")}})};
+  /* 曲名：いつも右から左へ流す（同じ文字を2つならべて、つなぎめなく。はやさは文字の長さで決める） */
+  const setTtl=()=>{const t=$("bgmTtl");if(!t)return;const name="♪ "+cur()[1]+(isOn()&&!unlocked?"　画面をタップすると流れるよ":"");if(name===lastTtl)return;lastTtl=name;
+    t.classList.remove("run");t.innerHTML=`<span>${name}</span><span aria-hidden="true">${name}</span>`;
+    requestAnimationFrame(()=>{const w=t.firstChild.getBoundingClientRect().width||120;t.style.setProperty("--mq",Math.max(6,w/28).toFixed(1)+"s");t.classList.add("run")})};
   const ui=()=>{const on=isOn();if(P)P.hidden=!ok;const g=document.getElementById("setBgm");if(g)g.hidden=!ok;
     document.querySelectorAll("#sBgm button").forEach(b=>b.classList.toggle("on",b.dataset.v===(on?"1":"0")));
     const n=document.getElementById("bgmNow");if(n)n.textContent=cur()[1];
-    const pl=$("bgmPlay");if(pl){const go=playing();pl.setAttribute("aria-label",(go?"一時停止":"再生")+"（いまの曲："+cur()[1]+"）");pl.title=cur()[1];}
+    const pl=$("bgmPlay");if(pl){const go=playing();pl.innerHTML=go?IC.pause:IC.play;pl.setAttribute("aria-label",go?"一時停止":"再生");}
     if(P)P.classList.toggle("on",playing());setTtl()};
-  const prog=()=>{const f=$("bgmFill"),k=$("bgmKnob");if(!f||!au)return;const r=au.duration>0?Math.min(1,au.currentTime/au.duration):0;f.style.width=(r*100).toFixed(2)+"%";k.style.left=(r*100).toFixed(2)+"%"};
+  const prog=()=>{const f=$("bgmFill"),k=$("bgmKnob");if(!f||!au)return;const r=au.duration>0?Math.min(1,au.currentTime/au.duration):0;f.style.width=(r*100).toFixed(2)+"%";if(k)k.style.left=(r*100).toFixed(2)+"%"};
   const get=()=>{if(!au){au=new Audio("bgm/"+cur()[0]+".mp3"+V);au.preload="auto";au.volume=VOL;au.addEventListener("ended",()=>next(true));
     ["play","pause"].forEach(t=>au.addEventListener(t,ui));au.addEventListener("timeupdate",prog);au.addEventListener("loadedmetadata",prog)}return au};
   const vidOn=()=>{const v=document.getElementById("fVid");return!!(v&&!v.paused&&!v.ended)};

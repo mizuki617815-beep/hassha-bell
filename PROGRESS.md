@@ -751,3 +751,4 @@
 - 追記：BGMの音量の上限（本人：iPhoneの音量がマックスでも一定の大きさに）。iPhoneは audio.volume が効かないので Web Audio の gain を通す。設定に「音量の上限」スライダー（5〜100%、ふだん30%、yumebell_bgm_vol に覚える）。占いの動画中はその2割。navigator.audioSession.type=playback でマナースイッチで消えないように。sw v149
 - 追記：音量の上限を1%きざみ（1〜100%）に。BGMのオンオフ・音量の上限を人ごとの同期（data.per の set に bgm・bgmVol）に入れた。変えたら1.5秒後に ktTouch、ほかの端末から来たら window.bgmApply で反映。sw v150
 - 追記：本人の希望で、BGMのオンオフ・音量は人ごとではなく全員共通に。data.bgm（on・vol・at）で、あとから変えたほうが勝ち（homeと同じやり方）。人ごとの同期からは外した。sw v151
+- （追記 2026-12-03 Claude）CSS大掃除：style.css から、どこからも使われていないセレクタ（130個・58種類。例 .pOpt/.poMsg/.tGrid/.tTile/.sheetTtl など、JS・HTMLのどこにも名前がないもの。`l-${x}` や "c"+n のように組み立てている名前は残した）と、あとの同じセレクタ・同じ場所の指定に上書きされて効いていなかった宣言（147個）を削除。並び順・まとめ方は変えていない。270KB→256KB。前後で全タブ×ライト/ダーク（detailsは全部開く・時計とランダムを固定）の全要素（::before/::afterも）の計算後スタイルを比べて、時間で動く部分以外は同じことを確認。sw v152・style.css?v=20261203a

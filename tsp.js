@@ -98,7 +98,7 @@ function spAnsHtml(day,rc){const today=day===ymd(jstNow());
   if(rc.ans)return`<div class="spAns" id="spAnsW"><b>🔮 ファーちゃんのお告げ</b><p>${nob(rc.ans)}</p></div>`;
   return`<div id="spAnsW"></div>`}
 function spReadHtml(day,rc){const today=day===ymd(jstNow());
-  const body=rc.rd?`<b class="rdL">🧸 ファーちゃんの読み解き</b>${nob(rc.rd)}`:today?(ST.busy?`<span class="spWait">カードをじっくり読んでるよ…✦</span>`:`読み解きを作れなかったよ。電波がいいときに、もう一回たのんでみてね<button type="button" class="spRetry" id="spRetry">🔮 もう一回読み解いてもらう</button>`):"この日の読み解きはないよ";
+  const body=rc.rd?`<b class="rdL">🧸 ファーちゃんの読み解き</b>${nob(rc.rd)}`:today?(ST.busy?spWaitHtml():`読み解きを作れなかったよ。電波がいいときに、もう一回たのんでみてね<button type="button" class="spRetry" id="spRetry">🔮 もう一回読み解いてもらう</button>`):"この日の読み解きはないよ";
   return`<div class="talk tTalk spTalk"><img src="fortune-teller.webp?v=20261127" alt="占い師のクマちゃん"><div class="bubble" id="spRd">${body}</div></div>`}
 
 function spRender(force){const el=document.getElementById("tSp");if(!el)return;const day=spDay();
@@ -174,23 +174,28 @@ function spCtx(rc){const s=SPREADS[rc.k];
 async function spRead(day){const rc=spRec(day);if(!rc||rc.rd||ST.busy||day!==ymd(jstNow()))return;
   const box=()=>document.getElementById("spRd");
   if(typeof window.fmGem!=="function"){spRdSet(day);return}
-  ST.busy=true;{const b=box();if(b)b.innerHTML=`<span class="spWait">カードをじっくり読んでるよ…✦</span>`}
+  ST.busy=true;ST.t0=Date.now();{const b=box();if(b)b.innerHTML=spWaitHtml()}spWaitTick();
   const h=spCtx(rc).concat([{r:"model",t:"うん、質問とカードとルール、ぜんぶ見たよ。質問にちゃんと答えるね🧸"}]);
   const q=`ママの質問「${rc.q}」に、ならんだカード全体で答えて。【読み解きのルール】のとおりに、位置の意味にそってカードどうしをつなげて読んでね。占い師らしくやさしく、決めつけすぎない言い方で。前置き・見出し・箇条書き・アプリの案内はなし。最後に【こたえ】をわすれずに。`;
   /* 読み解きとお告げ（【こたえ】）は必ず同じ1回の返事から取り出す。【こたえ】がなければ両方まとめて頼みなおす（2026-12-02：別々に作るとバラバラになるため） */
   let txt="",ans="",keep="";
   for(let n=0;n<3;n++){let t="";try{t=await window.fmGem(n?q+"（読み解きのあとに【こたえ】を必ず書いて。買い物・ごほうび・課金をすすめる言い方は入れないで）":q,h,"tarot")}catch(e){break}
     const cl=x=>String(x||"").replace(/[*#>`_]/g,"").replace(/\s*\n+\s*/g,"").trim();
-    const pr=String(t||"").split(/【\s*(?:こたえ|答え|結論)\s*】/),b0=cl(pr[0]),a0=cl(pr.slice(1).join(""));
+    const pr=String(t||"").split(/【\s*(?:こたえ|答え|結論)\s*】/),a0=cl(pr.slice(1).join(""));let b0=cl(pr[0]);
+    b0=b0.replace(/^[^。！]{0,50}(について|を)(読んで|みて|占って)いくね[。！]?/,"").trim(); /* 「〜について読んでいくね」の前置きは消す */
     if(b0.length<60||(typeof window.tNg==="function"&&(window.tNg(b0)||window.tNg(a0))))continue;
     if(a0.length>=10){txt=b0;ans=a0;break}
     if(!keep)keep=b0}
   if(!txt&&keep){txt=keep;ans=spLastSent(keep)} /* 3回とも【こたえ】がなければ、読み解きのしめの1文をお告げにする */
-  ST.busy=false;
+  ST.busy=false;clearInterval(ST.wt);
   if(txt.length>420){const cut=txt.slice(0,420),i=Math.max(cut.lastIndexOf("。"),cut.lastIndexOf("！"));txt=i>100?cut.slice(0,i+1):cut+"…"}
   ans=spAnsCut(ans);
   const o=spGet();if(txt&&o[day]){o[day].rd=txt;if(ans)o[day].ans=ans;spSave(o)}
   spRdSet(day,!!txt);if(ans)spAnsSet(day,true)}
+/* ⏳ 読み解きを待つあいだのバー（だいたい20〜30秒。時間がたつほどゆっくり進んで、9割くらいで待つ）と、変わっていくひとこと（2026-12-02） */
+const SP_WAIT=["カードをならべて見てるよ…✦","カードどうしのつながりを読んでるよ…✦","質問への答えをさがしてるよ…✦","お告げのことばをまとめてるよ…✦","もうすこしだけ待ってね…✦"];
+const spWaitHtml=()=>{const el=Date.now()-(ST.t0||Date.now());return`<span class="spWait" id="spWaitT">${SP_WAIT[Math.min(SP_WAIT.length-1,Math.floor(el/6000))]}</span><span class="spRdBar" aria-hidden="true"><i style="animation-delay:-${(el/1000).toFixed(1)}s"></i></span>`};
+function spWaitTick(){clearInterval(ST.wt);ST.wt=setInterval(()=>{if(!ST.busy){clearInterval(ST.wt);return}const t=document.getElementById("spWaitT");if(!t)return;const i=Math.min(SP_WAIT.length-1,Math.floor((Date.now()-ST.t0)/6000));if(t.textContent!==SP_WAIT[i])t.textContent=SP_WAIT[i]},1000)}
 const spAnsCut=a=>{a=String(a||"").trim();if(a.length>110){const c=a.slice(0,110),i=Math.max(c.lastIndexOf("。"),c.lastIndexOf("！"));a=i>20?c.slice(0,i+1):c+"…"}return a};
 /* 読み解きのしめの1文（絵文字だけの終わりは前の文にくっつける） */
 const spLastSent=t=>{const ss=String(t||"").match(/[^。！？!?]+[。！？!?]*[🧸✦]*/g)||[];return(ss.filter(x=>x.replace(/[🧸✦\s]/g,"").length>=6).pop()||"").trim()};

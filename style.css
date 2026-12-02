@@ -1785,3 +1785,18 @@ body.dark .bgmDisc img{border-color:#3a2f5c}
 .bgmNowRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 4px;font-size:var(--fs-s)}
 .bgmNowRow .bgmNowL{flex:1;color:var(--sub);font-weight:700}.bgmNowRow b{order:3;flex-basis:100%;color:var(--ink);font-size:var(--fs-m);word-break:keep-all;overflow-wrap:anywhere}
 .bgmNowRow .ktBtn{flex:none;padding:6px 12px;font-size:var(--fs-s)}
+/* 🎀 ミニプレイヤーを細い1行に（2026-12-02 本人：ちょい邪魔。今の場所で細く） */
+.bgmP{gap:7px;margin:-4px 2px 10px;padding:3px 4px 3px 3px;box-shadow:0 3px 10px rgba(183,156,255,.22),inset 0 1px 0 rgba(255,255,255,.9)}
+.bgmDisc{width:26px;height:26px;padding:2px}.bgmDisc img{border-width:1.5px}
+.bgmMid{gap:3px}
+.bgmTtl{font-size:var(--fs-xs);line-height:1.3}
+.bgmBar{height:3px;margin:0 4px 1px 2px}.bgmBar::before{inset:-8px 0}
+.bgmBar b{width:9px;height:9px;font-size:0;box-shadow:0 0 0 1.5px #ff9fcf}
+.bgmBtns{gap:2px}
+.bgmB{width:24px;height:24px;background:transparent;box-shadow:none}.bgmB svg{width:12px;height:12px}
+.bgmB.main{width:28px;height:28px;box-shadow:0 2px 6px rgba(255,159,207,.4)}.bgmB.main svg{width:13px;height:13px}
+body.dark .bgmB:not(.main){background:transparent}
+/* ファーちゃんごと回すほうに戻す（2026-12-02 本人：回るほうがいい） */
+.bgmP.on .bgmDisc::before{animation:none}
+.bgmP.on .bgmDisc{animation:bgmSpin 8s linear infinite}
+@media (prefers-reduced-motion: reduce){.bgmP.on .bgmDisc{animation:none}}

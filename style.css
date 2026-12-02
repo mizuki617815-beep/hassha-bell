@@ -1800,3 +1800,14 @@ body.dark .bgmB:not(.main){background:transparent}
 .bgmP.on .bgmDisc::before{animation:none}
 .bgmP.on .bgmDisc{animation:bgmSpin 8s linear infinite}
 @media (prefers-reduced-motion: reduce){.bgmP.on .bgmDisc{animation:none}}
+/* 🎀 ミニプレイヤーを「ver」の横の小さいカプセルに（2026-12-02 本人：この辺に入らんかね）。ファーちゃんをタップで再生／一時停止＋⏭ */
+.brandSub{display:flex;align-items:center;gap:6px}
+.bgmP{display:inline-flex;align-items:center;gap:2px;margin:0;padding:2px 3px 2px 2px;border-radius:999px;flex:none}
+.bgmDisc{width:24px;height:24px;padding:2px;border:0;cursor:pointer;background:none;-webkit-tap-highlight-color:transparent}
+.bgmDisc img{border-width:1.5px;pointer-events:none}
+.bgmDisc::after{content:"";position:absolute;inset:-6px} /* 小さくてもタップしやすく */
+.bgmPlayMark{position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffa8d4,#b79cff);box-shadow:0 0 0 1.5px #fff;transition:opacity .2s,transform .2s}
+.bgmPlayMark svg{width:7px;height:7px;fill:#fff;margin-left:1px}
+.bgmP.on .bgmPlayMark{opacity:0;transform:scale(.5)}
+.bgmP .bgmB{width:22px;height:22px}.bgmP .bgmB svg{width:11px;height:11px}
+body.dark .bgmPlayMark{box-shadow:0 0 0 1.5px #2a2146}

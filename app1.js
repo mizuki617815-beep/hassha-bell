@@ -1070,9 +1070,10 @@ function scoreSign(L,s,retro){
   const hM=houseOf(L.moon,s),hV=houseOf(L.venus,s),hJ=houseOf(L.jupiter,s);
   // 毎日の順位は伝統的な「デイリー運勢」と同じく月を中心に(月は約27日で12星座を1周するので、全星座に平等に順位が回る)。動きの遅い火星・木星・土星は順位に入れない
   const total=moon*3+sun*.5+mer*.3+ven*.5+.15*Math.cos((L.moon-(s*30+15))*Math.PI/180);
-  const love=moon+ven*2+mar*.5+([5,7].includes(hV)?1.5:0)+([5,7].includes(hM)?1:0);
-  const work=moon+sun+mar+sat+mer+([10,6].includes(hM)?1:0)-(retro.mercury?.5:0);
-  const money=moon+ven+jup*1.5+([2,8].includes(hJ)||[2,8].includes(hV)?1.5:0)+(hM===2?1:0);
+  // 夫婦運・仕事運・金運も月が中心(2026-12-04)。金星・火星・土星などの遅い星を重くすると、同じ星座が何週間も★4〜5に居座るので、遅い星は軽く足すだけにする
+  const love=moon*2+ven*.8+mar*.2+([5,7].includes(hV)?.6:0)+([5,7].includes(hM)?1:0);
+  const work=moon*2+(sun+mar+sat+mer)*.3+([10,6].includes(hM)?1:0)-(retro.mercury?.2:0);
+  const money=moon*2+ven*.4+jup*.6+([2,8].includes(hJ)||[2,8].includes(hV)?.6:0)+(hM===2?1:0);
   return {total,love,work,money,hM,moon};
 }
 // その日のめぐり(日付と星座から毎日決まる値 -1〜1)。月の位置だけだと同じ順位が2〜3日続きやすいので、総合の点に少し足して順位を動かす。同じ日なら何度開いても同じ
@@ -1080,7 +1081,7 @@ const FLUCK=2;
 function dayLuck(day,s){let h=2166136261;for(const c of day+"#"+s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;return ((h>>>0)/4294967295)*2-1}
 // 計算しただけの順位(その日のめぐり込み)。前の日・前々日との比較用
 function rawOrder(day){const t=new Date(day+"T12:00:00+09:00").getTime();const L=ASTRO.lonAll(t);const retro={mercury:ASTRO.retro("mercury",t),venus:ASTRO.retro("venus",t),mars:ASTRO.retro("mars",t)};
-  const all=SIGNS.map((_,i)=>scoreSign(L,i,retro));all.forEach((x,i)=>x.total+=FLUCK*dayLuck(day,i));
+  const all=SIGNS.map((_,i)=>scoreSign(L,i,retro));all.forEach((x,i)=>{x.total+=FLUCK*dayLuck(day,i);x.love+=FLUCK*dayLuck(day+'L',i);x.work+=FLUCK*dayLuck(day+'W',i);x.money+=FLUCK*dayLuck(day+'M',i)});
   return all.map((x,i)=>[x.total+x.moon*.01,i]).sort((a,b)=>b[0]-a[0]).map(x=>x[1])}
 // 前の日と同じ順位になった星座は、3回に1回くらいの確率でとなりの順位と入れかえる(3日連続になるときは必ず入れかえる)。前の日と同じ順位が出る割合は約7%
 const FSWAP=0.35;
@@ -1092,7 +1093,7 @@ const FCACHE={};
 function fRank(day){const s=Math.max(0,SIGNS.indexOf(S.sign)),key=day+"|"+s;if(FCACHE[key])return FCACHE[key];
   const t=new Date(day+"T12:00:00+09:00").getTime();
   const L=ASTRO.lonAll(t);const retro={mercury:ASTRO.retro("mercury",t),venus:ASTRO.retro("venus",t),mars:ASTRO.retro("mars",t)};
-  const all=SIGNS.map((_,i)=>scoreSign(L,i,retro));all.forEach((x,i)=>x.total+=FLUCK*dayLuck(day,i));
+  const all=SIGNS.map((_,i)=>scoreSign(L,i,retro));all.forEach((x,i)=>{x.total+=FLUCK*dayLuck(day,i);x.love+=FLUCK*dayLuck(day+'L',i);x.work+=FLUCK*dayLuck(day+'W',i);x.money+=FLUCK*dayLuck(day+'M',i)});
   const order=fixRepeat(all.map((x,i)=>[x.total+x.moon*.01,i]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]),day);
   return FCACHE[key]={L,retro,all,rank:order.indexOf(s)+1,s}}
 function starsByRank(vals,s){const sorted=vals.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);const r=sorted.findIndex(x=>x[1]===s);return r<2?5:r<5?4:r<8?3:r<10?2:1}

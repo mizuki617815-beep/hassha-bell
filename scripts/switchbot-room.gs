@@ -465,20 +465,24 @@ function chat_(q) {
   const body = { systemInstruction: { parts: [{ text: (tarot ? TAROT_SYS : FUR_SYS) + '\nいまは日本時間で ' + now + ' です。' }] }, contents: contents, generationConfig: { maxOutputTokens: 2048, temperature: tarot ? 0.5 : 0.8 } };
   // 🔮 タロットのときだけ賢いモデル（GEMINI_TAROT、空なら gemini-flash-latest）。使えなければ下で軽いモデルにもどる（2026-12-02）
   if (tarot) model = String(P.getProperty('GEMINI_TAROT') || 'gemini-flash-latest').trim();
+  // アプリが賢いモデルを待ちきれなかったときは lite:1 で来るので、最初から軽いモデルで答える（2026-12-05）
+  if (tarot && q.lite) model = lite;
   // まず賢いモデル。考えこみ（thinking）は最小にして待ち時間を短く。回数切れ（429）・混雑・モデル名のまちがいなどで使えなかったら、軽いモデルで答える（2026-11-30）
-  let j;
   const fast = JSON.parse(JSON.stringify(body));
-  fast.generationConfig.maxOutputTokens = 1024;
+  // タロットは読み解き＋【こたえ】で長くなるので、考えこみの分もふくめて文字数のわくを広げる（2026-12-05：わくを使い切ると返事がからっぽになっていた）
+  fast.generationConfig.maxOutputTokens = tarot ? 2048 : 1024;
   fast.generationConfig.thinkingConfig = { thinkingLevel: 'low' };
-  if (model === lite) j = gemFetch_(key, model, body);
+  const textOf = r => { const c = r && r.candidates && r.candidates[0]; return (c && c.content && (c.content.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join('').trim()) || ''; };
+  let out = '';
+  if (model === lite) out = textOf(gemFetch_(key, model, body));
   else {
-    try { j = gemFetch_(key, model, fast); }
-    catch (e) { console.log('賢いモデルNG: ' + e.message); j = gemFetch_(key, lite, body); }
+    // 賢いモデルがエラーでも、返事がからっぽでも、軽いモデルで答えなおす（2026-12-05）
+    try { out = textOf(gemFetch_(key, model, fast)); if (!out) console.log('賢いモデルの返事がからっぽ'); }
+    catch (e) { console.log('賢いモデルNG: ' + e.message); }
+    if (!out) out = textOf(gemFetch_(key, lite, body));
   }
-  const c = j.candidates && j.candidates[0];
-  const out = c && c.content && (c.content.parts || []).filter(p => p.text && !p.thought).map(p => p.text).join('').trim();
   if (!out) throw new Error('返事がからっぽだったよ');
-  return out.slice(0, 800);
+  return out.slice(0, tarot ? 1200 : 800);
 }
 
 // エディタの「実行」でためす用：ファーちゃんモードの返事と、かかった秒数をログに出す

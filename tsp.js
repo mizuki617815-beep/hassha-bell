@@ -97,8 +97,10 @@ function spListHtml(rc){const s=SPREADS[rc.k];
 function spAnsHtml(day,rc){const today=day===ymd(jstNow());
   if(rc.ans)return`<div class="spAns" id="spAnsW"><b>🔮 ファーちゃんのお告げ</b><p>${nob(rc.ans)}</p></div>`;
   return`<div id="spAnsW"></div>`}
+/* 読み解きが作れなかったわけ（2026-12-05） */
+const spErrMsg=()=>{const m=String(ST.rdErr||"");return /429|しすぎ|わく/.test(m)?"きょうはおしゃべりの回数がいっぱいみたい。時間をおいてもう一回たのんでみてね":/noconn/.test(m)?"設定のおうちの温度のURLとパスワードを確かめてね":/混んで/.test(m)?"いまGeminiが混んでるみたい。少し待ってもう一回たのんでみてね":"電波がいいときに、もう一回たのんでみてね"};
 function spReadHtml(day,rc){const today=day===ymd(jstNow());
-  const body=rc.rd?`<b class="rdL">🧸 ファーちゃんの読み解き</b>${nob(rc.rd)}`:today?(ST.busy?spWaitHtml():`読み解きを作れなかったよ。電波がいいときに、もう一回たのんでみてね<button type="button" class="spRetry" id="spRetry">🔮 もう一回読み解いてもらう</button>`):"この日の読み解きはないよ";
+  const body=rc.rd?`<b class="rdL">🧸 ファーちゃんの読み解き</b>${nob(rc.rd)}`:today?(ST.busy?spWaitHtml():`読み解きを作れなかったよ。${spErrMsg()}<button type="button" class="spRetry" id="spRetry">🔮 もう一回読み解いてもらう</button>`):"この日の読み解きはないよ";
   return`<div class="talk tTalk spTalk"><img src="fortune-teller.webp?v=20261127" alt="占い師のクマちゃん"><div class="bubble" id="spRd">${body}</div></div>`}
 
 function spRender(force){const el=document.getElementById("tSp");if(!el)return;const day=spDay();
@@ -178,8 +180,14 @@ async function spRead(day){const rc=spRec(day);if(!rc||rc.rd||ST.busy||day!==ymd
   const h=spCtx(rc).concat([{r:"model",t:"うん、質問とカードとルール、ぜんぶ見たよ。質問にちゃんと答えるね🧸"}]);
   const q=`ママの質問「${rc.q}」に、ならんだカード全体で答えて。【読み解きのルール】のとおりに、位置の意味にそってカードどうしをつなげて読んでね。占い師らしくやさしく、決めつけすぎない言い方で。前置き・見出し・箇条書き・アプリの案内はなし。最後に【こたえ】をわすれずに。`;
   /* 読み解きとお告げ（【こたえ】）は必ず同じ1回の返事から取り出す。【こたえ】がなければ両方まとめて頼みなおす（2026-12-02：別々に作るとバラバラになるため） */
-  let txt="",ans="",keep="";
-  for(let n=0;n<3;n++){let t="";try{t=await window.fmGem(n?q+"（読み解きのあとに【こたえ】を必ず書いて。買い物・ごほうび・課金をすすめる言い方は入れないで）":q,h,"tarot")}catch(e){break}
+  /* 2026-12-05：1回エラーが出ただけであきらめていたので、3回までねばる。賢いモデルが遅い・エラーのときは2回目から軽いモデル（lite）で頼む。
+     無料わくが切れた（429）ときだけはすぐやめる。ぜんぶ合わせて約2分たったら打ちきり。失敗したらわけを ST.rdErr に入れて「もう一回」ボタンのところに出す */
+  let txt="",ans="",keep="",lite=false;ST.rdErr="";
+  for(let n=0;n<3;n++){let t="";const t1=Date.now();
+    if(n&&Date.now()-ST.t0>110000)break;
+    try{t=await window.fmGem(n?q+"（読み解きのあとに【こたえ】を必ず書いて。買い物・ごほうび・課金をすすめる言い方は入れないで）":q,h,"tarot",lite)}
+    catch(e){const m=String(e&&e.message||e);ST.rdErr=m;if(/noconn/.test(m)||/429|しすぎ|わく/.test(m))break;lite=true;await new Promise(r=>setTimeout(r,1200));continue}
+    if(Date.now()-t1>25000)lite=true;
     const cl=x=>String(x||"").replace(/[*#>`_]/g,"").replace(/\s*\n+\s*/g,"").trim();
     const pr=String(t||"").split(/【\s*(?:こたえ|答え|結論)\s*】/),a0=cl(pr.slice(1).join(""));let b0=cl(pr[0]);
     b0=b0.replace(/^[^。！]{0,50}(について|を)(読んで|みて|占って)いくね[。！]?/,"").trim(); /* 「〜について読んでいくね」の前置きは消す */

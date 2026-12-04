@@ -195,7 +195,7 @@ function renderNow(){
     const toDep=f.abs-m;const st=toDep-S.t3>10?"ok":toDep-S.t3>3?"warn":"hurry";hero.className="hero st-"+st;
     const arr=f.abs+rideBk(f);
     hero.innerHTML=`<div class="lbl">T3を出発するまで${first}</div><div class="big">${fmtCount(toDep)}</div>
-      <div class="lim limBig">京急蒲田 ${hm(arr)}着<br><span class="limSub">おうち ${hm(arr+S.walk)}ごろ</span></div>`;
+      <div class="lim limBig">京急蒲田 ${hm(arr)}着<br><span class="limSub">おうち ${hm(arr+S.walk)}ごろ</span><br><span class="limPick">🚗 お迎えなら ${hm(arr-3)} におうちを出発</span></div>`;
     msg.innerHTML=`<div class="msg m-${st}">${st==="ok"?"🧸 おつかれさま！ゆっくりで大丈夫":st==="warn"?"🧸 改札に向かおっか":"🧸 急いで〜！"}</div>`;
   }
   if(!go){const wb2=document.getElementById("walkBar");if(wb2)wb2.innerHTML=""}

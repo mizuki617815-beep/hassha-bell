@@ -1020,7 +1020,7 @@ body.dark .ekiTrack::before{background:repeating-linear-gradient(90deg,#5a4f86 0
 .etA,.etB{position:absolute;top:2px;font-size:var(--fs-l)}.etA{left:-6px}.etB{right:-6px}
 .st-hurry .big{animation:ekiPl 1s ease-in-out infinite alternate}@keyframes ekiPl{to{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.ebTick span,.st-hurry .big{animation:none}}
-.limBig{white-space:nowrap}.limSub{font-size:.85em;opacity:.85}
+.limBig{white-space:nowrap}.limSub{font-size:.85em;opacity:.85}.limPick{font-size:.72em;opacity:.7}
 .ekiList{border-radius:var(--r-m);padding:4px 10px;background:linear-gradient(180deg,#fffaff,#f3ecff);box-shadow:inset 0 0 0 2px #e6dafc}
 .ekiList li{border-top-color:#eadffc}.ekiList .t{color:#8a5ce0;font-size:var(--fs-2xl)}
 body.dark .ekiList{background:linear-gradient(180deg,#232a4d,#1a1f3b);box-shadow:inset 0 0 0 2px #39406b}

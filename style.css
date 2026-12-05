@@ -320,6 +320,10 @@ body.dark .banner{border-color:rgba(255,255,255,.1)}body.dark .maker img{border-
 .plat{display:inline-block;font-size:var(--fs-xs);font-weight:900;padding:2px 7px;border-radius:var(--r-s);vertical-align:2px;margin-left:4px}
 .plat.p1{background:#e3f6ee;color:#2a8f75}.plat.p4{background:#fff1d6;color:#b77f00}
 body.dark .plat.p1{background:#1f3f3d;color:#8fe0cc}body.dark .plat.p4{background:#4a4020;color:#ffd86b}
+/* 京急蒲田の着く階（帰り）：2F＝ふつう、3F＝改札まで遠い */
+.flr{display:inline-block;font-size:.62em;font-weight:900;padding:1px 6px;border-radius:var(--r-s);vertical-align:.25em;margin-left:5px;line-height:1.4}
+.flr.f2{background:#e3f6ee;color:#2a8f75}.flr.f3{background:#ffe3ec;color:#c2416b}
+body.dark .flr.f2{background:#1f3f3d;color:#8fe0cc}body.dark .flr.f3{background:#4a2333;color:#ff9dbb}
 .feel{font-size:var(--fs-xs);color:var(--sub);font-weight:700}
 .dnote{font-size:var(--fs-s);padding:8px 10px;border-radius:var(--r-m);background:var(--lemon2);color:#9a6c00;margin-bottom:8px;line-height:1.6}
 body.dark .dnote{color:#ffd86b}

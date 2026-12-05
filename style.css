@@ -323,6 +323,8 @@ body.dark .plat.p1{background:#1f3f3d;color:#8fe0cc}body.dark .plat.p4{backgroun
 /* 京急蒲田の着く階（帰り）：2F＝ふつう、3F＝改札まで遠い */
 .flr{display:inline-block;font-size:.78em;font-weight:900;padding:2px 8px;border-radius:var(--r-s);vertical-align:.25em;margin-left:5px;line-height:1.4}
 .flr.f2{background:#e3f6ee;color:#2a8f75}.flr.f3{background:#ffe3ec;color:#c2416b}
+/* あしたタブの帰り：お迎えの出発 */
+.ppPick{font-size:.9em;opacity:.85}
 body.dark .flr.f2{background:#1f3f3d;color:#8fe0cc}body.dark .flr.f3{background:#4a2333;color:#ff9dbb}
 .feel{font-size:var(--fs-xs);color:var(--sub);font-weight:700}
 .dnote{font-size:var(--fs-s);padding:8px 10px;border-radius:var(--r-m);background:var(--lemon2);color:#9a6c00;margin-bottom:8px;line-height:1.6}

@@ -256,7 +256,7 @@ function plan(){
     const L=["いちばん早い","つぎ","そのつぎ"];
     PLAN={opts:list.map((tr,i)=>{const a=tr.m+rideBk(tr),home=a+S.walk;
       return{kind:"b"+i,at:+day+home*60000,lbl:L[i],big:home,bigL:"おうちに着く",lv:"",st:"",
-        rows:[[target,"🎫","T3の改札に入る",`ホームまで${S.t3}分`],[tr.m,"🚃","羽田空港 第3ターミナル発",`${pill(tr.t)}${plat(tr)}<span class="ppRide">蒲田まで${rideBk(tr)}分</span>`],[a,"🚉","京急蒲田",`おうちまで あるいて${S.walk}分`],[home,"🏠","おうちに着く",""]],
+        rows:[[target,"🎫","T3の改札に入る",`ホームまで${S.t3}分`],[tr.m,"🚃","羽田空港 第3ターミナル発",`${pill(tr.t)}${plat(tr)}<span class="ppRide">蒲田まで${rideBk(tr)}分</span>`],[a,"🚉","京急蒲田",`${tr.f?`<span class="flr f${tr.f}">${tr.f}F着</span>`:""}おうちまで あるいて${S.walk}分<br><span class="ppPick">🚗 お迎えなら ${hm(pickAt(tr,a))} におうちを出発</span>`],[home,"🏠","おうちに着く",""]],
         say:i===0?`${hm(target)}に改札に入れたら、${hm(tr.m)}の${TNAME[tr.t]}に乗れるよ。${hm(home)}ごろにはおうちだよ。きょうもおつかれさま🧸`:`ひとつ乗りおくれても、${hm(tr.m)}の${TNAME[tr.t]}なら${hm(home)}ごろにおうちに着くよ🧸`}}),sel:"b0",dia:diaL};
   }
   drawPlan();

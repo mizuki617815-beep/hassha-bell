@@ -318,14 +318,12 @@ body.dark .poSt.ok{color:#7fdcc5}body.dark .poSt.ng{background:#5a2436;color:#ff
 body.dark .banner{border-color:rgba(255,255,255,.1)}body.dark .maker img{border-color:#4a3f6b}
 
 .plat{display:inline-block;font-size:var(--fs-xs);font-weight:900;padding:2px 7px;border-radius:var(--r-s);vertical-align:2px;margin-left:4px}
-.plat.p1{background:#e3f6ee;color:#2a8f75}.plat.p4{background:#fff1d6;color:#b77f00}
-body.dark .plat.p1{background:#1f3f3d;color:#8fe0cc}body.dark .plat.p4{background:#4a4020;color:#ffd86b}
-/* 京急蒲田の着く階（帰り）：2F＝ふつう、3F＝改札まで遠い */
-.flr{display:inline-block;font-size:.78em;font-weight:900;padding:2px 8px;border-radius:var(--r-s);vertical-align:.25em;margin-left:5px;line-height:1.4}
-.flr.f2{background:#e3f6ee;color:#2a8f75}.flr.f3{background:#ffe3ec;color:#c2416b}
+/* 京急蒲田の階で色分け（行き・帰り共通）：3F・1番線＝ピンク、2F・4番線＝グリーン */
+.plat.p1{background:#ffe3ec;color:#c2416b}.plat.p4{background:#e3f6ee;color:#2a8f75}
+body.dark .plat.p1{background:#4a2333;color:#ff9dbb}body.dark .plat.p4{background:#1f3f3d;color:#8fe0cc}
 /* あしたタブの帰り：お迎えの出発 */
-.ppPick{font-size:.9em;opacity:.85}
-body.dark .flr.f2{background:#1f3f3d;color:#8fe0cc}body.dark .flr.f3{background:#4a2333;color:#ff9dbb}
+.ppCar{font-size:.9em;opacity:.85}
+
 .feel{font-size:var(--fs-xs);color:var(--sub);font-weight:700}
 .dnote{font-size:var(--fs-s);padding:8px 10px;border-radius:var(--r-m);background:var(--lemon2);color:#9a6c00;margin-bottom:8px;line-height:1.6}
 body.dark .dnote{color:#ffd86b}
@@ -1026,7 +1024,7 @@ body.dark .ekiTrack::before{background:repeating-linear-gradient(90deg,#5a4f86 0
 .etA,.etB{position:absolute;top:2px;font-size:var(--fs-l)}.etA{left:-6px}.etB{right:-6px}
 .st-hurry .big{animation:ekiPl 1s ease-in-out infinite alternate}@keyframes ekiPl{to{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.ebTick span,.st-hurry .big{animation:none}}
-.limBig{white-space:nowrap}.limSub{font-size:.85em;opacity:.85}.limPick{font-size:.72em;opacity:.7}
+.limBig{white-space:nowrap}.limBig .plat{font-size:.62em;vertical-align:.3em}.limSub{font-size:.85em;opacity:.85}.limPick{font-size:.72em;opacity:.7}
 .ekiList{border-radius:var(--r-m);padding:4px 10px;background:linear-gradient(180deg,#fffaff,#f3ecff);box-shadow:inset 0 0 0 2px #e6dafc}
 .ekiList li{border-top-color:#eadffc}.ekiList .t{color:#8a5ce0;font-size:var(--fs-2xl)}
 body.dark .ekiList{background:linear-gradient(180deg,#232a4d,#1a1f3b);box-shadow:inset 0 0 0 2px #39406b}

@@ -23,6 +23,8 @@ const rideGo=t=>t.r;const rideBk=t=>t.r;
 // お迎えの出発：2階着は蒲田着の3分前。3階着はロータリーまで遠いので、16〜20時（混む）は蒲田着の1分後、ほかは蒲田着ちょうど（2026-12-05 本人）
 function pickAt(t,arr){if(t.f!==3)return arr-3;const a=arr%1440;return a>=960&&a<1200?arr+1:arr}
 function flr(t){return t.f===3?"3F・1番線":t.f===2?"2F・4番線":""}
+// 帰りの京急蒲田の着くホーム。行きの plat() と同じ見た目・同じ色（3F＝1番線、2F＝4番線）
+function platBk(t,pre){return t.f?`<span class="plat p${t.f===3?1:4}">${pre||""}${flr(t)}</span>`:""}
 // 祝日(振替・国民の休日含む) 2026/11〜2031/12。2027年までは内閣府の発表どおり、2028年以降は祝日法と春分・秋分の計算による予定日（毎年2月の官報で確定したら確認する）
 const HOLI=new Set(["2026-11-03","2026-11-23","2027-01-01","2027-01-11","2027-02-11","2027-02-23","2027-03-22","2027-04-29","2027-05-03","2027-05-04","2027-05-05","2027-07-19","2027-08-11","2027-09-20","2027-09-23","2027-10-11","2027-11-03","2027-11-23","2028-01-01","2028-01-10","2028-02-11","2028-02-23","2028-03-20","2028-04-29","2028-05-03","2028-05-04","2028-05-05","2028-07-17","2028-08-11","2028-09-18","2028-09-22","2028-10-09","2028-11-03","2028-11-23","2029-01-01","2029-01-08","2029-02-11","2029-02-12","2029-02-23","2029-03-20","2029-04-29","2029-04-30","2029-05-03","2029-05-04","2029-05-05","2029-07-16","2029-08-11","2029-09-17","2029-09-23","2029-09-24","2029-10-08","2029-11-03","2029-11-23","2030-01-01","2030-01-14","2030-02-11","2030-02-23","2030-03-20","2030-04-29","2030-05-03","2030-05-04","2030-05-05","2030-05-06","2030-07-15","2030-08-11","2030-08-12","2030-09-16","2030-09-23","2030-10-14","2030-11-03","2030-11-04","2030-11-23","2031-01-01","2031-01-13","2031-02-11","2031-02-23","2031-02-24","2031-03-21","2031-04-29","2031-05-03","2031-05-04","2031-05-05","2031-05-06","2031-07-21","2031-08-11","2031-09-15","2031-09-23","2031-10-13","2031-11-03","2031-11-23","2031-11-24"]);
 
@@ -188,7 +190,7 @@ function renderNow(){
   if(!res.length){hero.innerHTML='<div class="lbl">電車が見つからないよ</div>';msg.innerHTML="";{const eb=document.getElementById("ekiBoard");eb.innerHTML="";eb.dataset.h=""}document.getElementById("ekiTrack").innerHTML="";return}
   const f=res[0];const first=f.k>0?' <span class="badge b-hd">始発</span>':"";
   {const tip=go?`🧸 京急蒲田は${f.p===1?"3階の1番線":f.p===4?"2階の4番線":"ホームを確認"}から。T3は1番線着。乗るならやや前寄りの車両がおすすめ ・ T3着 ${hm(f.abs+rideGo(f))} ・ きょうもいってらっしゃい🧸`:`🧸 T3は2番線から。この電車は京急蒲田の${f.f===3?"3階・1番線（横浜方面）に着くよ。改札まで1つ下りるからゆっくりね":f.f===2?"2階・4番線（品川方面）に着くよ":"4番線あたりに着くよ"} ・ おつかれさま🧸`;
-   {const eb=document.getElementById("ekiBoard"),h=`<div class="ebTop"><span>DEPARTURE ・ つぎの電車</span><span class="ebSt">${go?"京急蒲田":"羽田空港第3ターミナル"}</span></div><div class="ebRow">${pill(f.t)}<span class="ebTime">${hm(f.abs)}</span><span class="ebDest">${go?"羽田空港方面":"京急蒲田方面"}</span>${go?plat(f):""}</div><div class="ebTick"><span>${tip}</span></div>`;if(eb.dataset.h!==h){eb.innerHTML=h;eb.dataset.h=h}} /* 中身が変わったときだけ書きかえる（毎秒だと流れる帯が最初に戻る） */
+   {const eb=document.getElementById("ekiBoard"),h=`<div class="ebTop"><span>DEPARTURE ・ つぎの電車</span><span class="ebSt">${go?"京急蒲田":"羽田空港第3ターミナル"}</span></div><div class="ebRow">${pill(f.t)}<span class="ebTime">${hm(f.abs)}</span><span class="ebDest">${go?"羽田空港方面":"京急蒲田方面"}</span>${go?plat(f):platBk(f,"蒲田 ")}</div><div class="ebTick"><span>${tip}</span></div>`;if(eb.dataset.h!==h){eb.innerHTML=h;eb.dataset.h=h}} /* 中身が変わったときだけ書きかえる（毎秒だと流れる帯が最初に戻る） */
    const left=go?f.deadline-m:f.abs-m-S.t3,pct=Math.max(0,Math.min(100,(1-left/30)*100));
    document.getElementById("ekiTrack").innerHTML=`<span class="etA">${go?"🏠":"💼"}</span><i class="etDone" style="width:${pct.toFixed(1)}%"></i><span class="etTr" style="left:${pct.toFixed(1)}%">🚃</span><span class="etB">🚉</span>`}
   if(go){
@@ -203,13 +205,13 @@ function renderNow(){
     const toDep=f.abs-m;const st=toDep-S.t3>10?"ok":toDep-S.t3>3?"warn":"hurry";hero.className="hero st-"+st;
     const arr=f.abs+rideBk(f);
     hero.innerHTML=`<div class="lbl">T3を出発するまで${first}</div><div class="big">${fmtCount(toDep)}</div>
-      <div class="lim limBig">京急蒲田 ${hm(arr)}着${f.f?`<span class="flr f${f.f}">${f.f}F</span>`:""}<br><span class="limSub">おうち ${hm(arr+S.walk)}ごろ</span><br><span class="limPick">🚗 お迎えなら ${hm(pickAt(f,arr))} におうちを出発</span></div>`;
+      <div class="lim limBig">京急蒲田 ${hm(arr)}着${f.f?`<span class="plat p${f.f===3?1:4}">${f.f}F</span>`:""}<br><span class="limSub">おうち ${hm(arr+S.walk)}ごろ</span><br><span class="limPick">🚗 お迎えなら ${hm(pickAt(f,arr))} におうちを出発</span></div>`;
     msg.innerHTML=`<div class="msg m-${st}">${st==="ok"?"🧸 おつかれさま！ゆっくりで大丈夫":st==="warn"?"🧸 改札に向かおっか":"🧸 急いで〜！"}</div>`;
   }
   if(!go){const wb2=document.getElementById("walkBar");if(wb2)wb2.innerHTML=""}
   document.getElementById("nextList").innerHTML=res.slice(1,5).map(r=>{
     if(go)return `<li${gg&&gg.best&&r.abs===gg.best.abs?' class="liBest"':""}><span>${pill(r.t)}<span class="t">${hm(r.abs)}</span>${gg?`<br>${goTag(gg,r)}`:""}</span><span class="r">${plat(r)} おうちを出る <b>${hm(r.deadline)}</b><br>あと${Math.round(r.deadline-m)}分</span></li>`;
-    const a=r.abs+rideBk(r);return `<li><span>${pill(r.t)}<span class="t">${hm(r.abs)}</span></span><span class="r">蒲田 ${hm(a)}${r.f?`<span class="flr f${r.f}">${r.f}F</span>`:""} / おうち <b>${hm(a+S.walk)}</b><br>あと${Math.round(r.abs-m)}分</span></li>`;
+    const a=r.abs+rideBk(r);return `<li><span>${pill(r.t)}<span class="t">${hm(r.abs)}</span></span><span class="r">${platBk(r)} 蒲田 ${hm(a)} / おうち <b>${hm(a+S.walk)}</b><br>あと${Math.round(r.abs-m)}分</span></li>`;
   }).join("");
 }
 
@@ -256,7 +258,7 @@ function plan(){
     const L=["いちばん早い","つぎ","そのつぎ"];
     PLAN={opts:list.map((tr,i)=>{const a=tr.m+rideBk(tr),home=a+S.walk;
       return{kind:"b"+i,at:+day+home*60000,lbl:L[i],big:home,bigL:"おうちに着く",lv:"",st:"",
-        rows:[[target,"🎫","T3の改札に入る",`ホームまで${S.t3}分`],[tr.m,"🚃","羽田空港 第3ターミナル発",`${pill(tr.t)}${plat(tr)}<span class="ppRide">蒲田まで${rideBk(tr)}分</span>`],[a,"🚉","京急蒲田",`${tr.f?`<span class="flr f${tr.f}">${tr.f}F着</span>`:""}おうちまで あるいて${S.walk}分<br><span class="ppPick">🚗 お迎えなら ${hm(pickAt(tr,a))} におうちを出発</span>`],[home,"🏠","おうちに着く",""]],
+        rows:[[target,"🎫","T3の改札に入る",`ホームまで${S.t3}分`],[tr.m,"🚃","羽田空港 第3ターミナル発",`${pill(tr.t)}${plat(tr)}<span class="ppRide">蒲田まで${rideBk(tr)}分</span>`],[a,"🚉","京急蒲田",`${platBk(tr)} おうちまで あるいて${S.walk}分<br><span class="ppCar">🚗 お迎えなら ${hm(pickAt(tr,a))} におうちを出発</span>`],[home,"🏠","おうちに着く",""]],
         say:i===0?`${hm(target)}に改札に入れたら、${hm(tr.m)}の${TNAME[tr.t]}に乗れるよ。${hm(home)}ごろにはおうちだよ。きょうもおつかれさま🧸`:`ひとつ乗りおくれても、${hm(tr.m)}の${TNAME[tr.t]}なら${hm(home)}ごろにおうちに着くよ🧸`}}),sel:"b0",dia:diaL};
   }
   drawPlan();

@@ -1007,7 +1007,10 @@ body.dark .ofNote{color:#9cc8ff}body.dark #navWx .ldBear{border-color:#4a3f6b}
 .ebRow{display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border-radius:var(--r-m);background:#fff;box-shadow:inset 0 0 0 1px #eee4ff}
 .ebRow .pill{margin:0;flex:none}.ebRow .plat{margin-left:auto;flex:none}
 .ebTime{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;color:#8a5ce0;text-shadow:0 0 10px rgba(201,168,255,.55);letter-spacing:.02em;line-height:1}
-.ebDest{font-size:var(--fs-m);font-weight:800;white-space:nowrap}
+.ebDest{font-size:var(--fs-m);font-weight:800;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ebTop{gap:8px}.ebTop>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ebSt{white-space:nowrap;flex:none}
+/* せまい画面（〜400px）：番線バッジがはみ出さないよう電光板を少しつめる */
+@media (max-width:400px){.ebRow{gap:5px;padding:8px}.ebTime{font-size:22px}.ebDest{font-size:13px}.ebRow .plat{font-size:11px;padding:2px 6px}.ebSt{font-size:12px;padding:2px 7px}}
 .ebTick{margin-top:8px;height:22px;overflow:hidden;border-radius:var(--r-s);background:#fff3fa;color:#e8628f;font-size:var(--fs-s);font-weight:800;line-height:22px;white-space:nowrap}
 .ebTick span{display:inline-block;padding-left:100%;animation:ebTk 14s linear infinite}@keyframes ebTk{to{transform:translateX(-100%)}}
 body.dark .ekiBoard{background:linear-gradient(180deg,#232a4d,#1a1f3b);box-shadow:inset 0 0 0 2px #39406b,0 6px 16px rgba(0,0,0,.3)}

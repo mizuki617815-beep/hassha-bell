@@ -66,7 +66,7 @@ function svc(now){let d=new Date(now);let m=now.getHours()*60+now.getMinutes()+n
 function table(kind,d){const k=dia(d);const nd=new Date(d);nd.setHours(0,0,0,0);const isNew=nd>=(k==="hd"?DIA_HD_FROM:DIA_WD_FROM);
   if(kind==="go")return isNew?(k==="hd"?GO_HD2:GO_WD2):(k==="hd"?GO_HD:GO_WD);
   return isNew?(k==="hd"?BK_HD2:BK_WD2):(k==="hd"?BK_HD:BK_WD)}
-function plat(t){return t.p?`<span class="plat p${t.p}">${t.p}番線</span>`:""}
+function plat(t){return t.p?`<span class="plat p${t.p}">${t.p===1?"3F・":t.p===4?"2F・":""}${t.p}番線</span>`:""} // 京急蒲田：1番線＝3階、4番線＝2階
 function pill(t){return `<span class="pill t-${t}">${TNAME[t]}</span>`}
 
 function upcoming(kind,now){
@@ -187,7 +187,7 @@ function renderNow(){
   const {res,m}=upcoming(S.tab,now);renderSafe(now,m);const gg=S.tab==="go"?goGoal(now,m):null;renderPaid();renderOt();const hero=document.getElementById("hero");const msg=document.getElementById("heroMsg");
   if(!res.length){hero.innerHTML='<div class="lbl">電車が見つからないよ</div>';msg.innerHTML="";{const eb=document.getElementById("ekiBoard");eb.innerHTML="";eb.dataset.h=""}document.getElementById("ekiTrack").innerHTML="";return}
   const f=res[0];const first=f.k>0?' <span class="badge b-hd">始発</span>':"";
-  {const tip=go?`🧸 T3は1番線着。乗るならやや前寄りの車両がおすすめ ・ T3着 ${hm(f.abs+rideGo(f))} ・ きょうもいってらっしゃい🧸`:`🧸 T3は2番線から。この電車は京急蒲田の${f.f===3?"3階・1番線（横浜方面）に着くよ。改札まで1つ下りるからゆっくりね":f.f===2?"2階・4番線（品川方面）に着くよ":"4番線あたりに着くよ"} ・ おつかれさま🧸`;
+  {const tip=go?`🧸 京急蒲田は${f.p===1?"3階の1番線":f.p===4?"2階の4番線":"ホームを確認"}から。T3は1番線着。乗るならやや前寄りの車両がおすすめ ・ T3着 ${hm(f.abs+rideGo(f))} ・ きょうもいってらっしゃい🧸`:`🧸 T3は2番線から。この電車は京急蒲田の${f.f===3?"3階・1番線（横浜方面）に着くよ。改札まで1つ下りるからゆっくりね":f.f===2?"2階・4番線（品川方面）に着くよ":"4番線あたりに着くよ"} ・ おつかれさま🧸`;
    {const eb=document.getElementById("ekiBoard"),h=`<div class="ebTop"><span>DEPARTURE ・ つぎの電車</span><span class="ebSt">${go?"京急蒲田":"羽田空港第3ターミナル"}</span></div><div class="ebRow">${pill(f.t)}<span class="ebTime">${hm(f.abs)}</span><span class="ebDest">${go?"羽田空港方面":"京急蒲田方面"}</span>${go?plat(f):""}</div><div class="ebTick"><span>${tip}</span></div>`;if(eb.dataset.h!==h){eb.innerHTML=h;eb.dataset.h=h}} /* 中身が変わったときだけ書きかえる（毎秒だと流れる帯が最初に戻る） */
    const left=go?f.deadline-m:f.abs-m-S.t3,pct=Math.max(0,Math.min(100,(1-left/30)*100));
    document.getElementById("ekiTrack").innerHTML=`<span class="etA">${go?"🏠":"💼"}</span><i class="etDone" style="width:${pct.toFixed(1)}%"></i><span class="etTr" style="left:${pct.toFixed(1)}%">🚃</span><span class="etB">🚉</span>`}

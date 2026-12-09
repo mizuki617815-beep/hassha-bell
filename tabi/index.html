@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ゆめいろ旅手帳</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="旅手帳">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffe3f1">
+<link rel="apple-touch-icon" href="icon.png?v=1">
+<link rel="icon" href="icon.png?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 🎨 ゆめいろ手帳と同じデザインのルール（いつか手帳に引っ越すときに見た目がそろうように） */
+:root{
+  --fs-2xs:10px;--fs-xs:11px;--fs-s:12px;--fs-m:13px;--fs-base:14px;--fs-l:15px;--fs-xl:17px;--fs-2xl:20px;--fs-3xl:24px;
+  --r-xs:4px;--r-s:8px;--r-m:14px;--r-l:20px;--r-pill:999px;
+  --lavInk:#7357c4;--lavInkD:#d0bcff;--pinkInk:#c4467f;
+  --ink:#5b4a6b;--sub:#a291b3;--line:#f0e6fa;
+  --lav:#b79cff;--lav2:#efe7ff;--pink:#ff9fcf;--pink2:#ffe6f3;--mint:#7fdcc5;--mint2:#e2f9f3;
+  --sky:#8ec5ff;--sky2:#e3f1ff;--lemon:#ffd86b;--lemon2:#fff6d8;--rose:#ff7aa8;--rose2:#ffe3ee;
+  --card:rgba(255,255,255,.84);--cardSolid:#fff;--ttl:var(--lavInk);
+  --mapNone:#f1ebff;--mapGo:#ffc7df;--mapStay:#ff8fc0;--mapAll:#ffd86b;--mapLine:#fff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;-webkit-font-smoothing:antialiased;
+  background:linear-gradient(170deg,#ffe3f1 0%,#efe4ff 38%,#dff0ff 72%,#e3fbf4 100%) fixed;min-height:100vh;-webkit-text-size-adjust:100%}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;z-index:0;
+  background-image:radial-gradient(circle at 12% 18%,#fff 0 2px,transparent 3px),radial-gradient(circle at 80% 8%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 65% 40%,#fff 0 2px,transparent 3px),radial-gradient(circle at 25% 70%,#fff 0 1.5px,transparent 2.5px),radial-gradient(circle at 90% 85%,#fff 0 2px,transparent 3px)}
+body.dark{--ink:#ece6f7;--sub:#a99cc0;--line:#3d3558;--lav2:#3a2f5c;--pink2:#4a2c48;--mint2:#1f3f3d;--sky2:#243a5c;--lemon2:#4a4020;--rose2:#4d2738;
+  --card:rgba(46,38,72,.82);--cardSolid:#2b2442;--ttl:var(--lavInkD);
+  --mapNone:#3a3258;--mapGo:#a2577f;--mapStay:#e0679f;--mapAll:#e8b93d;--mapLine:#241d3a;
+  background:linear-gradient(170deg,#2a1f3d 0%,#231d42 38%,#1b2440 72%,#172c33 100%) fixed;color-scheme:dark}
+body.dark:before{opacity:.25}
+button,input,textarea,select{font-family:inherit;color:inherit}
+.wrap{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(118px + env(safe-area-inset-bottom))}
+.page{display:none;animation:pgIn .35s ease}.page.on{display:block}
+@keyframes pgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ヘッダー */
+.top{display:flex;align-items:center;gap:10px;margin:2px 2px 12px}
+.top h1{margin:0;font-size:var(--fs-2xl);font-weight:900;letter-spacing:.04em;background:linear-gradient(90deg,#b07cff,#ff7ab8 60%,#ffb36b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top h1 small{display:block;font-size:var(--fs-2xs);letter-spacing:.2em;color:var(--sub);-webkit-text-fill-color:var(--sub);font-weight:700}
+.top .tDate{margin-left:auto;text-align:right;font-size:var(--fs-s);font-weight:700;color:var(--sub);line-height:1.3}
+.top .tDate b{display:block;font-size:var(--fs-l);color:var(--ttl)}
+
+/* カード */
+.card{background:var(--card);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:var(--r-l);padding:16px;margin-bottom:14px;box-shadow:0 6px 20px rgba(160,120,220,.14);border:1.5px solid rgba(255,255,255,.7)}
+body.dark .card{border-color:rgba(255,255,255,.07);box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.cTtl{display:flex;align-items:center;gap:6px;font-size:var(--fs-l);font-weight:900;color:var(--ttl);margin:0 0 10px}
+.cTtl .more{margin-left:auto;font-size:var(--fs-s);font-weight:800;color:var(--pinkInk);background:var(--pink2);border:0;border-radius:var(--r-pill);padding:4px 11px;cursor:pointer}
+body.dark .cTtl .more{color:#ffb3d4}
+.sub{color:var(--sub);font-size:var(--fs-s)}
+.empty{text-align:center;color:var(--sub);font-size:var(--fs-m);padding:14px 6px;line-height:1.7}
+
+/* ファーちゃんの吹き出し */
+.bear{display:flex;align-items:flex-end;gap:10px}
+.bear img{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:0 0 auto;border:3px solid #fff;box-shadow:0 4px 12px rgba(200,120,180,.25);background:#fff}
+.bear.sm img{width:56px;height:56px;border-width:2px}
+.bubble{position:relative;flex:1;background:#fff;border-radius:18px 18px 18px 6px;padding:11px 13px;font-size:var(--fs-base);line-height:1.65;font-weight:700;box-shadow:0 3px 10px rgba(180,140,220,.18)}
+.bubble:before{content:"";position:absolute;left:-7px;bottom:10px;border:7px solid transparent;border-right-color:#fff;border-left:0}
+.bubble .who{display:block;font-size:var(--fs-2xs);color:var(--pinkInk);font-weight:900;letter-spacing:.05em;margin-bottom:1px}
+body.dark .bubble{background:#3a3058}body.dark .bubble:before{border-right-color:#3a3058}body.dark .bubble .who{color:#ffb3d4}
+.hero{background:linear-gradient(135deg,rgba(255,236,246,.95),rgba(238,230,255,.95));overflow:hidden;position:relative}
+body.dark .hero{background:linear-gradient(135deg,rgba(74,44,72,.9),rgba(58,47,92,.9))}
+.hero:after{content:"✦";position:absolute;right:14px;top:8px;color:#ffc6e2;font-size:20px}
+
+/* 制覇率リング */
+.ringRow{display:flex;align-items:center;gap:16px}
+.ring{position:relative;width:132px;height:132px;flex:0 0 auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .rBg{fill:none;stroke:var(--lav2);stroke-width:13}
+.ring .rFg{fill:none;stroke:url(#rg);stroke-width:13;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.3,.8,.3,1)}
+.ring .rTx{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .rTx b{font-size:32px;font-weight:900;color:var(--ttl);line-height:1}.ring .rTx b small{font-size:var(--fs-l)}
+.ring .rTx span{font-size:var(--fs-xs);color:var(--sub);font-weight:700;margin-top:4px}
+.stats{flex:1;display:grid;gap:8px}
+.stat{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.7);border-radius:var(--r-m);padding:8px 10px}
+body.dark .stat{background:rgba(255,255,255,.06)}
+.stat i{font-style:normal;font-size:20px}.stat div{flex:1;font-size:var(--fs-s);font-weight:700;color:var(--sub);line-height:1.2}
+.stat b{font-size:var(--fs-xl);color:var(--ink);font-weight:900}.stat b small{font-size:var(--fs-s);color:var(--sub)}
+
+/* おすすめスポット */
+.pick{display:flex;gap:12px;align-items:stretch;cursor:pointer}
+.pick .ph{width:112px;height:92px;flex:0 0 auto;border-radius:var(--r-m)}
+.pick .pTx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.pick .pTx small{font-size:var(--fs-xs);color:var(--pinkInk);font-weight:900}
+.pick .pTx b{font-size:var(--fs-l);font-weight:900;margin:2px 0}
+.pick .pTx span{font-size:var(--fs-s);color:var(--sub);line-height:1.5}
+
+/* 写真の箱 */
+.ph{position:relative;background:linear-gradient(135deg,#f6eeff,#ffeef6);overflow:hidden;display:flex;align-items:center;justify-content:center}
+body.dark .ph{background:linear-gradient(135deg,#3a3058,#43304c)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .4s}.ph img.ok{opacity:1}
+.ph .phLd{position:absolute;font-size:22px;opacity:.5}
+
+/* 横スクロールの旅カード */
+.hs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+.tMini{flex:0 0 150px;scroll-snap-align:start;border-radius:var(--r-m);overflow:hidden;background:var(--cardSolid);box-shadow:0 3px 10px rgba(160,120,220,.15);cursor:pointer;border:0;padding:0;text-align:left}
+.tMini .ph{height:100px}.tMini div.t{padding:7px 9px 9px}
+.tMini b{display:block;font-size:var(--fs-m);font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tMini span{font-size:var(--fs-2xs);color:var(--sub);font-weight:700}
+
+/* バッジ */
+.badges{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.bdg{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--lav2);position:relative;border:0;padding:0;cursor:pointer}
+.bdg.got{background:radial-gradient(circle at 35% 30%,#fff 0 18%,#ffe08a 45%,#ffb4d6 100%);box-shadow:0 3px 10px rgba(255,170,90,.35),inset 0 0 0 2px #fff}
+.bdg:not(.got){filter:grayscale(1);opacity:.45}
+.bdgCount{font-size:var(--fs-s);color:var(--sub);font-weight:700;text-align:right;margin-top:8px}
+.bList{display:grid;gap:8px}
+.bItem{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r-m);background:var(--lav2)}
+.bItem .bdg{width:44px;flex:0 0 auto;font-size:21px;cursor:default}
+.bItem b{display:block;font-size:var(--fs-base);font-weight:900}.bItem span{font-size:var(--fs-s);color:var(--sub)}
+.bItem.got{background:linear-gradient(90deg,#fff6d8,#ffeef6)}body.dark .bItem.got{background:linear-gradient(90deg,#4a4020,#4a2c48)}
+
+/* この日の思い出 */
+.otd{display:flex;gap:10px;align-items:center;cursor:pointer;background:linear-gradient(90deg,#fff6d8,#ffeef6);border-radius:var(--r-m);padding:10px}
+body.dark .otd{background:linear-gradient(90deg,#4a4020,#4a2c48)}
+.otd .ph{width:64px;height:64px;border-radius:var(--r-s);flex:0 0 auto}
+.otd b{display:block;font-size:var(--fs-base);font-weight:900}.otd span{font-size:var(--fs-s);color:var(--sub)}
+
+/* 制覇リスト */
+.sumBar{display:flex;align-items:center;gap:10px}
+.sumBar .big{font-size:30px;font-weight:900;color:var(--ttl);line-height:1}.sumBar .big small{font-size:var(--fs-base)}
+.bar{height:10px;border-radius:var(--r-pill);background:var(--lav2);overflow:hidden;flex:1}
+.bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#b79cff,#ff8fc4);transition:width .8s ease}
+.bar.full i{background:linear-gradient(90deg,#ffd86b,#ff9fcf,#b79cff)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:12px -16px 0;padding:0 16px 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1.5px solid var(--line);background:var(--cardSolid);border-radius:var(--r-pill);padding:7px 13px;font-size:var(--fs-m);font-weight:800;color:var(--sub);cursor:pointer}
+.chip.on{background:linear-gradient(135deg,#b79cff,#ff8fc4);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(200,120,200,.3)}
+.search{display:flex;align-items:center;gap:6px;margin-top:10px;background:var(--cardSolid);border:1.5px solid var(--line);border-radius:var(--r-pill);padding:0 12px}
+.search input{flex:1;border:0;background:transparent;font-size:16px;padding:9px 0;outline:none;min-width:0}
+.seg{display:flex;background:var(--lav2);border-radius:var(--r-pill);padding:3px;margin-top:10px}
+.seg button{flex:1;border:0;background:transparent;border-radius:var(--r-pill);padding:7px 4px;font-size:var(--fs-s);font-weight:800;color:var(--sub);cursor:pointer}
+.seg button.on{background:var(--cardSolid);color:var(--ttl);box-shadow:0 2px 6px rgba(150,110,210,.2)}
+.reg{margin:18px 4px 8px;font-size:var(--fs-m);font-weight:900;color:var(--sub);letter-spacing:.1em;display:flex;align-items:center;gap:8px}
+.reg:after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--line),transparent)}
+.reg em{font-style:normal;font-size:var(--fs-s);letter-spacing:0;color:var(--pinkInk)}
+.pref{padding:0;overflow:hidden;margin-bottom:10px}
+.pHead{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:12px 14px;cursor:pointer;text-align:left}
+.pHead .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.pHead b{font-size:var(--fs-l);font-weight:900;min-width:64px}
+.pHead .bar{height:8px}
+.pHead em{font-style:normal;font-size:var(--fs-s);font-weight:900;color:var(--sub);min-width:34px;text-align:right}
+.pHead .crown{font-size:16px;margin-left:-4px}
+.pHead .arw{color:var(--sub);font-size:var(--fs-s);transition:transform .25s}.pref.open .pHead .arw{transform:rotate(180deg)}
+.pBody{display:none;padding:0 12px 12px}.pref.open .pBody{display:block}
+.pStat{display:flex;gap:6px;margin:0 2px 10px;align-items:center}
+.pStat span{font-size:var(--fs-s);color:var(--sub);font-weight:700;margin-right:auto}
+.st3{display:flex;gap:4px}
+.st3 button{border:1.5px solid var(--line);background:var(--cardSolid);border-radius:var(--r-pill);padding:5px 10px;font-size:var(--fs-s);font-weight:800;color:var(--sub);cursor:pointer}
+.st3 button.on{border-color:transparent;color:#fff;background:#c9b6ff}
+.st3 button.on[data-v="1"]{background:#ff9fc8}.st3 button.on[data-v="2"]{background:#f06ea9}
+.spot{display:flex;gap:10px;align-items:center;padding:8px;border-radius:var(--r-m);background:rgba(255,255,255,.6);margin-top:8px;position:relative}
+body.dark .spot{background:rgba(255,255,255,.05)}
+.spot .ph{width:84px;height:64px;border-radius:var(--r-s);flex:0 0 auto;cursor:pointer}
+.spot .sTx{flex:1;min-width:0;cursor:pointer}
+.spot .sTx b{display:block;font-size:var(--fs-base);font-weight:900;line-height:1.35}
+.spot .sTx span{display:block;font-size:var(--fs-s);color:var(--sub);line-height:1.45;margin-top:2px}
+.spot.done .ph:after{content:"行った！";position:absolute;left:4px;bottom:4px;background:rgba(255,120,170,.92);color:#fff;font-size:var(--fs-2xs);font-weight:900;border-radius:var(--r-pill);padding:1px 7px}
+.ck{width:44px;height:44px;flex:0 0 auto;border-radius:50%;border:2px dashed #d9c8ff;background:transparent;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;color:#d9c8ff;transition:transform .15s}
+.ck:active{transform:scale(.88)}
+.ck.on{border:0;background:linear-gradient(135deg,#ff9fcf,#b79cff);color:#fff;box-shadow:0 3px 10px rgba(255,120,190,.4);animation:pop .4s ease}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+
+/* 地図 */
+.mapBox{position:relative;margin:-4px -6px 0}
+#jmap{width:100%;height:auto;display:block;touch-action:manipulation}
+#jmap .pf{cursor:pointer;transition:fill .4s}
+#jmap .pf polygon,#jmap .pf path{fill:inherit;stroke:var(--mapLine);stroke-width:1.1;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#jmap .pf.sel polygon,#jmap .pf.sel path{stroke:#7357c4;stroke-width:2.4}
+#jmap .bl line{stroke:#d8c8f5;stroke-width:1.2;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+body.dark #jmap .bl line{stroke:#5a4d80}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:var(--fs-s);font-weight:700;color:var(--sub);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:4px}
+.gradLeg{height:10px;width:140px;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--mapNone),#b79cff);display:inline-block;vertical-align:-1px}
+
+/* 旅の記録・年表 */
+.addBtn{width:100%;border:0;border-radius:var(--r-l);padding:15px;font-size:var(--fs-l);font-weight:900;color:#fff;background:linear-gradient(135deg,#b79cff,#ff8fc4);box-shadow:0 6px 18px rgba(220,120,200,.35);cursor:pointer;margin-bottom:14px}
+.addBtn:active{transform:scale(.98)}
+.year{display:flex;align-items:baseline;gap:8px;margin:18px 6px 10px}
+.year b{font-size:var(--fs-3xl);font-weight:900;color:var(--ttl)}
+.year span{font-size:var(--fs-s);color:var(--sub);font-weight:700}
+.tl{position:relative;padding-left:22px}
+.tl:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:3px;border-radius:3px;background:linear-gradient(#ffc6e2,#d4c2ff)}
+.trip{position:relative;padding:0;overflow:hidden;cursor:pointer;margin-bottom:12px}
+.trip:before{content:"";position:absolute;left:-20px;top:22px;width:13px;height:13px;border-radius:50%;background:#ff9fcf;border:3px solid #fff;box-shadow:0 0 0 2px #ffc6e2;z-index:2}
+.tl .trip{overflow:visible}.tl .trip .ph{border-radius:var(--r-l) var(--r-l) 0 0}
+.trip .ph{height:160px}
+.trip .phN{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.45);color:#fff;font-size:var(--fs-xs);font-weight:800;border-radius:var(--r-pill);padding:2px 9px}
+.trip .tTx{padding:11px 14px 13px}
+.trip .tDt{font-size:var(--fs-s);font-weight:800;color:var(--pinkInk)}body.dark .trip .tDt{color:#ffb3d4}
+.trip .tTi{font-size:var(--fs-xl);font-weight:900;margin:2px 0 6px}
+.trip .tMemo{font-size:var(--fs-m);color:var(--sub);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.pc span{font-size:var(--fs-xs);font-weight:800;border-radius:var(--r-pill);padding:2px 9px;background:var(--lav2);color:var(--lavInk)}body.dark .pc span{color:var(--lavInkD)}
+.pc span.br{background:var(--pink2);color:var(--pinkInk)}body.dark .pc span.br{color:#ffb3d4}
+.trip.noPh .ph{height:70px}
+
+/* シート（下から出てくる画面） */
+.sheet{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(60,40,90,.35);opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet.show{opacity:1;pointer-events:auto}
+.sBox{width:100%;max-width:480px;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#fff,#fdf8ff);border-radius:26px 26px 0 0;padding:8px 16px calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.9,.3,1);overscroll-behavior:contain}
+body.dark .sBox{background:linear-gradient(180deg,#2e2645,#261f3c)}
+.sheet.show .sBox{transform:none}
+.sGrip{width:44px;height:5px;border-radius:5px;background:var(--line);margin:4px auto 10px}
+.sHead{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.sHead h2{margin:0;font-size:var(--fs-2xl);font-weight:900;color:var(--ttl);flex:1;min-width:0}
+.xBtn{width:36px;height:36px;border-radius:50%;border:0;background:var(--lav2);font-size:var(--fs-l);color:var(--sub);cursor:pointer;flex:0 0 auto}
+.dPh{height:210px;border-radius:var(--r-l);margin-bottom:12px}
+.dCatch{font-size:var(--fs-base);font-weight:900;color:var(--pinkInk)}body.dark .dCatch{color:#ffb3d4}
+.dDesc{font-size:var(--fs-base);line-height:1.75;margin:6px 0 10px}
+.kv{display:flex;gap:8px;font-size:var(--fs-m);line-height:1.6;margin-top:4px}.kv b{flex:0 0 auto;color:var(--sub);font-weight:800}
+.cred{font-size:var(--fs-2xs);color:var(--sub);margin-top:10px;line-height:1.5;word-break:break-all}
+.bigBtn{display:block;width:100%;border:0;border-radius:var(--r-m);padding:13px;font-size:var(--fs-l);font-weight:900;cursor:pointer;margin-top:10px;text-align:center;text-decoration:none}
+.bigBtn.pri{color:#fff;background:linear-gradient(135deg,#b79cff,#ff8fc4);box-shadow:0 4px 14px rgba(220,120,200,.3)}
+.bigBtn.on{background:linear-gradient(135deg,#ffd86b,#ff9fcf)}
+.bigBtn.sec{background:var(--lav2);color:var(--lavInk)}body.dark .bigBtn.sec{color:var(--lavInkD)}
+.bigBtn.del{background:transparent;color:#d0557f;font-size:var(--fs-m);border:1.5px solid #ffd0e0}
+.row2{display:flex;gap:8px}.row2>*{flex:1}
+
+/* フォーム */
+.fl{display:block;font-size:var(--fs-s);font-weight:900;color:var(--sub);margin:14px 2px 6px}
+.fi{width:100%;border:1.5px solid var(--line);background:var(--cardSolid);border-radius:var(--r-m);padding:11px 12px;font-size:16px;outline:none}
+.fi:focus{border-color:#c9b6ff;box-shadow:0 0 0 3px rgba(183,156,255,.2)}
+textarea.fi{min-height:96px;resize:vertical;line-height:1.6}
+.dRow{display:flex;gap:8px;align-items:center}.dRow .fi{flex:1;min-width:0}.dRow span{color:var(--sub);font-weight:900}
+.pPick{border:1.5px solid var(--line);border-radius:var(--r-m);padding:8px 10px;background:var(--cardSolid)}
+.pPick .rg{font-size:var(--fs-2xs);font-weight:900;color:var(--sub);margin:6px 0 4px;letter-spacing:.1em}
+.pPick .rg:first-child{margin-top:0}
+.tog{display:flex;flex-wrap:wrap;gap:5px}
+.tog button{border:1.5px solid var(--line);background:transparent;border-radius:var(--r-pill);padding:5px 10px;font-size:var(--fs-s);font-weight:800;color:var(--sub);cursor:pointer}
+.tog button.on{background:#ffe6f3;border-color:#ff9fcf;color:var(--pinkInk)}body.dark .tog button.on{background:#4a2c48;color:#ffb3d4}
+.brs{display:flex;gap:8px}
+.brs button{flex:1;border:2px solid var(--line);background:var(--cardSolid);border-radius:var(--r-m);padding:8px 4px 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:var(--fs-s);font-weight:800;color:var(--sub)}
+.brs button i{font-style:normal;font-size:24px;filter:grayscale(1);opacity:.5}
+.brs button.on{border-color:#ff9fcf;background:#fff0f7;color:var(--pinkInk)}.brs button.on i{filter:none;opacity:1}
+body.dark .brs button.on{background:#4a2c48;color:#ffb3d4}
+.phGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.phGrid .g{position:relative;aspect-ratio:1;border-radius:var(--r-s);overflow:hidden;border:0;padding:0;cursor:pointer}
+.phGrid .g .ph{position:absolute;inset:0}
+.phGrid .g .cv{position:absolute;left:4px;top:4px;background:rgba(255,255,255,.92);color:#e0a400;border-radius:var(--r-pill);font-size:var(--fs-2xs);font-weight:900;padding:1px 7px}
+.phGrid .add{aspect-ratio:1;border-radius:var(--r-s);border:2px dashed #d9c8ff;background:transparent;color:var(--lavInk);font-size:var(--fs-s);font-weight:900;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.phGrid .add i{font-style:normal;font-size:26px}
+body.dark .phGrid .add{color:var(--lavInkD);border-color:#5a4d80}
+.phMenu{display:flex;gap:6px;margin-top:6px}
+.note{font-size:var(--fs-s);color:var(--sub);line-height:1.6;margin-top:6px}
+
+/* 写真ビューア */
+.viewer{position:fixed;inset:0;z-index:120;background:rgba(20,12,30,.94);display:none;flex-direction:column}
+.viewer.show{display:flex}
+.vTrack{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.vTrack::-webkit-scrollbar{display:none}
+.vTrack div{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:10px}
+.vTrack img{max-width:100%;max-height:100%;border-radius:10px;object-fit:contain}
+.vBar{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 16px 8px;color:#fff;font-weight:800;font-size:var(--fs-base)}
+.vBar button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:var(--r-pill);padding:7px 14px;font-size:var(--fs-m);font-weight:800;cursor:pointer}
+
+/* 設定 */
+.set{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1.5px dashed var(--line);font-size:var(--fs-base);font-weight:700}
+.set:last-child{border-bottom:0}.set label{flex:1}
+.set .seg{margin:0;flex:0 0 auto}.set .seg button{padding:6px 11px}
+.okNote{font-size:var(--fs-s);font-weight:800;margin-top:8px;color:#2f9e6a}.ngNote{font-size:var(--fs-s);font-weight:800;margin-top:8px;color:var(--pinkInk)}
+.hist{font-size:var(--fs-s);line-height:1.8;color:var(--sub)}.hist b{color:var(--ink)}
+details.help{margin-top:10px;font-size:var(--fs-m);line-height:1.7}details.help summary{font-weight:900;color:var(--lavInk);cursor:pointer}body.dark details.help summary{color:var(--lavInkD)}
+details.help ol{padding-left:20px;margin:6px 0}
+code{background:var(--lav2);border-radius:4px;padding:1px 5px;font-size:var(--fs-s)}
+
+/* 下のボタン */
+#nav{position:fixed;left:0;right:0;margin:0 auto;isolation:isolate;bottom:max(18px,calc(8px + env(safe-area-inset-bottom)));z-index:60;display:flex;gap:1px;width:min(95vw,440px);background:rgba(255,255,255,.96);border:2px solid #f3d9e8;border-radius:var(--r-l);padding:5px;box-shadow:0 8px 24px rgba(90,60,140,.28)}
+body.dark #nav{background:rgba(40,32,62,.96);border-color:#4d3f74}
+#nav button{flex:1;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;border-radius:var(--r-m);color:var(--sub)}
+#nav .nIco{font-size:25px;line-height:1.1;transition:transform .2s}
+#nav .nLbl{font-size:var(--fs-xs);font-weight:900}
+#nav button.on{background:linear-gradient(135deg,#f3eaff,#ffe9f3);color:var(--pinkInk)}#nav button.on .nIco{transform:translateY(-2px) scale(1.08)}
+body.dark #nav button.on{background:linear-gradient(135deg,#3a2f5c,#4a2c48);color:#ffb3d4}
+
+/* お知らせ（クマのトースト）・紙ふぶき・バッジゲット */
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-140%);z-index:150;display:flex;align-items:center;gap:8px;background:#fff;border-radius:var(--r-pill);padding:6px 16px 6px 6px;box-shadow:0 8px 24px rgba(150,90,190,.3);font-size:var(--fs-base);font-weight:800;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);max-width:92vw}
+#toast img{width:36px;height:36px;border-radius:50%}
+#toast.show{transform:translate(-50%,0)}body.dark #toast{background:#3a3058}
+.conf{position:fixed;z-index:140;pointer-events:none;font-size:18px;animation:fly 1.1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.getBox{text-align:center;padding:10px 4px}
+.getBox .bdg{width:110px;margin:6px auto 10px;font-size:52px;animation:pop .6s ease}
+.getBox h3{margin:0 0 4px;font-size:var(--fs-2xl);font-weight:900;color:var(--ttl)}
+.getBox p{margin:0;color:var(--sub);font-size:var(--fs-m)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b79cff"/><stop offset=".6" stop-color="#ff8fc4"/><stop offset="1" stop-color="#ffb36b"/></linearGradient></defs></svg>
+<div class="wrap">
+  <div class="top"><h1><small>YUMEIRO TRAVEL NOTE</small>ゆめいろ旅手帳</h1><div class="tDate" id="tDate"></div></div>
+
+  <!-- 🏠 ホーム -->
+  <section class="page on" id="pg-home">
+    <div class="card hero"><div class="bear"><img id="hBear" src="../face-guide.webp" alt=""><div class="bubble"><span class="who">ファーちゃん</span><span id="hMsg"></span></div></div></div>
+    <div class="card"><div class="cTtl">✅ 全国スポット制覇率</div>
+      <div class="ringRow"><div class="ring"><svg viewBox="0 0 120 120"><circle class="rBg" cx="60" cy="60" r="52"/><circle class="rFg" id="hRing" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><div class="rTx"><b id="hPct">0<small>%</small></b><span id="hCnt"></span></div></div>
+        <div class="stats"><div class="stat"><i>🗾</i><div>行った県<br><b id="sGo">0</b><small> /47</small></div></div><div class="stat"><i>🏨</i><div>泊まった県<br><b id="sStay">0</b><small> /47</small></div></div><div class="stat"><i>📔</i><div>旅の記録<br><b id="sTrip">0</b><small> 回</small></div></div></div></div>
+    </div>
+    <div class="card" id="otdCard" style="display:none"><div class="cTtl">💌 この日の思い出</div><div id="otd"></div></div>
+    <div class="card"><div class="cTtl">🎀 ファーちゃんの行きたいところ<button class="more" id="pickNext">ほかの</button></div><div id="pick"></div></div>
+    <div class="card"><div class="cTtl">📔 さいきんの旅<button class="more" data-go="trip">ぜんぶ</button></div><div id="recent"></div></div>
+    <div class="card"><div class="cTtl">🏅 バッジ<button class="more" id="bdgAll">一覧</button></div><div class="badges" id="bdgShelf"></div><div class="bdgCount" id="bdgCnt"></div></div>
+  </section>
+
+  <!-- ✅ 制覇リスト -->
+  <section class="page" id="pg-list">
+    <div class="card"><div class="sumBar"><div class="big" id="lPct">0<small>%</small></div><div style="flex:1"><div class="sub" id="lCnt" style="font-weight:800;margin-bottom:5px"></div><div class="bar"><i id="lBar" style="width:0"></i></div></div></div>
+      <div class="search">🔍<input id="lQ" type="search" placeholder="スポット名・県名でさがす" enterkeyhint="search"></div>
+      <div class="seg" id="lFilt"><button data-f="all" class="on">ぜんぶ</button><button data-f="todo">まだ</button><button data-f="done">行った</button></div>
+      <div class="chips" id="lReg"></div>
+    </div>
+    <div id="lBody"></div>
+  </section>
+
+  <!-- 🗾 地図 -->
+  <section class="page" id="pg-map">
+    <div class="card"><div class="cTtl">🗾 ゆめいろ日本地図</div>
+      <div class="seg" id="mMode" style="margin:0 0 6px"><button data-m="go" class="on">行った・泊まった</button><button data-m="pct">スポット制覇率</button></div>
+      <div class="bear sm" style="margin:8px 0 2px"><img src="../face-talk.webp" alt=""><div class="bubble" id="mMsg"></div></div>
+      <div class="mapBox"><svg id="jmap" viewBox="0 0 1000 1000" role="img" aria-label="日本地図"><g class="svg-map" transform="matrix(1.453, 0, 0, 1.453, -435.334, -216.945)"><g class="prefectures" transform="matrix(1, 0, 0, 1, 6, 18)"><g class="pf" data-c="47" transform="matrix(0.999, -0.035, 0.035, 0.999, 219.772, 844.318)"><polygon points="490.301 -67.426 495.949 -71.662 488.889 -74.487 487.476 -84.372 497.361 -81.547 497.361 -75.899 507.247 -77.311 505.834 -80.135 518.544 -95.669 521.368 -88.608 521.368 -82.96 515.72 -74.487 508.659 -74.487 507.247 -68.838 498.774 -68.838 500.186 -66.014 491.713 -60.365 481.828 -60.365 488.889 -47.656 481.828 -51.892 474.767 -40.595 480.416 -37.77 466.294 -30.71 466.294 -42.007 476.179 -50.48 473.355 -61.777 480.416 -60.365"/></g><g class="pf" data-c="46" transform="matrix(1, 0, 0, 1, 345.51, -137.366)"><polygon points="23 938 26 940 23 941"/><polygon points="33 949 32 943 39 939 48 945 47 950 41 954 35 953"/><polygon points="64 943 64 948 59 949 58 942 62 939 63 929 70 919 71 928"/><polygon points="38 844 43 848 52 844 57 850 56 852 61 859 66 864 65 869 70 871 73 880 80 881 80 888 78 891 75 890 70 896 75 899 73 903 76 902 69 905 66 910 50 918 50 913 55 910 59 898 53 889 54 884 48 881 53 879 54 883 57 884 61 878 54 872 50 874 44 887 46 898 51 901 49 906 43 907 40 901 27 901 28 897 25 896 27 894 22 890 31 890 35 880 32 871 27 867 30 860 28 848 31 846 35 848"/><polygon points="31 837 34 836 33 838"/><polygon points="27 848 24 842 29 840 30 844"/><polygon points="4 868 6 865 7 867 2 875 0 874"/><polygon points="12 864 9 861 14 861"/></g><g class="pf" data-c="45" transform="matrix(1, 0, 0, 1, 401.51, 669.634)"><polygon points="36 0 38 1 43 0 48 5 56 5 59 1 63 2 63 7 65 7 54 17 53 21 56 22 52 23 51 25 53 26 47 34 41 51 39 74 34 79 32 91 27 89 22 84 24 81 24 74 17 73 14 64 9 62 10 57 5 52 0 45 1 43 22 41 19 35 23 30 18 23 18 16 23 14 32 0"/></g><g class="pf" data-c="44" transform="matrix(1, 0, 0, 1, 412.51, 616.634)"><polygon points="0 34 3 29 0 26 2 24 1 19 5 13 12 9 19 10 20 3 33 7 38 0 47 4 49 10 46 18 43 17 43 20 35 22 36 26 40 28 56 27 50 36 56 36 53 38 56 40 61 38 62 41 57 41 55 45 65 49 59 49 61 51 57 54 60 55 54 56 54 60 52 60 52 55 48 54 45 58 37 58 32 53 27 54 25 53 21 49 22 43 15 30 9 30 10 36 8 39"/></g><g class="pf" data-c="43" transform="matrix(1, 0, 0, 1, 364.51, 645.634)"><path d="M8,37 L13,38 L13,48 L5,57 L1,58 L1,52 L5,51 L0,50 L4,40 L3,37 L8,37 Z M20,47 L14,47 L12,43 L19,39 L26,39 L23,47 L20,47 Z M24,34 L26,34 L26,38 L23,38 L24,34 Z M38,67 L33,61 L24,65 L19,61 L32,46 L30,40 L32,41 L31,39 L37,34 L26,34 L34,28 L35,23 L27,15 L26,10 L31,10 L30,7 L35,3 L39,4 L40,0 L48,5 L56,10 L58,7 L57,1 L63,1 L70,14 L69,20 L73,24 L69,24 L60,38 L55,40 L55,47 L60,54 L56,59 L59,65 L38,67 Z"/></g><g class="pf" data-c="42" transform="matrix(1, 0, 0, 1, 293.51, 545.634)"><path d="M53,1 L55,0 L57,2 L54,5 L55,9 L49,15 L48,19 L51,18 L49,22 L51,21 L48,25 L48,20 L46,22 L46,19 L45,22 L42,20 L44,20 L45,15 L47,15 L45,14 L49,10 L46,8 L48,3 L52,3 L53,1 Z M46,29 L43,35 L37,36 L40,22 L41,24 L45,25 L44,22 L45,26 L48,25 L46,29 Z M67,59 L68,61 L64,63 L60,59 L62,59 L61,56 L64,53 L67,55 L66,57 L68,58 L67,59 Z M28,110 L25,115 L26,110 L23,107 L26,106 L26,102 L28,102 L30,94 L28,105 L33,106 L30,108 L28,106 L28,110 Z M24,112 L21,111 L21,109 L23,111 L22,108 L24,112 Z M19,113 L20,110 L19,116 L16,111 L19,113 Z M6,118 L9,117 L10,119 L12,115 L16,125 L9,124 L9,129 L0,126 L1,124 L3,126 L4,125 L2,125 L5,122 L4,116 L6,118 Z M65,80 L62,81 L64,78 L65,80 Z M67,82 L70,84 L67,86 L67,82 Z M29,88 L31,85 L33,87 L29,88 Z M54,76 L51,77 L55,74 L54,76 Z M66,86 L64,89 L66,96 L73,98 L72,102 L78,109 L86,112 L79,117 L92,118 L94,123 L92,130 L82,134 L80,128 L85,124 L84,122 L79,121 L71,123 L68,129 L60,134 L64,129 L63,126 L65,127 L67,123 L64,125 L63,118 L59,117 L56,111 L59,100 L63,104 L62,108 L63,106 L66,108 L64,115 L75,118 L71,112 L72,107 L69,103 L66,105 L65,99 L62,99 L62,97 L58,100 L60,98 L57,96 L57,93 L57,95 L53,93 L57,87 L54,86 L55,83 L60,82 L60,85 L65,84 L66,86 Z M49,88 L48,92 L42,94 L47,91 L45,89 L48,84 L52,84 L54,81 L55,84 L49,88 Z M15,115 L15,113 L18,116 L15,118 L15,115 Z M64,101 L63,104 L62,101 L64,98 L64,101 Z"/></g><g class="pf" data-c="41" transform="matrix(1, 0, 0, 1, 357.51, 618.634)"><polygon points="15 6 28 6 34 12 41 10 40 16 32 21 30 28 25 23 19 29 22 39 14 36 8 29 9 25 2 23 0 16 2 13 5 17 4 13 6 9 2 6 3 4 6 6 6 0 7 2 11 2 12 7"/></g><g class="pf" data-c="40" transform="matrix(1, 0, 0, 1, 372.51, 597.634)"><polygon points="40 53 32 48 31 52 27 51 22 55 23 58 18 58 18 52 15 49 17 42 25 37 26 31 19 33 13 27 0 27 7 23 3 20 10 15 13 21 20 20 21 15 17 17 14 14 19 15 23 12 25 5 35 3 36 0 42 1 38 5 41 5 43 2 46 4 53 0 49 8 52 10 50 11 55 22 60 22 59 29 52 28 45 32 41 38 42 43 40 45 43 48"/></g><g class="pf" data-c="39" transform="matrix(1, 0, 0, 1, 500.51, 610.634)"><path d="M61,0 L74,6 L80,4 L81,12 L88,13 L86,17 L88,21 L94,22 L87,41 L75,25 L65,21 L55,23 L55,21 L56,24 L44,28 L50,28 L44,29 L42,32 L41,29 L38,33 L39,38 L37,44 L34,44 L30,52 L25,53 L25,61 L22,64 L25,70 L21,66 L14,68 L9,65 L5,67 L6,61 L10,60 L9,57 L6,57 L8,54 L5,41 L9,44 L15,36 L20,33 L16,24 L27,23 L30,13 L37,4 L61,0 Z M1,69 L0,70 L0,67 L1,69 Z"/></g><g class="pf" data-c="38" transform="matrix(1, 0, 0, 1, 474.51, 582.634)"><path d="M34,21 L31,20 L35,17 L34,21 Z M55,6 L51,6 L55,0 L57,3 L55,6 Z M60,5 L61,5 L60,7 L57,6 L60,5 Z M58,10 L54,12 L55,7 L60,8 L58,10 Z M32,85 L25,83 L25,86 L23,86 L24,81 L27,82 L21,76 L24,76 L22,72 L25,72 L22,71 L23,69 L20,67 L24,70 L28,66 L28,63 L24,63 L27,60 L19,60 L21,57 L19,56 L22,51 L16,50 L8,56 L0,57 L35,37 L41,18 L50,15 L48,11 L51,10 L59,24 L70,20 L80,22 L84,18 L89,20 L87,28 L63,32 L56,41 L53,51 L42,52 L46,61 L41,64 L35,72 L31,69 L34,82 L32,85 Z"/></g><g class="pf" data-c="37" transform="matrix(1, 0, 0, 1, 557.51, 569.634)"><path d="M6,33 L1,31 L4,21 L0,17 L6,20 L19,10 L26,13 L30,9 L31,14 L34,11 L37,14 L36,17 L45,22 L44,25 L31,23 L22,30 L15,27 L6,33 Z M27,5 L25,4 L29,4 L27,5 Z M40,0 L42,0 L40,8 L38,7 L38,5 L35,9 L35,5 L31,3 L40,0 Z"/></g><g class="pf" data-c="36" transform="matrix(1, 0, 0, 1, 561.51, 589.634)"><path d="M50,2 L52,0 L51,4 L50,2 Z M41,2 L49,0 L49,3 L52,4 L48,13 L55,20 L50,24 L57,26 L38,36 L33,43 L27,42 L25,38 L27,34 L20,33 L19,25 L13,27 L0,21 L2,13 L11,7 L18,10 L27,3 L40,5 L41,2 Z"/></g><g class="pf" data-c="35" transform="matrix(1, 0, 0, 1, 417.51, 555.634)"><path d="M45,0 L47,6 L43,11 L45,15 L50,15 L48,20 L50,24 L56,22 L58,24 L61,20 L60,16 L64,14 L64,21 L66,23 L67,29 L72,31 L72,36 L69,36 L70,44 L65,46 L65,54 L61,48 L57,48 L52,42 L47,44 L50,41 L46,38 L35,42 L32,39 L30,42 L29,40 L27,42 L27,38 L25,43 L21,45 L19,43 L16,45 L15,40 L9,36 L3,43 L3,36 L0,32 L4,27 L1,21 L4,17 L10,17 L5,15 L7,12 L16,14 L17,17 L24,17 L30,15 L29,12 L41,1 L43,2 L45,0 Z M64,54 L59,56 L62,52 L64,54 Z M75,50 L83,48 L78,50 L77,53 L73,50 L69,53 L67,48 L70,46 L75,50 Z M18,15 L18,13 L22,14 L18,15 Z M51,46 L48,46 L51,43 L51,46 Z"/></g><g class="pf" data-c="34" transform="matrix(1, 0, 0, 1, 479.51, 532.634)"><path d="M73,40 L72,42 L69,40 L72,43 L70,42 L68,47 L63,45 L63,42 L54,44 L51,48 L39,49 L37,53 L30,55 L28,53 L25,56 L26,53 L23,47 L25,45 L17,44 L9,51 L10,54 L5,52 L4,46 L2,44 L2,37 L0,35 L5,30 L7,24 L6,22 L12,17 L20,19 L22,16 L27,18 L35,16 L32,11 L38,8 L45,0 L58,2 L65,4 L68,7 L66,14 L70,19 L69,24 L73,40 Z M45,53 L43,56 L41,53 L46,51 L45,53 Z M21,54 L20,50 L23,51 L22,59 L19,59 L21,56 L17,51 L21,54 Z M15,48 L16,50 L12,52 L15,48 Z M35,57 L33,56 L36,56 L35,57 Z M24,58 L26,58 L25,61 L28,61 L26,63 L20,62 L23,56 L26,56 L24,58 Z M59,49 L59,52 L56,49 L59,49 Z M57,50 L53,52 L54,50 L57,50 Z M60,44 L62,45 L59,47 L60,44 Z"/></g><g class="pf" data-c="33" transform="matrix(1, 0, 0, 1, 544.51, 518.634)"><polygon points="58 8 59 14 51 22 52 29 50 32 54 38 53 41 46 39 49 42 43 49 34 48 39 49 36 53 34 52 33 57 27 55 25 58 23 52 23 55 19 51 15 55 10 52 12 56 8 54 4 38 5 33 1 28 3 21 0 18 1 15 8 14 7 10 14 10 13 7 15 6 18 0 25 2 29 7 39 1 38 3 45 6 46 12"/></g><g class="pf" data-c="32" transform="matrix(1, 0, 0, 1, 460.51, 455.634)"><path d="M74,14 L78,13 L75,17 L72,15 L73,19 L71,16 L74,14 Z M79,16 L77,19 L77,15 L79,14 L81,17 L79,16 Z M83,5 L88,0 L93,5 L92,9 L89,9 L91,11 L86,12 L83,5 Z M2,100 L10,98 L25,84 L35,78 L41,70 L52,65 L55,59 L53,55 L70,51 L76,46 L79,49 L87,48 L84,50 L82,51 L88,59 L87,68 L79,70 L81,73 L77,79 L64,77 L57,85 L51,88 L54,93 L46,95 L41,93 L39,96 L31,94 L25,99 L26,101 L24,107 L19,112 L21,114 L17,116 L18,120 L15,124 L13,122 L7,124 L5,120 L7,115 L2,115 L0,111 L4,106 L2,100 Z"/></g><g class="pf" data-c="31" transform="matrix(1, 0, 0, 1, 537.51, 503.634)"><polygon points="7 33 0 31 4 25 2 22 10 20 11 11 5 3 7 2 9 6 15 8 23 4 34 6 55 5 64 0 71 17 71 21 65 23 53 27 52 21 45 18 46 16 36 22 32 17 25 15 22 21 20 22 21 25 14 25 15 29 8 30"/></g><g class="pf" data-c="30" transform="matrix(1, 0, 0, 1, 634.51, 582.634)"><path d="M41,32 L44,38 L49,41 L45,46 L46,50 L38,55 L37,59 L35,59 L36,56 L19,51 L14,44 L17,41 L9,37 L4,30 L0,30 L3,25 L0,24 L6,21 L1,18 L5,16 L4,14 L8,14 L0,6 L2,3 L5,6 L31,0 L35,9 L31,10 L25,17 L30,24 L28,30 L41,32 Z M49,23 L49,26 L44,29 L44,26 L49,23 Z"/></g><g class="pf" data-c="29" transform="matrix(1, 0, 0, 1, 659.51, 557.634)"><polygon points="24 48 19 51 19 54 17 54 17 57 16 57 3 55 5 49 0 42 6 35 10 34 6 25 8 20 6 11 11 0 17 5 21 2 25 5 27 3 29 7 26 8 28 9 27 13 36 18 28 24 31 29 29 30 31 33 29 37 30 44 29 47"/></g><g class="pf" data-c="28" transform="matrix(1, 0, 0, 1, 594.51, 500.634)"><path d="M31,90 L23,93 L23,88 L20,89 L20,86 L38,67 L39,69 L32,79 L35,88 L31,90 Z M3,59 L4,56 L0,50 L2,47 L1,40 L9,32 L8,26 L14,24 L14,20 L7,3 L16,0 L33,1 L32,5 L36,10 L41,9 L42,11 L42,17 L36,17 L35,23 L42,28 L47,26 L49,33 L59,35 L58,40 L55,41 L56,45 L62,48 L60,49 L62,60 L59,62 L53,60 L40,66 L25,56 L11,57 L11,53 L8,58 L5,56 L3,59 Z"/></g><g class="pf" data-c="27" transform="matrix(1, 0, 0, 1, 636.51, 540.634)"><polygon points="16 0 24 8 28 5 27 8 31 9 34 17 29 28 31 37 29 42 3 48 0 45 7 44 14 37 17 28 19 30 17 22 20 20 18 9 20 8 14 5 13 1"/></g><g class="pf" data-c="26" transform="matrix(1, 0, 0, 1, 626.51, 494.634)"><polygon points="44 63 41 55 37 54 38 51 34 54 26 46 27 41 17 39 15 32 10 34 3 29 4 23 10 23 10 17 9 15 4 16 0 11 1 7 3 10 2 8 19 0 23 7 15 14 18 15 20 11 20 15 24 17 23 21 25 18 27 19 25 14 31 11 32 14 31 20 34 25 46 27 51 32 48 46 51 56 55 56 59 62 60 66 58 68 54 65 50 68"/></g><g class="pf" data-c="25" transform="matrix(1, 0, 0, 1, 672.51, 500.634)"><path d="M20,0 L27,3 L28,9 L31,9 L34,16 L35,19 L31,29 L33,30 L34,40 L30,50 L24,53 L17,50 L16,55 L13,56 L9,50 L5,50 L2,40 L5,26 L0,21 L3,17 L6,18 L9,11 L12,13 L18,10 L18,7 L21,8 L20,0 Z M20,13 L20,16 L18,13 L14,16 L16,24 L8,32 L8,36 L5,42 L7,45 L9,36 L15,35 L16,31 L25,25 L26,21 L20,13 Z"/></g><g class="pf" data-c="24" transform="matrix(1, 0, 0, 1, 675.51, 528.634)"><polygon points="8 95 3 92 0 86 1 86 1 83 3 83 8 80 8 77 13 76 14 73 13 66 15 62 13 59 15 58 12 53 20 47 11 42 12 38 10 37 13 36 11 32 10 28 13 27 14 22 21 25 27 22 31 12 30 2 36 0 43 7 48 15 42 16 43 20 36 32 35 40 51 47 53 52 56 51 55 55 50 55 55 56 55 61 51 62 53 60 50 58 49 60 43 61 46 57 42 57 39 62 39 60 36 63 34 61 34 64 32 62 25 66 22 68 23 73 21 72 22 70 18 73 22 77 20 77 22 80 19 78 20 81 13 85"/></g><g class="pf" data-c="23" transform="matrix(1, 0, 0, 1, 718.51, 518.634)"><polygon points="42 46 18 52 20 47 23 49 31 43 33 46 35 43 34 40 28 37 26 41 18 40 14 37 16 29 12 40 16 45 13 45 9 41 10 36 8 33 8 28 12 21 5 25 0 17 1 11 5 3 15 0 21 8 26 10 33 8 39 12 46 8 47 14 52 11 60 13 50 33 42 38"/></g><g class="pf" data-c="22" transform="matrix(1, 0, 0, 1, 760.51, 504.634)"><polygon points="73 14 77 14 77 27 83 31 81 36 85 42 85 46 78 55 77 61 70 65 64 59 67 45 65 41 66 38 72 37 62 31 55 33 51 38 53 41 44 45 42 54 36 61 38 65 25 61 0 60 0 52 8 47 18 27 33 17 33 5 37 0 40 8 39 19 44 20 48 29 53 27 52 20 56 12 61 17"/></g><g class="pf" data-c="21" transform="matrix(1, 0, 0, 1, 699.51, 453.634)"><polygon points="66 4 69 10 64 20 67 24 66 28 60 35 55 35 53 40 59 43 64 50 62 53 68 59 66 63 68 66 65 66 67 70 65 73 58 77 52 73 45 75 40 73 34 65 24 68 20 76 19 82 12 75 6 77 4 76 8 66 7 63 4 56 1 56 0 50 5 41 11 44 12 42 25 41 28 37 22 29 24 23 29 13 26 10 30 5 34 7 35 11 44 0 47 2 52 0 52 2 56 0"/></g><g class="pf" data-c="20" transform="matrix(1, 0, 0, 1, 752.51, 417.634)"><polygon points="68 18 59 21 60 23 55 27 54 34 57 39 66 39 67 45 64 47 66 53 63 54 66 57 66 63 70 65 71 70 68 72 64 69 58 71 53 66 43 77 46 80 43 82 45 87 41 92 41 104 26 114 18 112 13 115 12 109 14 106 12 102 15 102 13 99 15 95 9 89 11 86 6 79 0 76 2 71 7 71 13 64 14 60 11 56 16 46 13 40 19 32 18 29 21 28 22 17 27 10 27 7 34 8 34 13 36 14 44 10 48 12 48 7 53 2 60 0 63 2 63 7 68 11"/></g><g class="pf" data-c="19" transform="matrix(1, 0, 0, 1, 795.51, 483.634)"><polygon points="2 21 0 16 3 14 0 11 10 0 15 5 21 3 25 6 28 4 39 7 43 15 48 18 47 27 38 35 26 38 21 33 17 41 18 48 13 50 9 41 4 40 5 29"/></g><g class="pf" data-c="18" transform="matrix(1, 0, 0, 1, 657.51, 463.634)"><polygon points="40 0 46 8 56 9 61 14 66 13 64 19 70 27 67 31 54 32 53 34 47 31 42 40 35 37 36 45 33 44 33 47 27 50 24 48 21 55 18 54 15 58 3 56 0 51 1 45 3 49 10 46 6 49 13 50 15 47 13 48 13 45 19 47 17 45 20 43 18 40 26 41 25 35 28 33 29 38 31 39 32 32 25 19 34 6 34 2"/></g><g class="pf" data-c="17" transform="matrix(1, 0, 0, 1, 697.51, 386.634)"><path d="M37,26 L34,23 L41,23 L37,26 Z M28,77 L31,80 L26,90 L21,91 L16,86 L6,85 L0,77 L15,62 L26,44 L27,33 L25,29 L25,24 L22,23 L27,10 L52,0 L56,1 L57,5 L51,6 L50,15 L46,14 L39,22 L37,18 L34,19 L32,28 L38,30 L41,26 L41,36 L33,38 L31,48 L28,50 L30,54 L28,57 L29,61 L27,69 L28,77 Z"/></g><g class="pf" data-c="16" transform="matrix(1, 0, 0, 1, 724.51, 420.634)"><polygon points="41 37 31 33 27 35 27 33 22 35 19 33 10 44 9 40 5 38 1 43 0 35 2 27 1 23 3 20 1 16 4 14 6 4 14 2 11 8 23 15 31 11 33 3 43 0 47 3 50 14 49 25 46 26 47 29"/></g><g class="pf" data-c="15" transform="matrix(1, 0, 0, 1, 767.51, 321.634)"><path d="M7,113 L4,102 L0,99 L14,94 L23,87 L30,87 L45,75 L55,60 L60,46 L79,34 L80,36 L79,35 L85,28 L94,0 L102,3 L102,10 L111,16 L109,20 L101,23 L101,31 L98,39 L101,44 L104,46 L95,56 L97,65 L89,65 L88,68 L79,69 L78,72 L80,76 L76,82 L81,87 L80,101 L73,94 L71,98 L67,99 L68,104 L65,105 L65,108 L53,114 L53,107 L48,103 L48,98 L45,96 L38,98 L33,103 L33,108 L29,106 L21,110 L19,109 L19,104 L12,103 L12,106 L7,113 Z M36,46 L28,47 L35,38 L33,35 L30,37 L30,31 L34,23 L43,14 L39,30 L46,31 L43,40 L36,46 Z"/></g><g class="pf" data-c="14" transform="matrix(1, 0, 0, 1, 833.51, 501.634)"><polygon points="10 0 24 6 28 11 28 6 30 6 27 4 30 2 44 9 40 13 36 12 39 16 36 16 36 23 42 26 38 30 39 33 35 33 36 28 33 24 26 22 15 25 11 28 12 34 10 34 4 30 4 17 0 17 9 9"/></g><g class="pf" data-c="13" transform="matrix(1, 0, 0, 1, 834.51, 487.634)"><path d="M49,173 L49,178 L44,171 L49,173 Z M34,113 L32,115 L29,114 L31,111 L34,113 Z M11,104 L13,106 L11,107 L11,104 Z M18,98 L16,96 L18,92 L18,98 Z M22,75 L22,69 L26,70 L26,76 L22,75 Z M48,7 L49,12 L47,16 L41,15 L43,19 L39,20 L43,20 L43,23 L29,16 L26,18 L29,20 L27,20 L27,25 L23,20 L9,14 L4,11 L0,3 L3,0 L18,4 L23,8 L30,5 L30,9 L36,6 L40,7 L42,5 L48,7 Z"/></g><g class="pf" data-c="12" transform="matrix(1, 0, 0, 1, 876.51, 474.634)"><polygon points="5 29 7 25 6 20 6 13 0 0 8 10 19 15 37 11 37 8 55 20 55 24 45 24 34 35 32 57 19 61 7 75 0 71 5 69 3 66 4 63 3 58 5 53 1 49 4 45 7 46 7 42 13 39 18 33 11 26 6 30"/></g><g class="pf" data-c="11" transform="matrix(1, 0, 0, 1, 822.51, 463.634)"><polygon points="48 4 49 5 51 12 54 11 54 11 60 24 60 31 54 29 52 31 48 30 42 33 42 29 35 32 30 28 15 24 12 27 1 24 0 19 16 10 21 0 32 2 38 6"/></g><g class="pf" data-c="10" transform="matrix(1, 0, 0, 1, 806.51, 415.634)"><polygon points="64 52 54 54 48 50 37 48 32 58 16 67 12 65 12 59 9 56 12 55 10 49 13 47 12 41 3 41 0 36 1 29 6 25 5 23 14 20 26 14 26 11 29 10 28 5 32 4 34 0 41 7 49 9 47 12 50 14 47 17 46 26 54 29 48 42 53 49 62 48"/></g><g class="pf" data-c="09" transform="matrix(1, 0, 0, 1, 852.51, 408.634)"><polygon points="19 60 18 59 16 55 7 56 2 49 8 36 0 33 1 24 4 21 1 19 3 16 28 0 40 3 46 7 47 13 47 24 48 27 45 29 47 39 44 46 33 48 30 53 27 53 26 57"/></g><g class="pf" data-c="08" transform="matrix(1, 0, 0, 1, 871.51, 420.634)"><polygon points="5 54 5 54 2 55 0 48 7 45 8 41 11 41 14 36 25 34 28 27 26 17 29 15 28 12 28 1 38 10 44 4 44 0 54 5 46 29 47 35 44 42 46 52 51 61 49 63 51 66 52 62 60 74 42 62 42 65 24 69 13 64"/></g><g class="pf" data-c="07" transform="matrix(1, 0, 0, 1, 843.51, 356.634)"><polygon points="82 69 72 64 72 68 66 74 56 65 55 59 49 55 37 52 12 68 4 66 5 52 0 47 4 41 2 37 3 34 12 33 13 30 21 30 19 21 28 11 25 9 32 11 38 10 40 14 44 13 47 15 53 14 56 10 54 9 55 0 61 0 65 4 74 4 75 10 80 12 79 10 83 10 83 4 87 4 93 18 93 45 91 61"/></g><g class="pf" data-c="06" transform="matrix(1, 0, 0, 1, 861.51, 284.634)"><polygon points="14 1 24 0 28 5 42 8 44 13 48 14 53 22 51 30 48 30 52 41 45 53 46 59 43 65 36 67 37 72 36 81 38 82 35 86 29 87 26 85 22 86 20 82 14 83 7 81 4 76 7 68 7 60 15 57 17 53 8 47 8 40 0 37 13 14"/></g><g class="pf" data-c="05" transform="matrix(1, 0, 0, 1, 866.51, 197.634)"><polygon points="54 97 47 102 43 101 39 100 37 95 23 92 19 87 9 88 11 78 16 69 17 47 11 39 3 42 0 33 6 36 12 28 15 19 15 11 10 6 14 7 17 3 29 5 32 2 39 7 42 5 45 7 55 0 55 5 60 5 59 16 55 21 57 39 52 40 55 44 52 48 54 53 50 59 47 70 55 83 52 86 55 91"/></g><g class="pf" data-c="04" transform="matrix(1, 0, 0, 1, 897.51, 290.634)"><path d="M33,70 L29,70 L29,76 L25,76 L26,78 L21,76 L20,70 L11,70 L7,66 L1,66 L0,61 L7,59 L10,53 L9,47 L16,35 L12,24 L15,24 L17,16 L12,8 L16,9 L23,4 L33,9 L41,8 L39,12 L45,16 L49,11 L55,14 L57,0 L64,1 L67,8 L62,5 L63,10 L59,14 L62,19 L60,17 L56,20 L60,22 L57,28 L61,28 L61,32 L58,30 L60,34 L57,35 L58,38 L61,37 L59,39 L61,41 L61,45 L57,43 L58,40 L55,41 L57,39 L56,37 L39,40 L36,43 L40,45 L35,46 L38,47 L32,57 L33,70 Z M43,41 L44,43 L42,43 L43,41 Z"/></g><g class="pf" data-c="03" transform="matrix(1, 0, 0, 1, 913.51, 199.634)"><polygon points="48 92 41 91 39 105 33 102 29 107 23 103 25 99 17 100 7 95 8 89 5 84 8 81 0 68 3 57 7 51 5 46 8 42 5 38 10 37 8 19 12 14 16 15 29 5 31 8 35 5 40 7 46 0 54 11 52 16 57 19 55 23 61 28 64 43 62 53 65 49 66 54 68 55 62 60 64 62 67 59 67 63 63 63 63 68 60 69 65 68 60 71 62 73 60 75 64 74 58 81 62 83 57 83 60 86 57 86 59 88 53 89 52 86 54 91 52 91 52 94 50 90"/></g><g class="pf" data-c="02" transform="matrix(1, 0, 0, 1, 873.51, 132.634)"><polygon points="3 71 3 63 0 60 6 51 12 51 18 47 21 31 17 27 20 26 21 19 27 23 31 20 35 23 37 38 40 45 46 41 45 37 47 33 58 42 61 39 65 23 61 16 55 22 41 25 47 0 64 11 73 6 71 37 73 51 77 62 81 61 86 67 80 74 75 72 71 75 69 72 56 82 52 81 53 70 48 70 48 65 38 72 35 70 32 72 25 67 22 70 10 68 7 72"/></g><g class="pf" data-c="01" transform="matrix(1, 0, 0, 1, 328.507, 152.387)"><path d="M4,240 L3,245 L0,246 L0,237 L6,235 L4,240 Z M33,261 L32,250 L28,243 L23,242 L21,237 L17,236 L15,231 L19,223 L17,212 L19,209 L28,207 L34,198 L37,202 L39,201 L43,192 L49,187 L39,173 L40,166 L47,164 L60,174 L71,171 L71,174 L78,177 L83,174 L89,165 L83,140 L86,135 L93,132 L97,126 L96,103 L100,95 L101,85 L98,67 L90,48 L93,39 L92,33 L94,36 L99,35 L105,28 L131,55 L139,68 L155,85 L184,104 L213,109 L214,113 L219,118 L238,118 L260,91 L262,96 L252,119 L252,129 L255,135 L265,138 L263,140 L264,137 L258,137 L263,149 L269,156 L273,157 L280,149 L287,148 L277,156 L275,163 L258,166 L256,172 L252,177 L247,177 L245,175 L246,173 L243,172 L240,178 L243,180 L228,181 L220,178 L205,186 L191,202 L182,216 L179,225 L180,240 L178,248 L164,237 L141,228 L113,211 L100,209 L103,206 L88,214 L72,230 L69,227 L73,227 L68,226 L66,220 L58,212 L47,213 L42,220 L39,230 L40,234 L52,242 L62,242 L71,254 L80,257 L82,260 L76,265 L72,267 L63,263 L60,265 L60,261 L57,260 L55,265 L48,269 L48,278 L40,282 L37,287 L30,284 L27,278 L28,269 L33,261 Z M71,48 L73,45 L77,47 L79,52 L75,55 L71,52 L71,48 Z M65,35 L65,33 L67,35 L66,45 L63,35 L65,35 Z M369,17 L367,13 L365,13 L363,17 L365,23 L364,26 L359,28 L357,35 L350,34 L351,41 L341,50 L341,54 L335,54 L335,56 L339,58 L339,62 L336,65 L332,64 L332,69 L329,66 L330,71 L327,78 L331,79 L336,70 L341,69 L346,59 L356,50 L358,40 L363,43 L369,41 L384,24 L397,15 L406,13 L407,10 L404,6 L407,2 L402,0 L396,2 L384,20 L373,22 L369,17 Z M290,99 L295,93 L303,91 L308,84 L311,85 L314,79 L304,82 L296,77 L293,79 L289,89 L280,104 L280,107 L266,122 L268,129 L273,128 L273,132 L274,119 L282,114 L283,109 L286,109 L287,102 L290,99 Z M322,125 L334,115 L329,113 L325,116 L326,117 L319,119 L319,123 L321,122 L322,125 Z M300,142 L304,137 L297,139 L300,142 Z M291,146 L293,143 L289,144 L291,146 Z"/></g></g><g class="bl" transform="matrix(0.954, 0, 0, 1, 15.739, 0)"><line x1="463.689" y1="481.145" x2="713.674" y2="336.624"/><line x1="442.125" y1="483.932" x2="335.796" y2="483.932"/><line x1="638.184" y1="830.143" x2="638.184" y2="731.541"/><line x1="655.658" y1="718.715" x2="823.545" y2="718.715"/></g></g> </svg></div>
+      <div class="legend" id="mLeg"></div>
+    </div>
+    <div class="card"><div class="cTtl">🌸 地方ごとの制覇率</div><div id="mReg"></div></div>
+  </section>
+
+  <!-- 📔 旅の記録・年表 -->
+  <section class="page" id="pg-trip">
+    <button class="addBtn" id="addTrip">＋ 旅を記録する</button>
+    <div id="tBody"></div>
+  </section>
+
+  <!-- ⚙️ 設定 -->
+  <section class="page" id="pg-set">
+    <div class="card"><div class="cTtl">🎨 見た目</div>
+      <div class="set"><label>ダークモード</label><div class="seg" id="sDark"><button data-v="auto">自動</button><button data-v="light">ひる</button><button data-v="dark">よる</button></div></div>
+    </div>
+    <div class="card"><div class="cTtl">☁️ スプレッドシートと同期</div>
+      <div class="sub" style="line-height:1.7">記録と写真は、このiPhoneの中に保存しているよ。スプレッドシートにつなぐと、ふたりの端末で同じ記録が見られて、バックアップにもなるよ。</div>
+      <label class="fl">つなぎ先のURL（Googleのウェブアプリ）</label>
+      <input class="fi" id="sUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off">
+      <div class="row2"><button class="bigBtn pri" id="sSync">☁️ 今すぐそろえる</button></div>
+      <div id="sNote" class="sub" style="margin-top:8px;font-weight:700"></div>
+      <details class="help"><summary>つなぎかた</summary><ol>
+        <li>Googleドライブで新しいスプレッドシートを作る（名前は「ゆめいろ旅手帳」など）</li>
+        <li>「拡張機能」→「Apps Script」を開いて、リポジトリの <code>scripts/tabi-sync.gs</code> の中身をまるごと貼る</li>
+        <li>「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」、実行するユーザー「自分」、アクセス「全員」で公開</li>
+        <li>出てきたURLを上の欄に貼って「今すぐそろえる」</li>
+        <li>もう1台の端末にも同じURLを貼ればつながるよ</li></ol>
+        写真は、そのスプレッドシートと同じGoogleドライブの「ゆめいろ旅手帳の写真」フォルダに入るよ。URLは人に教えないでね。</details>
+    </div>
+    <div class="card"><div class="cTtl">📦 データ</div>
+      <div class="set"><label>使っている容量<div class="sub" id="sUse">けいさん中…</div></label></div>
+      <div class="set"><label>制覇リストの引っ越し<div class="sub">前のシートのチェックを、引っ越しコードで入れられるよ</div></label><button class="cTtl more" id="sImp" style="margin:0">入れる</button></div>
+      <div class="set"><label>バックアップを書き出す<div class="sub">写真以外の記録をファイルに保存</div></label><button class="cTtl more" id="sExp" style="margin:0">保存</button></div>
+      <div class="set"><label>バックアップから戻す<div class="sub">書き出したファイルを読みこむ</div></label><button class="cTtl more" id="sRes" style="margin:0">読む</button><input type="file" id="sResF" accept=".json,application/json" hidden></div>
+    </div>
+    <div class="card"><div class="cTtl">📜 アップデート履歴</div><div class="hist"><b>ver1.0</b>（2026-12-10）はじめての公開。スポット制覇リスト、ゆめいろ日本地図、旅の記録と年表、バッジ、この日の思い出、スプレッドシート同期</div></div>
+    <div class="card"><div class="cTtl">🌷 クレジット</div><div class="hist">スポットの写真：Wikimedia Commons（各写真の作者・ライセンスはスポットの画面に表示）<br>日本地図：Geolonia「japanese-prefectures」（Wikipedia「日本地図.svg」がもと、GFDL）</div></div>
+  </section>
+</div>
+
+<nav id="nav"><button data-t="home" class="on"><span class="nIco">🏠</span><span class="nLbl">ホーム</span></button><button data-t="list"><span class="nIco">✅</span><span class="nLbl">制覇</span></button><button data-t="map"><span class="nIco">🗾</span><span class="nLbl">地図</span></button><button data-t="trip"><span class="nIco">📔</span><span class="nLbl">旅の記録</span></button><button data-t="set"><span class="nIco">⚙️</span><span class="nLbl">設定</span></button></nav>
+
+<div class="sheet" id="sheet"><div class="sBox" id="sBox"></div></div>
+<div class="viewer" id="viewer"><div class="vBar"><span id="vCnt"></span><button id="vClose">とじる</button></div><div class="vTrack" id="vTrack"></div></div>
+<div id="toast"><img src="../avatar.webp" alt=""><span id="toastTx"></span></div>
+<input type="file" id="phIn" accept="image/*" multiple hidden>
+
+<script>
+"use strict";
+/* ================= データ（スポットは公開の観光情報だけ。どこに行ったかはこのiPhoneの中にだけ保存） ================= */
+const PREFS=[{"r":"北海道","k":"北海道","rc":"#6aa9d8","s":[{"n":"函館山の夜景","c":"世界に誇る100万ドルの夜景","d":"標高334mの山頂から、くびれた函館の街と両側の海が光の帯になって見える。ロープウェイで約3分。","a":"北海道函館市函館山","t":"🚗 大沼公園IC（道央道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/%E5%87%BD%E9%A4%A8%E5%B1%B1_%E5%A4%9C%E6%99%AF_The_Night_View_From_Mt_Hakodate_%28139442723%29.jpeg/960px-%E5%87%BD%E9%A4%A8%E5%B1%B1_%E5%A4%9C%E6%99%AF_The_Night_View_From_Mt_Hakodate_%28139442723%29.jpeg"},{"n":"小樽運河","c":"ガス灯と石造り倉庫の運河散歩","d":"大正時代に完成した運河沿いに石造りの倉庫が並ぶ。夕暮れにガス灯がともると一気にロマンチックに。","a":"北海道小樽市港町","t":"🚗 小樽IC（札樽道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Hokkaido_Otaru-unga.jpg/960px-Hokkaido_Otaru-unga.jpg"},{"n":"旭山動物園","c":"動物の本気が見られる動物園","d":"ペンギンのお散歩やアザラシの円柱水槽など、動物本来の動きを見せる「行動展示」で全国区の人気に。","a":"北海道旭川市東旭川町倉沼","t":"🚗 旭川鷹栖IC（道央道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/%E6%97%AD%E5%B1%B1%E5%8B%95%E7%89%A9%E5%9C%92_-_panoramio_%284%29.jpg/960px-%E6%97%AD%E5%B1%B1%E5%8B%95%E7%89%A9%E5%9C%92_-_panoramio_%284%29.jpg"},{"n":"富良野・美瑛","c":"ラベンダー畑と丘のパッチワーク","d":"夏は一面のラベンダー畑、美瑛にはパッチワークの丘や神秘的な「青い池」。ドライブで回るのが定番。","a":"北海道富良野市・上川郡美瑛町","t":"🚗 富良野IC（道東道 占冠IC経由）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Blue_pond_in_Biei_-_%E9%9D%92%E3%81%84%E6%B1%A0%EF%BC%88%E7%BE%8E%E7%91%9B%E7%94%BA%EF%BC%89_-_panoramio.jpg/960px-Blue_pond_in_Biei_-_%E9%9D%92%E3%81%84%E6%B1%A0%EF%BC%88%E7%BE%8E%E7%91%9B%E7%94%BA%EF%BC%89_-_panoramio.jpg"},{"n":"知床","c":"手つかずの自然が残る世界遺産","d":"ヒグマやエゾシカが暮らす原生の半島。知床五湖の高架木道や、断崖から落ちるオシンコシンの滝が見どころ。","a":"北海道斜里郡斜里町・目梨郡羅臼町","t":"🚗 足寄IC（道東道）※かなり遠い","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/140829_Ichiko_of_Shiretoko_Goko_Lakes_Hokkaido_Japan02s5.jpg/960px-140829_Ichiko_of_Shiretoko_Goko_Lakes_Hokkaido_Japan02s5.jpg"}]},{"r":"東北","k":"青森県","rc":"#7bbf8e","s":[{"n":"奥入瀬渓流","c":"苔と清流がつくる緑の回廊","d":"十和田湖から流れ出る約14kmの渓流。滝や奇岩が次々と現れ、遊歩道を歩くと一日中でも飽きない。","a":"青森県十和田市奥瀬","t":"🚗 十和田IC（東北道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/%E5%A5%A5%E5%85%A5%E7%80%AC%E6%B8%93%E6%B5%81_-_panoramio_%284%29.jpg/960px-%E5%A5%A5%E5%85%A5%E7%80%AC%E6%B8%93%E6%B5%81_-_panoramio_%284%29.jpg"},{"n":"十和田湖","c":"青森と秋田にまたがるカルデラ湖","d":"火山の噴火でできた深い青の湖。湖畔には高村光太郎作の「乙女の像」が立ち、遊覧船も出ている。","a":"青森県十和田市・秋田県小坂町","t":"🚗 小坂IC（東北道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Lake_Towada_from_Ohanabe_2008.jpg/960px-Lake_Towada_from_Ohanabe_2008.jpg"},{"n":"弘前城","c":"日本一とも言われる桜の名所","d":"江戸時代の天守が残る城。春は約2,600本の桜が咲き、お堀を花びらが埋める「花筏」が名物。","a":"青森県弘前市下白銀町","t":"🚗 大鰐弘前IC（東北道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Hirosaki_Castle_%E5%BC%98%E5%89%8D%E5%9F%8E_%282492837538%29.jpg/960px-Hirosaki_Castle_%E5%BC%98%E5%89%8D%E5%9F%8E_%282492837538%29.jpg"},{"n":"白神山地","c":"ブナの原生林が広がる世界遺産","d":"人の手がほとんど入っていないブナ林。十二湖の「青池」はインクを流したような青さで有名。","a":"青森県西津軽郡深浦町ほか","t":"🚗 大鰐弘前IC（東北道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/%E5%8D%81%E4%BA%8C%E6%B9%96%E3%81%AE%E9%9D%92%E6%B1%A0.jpg/960px-%E5%8D%81%E4%BA%8C%E6%B9%96%E3%81%AE%E9%9D%92%E6%B1%A0.jpg"},{"n":"恐山","c":"日本三大霊場のひとつ","d":"硫黄の匂いが立ちこめる荒涼とした景色が「地獄」と「極楽浜」に例えられる霊場。イタコの口寄せでも知られる。","a":"青森県むつ市田名部宇曽利山","t":"🚗 下田百石IC（第二みちのく有料道路）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Sacred_Mount_Osorezan_20200601a_stitching9.jpg/960px-Sacred_Mount_Osorezan_20200601a_stitching9.jpg"}]},{"r":"東北","k":"岩手県","rc":"#7bbf8e","s":[{"n":"中尊寺","c":"黄金に輝く金色堂の世界遺産","d":"奥州藤原氏が建てた平泉の寺。全面に金箔を貼った金色堂は国宝第1号の建造物のひとつ。","a":"岩手県西磐井郡平泉町平泉衣関","t":"🚗 平泉スマートIC（東北道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/%E4%B8%AD%E5%B0%8A%E5%AF%BA%E9%87%91%E8%89%B2%E5%A0%82%E6%A8%A1%E5%9E%8B.jpg/960px-%E4%B8%AD%E5%B0%8A%E5%AF%BA%E9%87%91%E8%89%B2%E5%A0%82%E6%A8%A1%E5%9E%8B.jpg"},{"n":"浄土ヶ浜","c":"極楽浄土のような白い岩の浜","d":"白い流紋岩と松の緑、透き通った海のコントラストが美しい三陸の名勝。遊覧船でウミネコに餌やりも。","a":"岩手県宮古市日立浜町","t":"🚗 宮古中央IC（三陸道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/%E6%B5%84%E5%9C%9F%E3%83%B6%E6%B5%9C%E3%81%AE%E9%A2%A8%E6%99%AF20220625-P1390500.jpg/960px-%E6%B5%84%E5%9C%9F%E3%83%B6%E6%B5%9C%E3%81%AE%E9%A2%A8%E6%99%AF20220625-P1390500.jpg"},{"n":"龍泉洞","c":"透明度抜群の地底湖がある鍾乳洞","d":"日本三大鍾乳洞のひとつ。ライトアップされた地底湖は深く青く、世界有数の透明度を誇る。","a":"岩手県下閉伊郡岩泉町岩泉","t":"🚗 宮古中央IC（三陸道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Ryusendo_Cave_Underground_Lake_Cap_20201115.jpg/960px-Ryusendo_Cave_Underground_Lake_Cap_20201115.jpg"},{"n":"小岩井農場","c":"岩手山を望む広大な牧場","d":"明治から続く民間総合農場。乳製品グルメや動物とのふれあい、雪まつりなど一年中楽しめる。","a":"岩手県岩手郡雫石町丸谷地","t":"🚗 盛岡IC（東北道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Sheep_pusture_in_Koiwai_Farm.jpg/960px-Sheep_pusture_in_Koiwai_Farm.jpg"},{"n":"猊鼻渓","c":"船頭さんの舟唄が響く渓谷","d":"高さ100mの岩壁に挟まれた川を、竿一本で進む舟下りが名物。船頭さんの「げいび追分」も楽しみ。","a":"岩手県一関市東山町長坂","t":"🚗 一関IC（東北道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/%E7%8C%8A%E9%BC%BB%E6%B8%93Geibi-kei_-_panoramio.jpg/960px-%E7%8C%8A%E9%BC%BB%E6%B8%93Geibi-kei_-_panoramio.jpg"}]},{"r":"東北","k":"宮城県","rc":"#7bbf8e","s":[{"n":"松島","c":"日本三景のひとつ、260余りの島々","d":"湾に浮かぶ大小の島々を遊覧船でめぐるのが定番。瑞巌寺や五大堂など歴史ある寺院も。","a":"宮城県宮城郡松島町","t":"🚗 松島海岸IC（三陸道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Matsushima_miyagi_z.JPG/960px-Matsushima_miyagi_z.JPG"},{"n":"仙台城跡(青葉城)","c":"伊達政宗の騎馬像が立つ城跡","d":"仙台の街を一望できる青葉山の城跡。伊達政宗の騎馬像は仙台観光の定番フォトスポット。","a":"宮城県仙台市青葉区川内","t":"🚗 仙台宮城IC（東北道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Statue-of-Date-Masamune-in-Aobayama-Park-Sendai-2016.jpg/960px-Statue-of-Date-Masamune-in-Aobayama-Park-Sendai-2016.jpg"},{"n":"蔵王の御釜","c":"エメラルドグリーンの火口湖","d":"蔵王連峰の山頂付近にある火口湖。天気や光で色が変わるので「五色沼」とも呼ばれる。冬季は道路閉鎖。","a":"宮城県刈田郡蔵王町・山形県境","t":"🚗 白石IC（東北道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Zao_L.Okama.JPG/960px-Zao_L.Okama.JPG"},{"n":"鳴子峡","c":"紅葉の名所として名高いV字谷","d":"深さ約100mの峡谷。秋は真っ赤な紅葉と陸羽東線の列車が一緒に見られる絶景スポット。","a":"宮城県大崎市鳴子温泉","t":"🚗 古川IC（東北道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Naruko_Canyon_-_panoramio.jpg/960px-Naruko_Canyon_-_panoramio.jpg"},{"n":"秋保温泉","c":"仙台の奥座敷と呼ばれる名湯","d":"伊達家の御殿湯としても使われた歴史ある温泉。近くには迫力ある「秋保大滝」も。","a":"宮城県仙台市太白区秋保町","t":"🚗 仙台南IC（東北道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/211029_Akiu_Onsen_Sendai_Miyagi_pref_Japan01s3.jpg/960px-211029_Akiu_Onsen_Sendai_Miyagi_pref_Japan01s3.jpg"}]},{"r":"東北","k":"秋田県","rc":"#7bbf8e","s":[{"n":"角館武家屋敷","c":"みちのくの小京都、黒板塀の町並み","d":"江戸時代の武家屋敷が残る町。春はしだれ桜、秋は紅葉が黒板塀に映えて趣たっぷり。","a":"秋田県仙北市角館町","t":"🚗 大曲IC（秋田道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/%E8%A7%92%E9%A4%A8%E6%AD%A6%E5%AE%B6%E5%B1%8B%E6%95%B7%E9%80%9A%E3%82%8A20250118-P1063202.jpg/960px-%E8%A7%92%E9%A4%A8%E6%AD%A6%E5%AE%B6%E5%B1%8B%E6%95%B7%E9%80%9A%E3%82%8A20250118-P1063202.jpg"},{"n":"田沢湖","c":"日本一深い瑠璃色の湖","d":"水深423mで日本一深い湖。湖畔に立つ金色の「たつこ像」は伝説の美少女がモデル。","a":"秋田県仙北市田沢湖","t":"🚗 盛岡IC（東北道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Kansa_Shrine_built_on_the_shore_of_the_Lake_Tazawa_20200823b.jpg/960px-Kansa_Shrine_built_on_the_shore_of_the_Lake_Tazawa_20200823b.jpg"},{"n":"乳頭温泉郷","c":"秘湯ファン憧れの山の湯","d":"ブナの森に7つの宿が点在する温泉郷。茅葺き屋根の「鶴の湯」の白濁した混浴露天風呂が有名。","a":"秋田県仙北市田沢湖田沢","t":"🚗 盛岡IC（東北道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/%E4%B9%B3%E9%A0%AD%E6%B8%A9%E6%B3%89%E9%83%B7-%E9%B6%B4%E3%81%AE%E6%B9%AF_-_panoramio.jpg/960px-%E4%B9%B3%E9%A0%AD%E6%B8%A9%E6%B3%89%E9%83%B7-%E9%B6%B4%E3%81%AE%E6%B9%AF_-_panoramio.jpg"},{"n":"男鹿半島(なまはげ館)","c":"「泣ぐ子はいねがー」なまはげの里","d":"男鹿各地のなまはげ面約150体が並ぶ館。隣の真山伝承館ではなまはげ習俗の再現も見られる。","a":"秋田県男鹿市北浦真山","t":"🚗 昭和男鹿半島IC（秋田道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Entrance_of_Namahage_Museum%2C_Oga%2C_Akita.JPG/960px-Entrance_of_Namahage_Museum%2C_Oga%2C_Akita.JPG"},{"n":"抱返り渓谷","c":"東北の耶馬渓と呼ばれる青い渓谷","d":"コバルトブルーの川と吊り橋、回顧の滝が見どころ。秋の紅葉シーズンは特に人気。","a":"秋田県仙北市角館町・田沢湖","t":"🚗 大曲IC（秋田道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/%E6%8A%B1%E8%BF%94%E3%82%8A%E6%B8%93%E8%B0%B75.JPG/960px-%E6%8A%B1%E8%BF%94%E3%82%8A%E6%B8%93%E8%B0%B75.JPG"}]},{"r":"東北","k":"山形県","rc":"#7bbf8e","s":[{"n":"山寺(立石寺)","c":"1015段の石段の先に絶景","d":"「閑さや岩にしみ入る蝉の声」と芭蕉が詠んだ寺。石段を登りきった五大堂からの眺めは格別。","a":"山形県山形市山寺","t":"🚗 山形北IC（山形道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Risshaku-ji_konponchudo.jpg/960px-Risshaku-ji_konponchudo.jpg"},{"n":"銀山温泉","c":"大正ロマンの木造旅館街","d":"川沿いに木造多層の旅館が並ぶ温泉街。雪の夜にガス灯がともる景色は「千と千尋」の世界のよう。","a":"山形県尾花沢市銀山新畑","t":"🚗 東根IC（東北中央道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Ginzan_Onsen_Takimi_Bridge.jpg/960px-Ginzan_Onsen_Takimi_Bridge.jpg"},{"n":"蔵王の樹氷","c":"冬だけ現れるスノーモンスター","d":"アオモリトドマツに雪と氷が付いてできる樹氷。ロープウェイで山頂へ。夜のライトアップも幻想的。","a":"山形県山形市蔵王温泉","t":"🚗 山形蔵王IC（山形道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/%E8%94%B5%E7%8E%8B%E3%81%AE%E6%A8%B9%E6%B0%B7_-_panoramio.jpg/960px-%E8%94%B5%E7%8E%8B%E3%81%AE%E6%A8%B9%E6%B0%B7_-_panoramio.jpg"},{"n":"羽黒山","c":"杉並木に佇む国宝の五重塔","d":"出羽三山のひとつ。樹齢数百年の杉並木の参道と、平将門の創建と伝わる国宝の五重塔が神秘的。","a":"山形県鶴岡市羽黒町手向","t":"🚗 庄内あさひIC（山形道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Snow_scene_of_Haguro-san_Five-story_Pagoda_January_2022_D.jpg/960px-Snow_scene_of_Haguro-san_Five-story_Pagoda_January_2022_D.jpg"},{"n":"米沢(上杉神社)","c":"上杉謙信を祀る米沢城跡の神社","d":"米沢城の本丸跡に建つ神社。米沢牛グルメと合わせて楽しみたい城下町。","a":"山形県米沢市丸の内","t":"🚗 米沢中央IC（東北中央道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Uesugi_shrine_1.jpg/960px-Uesugi_shrine_1.jpg"}]},{"r":"東北","k":"福島県","rc":"#7bbf8e","s":[{"n":"鶴ヶ城","c":"赤瓦が美しい会津のシンボル","d":"戊辰戦争の舞台となった城。全国で唯一の赤瓦の天守で、白壁とのコントラストが美しい。","a":"福島県会津若松市追手町","t":"🚗 会津若松IC（磐越道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Fukushima-Sakura_in_Tsuruga_Castle%2C_Aizuwakamatsu_City-m.jpg/960px-Fukushima-Sakura_in_Tsuruga_Castle%2C_Aizuwakamatsu_City-m.jpg"},{"n":"大内宿","c":"茅葺き屋根が並ぶ江戸の宿場町","d":"約30軒の茅葺き屋根の民家が残る宿場。長ネギ1本で食べる「ねぎそば」が名物。","a":"福島県南会津郡下郷町大内","t":"🚗 会津若松IC（磐越道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/%E5%A4%A7%E5%86%85%E5%AE%BF_-_panoramio_%2812%29.jpg/960px-%E5%A4%A7%E5%86%85%E5%AE%BF_-_panoramio_%2812%29.jpg"},{"n":"裏磐梯・五色沼","c":"色とりどりの沼をめぐる散策路","d":"噴火でできた大小の沼が点在し、エメラルド、コバルトなど沼ごとに色が違う。探勝路は約3.6km。","a":"福島県耶麻郡北塩原村","t":"🚗 猪苗代磐梯高原IC（磐越道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/%E4%BA%94%E8%89%B2%E6%B2%BC_%E6%AF%98%E6%B2%99%E9%96%80%E6%B2%BC%E3%81%AE%E7%B4%85%E8%91%89.jpg/960px-%E4%BA%94%E8%89%B2%E6%B2%BC_%E6%AF%98%E6%B2%99%E9%96%80%E6%B2%BC%E3%81%AE%E7%B4%85%E8%91%89.jpg"},{"n":"猪苗代湖","c":"磐梯山を映す「天鏡湖」","d":"日本で4番目に大きい湖。冬は白鳥が飛来し、磐梯山を背景にした景色が絵になる。","a":"福島県耶麻郡猪苗代町ほか","t":"🚗 猪苗代磐梯高原IC（磐越道）","p":"https://upload.wikimedia.org/wikipedia/commons/2/2e/Lake_Inawashiro_1.JPG"},{"n":"スパリゾートハワイアンズ","c":"東北のハワイ、温泉テーマパーク","d":"常磐炭鉱の温泉を活かした一年中常夏のリゾート。フラガールのショーが名物。","a":"福島県いわき市常磐藤原町","t":"🚗 いわき湯本IC（常磐道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Spa_Resort_Hawaiians_appearance.Jan.2014.JPG/960px-Spa_Resort_Hawaiians_appearance.Jan.2014.JPG"}]},{"r":"関東","k":"茨城県","rc":"#e8879c","s":[{"n":"袋田の滝","c":"四段に落ちる日本三名瀑","d":"高さ120mの岩壁を四段に流れ落ちる滝。冬は凍りつく「氷瀑」も見られる。","a":"茨城県久慈郡大子町袋田","t":"🚗 那珂IC（常磐道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Fukuroda_Falls_-_%E8%A2%8B%E7%94%B0%E3%81%AE%E6%BB%9D%28%E3%81%B5%E3%81%8F%E3%82%8D%E3%81%A0%E3%81%AE%E3%81%9F%E3%81%8D%29.jpg/960px-Fukuroda_Falls_-_%E8%A2%8B%E7%94%B0%E3%81%AE%E6%BB%9D%28%E3%81%B5%E3%81%8F%E3%82%8D%E3%81%A0%E3%81%AE%E3%81%9F%E3%81%8D%29.jpg"},{"n":"国営ひたち海浜公園","c":"丘一面が青く染まるネモフィラ","d":"春のネモフィラ、秋の真っ赤なコキアで有名な広大な公園。遊園地エリアもある。","a":"茨城県ひたちなか市馬渡","t":"🚗 ひたち海浜公園IC（常陸那珂有料道路）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/%E5%9B%BD%E5%96%B6%E3%81%B2%E3%81%9F%E3%81%A1%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92%E3%81%AE%E3%83%8D%E3%83%A2%E3%83%95%E3%82%A3%E3%83%A920220430-IMG_1718.jpg/960px-%E5%9B%BD%E5%96%B6%E3%81%B2%E3%81%9F%E3%81%A1%E6%B5%B7%E6%B5%9C%E5%85%AC%E5%9C%92%E3%81%AE%E3%83%8D%E3%83%A2%E3%83%95%E3%82%A3%E3%83%A920220430-IMG_1718.jpg"},{"n":"偕楽園","c":"約100品種の梅が咲く日本三名園","d":"水戸藩主・徳川斉昭がつくった庭園。2月下旬〜3月の「水戸の梅まつり」が有名。","a":"茨城県水戸市常磐町","t":"🚗 水戸IC（常磐道）","p":"https://upload.wikimedia.org/wikipedia/commons/c/c0/%E5%81%95%E6%A5%BD%E5%9C%92%E3%81%AE%E6%A2%85_-_panoramio.jpg"},{"n":"筑波山","c":"「西の富士、東の筑波」の名峰","d":"男体山と女体山の二つの峰を持つ山。ケーブルカーやロープウェイで山頂近くまで行ける。","a":"茨城県つくば市筑波","t":"🚗 土浦北IC（常磐道）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Tsukuba_Fire_Department_at_Mount_Tsukuba_2.jpg/960px-Tsukuba_Fire_Department_at_Mount_Tsukuba_2.jpg"},{"n":"大洗磯前神社(神磯の鳥居)","c":"荒波の岩場に立つ神秘の鳥居","d":"海の中の岩の上に立つ鳥居。日の出の時間は朝日と鳥居が重なり、多くの写真好きが集まる。","a":"茨城県東茨城郡大洗町磯浜町","t":"🚗 水戸大洗IC（北関東道）","q":"神磯の鳥居 大洗"}]},{"r":"関東","k":"栃木県","rc":"#e8879c","s":[{"n":"日光東照宮","c":"豪華絢爛な徳川家康の霊廟","d":"陽明門の極彩色の彫刻や「見ざる言わざる聞かざる」の三猿、眠り猫など見どころが詰まった世界遺産。","a":"栃木県日光市山内","t":"🚗 日光IC（日光宇都宮道路）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/%E6%97%A5%E5%85%89%E6%9D%B1%E7%85%A7%E5%AE%AE%E9%99%BD%E6%98%8E%E9%96%8020240203-IMG_9290.jpg/960px-%E6%97%A5%E5%85%89%E6%9D%B1%E7%85%A7%E5%AE%AE%E9%99%BD%E6%98%8E%E9%96%8020240203-IMG_9290.jpg"},{"n":"華厳の滝","c":"97mを一気に落ちる日本三名瀑","d":"中禅寺湖の水が一気に流れ落ちる滝。エレベーターで降りる観瀑台から迫力満点に見られる。","a":"栃木県日光市中宮祠","t":"🚗 清滝IC（日光宇都宮道路）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/%E7%B4%85%E8%91%89%E3%81%AE%E8%8F%AF%E5%8E%B3%E3%81%AE%E6%BB%9D.jpg/960px-%E7%B4%85%E8%91%89%E3%81%AE%E8%8F%AF%E5%8E%B3%E3%81%AE%E6%BB%9D.jpg"},{"n":"中禅寺湖","c":"男体山のふもとの高原の湖","d":"標高1,269mにある湖。紅葉の季節は遊覧船やいろは坂のドライブが大人気。","a":"栃木県日光市中宮祠","t":"🚗 清滝IC（日光宇都宮道路）","p":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Mount_nantai_and_lake_chuzenji.jpg/960px-Mount_nantai_and_lake_chuzenji.jpg"},{"n":"那須高原","c":"皇室の御用邸もある高原リゾート","d":"牧場、動物園、温泉、美術館などがそろう高原。ドライブしながら一日中遊べる。","a":"栃木県那須郡那須町","t":"🚗 那須IC（東北道）","q":"那須高原"},{"n":"あしかがフラワーパーク","c":"夢のような大藤とイルミネーション","d":"樹齢160年を超える大藤が有名な花のテーマパーク。冬は日本屈指のイルミネーションも。","a":"栃木県足利市迫間町","t":"🚗 足利IC（北関東道）","q":"あしかがフラワーパーク 藤"}]},{"r":"関東","k":"群馬県","rc":"#e8879c","s":[{"n":"草津温泉(湯畑)","c":"湯けむり立ちのぼる日本三名泉","d":"町の真ん中で源泉が湧き出す「湯畑」がシンボル。夜のライトアップや湯もみショーも楽しい。","a":"群馬県吾妻郡草津町草津","t":"🚗 渋川伊香保IC（関越道）","q":"草津温泉 湯畑"},{"n":"伊香保温泉(石段街)","c":"365段の石段に並ぶ温泉街","d":"石段の両側に旅館やお土産屋さんがぎっしり。茶褐色の「黄金の湯」と無色の「白銀の湯」がある。","a":"群馬県渋川市伊香保町","t":"🚗 渋川伊香保IC（関越道）","q":"伊香保温泉 石段街"},{"n":"富岡製糸場","c":"日本の近代化を支えた世界遺産","d":"明治5年に建てられた官営の製糸工場。レンガ造りの繰糸場や倉庫がほぼ当時のまま残る。","a":"群馬県富岡市富岡","t":"🚗 富岡IC（上信越道）","q":"富岡製糸場"},{"n":"尾瀬","c":"木道を歩く高層湿原","d":"「夏が来れば思い出す」でおなじみの湿原。初夏の水芭蕉やニッコウキスゲが咲く季節が人気。マイカー規制あり。","a":"群馬県利根郡片品村","t":"🚗 沼田IC（関越道）","q":"尾瀬ヶ原"},{"n":"吹割の滝","c":"東洋のナイアガラ","d":"岩の割れ目に川がなだれ込む珍しい形の滝。遊歩道から間近に見られて迫力たっぷり。","a":"群馬県沼田市利根町追貝","t":"🚗 沼田IC（関越道）","q":"吹割の滝"}]},{"r":"関東","k":"埼玉県","rc":"#e8879c","s":[{"n":"川越(蔵造りの町並み)","c":"小江戸の蔵造りの町並み","d":"重厚な蔵造りの建物と「時の鐘」が残る町。菓子屋横丁で食べ歩きも楽しい。","a":"埼玉県川越市幸町ほか","t":"🚗 川越IC（関越道）","q":"川越 時の鐘"},{"n":"長瀞","c":"岩畳と川下りの景勝地","d":"川沿いに巨大な岩が畳のように広がる「岩畳」が名物。ライン下りやかき氷も人気。","a":"埼玉県秩父郡長瀞町","t":"🚗 花園IC（関越道）","q":"長瀞 岩畳"},{"n":"秩父神社","c":"カラフルな彫刻の残る秩父の総社","d":"左甚五郎作と伝わる「つなぎの龍」など彫刻が見事。12月の秩父夜祭の舞台。","a":"埼玉県秩父市番場町","t":"🚗 花園IC（関越道）","q":"秩父神社"},{"n":"鉄道博物館","c":"本物の車両が並ぶ鉄道の殿堂","d":"歴代の名車両が展示され、運転シミュレーターも体験できる。大人も夢中になれる博物館。","a":"埼玉県さいたま市大宮区大成町","t":"🚗 与野IC（首都高埼玉大宮線）","q":"鉄道博物館 大宮"},{"n":"羊山公園","c":"武甲山を背にした芝桜の丘","d":"春は約40万株の芝桜がピンクのじゅうたんのように咲く。武甲山とのセットの景色が名物。","a":"埼玉県秩父市大宮","t":"🚗 花園IC（関越道）","q":"羊山公園 芝桜"}]},{"r":"関東","k":"千葉県","rc":"#e8879c","s":[{"n":"東京ディズニーリゾート","c":"夢と魔法の王国","d":"ディズニーランドとディズニーシーの2つのパークがあるリゾート。季節のイベントも楽しみ。","a":"千葉県浦安市舞浜","t":"🚗 舞浜出入口（首都高湾岸線）","q":"舞浜駅 イクスピアリ"},{"n":"成田山新勝寺","c":"1000年以上続く成田のお不動さま","d":"初詣の参拝者数も全国トップクラスの寺。表参道ではうなぎの名店が軒を連ねる。","a":"千葉県成田市成田","t":"🚗 成田IC（東関東道）","q":"成田山新勝寺"},{"n":"鋸山","c":"断崖から突き出す「地獄のぞき」","d":"石切場の跡が残る山。崖から突き出した展望台「地獄のぞき」はスリル満点。日本寺の大仏も。","a":"千葉県安房郡鋸南町・富津市","t":"🚗 富津金谷IC（富津館山道路）","q":"鋸山 地獄のぞき"},{"n":"鴨川シーワールド","c":"迫力のシャチのパフォーマンス","d":"海のそばの水族館。シャチやイルカ、ベルーガのパフォーマンスが大人気。","a":"千葉県鴨川市東町","t":"🚗 君津IC（館山道）","q":"鴨川シーワールド"},{"n":"養老渓谷","c":"房総の秘境、粟又の滝と紅葉","d":"房総半島の中央にある渓谷。粟又の滝や、苔むした「濃溝の滝」も近くにある。","a":"千葉県夷隅郡大多喜町・市原市","t":"🚗 市原鶴舞IC（圏央道）","q":"養老渓谷 粟又の滝"}]},{"r":"関東","k":"東京都","rc":"#e8879c","s":[{"n":"浅草(浅草寺)","c":"雷門と仲見世の東京最古の寺","d":"大きな提灯の雷門から仲見世通りを抜けて本堂へ。人形焼やメロンパンの食べ歩きも楽しい。","a":"東京都台東区浅草","t":"🚗 上野出入口（首都高1号上野線）","q":"浅草寺 雷門"},{"n":"東京タワー","c":"昭和から東京を見守る赤いタワー","d":"高さ333mの電波塔。メインデッキとトップデッキから東京の街を一望できる。","a":"東京都港区芝公園","t":"🚗 芝公園出入口（首都高都心環状線）","q":"東京タワー"},{"n":"東京スカイツリー","c":"634m、日本一高いタワー","d":"展望デッキと天望回廊から関東一円を見渡せる。ふもとのソラマチで買い物も。","a":"東京都墨田区押上","t":"🚗 向島出入口（首都高6号向島線）","q":"東京スカイツリー"},{"n":"お台場","c":"レインボーブリッジを望む海辺の街","d":"海浜公園や商業施設が集まるベイエリア。夜景も美しいデートスポット。","a":"東京都港区台場","t":"🚗 台場出入口（首都高11号台場線）","q":"お台場 レインボーブリッジ"},{"n":"高尾山","c":"ミシュラン三つ星の身近な山","d":"都心から近いのに自然たっぷり。ケーブルカーで中腹まで行け、山頂からは富士山が見えることも。","a":"東京都八王子市高尾町","t":"🚗 高尾山IC（圏央道）","q":"高尾山"}]},{"r":"関東","k":"神奈川県","rc":"#e8879c","s":[{"n":"鎌倉(鶴岡八幡宮・大仏)","c":"大仏と鶴岡八幡宮の古都","d":"源頼朝ゆかりの鶴岡八幡宮と、高さ約11mの鎌倉大仏が二大シンボル。小町通りで食べ歩きも。","a":"神奈川県鎌倉市雪ノ下・長谷","t":"🚗 朝比奈IC（横浜横須賀道路）","q":"鎌倉大仏"},{"n":"箱根","c":"温泉と大涌谷の観光地","d":"噴煙を上げる大涌谷の黒たまご、芦ノ湖の海賊船、ロープウェイなど見どころが盛りだくさん。","a":"神奈川県足柄下郡箱根町","t":"🚗 箱根口IC（小田原厚木道路）","q":"箱根 大涌谷"},{"n":"横浜中華街","c":"500店以上がひしめく日本最大の中華街","d":"カラフルな門をくぐると中華料理店がずらり。肉まんや小籠包の食べ歩きが楽しい。","a":"神奈川県横浜市中区山下町","t":"🚗 横浜公園出入口（首都高横羽線）","q":"横浜中華街 善隣門"},{"n":"みなとみらい","c":"観覧車と夜景の港町","d":"ランドマークタワー、赤レンガ倉庫、大観覧車がそろうベイエリア。夜景が特にきれい。","a":"神奈川県横浜市西区・中区","t":"🚗 みなとみらい出入口（首都高横羽線）","q":"みなとみらい 夜景"},{"n":"江の島","c":"海に浮かぶ湘南のシンボル","d":"橋で渡れる島。江島神社やシーキャンドル（展望灯台）、名物のしらす丼が楽しみ。","a":"神奈川県藤沢市江の島","t":"🚗 藤沢IC（新湘南バイパス）","q":"江の島"}]},{"r":"中部","k":"新潟県","rc":"#9b8fd6","s":[{"n":"佐渡島","c":"金山とたらい舟の島","d":"日本海に浮かぶ大きな島。佐渡金山の坑道跡や、小木のたらい舟体験、トキの森公園が見どころ。","a":"新潟県佐渡市","t":"🚗 新潟中央IC（北陸道）→新潟港からフェリー","q":"佐渡島 たらい舟"},{"n":"弥彦神社","c":"越後一宮「おやひこさま」","d":"弥彦山のふもとに鎮座する古社。大鳥居と、ロープウェイで登る弥彦山からの日本海の眺めが人気。","a":"新潟県西蒲原郡弥彦村弥彦","t":"🚗 三条燕IC（北陸道）","q":"彌彦神社"},{"n":"越後湯沢","c":"「雪国」の舞台の温泉とスキーの町","d":"川端康成の小説の舞台。駅ナカの「ぽんしゅ館」で新潟の地酒の飲み比べもできる。","a":"新潟県南魚沼郡湯沢町","t":"🚗 湯沢IC（関越道）","q":"越後湯沢"},{"n":"清津峡","c":"水鏡に映る渓谷のトンネル","d":"日本三大峡谷のひとつ。トンネル最奥の「パノラマステーション」は水面に渓谷が映る絶景アート。","a":"新潟県十日町市小出","t":"🚗 塩沢石打IC（関越道）","q":"清津峡渓谷トンネル"},{"n":"笹川流れ","c":"奇岩と透明な海が続く海岸","d":"約11kmにわたって岩礁や洞窟が続く景勝地。遊覧船や夕日の名所としても知られる。","a":"新潟県村上市","t":"🚗 村上瀬波温泉IC（日本海東北道）","q":"笹川流れ"}]},{"r":"中部","k":"富山県","rc":"#9b8fd6","s":[{"n":"立山黒部アルペンルート","c":"雪の大谷と黒部ダム","d":"乗り物を乗り継いで北アルプスを越える山岳ルート。春の「雪の大谷」の雪の壁は高さ20m近くにも。","a":"富山県中新川郡立山町","t":"🚗 立山IC（北陸道）","q":"雪の大谷 立山"},{"n":"黒部峡谷トロッコ電車","c":"トロッコで行く深いV字峡谷","d":"宇奈月温泉から峡谷の奥へ走るトロッコ列車。窓のない車両で峡谷の風を感じられる。","a":"富山県黒部市黒部峡谷口","t":"🚗 黒部IC（北陸道）","q":"黒部峡谷鉄道"},{"n":"五箇山","c":"合掌造りの世界遺産集落","d":"白川郷と並ぶ合掌造りの里。相倉・菅沼の集落は白川郷より静かで素朴な雰囲気。","a":"富山県南砺市相倉・菅沼","t":"🚗 五箇山IC（東海北陸道）","q":"五箇山 相倉"},{"n":"雨晴海岸","c":"海越しに立山連峰が見える絶景","d":"富山湾越しに3,000m級の立山連峰が見える世界でも珍しい海岸。冬の晴れた朝がチャンス。","a":"富山県高岡市太田","t":"🚗 高岡北IC（能越道）","q":"雨晴海岸 立山"},{"n":"富岩運河環水公園","c":"世界一美しいスタバがある公園","d":"運河を活かした水辺の公園。天門橋のライトアップと、景色に溶け込むスターバックスが有名。","a":"富山県富山市湊入船町","t":"🚗 富山IC（北陸道）","q":"富岩運河環水公園"}]},{"r":"中部","k":"石川県","rc":"#9b8fd6","s":[{"n":"兼六園","c":"日本三名園の加賀百万石の庭","d":"ことじ灯籠と霞ヶ池が象徴的な大名庭園。冬の雪吊りは金沢の冬の風物詩。","a":"石川県金沢市兼六町","t":"🚗 金沢東IC（北陸道）","q":"兼六園 徽軫灯籠"},{"n":"ひがし茶屋街","c":"格子戸が並ぶ金沢の茶屋町","d":"江戸時代の茶屋の町並みが残るエリア。金箔ソフトクリームや和スイーツのお店も多い。","a":"石川県金沢市東山","t":"🚗 金沢森本IC（北陸道）","q":"ひがし茶屋街"},{"n":"金沢21世紀美術館","c":"まあるいガラスの現代アート美術館","d":"円形のガラス張りの建物が特徴。プールの底に人がいるように見える「スイミング・プール」が人気。","a":"石川県金沢市広坂","t":"🚗 金沢東IC（北陸道）","q":"金沢21世紀美術館"},{"n":"白米千枚田","c":"海に向かって広がる棚田","d":"日本海に面した斜面に小さな田んぼが連なる能登の名所。冬はLEDのイルミネーションも。","a":"石川県輪島市白米町","t":"🚗 のと里山空港IC（のと里山海道）","q":"白米千枚田"},{"n":"和倉温泉","c":"七尾湾に面した能登の名湯","d":"海から湧く温泉で知られる能登を代表する温泉地。※能登半島地震からの復興中で営業状況は要確認。","a":"石川県七尾市和倉町","t":"🚗 和倉IC（能越道）","q":"和倉温泉"}]},{"r":"中部","k":"福井県","rc":"#9b8fd6","s":[{"n":"東尋坊","c":"日本海の荒波が打ち寄せる断崖","d":"柱状節理の岩壁が約1km続く国の名勝。遊覧船から見上げる断崖や、夕日の景色が見どころ。","a":"福井県坂井市三国町安島","t":"🚗 金津IC（北陸道）","q":"東尋坊"},{"n":"永平寺","c":"修行僧が暮らす曹洞宗の大本山","d":"山の中に七堂伽藍が並ぶ禅の寺。今も修行僧が生活していて、凛とした空気を感じられる。","a":"福井県吉田郡永平寺町志比","t":"🚗 永平寺参道IC（中部縦貫道）","q":"永平寺"},{"n":"福井県立恐竜博物館","c":"日本最大級の恐竜博物館","d":"全身骨格や動くティラノサウルスが迫力満点。恐竜化石の発掘体験もできる。","a":"福井県勝山市村岡町寺尾","t":"🚗 勝山IC（中部縦貫道）","q":"福井県立恐竜博物館"},{"n":"一乗谷朝倉氏遺跡","c":"戦国時代の城下町がよみがえる遺跡","d":"朝倉氏の城下町跡で、復原された町並みを歩ける。2022年には博物館もオープン。","a":"福井県福井市城戸ノ内町","t":"🚗 福井IC（北陸道）","q":"一乗谷朝倉氏遺跡"},{"n":"丸岡城","c":"現存天守のひとつ「霞ヶ城」","d":"江戸時代以前からの天守が残る全国12城のひとつ。春は桜に包まれて特にきれい。","a":"福井県坂井市丸岡町霞町","t":"🚗 丸岡IC（北陸道）","q":"丸岡城"}]},{"r":"中部","k":"山梨県","rc":"#9b8fd6","s":[{"n":"河口湖","c":"逆さ富士が映る富士五湖の湖","d":"富士山を一番近くに感じられる湖。紅葉や桜の季節は湖畔から見る富士山が絵はがきのよう。","a":"山梨県南都留郡富士河口湖町","t":"🚗 河口湖IC（中央道）","q":"河口湖 富士山"},{"n":"忍野八海","c":"富士山の湧き水がつくる8つの池","d":"富士山の雪解け水が湧く池が点在する村。底まで透き通る池と茅葺き屋根の風景が人気。","a":"山梨県南都留郡忍野村忍草","t":"🚗 富士吉田IC（東富士五湖道路）","q":"忍野八海"},{"n":"新倉山浅間公園(忠霊塔)","c":"五重塔と富士山と桜の絶景","d":"398段の階段を登ると、五重塔（忠霊塔）と富士山を一緒に見られる。春の桜の季節は特に有名。","a":"山梨県富士吉田市浅間","t":"🚗 河口湖IC（中央道）","q":"新倉山浅間公園 忠霊塔"},{"n":"昇仙峡","c":"奇岩がそびえる日本一の渓谷美","d":"花崗岩の奇岩と清流が続く渓谷。シンボルの「覚円峰」と仙娥滝が見どころ。","a":"山梨県甲府市高成町ほか","t":"🚗 甲府昭和IC（中央道）","q":"昇仙峡 仙娥滝"},{"n":"富士急ハイランド","c":"絶叫マシンの聖地","d":"ギネス記録を持つジェットコースターが並ぶ遊園地。富士山を見ながら絶叫できる。","a":"山梨県富士吉田市新西原","t":"🚗 河口湖IC（中央道）","q":"富士急ハイランド"}]},{"r":"中部","k":"長野県","rc":"#9b8fd6","s":[{"n":"善光寺","c":"「一生に一度は善光寺参り」","d":"宗派を問わず参拝できる古刹。本堂の床下を真っ暗な中で歩く「お戒壇巡り」が有名。","a":"長野県長野市元善町","t":"🚗 長野IC（上信越道）","q":"善光寺"},{"n":"松本城","c":"漆黒の国宝天守「烏城」","d":"黒い外観が美しい現存天守。北アルプスを背景に、お堀に映る姿は信州を代表する景色。","a":"長野県松本市丸の内","t":"🚗 松本IC（長野道）","q":"松本城"},{"n":"上高地","c":"河童橋から穂高連峰を望む山岳景勝地","d":"梓川の清流と穂高連峰の景色が広がる。マイカー規制があるので沢渡・平湯からバスで。","a":"長野県松本市安曇上高地","t":"🚗 松本IC（長野道）→沢渡駐車場","q":"上高地 河童橋"},{"n":"軽井沢","c":"おしゃれな高原の避暑地","d":"旧軽井沢銀座の散策や、白糸の滝、雲場池の紅葉が人気。アウトレットでお買い物も。","a":"長野県北佐久郡軽井沢町","t":"🚗 碓氷軽井沢IC（上信越道）","q":"旧軽井沢"},{"n":"地獄谷野猿公苑","c":"温泉に入るおサルさん","d":"冬に温泉につかるニホンザル「スノーモンキー」で世界的に有名。駐車場から遊歩道を約30分歩く。","a":"長野県下高井郡山ノ内町平穏","t":"🚗 信州中野IC（上信越道）","q":"地獄谷野猿公苑 スノーモンキー"}]},{"r":"中部","k":"岐阜県","rc":"#9b8fd6","s":[{"n":"白川郷","c":"合掌造りの世界遺産の村","d":"大きな茅葺き屋根の家が並ぶ集落。展望台から見下ろす景色や、冬のライトアップは幻想的。","a":"岐阜県大野郡白川村荻町","t":"🚗 白川郷IC（東海北陸道）","q":"白川郷 合掌造り"},{"n":"飛騨高山(古い町並み)","c":"江戸の風情が残る小京都","d":"格子戸の町家が並ぶ「さんまち通り」で、飛騨牛にぎりや朝市を楽しめる。","a":"岐阜県高山市上三之町","t":"🚗 高山IC（中部縦貫道）","q":"高山 古い町並み"},{"n":"下呂温泉","c":"日本三名泉、美肌の湯","d":"つるつるした肌ざわりのアルカリ性の湯が自慢。温泉街では足湯めぐりもできる。","a":"岐阜県下呂市湯之島","t":"🚗 美濃加茂IC（東海環状道）","q":"下呂温泉"},{"n":"郡上八幡","c":"水の町と郡上おどり","d":"町中に水路が流れる城下町。夏の「郡上おどり」は徹夜で踊る盆踊りとして有名。","a":"岐阜県郡上市八幡町","t":"🚗 郡上八幡IC（東海北陸道）","q":"郡上八幡"},{"n":"馬籠宿","c":"石畳の坂道が続く中山道の宿場","d":"坂に沿って宿場町の町並みが続く。妻籠宿まで歩く旧中山道のハイキングも人気。","a":"岐阜県中津川市馬籠","t":"🚗 中津川IC（中央道）","q":"馬籠宿"}]},{"r":"中部","k":"静岡県","rc":"#9b8fd6","s":[{"n":"富士山(五合目)","c":"車で行ける日本一の山の中腹","d":"富士スバルラインなどで五合目まで行ける。雲の上の景色が広がる。夏はマイカー規制あり。","a":"静岡県・山梨県（富士宮口・須走口など）","t":"🚗 御殿場IC（東名）","q":"富士山 富士宮口五合目"},{"n":"三保の松原","c":"松林越しの富士山、世界遺産の構成資産","d":"約7kmの海岸に松林が続く景勝地。天女の羽衣伝説が残る。","a":"静岡県静岡市清水区三保","t":"🚗 清水IC（東名）","q":"三保の松原"},{"n":"熱海","c":"海と温泉のレトロリゾート","d":"駅前の商店街で食べ歩き、海辺のサンビーチや熱海城も。夏冬の海上花火大会も有名。","a":"静岡県熱海市","t":"🚗 小田原西IC（西湘バイパス経由）","q":"熱海"},{"n":"修善寺","c":"竹林の小径がある伊豆の小京都","d":"弘法大師ゆかりの修禅寺を中心にした温泉街。竹林の小径や、川の中の「独鈷の湯」が風情たっぷり。","a":"静岡県伊豆市修善寺","t":"🚗 修善寺IC（伊豆縦貫道）","q":"修善寺 竹林の小径"},{"n":"寸又峡(夢の吊橋)","c":"エメラルドグリーンの湖にかかる吊橋","d":"ミルキーブルーの湖の上にかかる長さ90mの吊橋。「渡ると恋が叶う」とも言われる。","a":"静岡県榛原郡川根本町千頭","t":"🚗 島田金谷IC（新東名）","q":"夢の吊橋 寸又峡"}]},{"r":"中部","k":"愛知県","rc":"#9b8fd6","s":[{"n":"名古屋城","c":"金のしゃちほこの城","d":"金のしゃちほこが輝く天守と、豪華な障壁画で復元された本丸御殿が見どころ。","a":"愛知県名古屋市中区本丸","t":"🚗 名古屋高速 丸の内出入口","q":"名古屋城"},{"n":"熱田神宮","c":"三種の神器・草薙神剣を祀る神宮","d":"「熱田さん」と親しまれる古社。境内の名物「宮きしめん」も楽しみ。近くにはひつまぶしの名店も。","a":"愛知県名古屋市熱田区神宮","t":"🚗 名古屋高速 熱田出入口","q":"熱田神宮"},{"n":"犬山城","c":"木曽川を見下ろす国宝天守","d":"現存最古級の天守。天守の外を一周できる廻縁からの眺めがよく、城下町の食べ歩きも楽しい。","a":"愛知県犬山市犬山北古券","t":"🚗 小牧IC（名神）","q":"犬山城"},{"n":"常滑やきもの散歩道","c":"土管と焼き物の坂道の町","d":"焼き物の町・常滑の散策路。土管と焼酎瓶を埋め込んだ「土管坂」が名物スポット。","a":"愛知県常滑市栄町","t":"🚗 常滑IC（知多横断道路）","q":"常滑 土管坂"},{"n":"ジブリパーク","c":"愛・地球博記念公園の中のジブリの世界","d":"愛・地球博記念公園内にある施設。入場は日時指定の予約制なので事前のチケット購入が必要。","a":"愛知県長久手市茨ケ廻間","t":"🚗 長久手IC（名古屋瀬戸道路）","q":"愛・地球博記念公園"}]},{"r":"近畿","k":"三重県","rc":"#e9a25b","s":[{"n":"伊勢神宮","c":"日本人の心のふるさと「お伊勢さん」","d":"外宮から内宮の順にお参りするのが習わし。内宮前の「おはらい町」「おかげ横丁」で赤福も。","a":"三重県伊勢市宇治館町（内宮）","t":"🚗 伊勢IC（伊勢道）","q":"伊勢神宮 宇治橋"},{"n":"夫婦岩","c":"しめ縄で結ばれた夫婦の岩","d":"二見興玉神社の沖に並ぶ2つの岩。夏至のころは岩の間から朝日が昇る。","a":"三重県伊勢市二見町江","t":"🚗 二見JCT・IC（伊勢二見鳥羽ライン）","q":"二見興玉神社 夫婦岩"},{"n":"鳥羽水族館","c":"ジュゴンに会える日本で唯一の水族館","d":"飼育種類数日本一クラスの水族館。ジュゴンやラッコ、セイウチのショーが人気。","a":"三重県鳥羽市鳥羽","t":"🚗 鳥羽IC（伊勢二見鳥羽ライン）","q":"鳥羽水族館"},{"n":"ナガシマスパーランド","c":"絶叫マシンと温泉とアウトレット","d":"大型コースターが並ぶ遊園地。隣の「なばなの里」のイルミネーションも有名。","a":"三重県桑名市長島町浦安","t":"🚗 長島IC（東名阪道）","q":"ナガシマスパーランド"},{"n":"熊野古道(馬越峠)","c":"苔むした石畳を歩く世界遺産の道","d":"ヒノキ林の中に石畳が続く伊勢路の峠道。江戸時代の雰囲気そのままの古道歩きが楽しめる。","a":"三重県北牟婁郡紀北町・尾鷲市","t":"🚗 紀伊長島IC（紀勢道）","q":"馬越峠 熊野古道"}]},{"r":"近畿","k":"滋賀県","rc":"#e9a25b","s":[{"n":"彦根城","c":"ひこにゃんがいる国宝の城","d":"現存天守が残る国宝の城。ゆるキャラ「ひこにゃん」に会えるかも。玄宮園の庭園も美しい。","a":"滋賀県彦根市金亀町","t":"🚗 彦根IC（名神）","q":"彦根城"},{"n":"白鬚神社(湖中鳥居)","c":"琵琶湖に立つ朱色の鳥居","d":"湖の中に立つ大鳥居が「近江の厳島」と呼ばれる。朝日の時間帯の景色が特に美しい。","a":"滋賀県高島市鵜川","t":"🚗 琵琶湖西縦貫道路 志賀IC","q":"白鬚神社 鳥居"},{"n":"比叡山延暦寺","c":"日本仏教の母山","d":"伝教大師最澄が開いた天台宗の総本山。1200年灯り続ける「不滅の法灯」がある。","a":"滋賀県大津市坂本本町","t":"🚗 京都東IC（名神）→比叡山ドライブウェイ","q":"比叡山延暦寺"},{"n":"近江八幡(八幡堀)","c":"時代劇のロケ地にもなる水郷","d":"白壁の蔵と石垣が並ぶお堀。和洋のお菓子で有名な「ラ コリーナ近江八幡」も人気。","a":"滋賀県近江八幡市","t":"🚗 竜王IC（名神）","q":"八幡堀 近江八幡"},{"n":"メタセコイア並木","c":"2.4km続く高原の並木道","d":"約500本のメタセコイアが真っすぐ続く並木道。新緑・紅葉・雪景色と四季で表情が変わる。","a":"滋賀県高島市マキノ町","t":"🚗 木之本IC（北陸道）","q":"メタセコイア並木 マキノ"}]},{"r":"近畿","k":"京都府","rc":"#e9a25b","s":[{"n":"清水寺","c":"「清水の舞台」から京都を一望","d":"断崖にせり出した本堂の舞台で有名。春の桜・秋の紅葉ライトアップが特に人気。","a":"京都府京都市東山区清水","t":"🚗 京都東IC（名神）","q":"清水寺"},{"n":"伏見稲荷大社","c":"千本鳥居が続く「お稲荷さん」","d":"全国の稲荷神社の総本宮。朱色の鳥居がトンネルのように続く「千本鳥居」は海外でも大人気。","a":"京都府京都市伏見区深草藪之内町","t":"🚗 京都南IC（名神）","q":"伏見稲荷大社 千本鳥居"},{"n":"金閣寺","c":"池に映る金色の舎利殿","d":"正式名は鹿苑寺。金箔に覆われた舎利殿が鏡湖池に映る姿は京都を代表する景色。","a":"京都府京都市北区金閣寺町","t":"🚗 沓掛IC（京都縦貫道）","q":"金閣寺"},{"n":"嵐山","c":"渡月橋と竹林の小径","d":"大堰川にかかる渡月橋がシンボル。竹林の小径や天龍寺、トロッコ列車など見どころが多い。","a":"京都府京都市右京区嵯峨","t":"🚗 沓掛IC（京都縦貫道）","q":"嵐山 渡月橋"},{"n":"天橋立","c":"股のぞきで見る日本三景","d":"約3.6kmの砂州に松林が続く。傘松公園から股のぞきをすると、天に架かる橋のように見える。","a":"京都府宮津市文珠","t":"🚗 宮津天橋立IC（京都縦貫道）","q":"天橋立"}]},{"r":"近畿","k":"大阪府","rc":"#e9a25b","s":[{"n":"大阪城","c":"豊臣秀吉が築いた天下の名城","d":"天守閣は内部が博物館になっていて最上階から大阪の街を一望。春の西の丸庭園の桜も見事。","a":"大阪府大阪市中央区大阪城","t":"🚗 阪神高速 森之宮出入口","q":"大阪城"},{"n":"道頓堀","c":"食い倒れの街のネオン","d":"巨大看板が並ぶ大阪ミナミの繁華街。たこ焼きやお好み焼きの食べ歩きが楽しい。","a":"大阪府大阪市中央区道頓堀","t":"🚗 阪神高速 道頓堀出入口","q":"道頓堀 グリコ"},{"n":"通天閣","c":"新世界のシンボルタワー","d":"レトロな新世界の町に立つタワー。展望台の「ビリケンさん」の足の裏をなでると幸運が来るとか。","a":"大阪府大阪市浪速区恵美須東","t":"🚗 阪神高速 恵美須出入口","q":"通天閣"},{"n":"ユニバーサル・スタジオ・ジャパン","c":"映画の世界のテーマパーク","d":"映画やゲームの世界観のエリアが並ぶテーマパーク。季節ごとのイベントも盛りだくさん。","a":"大阪府大阪市此花区桜島","t":"🚗 阪神高速 島屋出入口","q":"ユニバーサル・スタジオ・ジャパン"},{"n":"海遊館","c":"ジンベエザメが泳ぐ巨大水槽","d":"太平洋を再現した大水槽でジンベエザメが泳ぐ水族館。隣の天保山大観覧車もおすすめ。","a":"大阪府大阪市港区海岸通","t":"🚗 阪神高速 天保山出入口","q":"海遊館"}]},{"r":"近畿","k":"兵庫県","rc":"#e9a25b","s":[{"n":"姫路城","c":"白鷺城と呼ばれる世界遺産の城","d":"真っ白な漆喰の天守が美しい国宝の城。日本で最初の世界文化遺産のひとつ。","a":"兵庫県姫路市本町","t":"🚗 姫路南IC（姫路バイパス）","q":"姫路城"},{"n":"城崎温泉","c":"浴衣で外湯めぐりの温泉街","d":"柳並木の川沿いに7つの外湯があり、浴衣と下駄でめぐるのが定番。冬はカニも楽しみ。","a":"兵庫県豊岡市城崎町","t":"🚗 日高神鍋高原IC（北近畿豊岡道）","q":"城崎温泉"},{"n":"神戸メリケンパーク","c":"ポートタワーが見える港の公園","d":"神戸ポートタワーや海洋博物館が並ぶ海辺の公園。「BE KOBE」のモニュメントは定番フォトスポット。","a":"兵庫県神戸市中央区波止場町","t":"🚗 阪神高速 京橋出入口","q":"メリケンパーク"},{"n":"有馬温泉","c":"日本最古級の金泉・銀泉","d":"赤茶色の「金泉」と透明な「銀泉」がある名湯。太閤秀吉も愛した温泉街を散策できる。","a":"兵庫県神戸市北区有馬町","t":"🚗 西宮北IC（中国道）","q":"有馬温泉"},{"n":"竹田城跡","c":"雲海に浮かぶ天空の城","d":"秋の早朝に雲海が出ると、山の上の石垣が雲に浮かんで見える。立雲峡から見るのがおすすめ。","a":"兵庫県朝来市和田山町竹田","t":"🚗 和田山IC（北近畿豊岡道）","q":"竹田城跡"}]},{"r":"近畿","k":"奈良県","rc":"#e9a25b","s":[{"n":"東大寺(大仏)","c":"世界最大級の木造建築と大仏さま","d":"高さ約15mの盧舎那仏を納めた大仏殿。柱の穴くぐりは無病息災のご利益があると言われる。","a":"奈良県奈良市雑司町","t":"🚗 京奈和道 木津IC","q":"東大寺 大仏殿"},{"n":"奈良公園","c":"鹿と歩く古都の公園","d":"約1,300頭の鹿が暮らす広い公園。鹿せんべいをあげるとおじぎしてくれる鹿も。","a":"奈良県奈良市春日野町ほか","t":"🚗 京奈和道 木津IC","q":"奈良公園 鹿"},{"n":"法隆寺","c":"世界最古の木造建築","d":"聖徳太子ゆかりの寺。五重塔と金堂は現存する世界最古の木造建築群として世界遺産に。","a":"奈良県生駒郡斑鳩町法隆寺山内","t":"🚗 法隆寺IC（西名阪道）","q":"法隆寺"},{"n":"吉野山","c":"一目千本、3万本の桜の山","d":"山全体に約3万本の桜が咲く日本一の桜の名所。下から上へ順に咲いていく。","a":"奈良県吉野郡吉野町吉野山","t":"🚗 五條IC（京奈和道）","q":"吉野山 桜"},{"n":"春日大社","c":"約3,000基の灯籠が並ぶ朱色の社","d":"朱塗りの社殿と石灯籠・釣灯籠が並ぶ世界遺産。節分と8月の万燈籠は幻想的。","a":"奈良県奈良市春日野町","t":"🚗 京奈和道 木津IC","q":"春日大社 灯籠"}]},{"r":"近畿","k":"和歌山県","rc":"#e9a25b","s":[{"n":"高野山","c":"1200年続く天空の宗教都市","d":"弘法大師空海が開いた真言密教の聖地。奥之院の参道や宿坊での精進料理体験が人気。","a":"和歌山県伊都郡高野町高野山","t":"🚗 紀北かつらぎIC（京奈和道）","q":"高野山 奥之院"},{"n":"那智の滝・熊野那智大社","c":"日本一の落差を誇る神聖な滝","d":"落差133mの一段の滝としては日本一の名瀑。三重塔と滝を一緒に見る景色が有名。","a":"和歌山県東牟婁郡那智勝浦町那智山","t":"🚗 那智勝浦IC（那智勝浦新宮道路）","q":"那智の滝 青岸渡寺"},{"n":"白浜温泉","c":"白い砂浜と日本三古湯","d":"真っ白な白良浜と、円月島・三段壁などの景勝地がそろう温泉リゾート。","a":"和歌山県西牟婁郡白浜町","t":"🚗 南紀白浜IC（紀勢道）","q":"白浜 白良浜"},{"n":"アドベンチャーワールド","c":"動物と出会えるテーマパーク","d":"サファリやイルカのショーなど、動物との距離が近いのが魅力のテーマパーク。","a":"和歌山県西牟婁郡白浜町堅田","t":"🚗 南紀白浜IC（紀勢道）","q":"アドベンチャーワールド"},{"n":"和歌山城","c":"徳川御三家の城","d":"紀州徳川家の居城。虎伏山にそびえる白い天守と、紅葉渓庭園が見どころ。","a":"和歌山県和歌山市一番丁","t":"🚗 和歌山IC（阪和道）","q":"和歌山城"}]},{"r":"中国","k":"鳥取県","rc":"#5fb7b0","s":[{"n":"鳥取砂丘","c":"日本最大級の海岸砂丘","d":"東西16kmに広がる砂の世界。「馬の背」と呼ばれる砂の丘に登ると日本海が一望。らくだにも乗れる。","a":"鳥取県鳥取市福部町湯山","t":"🚗 鳥取IC（鳥取道）","q":"鳥取砂丘"},{"n":"大山","c":"「伯耆富士」と呼ばれる中国地方最高峰","d":"見る方向で形が変わる名峰。大山寺や大神山神社奥宮への石畳の参道、秋の紅葉ドライブが人気。","a":"鳥取県西伯郡大山町","t":"🚗 溝口IC（米子道）","q":"大山 鳥取"},{"n":"三朝温泉","c":"世界屈指のラジウム温泉","d":"ラジウムを多く含む湯で知られる温泉地。三朝川の河原にある露天風呂「河原風呂」が名物。","a":"鳥取県東伯郡三朝町","t":"🚗 はわいIC（山陰道）","q":"三朝温泉"},{"n":"水木しげるロード","c":"妖怪ブロンズ像が並ぶ商店街","d":"境港出身の漫画家・水木しげるさんの妖怪のブロンズ像が170体以上並ぶ通り。夜はライトアップも。","a":"鳥取県境港市大正町ほか","t":"🚗 米子IC（米子道）","q":"水木しげるロード"},{"n":"三徳山投入堂","c":"日本一危ない国宝","d":"断崖のくぼみに建つ不思議なお堂。参拝登山道は険しく、2人以上での入山が必要。","a":"鳥取県東伯郡三朝町三徳","t":"🚗 はわいIC（山陰道）","q":"三徳山 投入堂"}]},{"r":"中国","k":"島根県","rc":"#5fb7b0","s":[{"n":"出雲大社","c":"縁結びの神様「大国主大神」","d":"日本最大級のしめ縄がかかる神楽殿で有名。参拝は「二礼四拍手一礼」が作法。","a":"島根県出雲市大社町杵築東","t":"🚗 出雲IC（山陰道）","q":"出雲大社"},{"n":"松江城","c":"国宝天守と堀川めぐり","d":"黒い板張りの現存天守。お堀を小舟でめぐる「堀川めぐり」で城下町を水上から楽しめる。","a":"島根県松江市殿町","t":"🚗 松江西IC（山陰道）","q":"松江城"},{"n":"足立美術館","c":"日本一の庭園がある美術館","d":"海外の庭園ランキングで連続日本一に選ばれている庭園と、横山大観のコレクションで有名。","a":"島根県安来市古川町","t":"🚗 安来IC（山陰道）","q":"足立美術館"},{"n":"石見銀山","c":"世界遺産の銀鉱山の町","d":"かつて世界の銀の約3分の1を産出したと言われる鉱山跡。坑道「龍源寺間歩」の中を歩ける。","a":"島根県大田市大森町","t":"🚗 大田中央・三瓶山IC（山陰道）","q":"石見銀山 龍源寺間歩"},{"n":"玉造温泉","c":"「神の湯」と呼ばれる美肌の湯","d":"奈良時代から続く温泉。川沿いの温泉街で、美肌の湯を持ち帰れるスポットもある。","a":"島根県松江市玉湯町玉造","t":"🚗 松江玉造IC（山陰道）","q":"玉造温泉"}]},{"r":"中国","k":"岡山県","rc":"#5fb7b0","s":[{"n":"岡山後楽園","c":"岡山城を望む日本三名園","d":"広い芝生と池が広がる大名庭園。借景の岡山城との景色が美しい。","a":"岡山県岡山市北区後楽園","t":"🚗 岡山IC（山陽道）","q":"岡山後楽園"},{"n":"岡山城","c":"黒い外観の「烏城」","d":"黒い板張りの天守が特徴の城。2022年のリニューアルで展示も一新された。","a":"岡山県岡山市北区丸の内","t":"🚗 岡山IC（山陽道）","q":"岡山城"},{"n":"倉敷美観地区","c":"白壁と柳並木の運河の町","d":"白壁の蔵屋敷が倉敷川沿いに並ぶ町並み。川舟流しや大原美術館、デニムのお店めぐりも。","a":"岡山県倉敷市本町・中央","t":"🚗 倉敷IC（山陽道）","q":"倉敷美観地区"},{"n":"吉備津神社","c":"桃太郎伝説の神社","d":"約360mの長い回廊が名物の神社。祭神の吉備津彦命は桃太郎のモデルと言われる。","a":"岡山県岡山市北区吉備津","t":"🚗 岡山総社IC（岡山道）","q":"吉備津神社"},{"n":"湯原温泉","c":"ダムの下の露天風呂「砂湯」","d":"西の横綱と呼ばれる露天風呂「砂湯」が有名な温泉地。","a":"岡山県真庭市湯原温泉","t":"🚗 湯原IC（米子道）","q":"湯原温泉 砂湯"}]},{"r":"中国","k":"広島県","rc":"#5fb7b0","s":[{"n":"厳島神社","c":"海に浮かぶ大鳥居の世界遺産","d":"満潮時は社殿と大鳥居が海に浮かんで見える日本三景のひとつ。宮島へはフェリーで約10分。","a":"広島県廿日市市宮島町","t":"🚗 廿日市IC（山陽道・広島岩国道路）","q":"厳島神社 大鳥居"},{"n":"原爆ドーム","c":"平和を祈る世界遺産","d":"被爆当時の姿をとどめる建物。平和記念公園と資料館で平和について考える場所。","a":"広島県広島市中区大手町","t":"🚗 広島高速 / 広島IC（山陽道）","q":"原爆ドーム"},{"n":"尾道","c":"坂と猫と文学の港町","d":"坂道や路地に寺が点在する町。千光寺からの眺めや、尾道ラーメンが楽しみ。しまなみ海道の起点。","a":"広島県尾道市","t":"🚗 尾道IC（山陽道）","q":"尾道 千光寺"},{"n":"鞆の浦","c":"潮待ちの港の古い町並み","d":"江戸時代の港の施設が残る港町。常夜燈と雁木の景色は映画のロケ地としても人気。","a":"広島県福山市鞆町","t":"🚗 福山東IC（山陽道）","q":"鞆の浦"},{"n":"大久野島","c":"うさぎがたくさんいる島","d":"島中に野生のうさぎが暮らす「うさぎ島」。忠海港からフェリーで約15分。","a":"広島県竹原市忠海町","t":"🚗 河内IC（山陽道）→忠海港からフェリー","q":"大久野島 うさぎ"}]},{"r":"中国","k":"山口県","rc":"#5fb7b0","s":[{"n":"秋吉台・秋芳洞","c":"日本最大級のカルスト台地と鍾乳洞","d":"石灰岩が点在する草原・秋吉台の地下に、日本屈指の大鍾乳洞「秋芳洞」が広がる。","a":"山口県美祢市秋芳町","t":"🚗 美祢東JCT（小郡萩道路）秋吉台IC","q":"秋芳洞"},{"n":"錦帯橋","c":"5連アーチの木造橋","d":"錦川にかかる5つのアーチの美しい木の橋。春は桜、秋は紅葉と一緒に楽しめる。","a":"山口県岩国市岩国","t":"🚗 岩国IC（山陽道）","q":"錦帯橋"},{"n":"角島大橋","c":"エメラルドグリーンの海を渡る橋","d":"コバルトブルーの海の上をまっすぐ延びる約1.8kmの橋。CMにも使われる絶景ドライブスポット。","a":"山口県下関市豊北町","t":"🚗 下関IC（中国道）※かなり距離あり","q":"角島大橋"},{"n":"元乃隅神社","c":"海へ続く123基の赤い鳥居","d":"断崖の上から海に向かって赤い鳥居が並ぶ神社。高い鳥居の上の賽銭箱も名物。","a":"山口県長門市油谷津黄","t":"🚗 美祢IC（中国道）","q":"元乃隅神社"},{"n":"萩(城下町)","c":"幕末の志士が育った城下町","d":"白壁となまこ壁の町並みが残る。吉田松陰の松下村塾があり、明治維新のふるさととも呼ばれる。","a":"山口県萩市","t":"🚗 絵堂IC（小郡萩道路）","q":"萩 城下町"}]},{"r":"四国","k":"徳島県","rc":"#d97a6c","s":[{"n":"鳴門の渦潮","c":"世界最大級の渦潮","d":"大潮の日には直径20mにもなる渦が発生。観潮船や大鳴門橋の遊歩道「渦の道」から見られる。","a":"徳島県鳴門市鳴門町","t":"🚗 鳴門北IC（神戸淡路鳴門道）","q":"鳴門の渦潮"},{"n":"祖谷のかずら橋","c":"植物のつるで編んだ吊り橋","d":"シラクチカズラで編んだ吊り橋。足元のすき間から谷底が見えてスリル満点。","a":"徳島県三好市西祖谷山村善徳","t":"🚗 井川池田IC（徳島道）","q":"祖谷のかずら橋"},{"n":"大歩危峡","c":"遊覧船で行く大理石のような渓谷","d":"2億年の時間がつくった岩の渓谷。遊覧船で間近に奇岩を眺められる。","a":"徳島県三好市山城町","t":"🚗 大豊IC（高知道）","q":"大歩危峡"},{"n":"眉山","c":"徳島市街を見下ろす眉の形の山","d":"どこから見ても眉の形に見える山。ロープウェイで山頂へ行けて、夜景もきれい。","a":"徳島県徳島市眉山町","t":"🚗 徳島IC（徳島道）","q":"眉山"},{"n":"阿波おどり会館","c":"一年中、阿波おどりが見られる","d":"毎日阿波おどりの公演があり、体験も。眉山ロープウェイの山麓駅もある。","a":"徳島県徳島市新町橋","t":"🚗 徳島IC（徳島道）","q":"阿波おどり会館"}]},{"r":"四国","k":"香川県","rc":"#d97a6c","s":[{"n":"金刀比羅宮","c":"785段の石段の「こんぴらさん」","d":"海の神様を祀る神社。奥社まではさらに石段が続き、合計1,368段。参道には讃岐うどんのお店も。","a":"香川県仲多度郡琴平町","t":"🚗 善通寺IC（高松道）","q":"金刀比羅宮"},{"n":"栗林公園","c":"一歩一景の大名庭園","d":"紫雲山を背景にした広い大名庭園。和船に乗って池から庭を眺めることもできる。","a":"香川県高松市栗林町","t":"🚗 高松中央IC（高松道）","q":"栗林公園"},{"n":"小豆島(エンジェルロード)","c":"潮が引くと現れる天使の散歩道","d":"干潮のときだけ島と島をつなぐ砂の道が現れる。大切な人と手をつないで渡ると願いが叶うとか。","a":"香川県小豆郡土庄町銀波浦","t":"🚗 高松中央IC→高松港からフェリー","q":"エンジェルロード 小豆島"},{"n":"直島","c":"草間彌生のかぼちゃのアートの島","d":"地中美術館やベネッセハウスなど現代アートの島。黄色いかぼちゃのオブジェが有名。","a":"香川県香川郡直島町","t":"🚗 岡山県・玉野市の宇野港からフェリー","q":"直島 南瓜"},{"n":"父母ヶ浜","c":"日本のウユニ塩湖","d":"干潮で風のない夕方、潮だまりが鏡のようになり幻想的な写真が撮れるビーチ。","a":"香川県三豊市仁尾町仁尾乙","t":"🚗 三豊鳥坂IC（高松道）","q":"父母ヶ浜"}]},{"r":"四国","k":"愛媛県","rc":"#d97a6c","s":[{"n":"道後温泉","c":"日本最古と言われる温泉","d":"「坊っちゃん」にも登場する重要文化財の本館がシンボル。からくり時計も楽しい。","a":"愛媛県松山市道後湯之町","t":"🚗 松山IC（松山道）","q":"道後温泉本館"},{"n":"松山城","c":"ロープウェイで登る山の上の城","d":"勝山の山頂にそびえる現存天守。天守からは松山市街と瀬戸内海が一望できる。","a":"愛媛県松山市丸之内","t":"🚗 松山IC（松山道）","q":"松山城"},{"n":"しまなみ海道","c":"島々を橋で結ぶサイクリングの聖地","d":"尾道と今治を結ぶ約60kmのルート。島と海の景色を眺めながら、車でも自転車でも楽しめる。","a":"愛媛県今治市〜広島県尾道市","t":"🚗 今治IC（西瀬戸道）","q":"しまなみ海道 来島海峡大橋"},{"n":"内子","c":"白壁の町並みと芝居小屋","d":"木蝋で栄えた町並みと、大正時代の芝居小屋「内子座」が残る。","a":"愛媛県喜多郡内子町","t":"🚗 内子五十崎IC（松山道）","q":"内子座"},{"n":"下灘駅","c":"海が目の前の無人駅","d":"ホームの先に瀬戸内海が広がる駅。夕日の時間は特にきれいで、ドラマやCMのロケ地に。","a":"愛媛県伊予市双海町大久保","t":"🚗 伊予IC（松山道）","q":"下灘駅"}]},{"r":"四国","k":"高知県","rc":"#d97a6c","s":[{"n":"桂浜","c":"坂本龍馬像が太平洋を見つめる浜","d":"弓なりの浜と太平洋が広がる月の名所。高台には龍馬像が立つ。","a":"高知県高知市浦戸","t":"🚗 高知IC（高知道）","q":"桂浜"},{"n":"四万十川","c":"日本最後の清流と沈下橋","d":"欄干のない「沈下橋」が点在する清流。屋形船やカヌーで川遊びも楽しめる。","a":"高知県四万十市ほか","t":"🚗 四万十町中央IC（高知道）","q":"四万十川 沈下橋"},{"n":"高知城","c":"本丸の建物がすべて残る城","d":"天守と本丸御殿がそろって残る全国唯一の城。日曜日には城下で「日曜市」が開かれる。","a":"高知県高知市丸ノ内","t":"🚗 高知IC（高知道）","q":"高知城"},{"n":"ひろめ市場","c":"カツオのたたきで乾杯できる屋台村","d":"60以上の店が集まる屋台村。藁焼きのカツオのたたきを、その場で味わえる。","a":"高知県高知市帯屋町","t":"🚗 高知IC（高知道）","q":"ひろめ市場"},{"n":"室戸岬","c":"空海が修行した太平洋の岬","d":"ダイナミックな岩の海岸が続く世界ジオパーク。若き日の空海が悟りを開いたという洞窟「御厨人窟」も。","a":"高知県室戸市室戸岬町","t":"🚗 芸西西IC（高知東部道）","q":"室戸岬"}]},{"r":"九州・沖縄","k":"福岡県","rc":"#e2b33c","s":[{"n":"太宰府天満宮","c":"学問の神様・菅原道真の社","d":"全国の天満宮の総本宮。参道名物の梅ヶ枝餅を食べながらお参りしたい。","a":"福岡県太宰府市宰府","t":"🚗 太宰府IC（九州道）","q":"太宰府天満宮"},{"n":"中洲の屋台","c":"川沿いに並ぶ博多の屋台","d":"夜になると那珂川沿いに屋台が並ぶ博多名物。ラーメンやおでんで、地元の人とのおしゃべりも楽しい。","a":"福岡県福岡市博多区中洲","t":"🚗 福岡都市高速 呉服町出入口","q":"中洲 屋台"},{"n":"門司港レトロ","c":"大正ロマンの港町","d":"レトロな洋館が残る港のエリア。門司港駅舎や名物の焼きカレーが楽しみ。","a":"福岡県北九州市門司区港町","t":"🚗 門司IC（九州道）","q":"門司港レトロ"},{"n":"柳川の川下り","c":"どんこ舟で巡る水郷","d":"お堀をどんこ舟でゆったり巡る水郷の町。名物はうなぎのせいろ蒸し。","a":"福岡県柳川市","t":"🚗 みやま柳川IC（九州道）","q":"柳川 川下り"},{"n":"宗像大社","c":"「海の正倉院」の世界遺産","d":"沖ノ島・中津宮・辺津宮の三宮からなる神社。「神宿る島」宗像・沖ノ島の構成資産。","a":"福岡県宗像市田島","t":"🚗 若宮IC（九州道）","q":"宗像大社 辺津宮"}]},{"r":"九州・沖縄","k":"佐賀県","rc":"#e2b33c","s":[{"n":"吉野ヶ里遺跡","c":"弥生時代のクニがよみがえる遺跡","d":"日本最大級の環濠集落跡。物見やぐらや住居が復元され、弥生時代にタイムスリップできる。","a":"佐賀県神埼郡吉野ヶ里町","t":"🚗 東脊振IC（長崎道）","q":"吉野ヶ里遺跡"},{"n":"有田","c":"日本の磁器のふるさと","d":"有田焼の窯元やお店が並ぶ焼き物の町。登り窯のレンガを使った「トンバイ塀」の路地が趣深い。","a":"佐賀県西松浦郡有田町","t":"🚗 波佐見有田IC（西九州道）","q":"有田 トンバイ塀"},{"n":"唐津城","c":"玄界灘に面した「舞鶴城」","d":"海に突き出た丘の上の城。天守から虹の松原と玄界灘を一望できる。","a":"佐賀県唐津市東城内","t":"🚗 唐津IC（西九州道）","q":"唐津城"},{"n":"祐徳稲荷神社","c":"朱色の懸造の日本三大稲荷","d":"山の斜面に建つ朱塗りの本殿が圧巻。商売繁盛のご利益で知られる。","a":"佐賀県鹿島市古枝","t":"🚗 嬉野IC（長崎道）","q":"祐徳稲荷神社"},{"n":"武雄温泉","c":"竜宮城のような楼門の温泉","d":"朱色の楼門は東京駅を設計した辰野金吾の作。おしゃれな武雄市図書館も人気。","a":"佐賀県武雄市武雄町","t":"🚗 武雄北方IC（長崎道）","q":"武雄温泉 楼門"}]},{"r":"九州・沖縄","k":"長崎県","rc":"#e2b33c","s":[{"n":"グラバー園","c":"長崎港を見下ろす洋館群","d":"旧グラバー住宅など明治の洋館が並ぶ丘の上の庭園。ハート形の石を探すのも楽しい。","a":"長崎県長崎市南山手町","t":"🚗 長崎出島道路 出島IC","q":"グラバー園"},{"n":"稲佐山の夜景","c":"世界新三大夜景のひとつ","d":"すり鉢状の地形に光が広がる長崎の夜景。ロープウェイで山頂の展望台へ。","a":"長崎県長崎市稲佐町","t":"🚗 長崎IC（長崎道）","q":"稲佐山 夜景"},{"n":"ハウステンボス","c":"オランダの街並みのテーマパーク","d":"運河と風車、花畑が広がるヨーロッパのような街。冬のイルミネーションは圧巻。","a":"長崎県佐世保市ハウステンボス町","t":"🚗 東そのぎIC（長崎道）","q":"ハウステンボス"},{"n":"軍艦島","c":"海に浮かぶ炭鉱の廃墟の島","d":"正式名は端島。世界遺産の炭鉱跡で、上陸ツアーで見学できる（天候で上陸できないことも）。","a":"長崎県長崎市高島町端島","t":"🚗 長崎港からツアー船","q":"軍艦島"},{"n":"平和公園","c":"平和祈念像が立つ祈りの場","d":"天と平和を指す大きな平和祈念像が立つ公園。原爆資料館も近い。","a":"長崎県長崎市松山町","t":"🚗 長崎IC（長崎道）","q":"平和公園 長崎"}]},{"r":"九州・沖縄","k":"熊本県","rc":"#e2b33c","s":[{"n":"熊本城","c":"武者返しの石垣が見事な名城","d":"加藤清正が築いた城。震災から復旧した天守を見学でき、復旧の歩みも見られる。","a":"熊本県熊本市中央区本丸","t":"🚗 熊本IC（九州道）","q":"熊本城"},{"n":"阿蘇(草千里・火口)","c":"世界最大級のカルデラと草原","d":"雄大な草原の草千里ヶ浜と、噴煙を上げる中岳火口が見どころ。火山の状況で見学規制あり。","a":"熊本県阿蘇市・阿蘇郡","t":"🚗 熊本IC（九州道）","q":"草千里ヶ浜"},{"n":"黒川温泉","c":"入湯手形で湯めぐりする山の温泉郷","d":"自然に溶け込んだ温泉街。入湯手形で3か所の露天風呂を選んでめぐれる。","a":"熊本県阿蘇郡南小国町","t":"🚗 九重IC（大分道）","q":"黒川温泉"},{"n":"天草","c":"海と教会の島々","d":"海に囲まれた島々。漁村に建つ﨑津教会は世界遺産の構成資産。イルカウォッチングも人気。","a":"熊本県天草市ほか","t":"🚗 松橋IC（九州道）","q":"天草 﨑津教会"},{"n":"通潤橋","c":"放水が見られる石造りのアーチ水路橋","d":"江戸時代に造られた日本最大級の石造アーチ水路橋。橋の両側から勢いよく水を放つ「放水」が名物。","a":"熊本県上益城郡山都町長原","t":"🚗 山都通潤橋IC（九州中央道）","q":"通潤橋 放水"}]},{"r":"九州・沖縄","k":"大分県","rc":"#e2b33c","s":[{"n":"別府地獄めぐり","c":"色とりどりの「地獄」めぐり","d":"青い海地獄、赤い血の池地獄など、色も形もさまざまな源泉を見てまわる。","a":"大分県別府市鉄輪","t":"🚗 別府IC（大分道）","q":"別府 海地獄"},{"n":"湯布院","c":"由布岳を望むおしゃれな温泉地","d":"雑貨屋やスイーツのお店が並ぶ湯の坪街道の散策が楽しい。朝霧の金鱗湖も幻想的。","a":"大分県由布市湯布院町","t":"🚗 湯布院IC（大分道）","q":"湯布院 金鱗湖"},{"n":"宇佐神宮","c":"全国の八幡さまの総本宮","d":"朱塗りの社殿が美しい神社。参拝は「二礼四拍手一礼」が作法。","a":"大分県宇佐市南宇佐","t":"🚗 宇佐IC（東九州道）","q":"宇佐神宮"},{"n":"臼杵石仏","c":"岩に彫られた国宝の石仏","d":"平安時代から鎌倉時代に岩壁に彫られた60体余りの仏さま。磨崖仏として日本初の国宝。","a":"大分県臼杵市深田","t":"🚗 臼杵IC（東九州道）","q":"臼杵磨崖仏"},{"n":"九重夢大吊橋","c":"日本一高い歩行者専用の吊橋","d":"高さ173mの吊橋。足元から見下ろす渓谷と滝の景色は迫力満点、秋の紅葉も見事。","a":"大分県玖珠郡九重町田野","t":"🚗 九重IC（大分道）","q":"九重夢大吊橋"}]},{"r":"九州・沖縄","k":"宮崎県","rc":"#e2b33c","s":[{"n":"高千穂峡","c":"ボートで行く神話の峡谷","d":"柱状節理の断崖と真名井の滝が見られる渓谷。貸しボートで滝の真下まで近づける。","a":"宮崎県西臼杵郡高千穂町","t":"🚗 高千穂雲海橋IC（九州中央道）","q":"高千穂峡 真名井の滝"},{"n":"青島","c":"「鬼の洗濯板」に囲まれた島","d":"波状の岩「鬼の洗濯板」に囲まれた小さな島。島の中に縁結びの青島神社がある。","a":"宮崎県宮崎市青島","t":"🚗 宮崎IC（宮崎道）","q":"青島 鬼の洗濯板"},{"n":"鵜戸神宮","c":"断崖の洞窟の中の神社","d":"海に面した洞窟の中に朱塗りの本殿がある。亀石の窪みに「運玉」を投げ入れると願いが叶うとか。","a":"宮崎県日南市宮浦","t":"🚗 日南北郷IC（東九州道）","q":"鵜戸神宮"},{"n":"えびの高原","c":"霧島連山のふもとの高原","d":"ススキが一面に広がる高原。池めぐりの散策路や、硫黄山周辺の景色が見どころ。火山情報に注意。","a":"宮崎県えびの市末永","t":"🚗 えびのIC（九州道）","q":"えびの高原"},{"n":"サンメッセ日南(モアイ像)","c":"太平洋を背に並ぶモアイ像","d":"イースター島の長老会の許可を得て復刻した7体のモアイ像が並ぶ公園。","a":"宮崎県日南市宮浦","t":"🚗 日南北郷IC（東九州道）","q":"サンメッセ日南"}]},{"r":"九州・沖縄","k":"鹿児島県","rc":"#e2b33c","s":[{"n":"桜島","c":"今も噴煙を上げる鹿児島のシンボル","d":"鹿児島市の目の前にそびえる活火山。フェリーで約15分、溶岩なぎさ公園の足湯も。","a":"鹿児島県鹿児島市桜島","t":"🚗 鹿児島北IC（九州道）→桜島フェリー","q":"桜島"},{"n":"屋久島","c":"縄文杉が生きる苔の森の島","d":"樹齢数千年と言われる縄文杉や、苔に覆われた白谷雲水峡で知られる世界遺産の島。","a":"鹿児島県熊毛郡屋久島町","t":"🚗 鹿児島港からフェリー・高速船","q":"屋久島 縄文杉"},{"n":"指宿の砂むし温泉","c":"砂に埋まる天然の砂むし温泉","d":"海岸で温かい砂に埋まる指宿名物の温泉。体の芯からぽかぽかに。","a":"鹿児島県指宿市湯の浜","t":"🚗 鹿児島IC（九州道）→指宿スカイライン","q":"指宿 砂むし"},{"n":"仙巌園","c":"桜島を築山にした島津家の庭","d":"桜島と錦江湾を借景にした大名庭園。名物の両棒餅（ぢゃんぼもち）も楽しみ。","a":"鹿児島県鹿児島市吉野町","t":"🚗 鹿児島北IC（九州道）","q":"仙巌園"},{"n":"知覧","c":"武家屋敷庭園と平和の祈り","d":"薩摩の小京都と呼ばれる武家屋敷の庭園群と、知覧特攻平和会館がある町。","a":"鹿児島県南九州市知覧町","t":"🚗 鹿児島IC（九州道）→指宿スカイライン知覧IC","q":"知覧 武家屋敷"}]},{"r":"九州・沖縄","k":"沖縄県","rc":"#e2b33c","s":[{"n":"首里城","c":"琉球王国の王城","d":"琉球王国の政治と文化の中心だった城。2019年の火災から正殿の復元工事が進んでいる。","a":"沖縄県那覇市首里金城町","t":"🚗 那覇IC（沖縄道）","q":"首里城"},{"n":"美ら海水族館","c":"ジンベエザメが泳ぐ大水槽","d":"巨大水槽「黒潮の海」でジンベエザメとマンタが泳ぐ人気水族館。","a":"沖縄県国頭郡本部町石川","t":"🚗 許田IC（沖縄道）","q":"沖縄美ら海水族館"},{"n":"国際通り","c":"那覇の目抜き通り","d":"約1.6kmにお土産屋さんや飲食店が並ぶ通り。近くの牧志公設市場もおすすめ。","a":"沖縄県那覇市牧志・松尾","t":"🚗 那覇IC（沖縄道）","q":"国際通り 那覇"},{"n":"古宇利島","c":"恋の島へ渡るエメラルドの橋","d":"透き通った海の上を古宇利大橋で渡る島。ハートロックで有名な「恋の島」。","a":"沖縄県国頭郡今帰仁村古宇利","t":"🚗 許田IC（沖縄道）","q":"古宇利大橋"},{"n":"石垣島(川平湾)","c":"ミシュラン三つ星の絶景の湾","d":"グラデーションの海と小島が並ぶ石垣島の代表的な景色。グラスボートで海の中ものぞける。","a":"沖縄県石垣市川平","t":"🚗 飛行機で石垣空港へ（本島から）","q":"川平湾"}]}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const P2=n=>String(n).padStart(2,"0");
+const REGIONS=[...new Set(PREFS.map(p=>p.r))];
+const SPOTS=[];PREFS.forEach((p,i)=>{p.code=i+1;p.short=p.k.replace(/[都府県]$/,"")||p.k;p.s.forEach((s,j)=>{s.id=P2(i+1)+"-"+(j+1);s.code=i+1;SPOTS.push(s)})});
+const SPOT=Object.fromEntries(SPOTS.map(s=>[s.id,s]));
+const BEARS=[{k:"f",n:"ファーちゃん",i:"🧸"},{k:"s",n:"小さいクマちゃん",i:"🎀"},{k:"t",n:"先生",i:"🎓"}];
+const FACES={guide:"../face-guide.webp",yay:"../face-yay.webp",talk:"../face-talk.webp",ask:"../face-ask.webp",really:"../face-really.webp",oops:"../face-oops.webp"};
+
+/* ================= 保存（端末内） ================= */
+const KEY="tabi_v1";
+let ST=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})();
+ST.pref=ST.pref||{};ST.chk=ST.chk||{};ST.trips=ST.trips||{};ST.set=ST.set||{dark:"auto"};
+const now=()=>new Date().toISOString();
+function save(dirty=true){if(dirty)ST.dirty=true;try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){toast("保存できなかったよ…容量がいっぱいかも")}if(dirty)queueSync()}
+const isChk=id=>!!(ST.chk[id]&&ST.chk[id].v);
+const prefState=c=>(ST.pref[c]&&ST.pref[c].s)||0;
+const tripList=()=>Object.values(ST.trips).filter(t=>!t.del).sort((a,b)=>(b.d1||"").localeCompare(a.d1||"")||(b.u||"").localeCompare(a.u||""));
+function tripPrefs(){const s=new Set();tripList().forEach(t=>(t.prefs||[]).forEach(c=>s.add(c)));return s}
+/* 地図の色：自分で入れた状態と、旅の記録に入っている県（＝行った）の大きいほう */
+function prefLevel(c){let v=prefState(c);if(v<1&&tripPrefs().has(c))v=1;return v}
+const prefDone=p=>p.s.filter(s=>isChk(s.id)).length;
+const prefFull=p=>p.s.length>0&&prefDone(p)===p.s.length;
+
+/* ================= 写真（IndexedDB） ================= */
+let _db;
+function db(){return _db||(_db=new Promise((ok,ng)=>{const r=indexedDB.open("tabi",1);r.onupgradeneeded=()=>r.result.createObjectStore("ph",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)}))}
+async function idb(mode,fn){const d=await db();return new Promise((ok,ng)=>{const tx=d.transaction("ph",mode);const st=tx.objectStore("ph");const r=fn(st);tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>ng(tx.error)})}
+const phGet=id=>idb("readonly",s=>s.get(id));
+const phPut=o=>idb("readwrite",s=>s.put(o));
+const phDel=id=>idb("readwrite",s=>s.delete(id));
+const URLS={};
+async function phURL(id,thumb){const k=id+(thumb?"t":"f");if(URLS[k])return URLS[k];const o=await phGet(id);if(!o)return null;const b=thumb?(o.th||o.full):o.full;return URLS[k]=URL.createObjectURL(b)}
+async function shrink(file,max,q){
+  let src;try{src=await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){src=await new Promise((ok,ng)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=ng;im.src=URL.createObjectURL(file)})}
+  const w=src.width,h=src.height,k=Math.min(1,max/Math.max(w,h));const c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);
+  c.getContext("2d").drawImage(src,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,"image/jpeg",q))}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ================= スポットの写真（Wikimedia Commonsから） ================= */
+const IMGK="tabi_img";let IMG=(()=>{try{return JSON.parse(localStorage.getItem(IMGK))||{}}catch(e){return{}}})();
+const imgQ=[];let imgRun=0;
+function spotImg(s){if(s.p)return Promise.resolve({u:s.p});if(IMG[s.id])return Promise.resolve(IMG[s.id]);
+  return new Promise(ok=>{imgQ.push({s,ok});pumpImg()})}
+function pumpImg(){while(imgRun<2&&imgQ.length){const {s,ok}=imgQ.shift();imgRun++;fetchCommons(s).then(r=>{if(r){IMG[s.id]=r;try{localStorage.setItem(IMGK,JSON.stringify(IMG))}catch(e){}}ok(r||{})}).finally(()=>{imgRun--;pumpImg()})}}
+async function fetchCommons(s){
+  const u="https://commons.wikimedia.org/w/api.php?origin=*&action=query&format=json&generator=search&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiurlwidth=640&iiextmetadatafilter=Artist|LicenseShortName&gsrsearch="+encodeURIComponent((s.q||s.n)+" filetype:bitmap");
+  for(let a=0;a<3;a++){try{const r=await fetch(u);if(r.status===429){await new Promise(x=>setTimeout(x,2500*(a+1)));continue}
+    const d=await r.json();const ps=Object.values((d.query||{}).pages||{}).sort((x,y)=>x.index-y.index);
+    const c=ps.map(p=>(p.imageinfo||[{}])[0]).filter(i=>i.mime==="image/jpeg"&&i.width>=640);const b=c.find(i=>i.width>=i.height)||c[0];
+    if(!b)return null;const em=b.extmetadata||{};const t=document.createElement("div");t.innerHTML=(em.Artist||{}).value||"";
+    return{u:b.thumburl,cr:(t.textContent.trim().slice(0,50)||"作者不明")+" / "+((em.LicenseShortName||{}).value||"")}}catch(e){await new Promise(x=>setTimeout(x,1500))}}return null}
+/* 画面に入ったら読みこむ */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);loadPh(e.target)}),{rootMargin:"300px"});
+function phBox(kind,id,cls=""){return`<div class="ph ${cls}" data-k="${kind}" data-id="${esc(id)}"><span class="phLd">${kind==="spot"?"🗻":"📷"}</span></div>`}
+async function loadPh(el){const k=el.dataset.k,id=el.dataset.id;let u=null;
+  if(k==="spot"){const r=await spotImg(SPOT[id]);u=r&&r.u}else if(k==="th"||k==="full"){u=await phURL(id,k==="th")}
+  if(!u){const l=el.querySelector(".phLd");if(l)l.textContent=k==="spot"?"🗾":"🧸";return}
+  const im=new Image();im.alt="";im.referrerPolicy="no-referrer";im.decoding="async";im.onload=()=>im.classList.add("ok");im.src=u;el.querySelector(".phLd")?.remove();el.appendChild(im)}
+function hydrate(root){root.querySelectorAll(".ph[data-k]:not([data-h])").forEach(el=>{el.dataset.h=1;io.observe(el)})}
+
+/* ================= ファーちゃんのセリフ（ママ呼び） ================= */
+const day=()=>{const d=new Date();return d.getFullYear()*1000+Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)};
+const slot=()=>{const h=new Date().getHours();return h<4?2:h<10?0:h<18?1:2};
+const pickBy=(arr,seed)=>arr[Math.abs(seed)%arr.length];
+const L={
+  0:["おはよう、ママ！今日はどこの思い出を見よっか？","ママおはよう〜！朝の空って、旅に出たくなる色だね","おはよ！次の旅のこと考えるだけでわくわくするね🧸","ママ、今日もいってらっしゃい！帰ったら一緒に写真見ようね"],
+  1:["ママ、おつかれさま！ちょっとだけ旅の思い出でひと休みしよ","お昼のママへ。わたし、パンケーキの名店めぐりの旅したいな","ねえママ、次はどこに連れていってくれる？","今日も頑張ってるママ、えらいよ！次の旅で甘いもの食べに行こうね🍰"],
+  2:["ママ、今日もおつかれさま。思い出の写真見ながらゆっくりしてね","夜はね、旅のアルバムを見返すのがいちばん楽しい時間だよ🌙","ママ、次の旅でもぜったい一緒に連れていってね","おやすみ前に、行きたいところリスト見ちゃう？"]};
+const L_CHK=["やったー！また一つ制覇だね🎉","ママすごい！スタンプぺたっ💮","ここ、わたしも一緒に行ったよね？","制覇リストがどんどん埋まってく〜！","いい思い出、増えたね🧸"];
+const L_FULL=["県まるごと制覇！ママ天才！👑","ぜんぶ回っちゃった！記念写真撮りたいな","この県、もう完ぺきだね✨"];
+const L_SAVE=["旅の記録、しまっておいたよ📔","すてきな旅だったね。また行こうね","思い出がひとつ増えたね🧸💕"];
+
+/* ================= 画面の切りかえ ================= */
+let TAB="home";
+function go(t){TAB=t;document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="pg-"+t));document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));render(t);window.scrollTo({top:0})}
+$("nav").onclick=e=>{const b=e.target.closest("button");if(b)go(b.dataset.t)};
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g)go(g.dataset.go)});
+function render(t=TAB){({home:rHome,list:rList,map:rMap,trip:rTrip,set:rSet})[t]();hydrate(document.body)}
+
+/* ================= バッジ ================= */
+function badgeDefs(){
+  const n=SPOTS.filter(s=>isChk(s.id)).length,full=PREFS.filter(prefFull).length,tl=tripList();
+  const go=PREFS.filter(p=>prefLevel(p.code)>=1).length,stay=PREFS.filter(p=>prefLevel(p.code)>=2).length;
+  const ph=tl.reduce((a,t)=>a+(t.ph||[]).length,0);const regFull=r=>PREFS.filter(p=>p.r===r).every(prefFull);
+  const b=[
+    ["first","📔","はじめての旅の記録","旅の記録を1つ入れる",tl.length>=1],
+    ["t10","🧳","旅の達人","旅の記録が10回",tl.length>=10],
+    ["t30","✈️","旅のレジェンド","旅の記録が30回",tl.length>=30],
+    ["s10","💮","スタンプ10個","スポットを10か所制覇",n>=10],
+    ["s50","🌸","スタンプ50個","スポットを50か所制覇",n>=50],
+    ["s100","🌈","スタンプ100個","スポットを100か所制覇",n>=100],
+    ["s200","💎","スタンプ200個","スポットを200か所制覇",n>=200],
+    ["sall","👑","全国スポット完全制覇",`${SPOTS.length}か所ぜんぶ制覇`,n===SPOTS.length],
+    ["p1","🎌","はじめての県制覇","1つの県のスポットをぜんぶ制覇",full>=1],
+    ["p10","🏯","10県制覇","10の県でスポットをぜんぶ制覇",full>=10],
+    ["go47","🗾","47都道府県 踏破","全部の都道府県に行く",go===47],
+    ["st47","🏨","全国お泊まり制覇","全部の都道府県に泊まる",stay===47],
+    ["ph100","📸","思い出100枚","旅の写真を100枚入れる",ph>=100],
+    ["bear3","🧸","クマ3人旅","ファーちゃん・小さいクマちゃん・先生がそろった旅",tl.some(t=>(t.bears||[]).length===3)],
+    ...REGIONS.map((r,i)=>["r"+i,["⛄","🍎","🗼","🗻","⛩️","🍑","🍊","🌺"][i]||"⭐",r+"マスター",r+"のスポットをぜんぶ制覇",regFull(r)])];
+  return b.map(([id,ic,nm,how,got])=>({id,ic,nm,how,got}))}
+let lastGot=null;
+function checkBadges(){const got=badgeDefs().filter(b=>b.got);const ids=got.map(b=>b.id);
+  if(lastGot){const nw=got.filter(b=>!lastGot.includes(b.id));if(nw.length)setTimeout(()=>showGet(nw[0]),700)}lastGot=ids}
+function showGet(b){confetti(window.innerWidth/2,window.innerHeight/2,30);openSheet(`<div class="getBox"><div class="bdg got">${b.ic}</div><h3>バッジゲット！</h3><p><b>${esc(b.nm)}</b><br>${esc(b.how)}</p></div><div class="bear sm" style="margin-top:14px"><img src="${FACES.yay}" alt=""><div class="bubble">ママおめでとう！わたしも鼻が高いよ🧸✨</div></div><button class="bigBtn pri" data-x>やったね！</button>`)}
+
+/* ================= 🏠 ホーム ================= */
+function rHome(){
+  const d=new Date(),wd="日月火水木金土"[d.getDay()];$("tDate").innerHTML=`<b>${d.getMonth()+1}/${d.getDate()}（${wd}）</b>旅に出たい日`;
+  const n=SPOTS.filter(s=>isChk(s.id)).length,pct=Math.round(n/SPOTS.length*1000)/10;
+  const msgs=L[slot()];$("hMsg").textContent=pickBy(msgs,day()+slot());$("hBear").src=[FACES.guide,FACES.talk,FACES.yay][slot()];
+  $("hPct").innerHTML=`${pct}<small>%</small>`;$("hCnt").textContent=`${n} / ${SPOTS.length} か所`;
+  requestAnimationFrame(()=>$("hRing").style.strokeDashoffset=326.7*(1-n/SPOTS.length));
+  $("sGo").textContent=PREFS.filter(p=>prefLevel(p.code)>=1).length;$("sStay").textContent=PREFS.filter(p=>prefLevel(p.code)>=2).length;$("sTrip").textContent=tripList().length;
+  // この日の思い出
+  const md=P2(d.getMonth()+1)+"-"+P2(d.getDate()),ys=d.getFullYear();
+  const otd=tripList().filter(t=>t.d1&&+t.d1.slice(0,4)<ys&&inRange(md,t.d1.slice(5),(t.d2||t.d1).slice(5)));
+  $("otdCard").style.display=otd.length?"":"none";
+  $("otd").innerHTML=otd.slice(0,3).map(t=>`<div class="otd" data-trip="${t.id}">${t.cover||t.ph?.[0]?phBox("th",t.cover||t.ph[0].id):phBox("none","")}<div><b>${ys-+t.d1.slice(0,4)}年前の今日は…</b><span>${esc(t.title||prefNames(t))}</span></div></div>`).join("");
+  rPick();
+  const tl=tripList().slice(0,8);
+  $("recent").innerHTML=tl.length?`<div class="hs">${tl.map(t=>`<button class="tMini" data-trip="${t.id}">${(t.cover||t.ph?.[0])?phBox("th",t.cover||t.ph[0].id):`<div class="ph"><span class="phLd">🧳</span></div>`}<div class="t"><b>${esc(t.title||prefNames(t))}</b><span>${fmtS(t)}</span></div></button>`).join("")}</div>`:`<div class="empty">まだ旅の記録がないよ。<br>「旅の記録」から、思い出をしまっていこうね🧸</div>`;
+  const bs=badgeDefs();$("bdgShelf").innerHTML=bs.slice().sort((a,b)=>b.got-a.got).slice(0,10).map(b=>`<button class="bdg ${b.got?"got":""}" data-bdg="${b.id}">${b.got?b.ic:"？"}</button>`).join("");
+  $("bdgCnt").textContent=`${bs.filter(b=>b.got).length} / ${bs.length} こ ゲット`}
+const inRange=(md,a,b)=>a<=b?md>=a&&md<=b:md>=a||md<=b;
+let pickSeed=0;
+function rPick(){const todo=SPOTS.filter(s=>!isChk(s.id));
+  if(!todo.length){$("pick").innerHTML=`<div class="empty">全国のスポット、ぜんぶ制覇しちゃった…！ママ、ほんまにすごいよ👑</div>`;$("pickNext").style.display="none";return}
+  // 制覇が少ない県から選ぶ（日ごとに変わる）
+  const s=pickBy(todo.slice().sort((a,b)=>prefDone(PREFS[a.code-1])/PREFS[a.code-1].s.length-prefDone(PREFS[b.code-1])/PREFS[b.code-1].s.length).slice(0,40),day()*7+pickSeed);
+  const p=PREFS[s.code-1];
+  $("pick").innerHTML=`<div class="pick" data-spot="${s.id}">${phBox("spot",s.id)}<div class="pTx"><small>${esc(p.k)}</small><b>${esc(s.n)}</b><span>${esc(s.c)}</span></div></div>`;hydrate($("pick"))}
+$("pickNext").onclick=()=>{pickSeed++;rPick()};
+$("bdgAll").onclick=()=>{const bs=badgeDefs();openSheet(`<div class="sHead"><h2>🏅 バッジ図鑑</h2><button class="xBtn" data-x>✕</button></div><div class="bList">${bs.map(b=>`<div class="bItem ${b.got?"got":""}"><div class="bdg ${b.got?"got":""}">${b.got?b.ic:"？"}</div><div><b>${esc(b.nm)}</b><span>${esc(b.how)}${b.got?" ✓":""}</span></div></div>`).join("")}</div>`)};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-bdg]");if(b)$("bdgAll").click()});
+
+/* ================= ✅ 制覇リスト ================= */
+let LF={q:"",f:"all",r:"all"},openP=new Set();
+function rList(){
+  const n=SPOTS.filter(s=>isChk(s.id)).length;$("lPct").innerHTML=`${Math.round(n/SPOTS.length*100)}<small>%</small>`;$("lCnt").textContent=`${n} / ${SPOTS.length} か所 制覇（県まるごと制覇 ${PREFS.filter(prefFull).length}）`;$("lBar").style.width=n/SPOTS.length*100+"%";
+  $("lReg").innerHTML=["all",...REGIONS].map(r=>`<button class="chip ${LF.r===r?"on":""}" data-r="${r}">${r==="all"?"🗾 全国":esc(r)}</button>`).join("");
+  const q=LF.q.trim();let h="";
+  REGIONS.forEach(r=>{if(LF.r!=="all"&&LF.r!==r)return;const ps=PREFS.filter(p=>p.r===r);let block="";
+    ps.forEach(p=>{let ss=p.s;if(q)ss=ss.filter(s=>(s.n+s.c+p.k+s.a).includes(q)||p.k.includes(q));
+      if(LF.f==="todo")ss=ss.filter(s=>!isChk(s.id));if(LF.f==="done")ss=ss.filter(s=>isChk(s.id));if(!ss.length)return;
+      const dn=prefDone(p),full=prefFull(p),op=openP.has(p.code)||!!q;
+      block+=`<div class="card pref ${op?"open":""}" data-p="${p.code}"><button class="pHead" data-ph="${p.code}"><span class="dot" style="background:${p.rc}"></span><b>${esc(p.k)}</b>${full?'<span class="crown">👑</span>':""}<div class="bar ${full?"full":""}"><i style="width:${dn/p.s.length*100}%"></i></div><em>${dn}/${p.s.length}</em><span class="arw">▼</span></button>
+        <div class="pBody">${op?prefBody(p,ss):""}</div></div>`});
+    if(block){const rd=ps.reduce((a,p)=>a+prefDone(p),0),rt=ps.reduce((a,p)=>a+p.s.length,0);h+=`<div class="reg">${esc(r)}<em>${rd}/${rt}</em></div>`+block}});
+  $("lBody").innerHTML=h||`<div class="card empty">見つからなかったよ🧸<br>ほかの言葉でさがしてみてね</div>`}
+function prefBody(p,ss){const lv=prefState(p.code);
+  return`<div class="pStat"><span>この県には…</span><div class="st3" data-st="${p.code}">${["まだ","行った","泊まった"].map((t,i)=>`<button data-v="${i}" class="${lv===i?"on":""}">${t}</button>`).join("")}</div></div>`+
+  ss.map(s=>spotRow(s)).join("")}
+function spotRow(s){const on=isChk(s.id);return`<div class="spot ${on?"done":""}" data-row="${s.id}">${phBox("spot",s.id)}<div class="sTx" data-spot="${s.id}"><b>${esc(s.n)}</b><span>${esc(s.c)}</span></div><button class="ck ${on?"on":""}" data-ck="${s.id}" aria-label="行った">${on?"✓":"♡"}</button></div>`}
+$("lQ").oninput=e=>{LF.q=e.target.value;rList();hydrate($("lBody"))};
+$("lFilt").onclick=e=>{const b=e.target.closest("button");if(!b)return;LF.f=b.dataset.f;$("lFilt").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));rList();hydrate($("lBody"))};
+$("lReg").onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;LF.r=b.dataset.r;rList();hydrate($("lBody"))};
+$("lBody").addEventListener("click",e=>{const h=e.target.closest("[data-ph]");if(!h)return;const c=+h.dataset.ph;openP.has(c)?openP.delete(c):openP.add(c);
+  const card=h.closest(".pref"),op=openP.has(c);card.classList.toggle("open",op);if(op){const p=PREFS[c-1];let ss=p.s;if(LF.f==="todo")ss=ss.filter(s=>!isChk(s.id));if(LF.f==="done")ss=ss.filter(s=>isChk(s.id));card.querySelector(".pBody").innerHTML=prefBody(p,ss);hydrate(card)}});
+/* 行った・泊まったの切りかえ（どの画面でも） */
+document.addEventListener("click",e=>{const b=e.target.closest(".st3 button");if(!b)return;const c=+b.parentNode.dataset.st,v=+b.dataset.v;
+  ST.pref[c]={s:v,u:now()};save();b.parentNode.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+  if(v===2)toast(`${PREFS[c-1].k}、お泊まり記録したよ🏨`);checkBadges();if(TAB==="map")rMap()});
+/* チェック */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ck]");if(!b)return;e.stopPropagation();toggleChk(b.dataset.ck,b)});
+function toggleChk(id,btn){const s=SPOT[id],p=PREFS[s.code-1],was=prefFull(p);const on=!isChk(id);
+  ST.chk[id]={v:on?1:0,d:on?new Date().toISOString().slice(0,10):"",u:now()};
+  if(on&&prefState(p.code)<1)ST.pref[p.code]={s:1,u:now()};save();
+  document.querySelectorAll(`[data-ck="${id}"]`).forEach(x=>{x.classList.toggle("on",on);x.textContent=on?"✓":"♡";x.closest(".spot")?.classList.toggle("done",on)});
+  if(on){const r=(btn||document.body).getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2,14);
+    if(!was&&prefFull(p)){confetti(innerWidth/2,innerHeight/3,36);toast(`${p.k} ${pickBy(L_FULL,Date.now())}`)}else toast(pickBy(L_CHK,Date.now()))}
+  // 進み具合の表示だけ更新
+  const card=document.querySelector(`.pref[data-p="${p.code}"]`);if(card){const dn=prefDone(p);card.querySelector(".pHead em").textContent=`${dn}/${p.s.length}`;card.querySelector(".pHead .bar i").style.width=dn/p.s.length*100+"%"}
+  if(TAB==="list"){const n=SPOTS.filter(s=>isChk(s.id)).length;$("lPct").innerHTML=`${Math.round(n/SPOTS.length*100)}<small>%</small>`;$("lBar").style.width=n/SPOTS.length*100+"%";$("lCnt").textContent=`${n} / ${SPOTS.length} か所 制覇（県まるごと制覇 ${PREFS.filter(prefFull).length}）`}
+  checkBadges()}
+/* スポットの詳しい画面 */
+document.addEventListener("click",e=>{const t=e.target.closest("[data-spot]");if(!t||e.target.closest("[data-ck]"))return;openSpot(t.dataset.spot)});
+function openSpot(id){const s=SPOT[id],p=PREFS[s.code-1],on=isChk(id),c=ST.chk[id];
+  const trips=tripList().filter(t=>(t.spots||[]).includes(id));
+  openSheet(`<div class="sHead"><h2>${esc(s.n)}</h2><button class="xBtn" data-x>✕</button></div>${phBox("spot",id,"dPh")}
+   <div class="dCatch">${esc(s.c)}</div><div class="dDesc">${esc(s.d)}</div>
+   <div class="kv"><b>📍</b><span>${esc(s.a)}</span></div>${s.t?`<div class="kv"><b>🚗</b><span>${esc(s.t)}</span></div>`:""}
+   ${on&&c.d?`<div class="kv"><b>💮</b><span>${c.d.replace(/-/g,"/")} にチェック</span></div>`:""}
+   ${trips.length?`<div class="kv"><b>📔</b><span>${trips.map(t=>esc(t.title||prefNames(t))).join("、")}</span></div>`:""}
+   <button class="bigBtn ${on?"pri on":"pri"}" data-ckbig="${id}">${on?"💮 行った！（タップで取り消し）":"♡ 行ったらタップ"}</button>
+   <a class="bigBtn sec" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.n+" "+s.a)}" target="_blank" rel="noopener">🗺️ Googleマップで見る</a>
+   <div class="cred" id="spCred">${s.p?"写真：Wikimedia Commons":""}</div>`);
+  spotImg(s).then(r=>{if(r&&r.cr&&$("spCred"))$("spCred").textContent="写真："+r.cr+"（Wikimedia Commons）"})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ckbig]");if(!b)return;const id=b.dataset.ckbig;toggleChk(id,b);const on=isChk(id);b.className="bigBtn pri"+(on?" on":"");b.textContent=on?"💮 行った！（タップで取り消し）":"♡ 行ったらタップ";if(TAB==="list")rList(),hydrate($("lBody"));if(TAB==="home")rHome()});
+
+/* ================= 🗾 地図 ================= */
+let MM="go",selP=0;
+function mix(a,b,t){const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=h(a),B=h(b);return"#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")}
+function rMap(){const dark=document.body.classList.contains("dark");const cs=getComputedStyle(document.body);const V=k=>cs.getPropertyValue(k).trim();
+  document.querySelectorAll("#jmap .pf").forEach(g=>{const c=+g.dataset.c,p=PREFS[c-1];let f;
+    if(MM==="go"){const lv=prefLevel(c);f=prefFull(p)?V("--mapAll"):[V("--mapNone"),V("--mapGo"),V("--mapStay")][lv]}
+    else{const t=prefDone(p)/p.s.length;f=t>=1?V("--mapAll"):t===0?V("--mapNone"):mix(dark?"#4a3f70":"#e4d9ff",dark?"#b79cff":"#9b7cf0",t)}
+    g.style.fill=f;g.classList.toggle("sel",c===selP)});
+  $("mLeg").innerHTML=MM==="go"?`<span><i style="background:var(--mapNone)"></i>まだ</span><span><i style="background:var(--mapGo)"></i>行った</span><span><i style="background:var(--mapStay)"></i>泊まった</span><span><i style="background:var(--mapAll)"></i>スポット全制覇</span>`:`<span>0%</span><span class="gradLeg"></span><span>99%</span><span><i style="background:var(--mapAll)"></i>100%</span>`;
+  const go=PREFS.filter(p=>prefLevel(p.code)>=1).length,stay=PREFS.filter(p=>prefLevel(p.code)>=2).length;
+  $("mMsg").innerHTML=MM==="go"?(go===47?(stay===47?"全国ぜんぶ行って、ぜんぶ泊まったよ！":`47都道府県ぜんぶ行ったね！お泊まりはあと${47-stay}県🏨`):`行った県は${go}こ。あと${47-go}県だよ！`):"県をタップすると、その県のスポットが見られるよ";
+  $("mReg").innerHTML=REGIONS.map(r=>{const ps=PREFS.filter(p=>p.r===r),d=ps.reduce((a,p)=>a+prefDone(p),0),t=ps.reduce((a,p)=>a+p.s.length,0);
+    return`<div style="display:flex;align-items:center;gap:10px;margin:8px 0"><b style="width:76px;font-size:var(--fs-m);font-weight:900">${esc(r)}</b><div class="bar ${d===t?"full":""}"><i style="width:${d/t*100}%"></i></div><span class="sub" style="width:56px;text-align:right;font-weight:800">${Math.round(d/t*100)}%</span></div>`}).join("")}
+$("mMode").onclick=e=>{const b=e.target.closest("button");if(!b)return;MM=b.dataset.m;$("mMode").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));rMap()};
+$("jmap").addEventListener("click",e=>{const g=e.target.closest(".pf");if(!g)return;selP=+g.dataset.c;rMap();openPref(selP)});
+function openPref(c){const p=PREFS[c-1],dn=prefDone(p),trips=tripList().filter(t=>(t.prefs||[]).includes(c));
+  openSheet(`<div class="sHead"><h2>${esc(p.k)}${prefFull(p)?" 👑":""}</h2><button class="xBtn" data-x>✕</button></div>
+   <div class="pStat"><span>${esc(p.r)}・スポット ${dn}/${p.s.length}</span><div class="st3" data-st="${c}">${["まだ","行った","泊まった"].map((t,i)=>`<button data-v="${i}" class="${prefState(c)===i?"on":""}">${t}</button>`).join("")}</div></div>
+   <div class="bar ${prefFull(p)?"full":""}"><i style="width:${dn/p.s.length*100}%"></i></div>
+   ${p.s.map(spotRow).join("")}
+   <div class="fl">📔 この県の旅</div>${trips.length?trips.map(t=>`<div class="spot" data-trip="${t.id}" style="cursor:pointer">${(t.cover||t.ph?.[0])?phBox("th",t.cover||t.ph[0].id):`<div class="ph"><span class="phLd">🧳</span></div>`}<div class="sTx"><b>${esc(t.title||prefNames(t))}</b><span>${fmtD(t)}</span></div></div>`).join(""):`<div class="empty">まだ記録がないよ</div>`}`,()=>{selP=0;if(TAB==="map")rMap()})}
+
+/* ================= 📔 旅の記録・年表 ================= */
+const prefNames=t=>(t.prefs||[]).map(c=>PREFS[c-1].short).join("・")||"旅";
+function fmtD(t){if(!t.d1)return"日付なし";const f=s=>{const[y,m,d]=s.split("-");return`${+m}/${+d}`};const y=t.d1.slice(0,4);
+  if(!t.d2||t.d2===t.d1)return`${y}年 ${f(t.d1)}`;const n=Math.round((new Date(t.d2)-new Date(t.d1))/864e5);return`${y}年 ${f(t.d1)}〜${f(t.d2)}（${n}泊${n+1}日）`}
+function fmtS(t){if(!t.d1)return"";const f=s=>s.slice(0,10).replace(/-0?/g,"/").replace(/^\d+\//,"");return t.d1.slice(0,4)+"/"+f(t.d1)+(t.d2&&t.d2!==t.d1?"〜"+f(t.d2):"")}
+function rTrip(){const tl=tripList();
+  if(!tl.length){$("tBody").innerHTML=`<div class="card"><div class="bear"><img src="${FACES.ask}" alt=""><div class="bubble"><span class="who">ファーちゃん</span>ママ、これまでの旅を一緒にしまっていこうよ！日付と行き先と、お気に入りの写真を入れてね📷</div></div></div>`;return}
+  const by={};tl.forEach(t=>{const y=t.d1?t.d1.slice(0,4):"日付なし";(by[y]=by[y]||[]).push(t)});
+  $("tBody").innerHTML=Object.keys(by).sort((a,b)=>b.localeCompare(a)).map(y=>{const ts=by[y],ps=new Set(ts.flatMap(t=>t.prefs||[])),phn=ts.reduce((a,t)=>a+(t.ph||[]).length,0);
+    return`<div class="year"><b>${y==="日付なし"?y:y+"年"}</b><span>旅 ${ts.length}回・${ps.size}県・写真 ${phn}枚</span></div><div class="tl">${ts.map(tripCard).join("")}</div>`}).join("")}
+function tripCard(t){const cv=t.cover||t.ph?.[0]?.id;const brs=(t.bears||[]).map(k=>BEARS.find(b=>b.k===k)).filter(Boolean);
+  return`<div class="card trip ${cv?"":"noPh"}" data-trip="${t.id}">${cv?`<div style="position:relative">${phBox("th",cv)}${(t.ph||[]).length>1?`<span class="phN">📷 ${t.ph.length}</span>`:""}</div>`:""}
+   <div class="tTx"><div class="tDt">${fmtD(t)}</div><div class="tTi">${esc(t.title||prefNames(t))}</div>
+   <div class="pc">${(t.prefs||[]).map(c=>`<span>${esc(PREFS[c-1].short)}</span>`).join("")}${brs.map(b=>`<span class="br">${b.i} ${esc(b.n)}</span>`).join("")}</div>
+   ${t.memo?`<div class="tMemo">${esc(t.memo)}</div>`:""}</div></div>`}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-trip]");if(t)openTrip(t.dataset.trip)});
+function openTrip(id){const t=ST.trips[id];if(!t)return;const brs=(t.bears||[]).map(k=>BEARS.find(b=>b.k===k)).filter(Boolean);const sp=(t.spots||[]).map(i=>SPOT[i]).filter(Boolean);
+  openSheet(`<div class="sHead"><h2>${esc(t.title||prefNames(t))}</h2><button class="xBtn" data-x>✕</button></div>
+   <div class="tDt" style="font-weight:800;color:var(--pinkInk);font-size:var(--fs-m)">${fmtD(t)}</div>
+   <div class="pc" style="margin:8px 0">${(t.prefs||[]).map(c=>`<span>${esc(PREFS[c-1].k)}</span>`).join("")}${brs.map(b=>`<span class="br">${b.i} ${esc(b.n)}</span>`).join("")}</div>
+   ${t.memo?`<div class="dDesc" style="white-space:pre-wrap">${esc(t.memo)}</div>`:""}
+   ${sp.length?`<div class="fl">💮 行ったスポット</div><div class="pc">${sp.map(s=>`<span data-spot="${s.id}" style="cursor:pointer">${esc(s.n)}</span>`).join("")}</div>`:""}
+   ${(t.ph||[]).length?`<div class="fl">📷 写真 ${t.ph.length}枚</div><div class="phGrid">${t.ph.map((p,i)=>`<button class="g" data-view="${id}" data-i="${i}">${phBox("th",p.id)}</button>`).join("")}</div>`:""}
+   <button class="bigBtn sec" data-edit="${id}">✏️ なおす</button>`)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-edit]");if(b)editTrip(b.dataset.edit)});
+$("addTrip").onclick=()=>editTrip(null);
+
+/* 旅の記録を入れる・なおす */
+let ED=null;
+function editTrip(id){const t=id?JSON.parse(JSON.stringify(ST.trips[id])):{id:uid(),d1:new Date().toISOString().slice(0,10),d2:"",title:"",prefs:[],memo:"",bears:["f"],ph:[],spots:[],cover:""};
+  ED={t,isNew:!id,added:[],removed:[]};drawEd()}
+function drawEd(){const t=ED.t;
+  openSheet(`<div class="sHead"><h2>${ED.isNew?"🧳 旅を記録する":"✏️ 旅をなおす"}</h2><button class="xBtn" data-x>✕</button></div>
+   <label class="fl">いつ</label><div class="dRow"><input class="fi" type="date" id="eD1" value="${t.d1||""}"><span>〜</span><input class="fi" type="date" id="eD2" value="${t.d2||""}"></div>
+   <div class="note">日帰りなら右は空けたままでOK</div>
+   <label class="fl">タイトル</label><input class="fi" id="eTi" maxlength="40" placeholder="例：紅葉と雪のドライブ旅" value="${esc(t.title)}">
+   <label class="fl">行った県（いくつでも）</label><div class="pPick">${REGIONS.map(r=>`<div class="rg">${esc(r)}</div><div class="tog">${PREFS.filter(p=>p.r===r).map(p=>`<button data-ep="${p.code}" class="${t.prefs.includes(p.code)?"on":""}">${esc(p.short)}</button>`).join("")}</div>`).join("")}</div>
+   <div id="eSpWrap"></div>
+   <label class="fl">いっしょに行ったクマ</label><div class="brs">${BEARS.map(b=>`<button data-eb="${b.k}" class="${t.bears.includes(b.k)?"on":""}"><i>${b.i}</i>${esc(b.n)}</button>`).join("")}</div>
+   <label class="fl">ひとこと</label><textarea class="fi" id="eMemo" maxlength="2000" placeholder="楽しかったこと、おいしかったもの、また行きたいところ…">${esc(t.memo)}</textarea>
+   <label class="fl">写真（タップで表紙にする・はずす）</label><div class="phGrid" id="ePh"></div>
+   <div class="note">写真は思い出用に小さくしてしまうよ。元の写真はiPhoneの写真アプリに残しておいてね</div>
+   <button class="bigBtn pri" id="eSave">💾 しまう</button>
+   ${ED.isNew?"":`<button class="bigBtn del" id="eDel">この旅の記録を消す</button>`}`);
+  drawEdSpots();drawEdPh()}
+function drawEdSpots(){const t=ED.t;const ss=t.prefs.flatMap(c=>PREFS[c-1].s);
+  $("eSpWrap").innerHTML=ss.length?`<label class="fl">行ったスポット（タップで制覇リストにもチェック）</label><div class="tog">${ss.map(s=>`<button data-es="${s.id}" class="${t.spots.includes(s.id)?"on":""}">${esc(s.n)}</button>`).join("")}</div>`:""}
+async function drawEdPh(){const t=ED.t;const box=$("ePh");if(!box)return;
+  box.innerHTML=t.ph.map((p,i)=>`<button class="g" data-ephi="${i}">${phBox("th",p.id)}${(t.cover||t.ph[0].id)===p.id?'<span class="cv">★表紙</span>':""}</button>`).join("")+`<button class="add" id="eAdd"><i>＋</i>写真を入れる</button>`;hydrate(box)}
+$("sBox").addEventListener("click",async e=>{if(!ED)return;const t=ED.t;let b;
+  if(b=e.target.closest("[data-ep]")){const c=+b.dataset.ep;t.prefs=t.prefs.includes(c)?t.prefs.filter(x=>x!==c):[...t.prefs,c].sort((a,b)=>a-b);b.classList.toggle("on");t.spots=t.spots.filter(i=>t.prefs.includes(SPOT[i].code));drawEdSpots()}
+  else if(b=e.target.closest("[data-es]")){const i=b.dataset.es;t.spots=t.spots.includes(i)?t.spots.filter(x=>x!==i):[...t.spots,i];b.classList.toggle("on")}
+  else if(b=e.target.closest("[data-eb]")){const k=b.dataset.eb;t.bears=t.bears.includes(k)?t.bears.filter(x=>x!==k):[...t.bears,k];b.classList.toggle("on")}
+  else if(e.target.closest("#eAdd")){$("phIn").click()}
+  else if(b=e.target.closest("[data-ephi]")){const i=+b.dataset.ephi,p=t.ph[i];
+    openMini(`<div class="row2"><button class="bigBtn sec" data-pa="cover">★ 表紙にする</button><button class="bigBtn sec" data-pa="left">◀ 前へ</button></div><button class="bigBtn del" data-pa="del">この写真をはずす</button>`,a=>{
+      if(a==="cover")t.cover=p.id;if(a==="left"&&i>0){[t.ph[i-1],t.ph[i]]=[t.ph[i],t.ph[i-1]]}
+      if(a==="del"){t.ph.splice(i,1);ED.removed.push(p);if(t.cover===p.id)t.cover=""}drawEdPh()})}
+  else if(e.target.closest("#eSave"))saveEd();
+  else if(e.target.closest("#eDel")){if(!confirm("この旅の記録を消してもいい？（写真も消えるよ）"))return;const o=ST.trips[t.id];
+    for(const p of o.ph||[])await phDel(p.id).catch(()=>{});ST.trips[t.id]={id:t.id,del:1,u:now(),ph:(o.ph||[]).filter(p=>p.fid).map(p=>({id:p.id,fid:p.fid,gone:1}))};save();ED=null;closeSheet();toast("記録を消したよ");render()}});
+$("phIn").onchange=async e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length||!ED)return;toast(`写真を${fs.length}枚しまってるよ…`);
+  for(const f of fs){try{const full=await shrink(f,1280,.76),th=await shrink(f,360,.72);const id=uid();await phPut({id,full,th});ED.t.ph.push({id});ED.added.push(id)}catch(err){toast("読みこめない写真があったよ")}}
+  drawEdPh();toast("写真を入れたよ📷")};
+function saveEd(){const t=ED.t;t.d1=$("eD1").value;t.d2=$("eD2").value&&$("eD2").value>t.d1?$("eD2").value:"";t.title=$("eTi").value.trim();t.memo=$("eMemo").value.trim();
+  if(!t.prefs.length&&!t.title){toast("行った県かタイトルを入れてね");return}
+  // 消した写真は端末からも消す（同期ずみのものはドライブからも消す）
+  ED.removed.forEach(p=>{phDel(p.id).catch(()=>{});if(p.fid)(ST.gone=ST.gone||[]).push(p.fid)});
+  t.u=now();ST.trips[t.id]=t;
+  // 行ったスポットは制覇リストにもチェック、行った県は「行った」に
+  t.spots.forEach(i=>{if(!isChk(i))ST.chk[i]={v:1,d:t.d1||now().slice(0,10),u:now()}});
+  t.prefs.forEach(c=>{if(prefState(c)<1)ST.pref[c]={s:1,u:now()}});
+  save();const isNew=ED.isNew;ED=null;closeSheet();toast(pickBy(L_SAVE,Date.now()));if(isNew)confetti(innerWidth/2,innerHeight/2,24);checkBadges();render()}
+
+/* 写真ビューア */
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-view]");if(!b)return;const t=ST.trips[b.dataset.view],i=+b.dataset.i;
+  $("vTrack").innerHTML=t.ph.map(p=>`<div><img data-vid="${p.id}" alt=""></div>`).join("");$("viewer").classList.add("show");
+  for(const im of $("vTrack").querySelectorAll("img"))phURL(im.dataset.vid,false).then(u=>{if(u)im.src=u});
+  requestAnimationFrame(()=>{$("vTrack").scrollLeft=i*$("vTrack").clientWidth;vCount()})});
+const vCount=()=>{const n=$("vTrack").children.length,i=Math.round($("vTrack").scrollLeft/($("vTrack").clientWidth||1));$("vCnt").textContent=`${i+1} / ${n}`};
+$("vTrack").onscroll=vCount;$("vClose").onclick=()=>$("viewer").classList.remove("show");
+
+/* ================= ⚙️ 設定 ================= */
+function rSet(){$("sDark").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===(ST.set.dark||"auto")));$("sUrl").value=ST.set.url||"";syncNote();
+  if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{$("sUse").textContent=`${(e.usage/1048576).toFixed(1)}MB 使用中（写真 ${tripList().reduce((a,t)=>a+(t.ph||[]).length,0)}枚）`});else $("sUse").textContent="わからなかったよ"}
+$("sDark").onclick=e=>{const b=e.target.closest("button");if(!b)return;ST.set.dark=b.dataset.v;save(false);applyDark();rSet();if(TAB==="map")rMap()};
+function applyDark(){const m=ST.set.dark||"auto";document.body.classList.toggle("dark",m==="dark"||(m==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches));
+  document.querySelector('meta[name=theme-color]').content=document.body.classList.contains("dark")?"#2a1f3d":"#ffe3f1"}
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{applyDark();if(TAB==="map")rMap()});
+$("sUrl").onchange=()=>{const u=$("sUrl").value.trim();if(u&&!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)){syncNote("⚠️ URLの形がちがうみたい（https://script.google.com/macros/s/…/exec）",true);return}ST.set.url=u;save(false);if(u)sync(true)};
+$("sSync").onclick=()=>{if(!ST.set.url){syncNote("⚠️ 先にURLを貼ってね",true);return}sync(true)};
+$("sExp").onclick=()=>{const o={app:"tabi",v:1,at:now(),pref:ST.pref,chk:ST.chk,trips:ST.trips};const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.download=`yumeiro-tabi-${now().slice(0,10)}.json`;a.click();toast("バックアップを保存したよ")};
+$("sRes").onclick=()=>$("sResF").click();
+$("sResF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=="tabi")throw 0;merge(o);save();render();toast("バックアップを読みこんだよ")}catch(err){toast("読みこめなかったよ…")}};
+/* 引っ越しコード：T1.<スポット0/1の並び>.<県 0/1/2の並び> */
+$("sImp").onclick=()=>{openSheet(`<div class="sHead"><h2>📦 制覇リストの引っ越し</h2><button class="xBtn" data-x>✕</button></div><div class="sub" style="line-height:1.7">引っ越しコードを貼ってね。チェックが入っている分だけ足すよ（今あるチェックは消えないよ）。</div><textarea class="fi" id="impTx" style="margin-top:10px" placeholder="T1.…"></textarea><button class="bigBtn pri" id="impGo">入れる</button>`)};
+$("sBox").addEventListener("click",e=>{if(!e.target.closest("#impGo"))return;const m=$("impTx").value.trim().match(/^T1\.([01]+)\.([012]{47})$/);if(!m||m[1].length!==SPOTS.length){toast("コードの形がちがうみたい");return}
+  let n=0;[...m[1]].forEach((v,i)=>{if(v==="1"&&!isChk(SPOTS[i].id)){ST.chk[SPOTS[i].id]={v:1,d:"",u:now()};n++}});[...m[2]].forEach((v,i)=>{if(+v>prefState(i+1))ST.pref[i+1]={s:+v,u:now()}});
+  save();closeSheet();lastGot=null;checkBadges();render();toast(`${n}か所のチェックを引っ越したよ🧸`)});
+
+/* ================= ☁️ 同期（スプレッドシート＋Googleドライブ） ================= */
+let syncing=false,syncT=null;
+function queueSync(){if(!ST.set.url)return;clearTimeout(syncT);syncT=setTimeout(()=>sync(false),4000)}
+function syncNote(msg,ng){const el=$("sNote");if(!el)return;let t=msg;
+  if(!t){if(!ST.set.url)t="まだつないでないよ";else if(ST.dirty)t="⏳ まだシートに送ってない変更があるよ";else if(ST.set.last){const d=new Date(ST.set.last);t=`☁️ 最後にそろえた：${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${P2(d.getMinutes())}`}}
+  el.className=ng?"ngNote":(msg?"okNote":"sub");el.textContent=t}
+function newer(a,b){return !b||(a&&(a.u||"")>(b.u||""))}
+function merge(o){let ch=false;
+  for(const [k,v] of Object.entries(o.pref||{}))if(newer(v,ST.pref[k])){ST.pref[k]=v;ch=true}
+  for(const [k,v] of Object.entries(o.chk||{}))if(newer(v,ST.chk[k])){ST.chk[k]=v;ch=true}
+  for(const [k,v] of Object.entries(o.trips||{}))if(newer(v,ST.trips[k])){
+    if(v.del&&ST.trips[k])(ST.trips[k].ph||[]).forEach(p=>phDel(p.id).catch(()=>{}));
+    ST.trips[k]=v;ch=true}
+  return ch}
+const post=async o=>{const r=await fetch(ST.set.url,{method:"POST",body:JSON.stringify(o)});const j=await r.json();if(!j.ok)throw new Error(j.err||"post");return j};
+const b64=blob=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.readAsDataURL(blob)});
+async function sync(manual){if(!ST.set.url||syncing||!navigator.onLine&&!manual)return;syncing=true;if(manual)syncNote("⏳ そろえてるよ…");
+  try{
+    const r=await fetch(ST.set.url+"?t="+Date.now(),{cache:"no-store"});const j=await r.json();if(!j||!j.ok)throw new Error("read");
+    const ch=merge(j);
+    // 1) まだドライブに送ってない写真を送る
+    let up=0;for(const t of Object.values(ST.trips)){if(t.del)continue;for(const p of t.ph||[]){if(p.fid)continue;const o=await phGet(p.id);if(!o)continue;
+      const res=await post({cmd:"photo",id:p.id,trip:t.id,b64:await b64(o.full)});p.fid=res.fid;t.u=now();up++;if(manual)syncNote(`⏳ 写真を送ってるよ… ${up}枚`)}}
+    // 2) 消した写真はドライブのゴミ箱へ
+    const gone=[...(ST.gone||[]),...Object.values(ST.trips).filter(t=>t.del).flatMap(t=>(t.ph||[]).filter(p=>p.gone&&p.fid).map(p=>p.fid))];
+    if(gone.length){await post({cmd:"trash",fids:gone});ST.gone=[];Object.values(ST.trips).forEach(t=>{if(t.del)t.ph=[]})}
+    // 3) 記録をシートに書く
+    if(ch||ST.dirty||up||manual)await post({cmd:"save",pref:Object.fromEntries(Object.entries(ST.pref).map(([k,v])=>[k,{...v,n:PREFS[k-1].k}])),chk:Object.fromEntries(Object.entries(ST.chk).filter(([k])=>SPOT[k]).map(([k,v])=>[k,{...v,n:SPOT[k].n}])),trips:ST.trips});
+    // 4) ほかの端末で入れた写真をもらう
+    let dl=0;for(const t of Object.values(ST.trips)){if(t.del)continue;for(const p of t.ph||[]){if(!p.fid)continue;if(await phGet(p.id))continue;
+      const g=await (await fetch(ST.set.url+"?photo="+encodeURIComponent(p.fid))).json();if(!g.ok)continue;
+      const bin=Uint8Array.from(atob(g.b64),c=>c.charCodeAt(0));const full=new Blob([bin],{type:"image/jpeg"});const th=await shrink(full,360,.72);await phPut({id:p.id,full,th});dl++;if(manual)syncNote(`⏳ 写真をもらってるよ… ${dl}枚`)}}
+    ST.dirty=false;ST.set.last=now();save(false);
+    syncNote(manual?`✅ そろえたよ${up?`（写真を${up}枚送ったよ）`:""}${dl?`（写真を${dl}枚もらったよ）`:""}`:"");
+    if(ch||dl){render();checkBadges()}if(manual)toast("シートとそろえたよ☁️")}
+  catch(e){syncNote("⚠️ シートとつながらなかったよ。電波のいいところでもう一度ためしてね",true)}
+  finally{syncing=false}}
+
+/* ================= シート・トースト・紙ふぶき ================= */
+let onClose=null;
+function openSheet(html,cb){const prev=onClose;onClose=null;prev&&prev();$("sBox").innerHTML=`<div class="sGrip"></div>`+html;$("sheet").classList.add("show");$("sBox").scrollTop=0;onClose=cb||null;hydrate($("sBox"));document.body.style.overflow="hidden"}
+function closeSheet(){$("sheet").classList.remove("show");document.body.style.overflow="";const c=onClose;onClose=null;
+  if(ED){ED.added.forEach(id=>phDel(id).catch(()=>{}));ED=null} /* しまわずに閉じたときは、入れかけの写真を片づける */
+  c&&c()}
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.closest("[data-x]"))closeSheet()});
+/* 下に引っぱって閉じる */
+(()=>{let y0=null;const b=$("sBox");b.addEventListener("touchstart",e=>{y0=b.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
+  b.addEventListener("touchmove",e=>{if(y0===null)return;const dy=e.touches[0].clientY-y0;if(dy>0)b.style.transform=`translateY(${dy}px)`},{passive:true});
+  b.addEventListener("touchend",e=>{if(y0===null)return;const dy=parseFloat((b.style.transform.match(/[\d.]+/)||[0])[0]);b.style.transform="";y0=null;if(dy>110)closeSheet()})})();
+function openMini(html,cb){const el=document.createElement("div");el.className="sheet show";el.style.zIndex=100;el.innerHTML=`<div class="sBox" style="transform:none">${html}<button class="bigBtn sec" data-pa="x">やめる</button></div>`;
+  document.body.appendChild(el);el.onclick=e=>{const b=e.target.closest("[data-pa]");if(e.target!==el&&!b)return;el.remove();if(b&&b.dataset.pa!=="x")cb(b.dataset.pa)}}
+let toastT;function toast(t){$("toastTx").textContent=t;$("toast").classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.remove("show"),2400)}
+function confetti(x,y,n){const em=["💖","✨","🌸","⭐","🎀","💮"];for(let i=0;i<n;i++){const s=document.createElement("span");s.className="conf";s.textContent=em[i%em.length];
+  const a=Math.random()*Math.PI*2,r=60+Math.random()*120;s.style.left=x+"px";s.style.top=y+"px";s.style.setProperty("--dx",Math.cos(a)*r+"px");s.style.setProperty("--dy",Math.sin(a)*r-60+"px");s.style.setProperty("--r",(Math.random()*360)+"deg");
+  document.body.appendChild(s);setTimeout(()=>s.remove(),1200)}}
+
+/* ================= はじまり ================= */
+applyDark();render("home");lastGot=badgeDefs().filter(b=>b.got).map(b=>b.id);
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if(ST.set.url)setTimeout(()=>sync(false),1200);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(TAB==="home")rHome();if(ST.set.url)sync(false)}});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>

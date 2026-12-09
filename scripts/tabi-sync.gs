@@ -1,0 +1,101 @@
+/**
+ * ゆめいろ旅手帳 ⇔ Googleスプレッドシート・ドライブの同期
+ * （このファイルにはプログラムだけ。記録や写真は、本人のGoogleアカウントのシートとドライブにだけ入るよ）
+ *
+ * つかいかた：
+ *  1. 新しいスプレッドシートを作って「拡張機能」→「Apps Script」にこのファイルをまるごと貼る
+ *  2. 「デプロイ」→「新しいデプロイ」→ 種類「ウェブアプリ」／実行するユーザー「自分」／アクセス「全員」
+ *  3. 出てきたURL（…/exec）を旅手帳の「設定」→「スプレッドシートと同期」に貼る
+ *  コードを直したら「デプロイを管理」→ 編集 →「新バージョン」で更新（URLはそのまま）
+ *
+ * シート：「旅の記録」「制覇」「県」（人が見てもわかる形。消さないでね）
+ * 写真：ドライブの「ゆめいろ旅手帳の写真」フォルダ（思い出用に小さくした写真だけ）
+ */
+const FOLDER_NAME = 'ゆめいろ旅手帳の写真';
+const SH = {
+  trips: ['id', '開始', '終了', 'タイトル', '県', 'ひとこと', 'クマ', '写真', '表紙', 'スポット', '更新', '削除'],
+  chk:   ['スポットID', 'スポット', '行った', 'チェックした日', '更新'],
+  pref:  ['県番号', '県', '状態', '更新']
+};
+const NAMES = { trips: '旅の記録', chk: '制覇', pref: '県' };
+
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function sheet_(k) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let s = ss.getSheetByName(NAMES[k]);
+  if (!s) { s = ss.insertSheet(NAMES[k]); s.appendRow(SH[k]); s.setFrozenRows(1); s.getRange(1, 1, 1, SH[k].length).setFontWeight('bold').setBackground('#ffe6f3'); }
+  return s;
+}
+function rows_(k) {
+  const s = sheet_(k), n = s.getLastRow();
+  if (n < 2) return [];
+  return s.getRange(2, 1, n - 1, SH[k].length).getDisplayValues();
+}
+function folder_() {
+  const it = DriveApp.getFoldersByName(FOLDER_NAME);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);
+}
+/* このフォルダの写真だけを扱う（ほかのファイルは読まない・消さない） */
+function ownFile_(fid) {
+  const f = DriveApp.getFileById(fid), fo = folder_().getId(), ps = f.getParents();
+  while (ps.hasNext()) if (ps.next().getId() === fo) return f;
+  throw new Error('not ours');
+}
+const ST_TXT = ['まだ', '行った', '泊まった'];
+
+function doGet(e) {
+  try {
+    const p = (e && e.parameter) || {};
+    if (p.photo) {
+      const b = ownFile_(p.photo).getBlob();
+      return out_({ ok: 1, b64: Utilities.base64Encode(b.getBytes()) });
+    }
+    const trips = {}, chk = {}, pref = {};
+    rows_('trips').forEach(r => {
+      if (!r[0]) return;
+      const t = { id: r[0], d1: r[1], d2: r[2], title: r[3], prefs: r[4] ? r[4].split(',').map(Number) : [], memo: r[5],
+        bears: r[6] ? r[6].split(',') : [], ph: r[7] ? JSON.parse(r[7]) : [], cover: r[8], spots: r[9] ? r[9].split(',') : [], u: r[10] };
+      if (r[11]) t.del = 1;
+      trips[t.id] = t;
+    });
+    rows_('chk').forEach(r => { if (r[0]) chk[r[0]] = { v: r[2] === '○' ? 1 : 0, d: r[3], u: r[4] }; });
+    rows_('pref').forEach(r => { if (r[0]) pref[r[0]] = { s: Math.max(0, ST_TXT.indexOf(r[2])), u: r[3] }; });
+    return out_({ ok: 1, trips, chk, pref });
+  } catch (err) { return out_({ ok: 0, err: String(err) }); }
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const o = JSON.parse(e.postData.contents);
+    if (o.cmd === 'photo') {
+      const blob = Utilities.newBlob(Utilities.base64Decode(o.b64), 'image/jpeg', (o.trip || 'trip') + '_' + o.id + '.jpg');
+      const f = folder_().createFile(blob);
+      return out_({ ok: 1, fid: f.getId() });
+    }
+    if (o.cmd === 'trash') {
+      (o.fids || []).forEach(fid => { try { ownFile_(fid).setTrashed(true); } catch (x) {} });
+      return out_({ ok: 1 });
+    }
+    if (o.cmd === 'save') {
+      write_('trips', Object.values(o.trips || {}).sort((a, b) => String(b.d1 || '').localeCompare(String(a.d1 || ''))).map(t => [
+        t.id, t.d1 || '', t.d2 || '', t.title || '', (t.prefs || []).join(','), t.memo || '', (t.bears || []).join(','),
+        JSON.stringify((t.ph || []).map(p => ({ id: p.id, fid: p.fid || '' })).filter(p => p.fid)), t.cover || '', (t.spots || []).join(','), t.u || '', t.del ? '削除' : '']));
+      write_('chk', Object.keys(o.chk || {}).sort().map(k => { const c = o.chk[k]; return [k, c.n || '', c.v ? '○' : '', c.d || '', c.u || '']; }));
+      write_('pref', Object.keys(o.pref || {}).sort((a, b) => a - b).map(k => { const c = o.pref[k]; return [k, c.n || '', ST_TXT[c.s] || 'まだ', c.u || '']; }));
+      return out_({ ok: 1 });
+    }
+    return out_({ ok: 0, err: 'cmd' });
+  } catch (err) { return out_({ ok: 0, err: String(err) }); }
+  finally { lock.releaseLock(); }
+}
+function write_(k, data) {
+  const s = sheet_(k), n = s.getLastRow();
+  if (n > 1) s.getRange(2, 1, n - 1, SH[k].length).clearContent();
+  if (data.length) {
+    const r = s.getRange(2, 1, data.length, SH[k].length);
+    r.setNumberFormat('@');           // 日付などを勝手に変換させない
+    r.setValues(data);
+  }
+}

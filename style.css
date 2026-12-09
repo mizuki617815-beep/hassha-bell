@@ -1752,3 +1752,140 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .set.bgmVolRow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid #ffa8d4;box-shadow:0 2px 6px rgba(255,159,207,.45)}
 .set.bgmVolRow input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid #ffa8d4}
 body.dark .set.bgmVolRow input[type=range]{background:linear-gradient(90deg,#ffb6d9,#c9a8ff) 0/var(--p,30%) 100% no-repeat,rgba(201,179,242,.22)}
+
+/* =====================================================================
+   🎀 ゆめいろデザインルール v6（2026-12-10 renewal）
+   ここから下は全タブ共通のルール。新しい色・影・余白・動きは、まずこの変数から選ぶ。
+   ライト／ダークは変数を入れかえるだけ（body.dark の中で同じ名前を上書き）。
+   ===================================================================== */
+:root{
+  /* 余白（4の倍数） */
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
+  /* 面（カード・ボタンの地） */
+  --surface:rgba(255,255,255,.86);--surface-2:#faf6ff;--surface-ink:var(--ink);--border-soft:rgba(255,255,255,.9);
+  /* 影は3段階（むらさきがかった影） */
+  --sh-1:0 1px 4px rgba(150,120,220,.14);--sh-2:0 4px 16px rgba(160,130,230,.18);--sh-3:0 10px 28px rgba(150,110,220,.26);
+  /* 意味の色（余裕・注意・ギリギリ） */
+  --ok:#1f9e7a;--ok-bg:#e2f8f0;--warn:#c27a00;--warn-bg:#fff3d6;--ng:#d6336c;--ng-bg:#ffe3ee;
+  /* 京急の種別色（2026-11-29 本人指定）快特＝緑・特急＝赤・急行＝青・普通＝グレー */
+  --k-kaitoku:#1f9a54;--k-tokkyu:#d8343f;--k-kyuko:#2f6fd6;--k-futsu:#6b6b7b;
+  /* 文字 */
+  --sub:#7d6c91; /* 薄い文字：白地でコントラスト4.5以上（前 #a291b3＝2.9） */
+  --fw-m:700;--fw-b:900;
+  /* 押せる大きさ（Appleの目安44px） */
+  --tap:44px;
+  /* 動き */
+  --dur-1:.12s;--dur-2:.24s;--dur-3:.42s;--ease-out:cubic-bezier(.2,.8,.2,1);--ease-pop:cubic-bezier(.34,1.56,.64,1);
+  --fs-2xs:11px; /* 10px→11px：iPhoneで読める最小 */
+}
+body.dark{
+  --surface:rgba(40,33,62,.86);--surface-2:#2e2648;--border-soft:rgba(255,255,255,.08);
+  --sh-1:0 1px 4px rgba(0,0,0,.3);--sh-2:0 4px 18px rgba(0,0,0,.35);--sh-3:0 12px 30px rgba(0,0,0,.45);
+  --ok:#6fe0bd;--ok-bg:#1f3f3d;--warn:#ffd27a;--warn-bg:#4a4020;--ng:#ff9cc0;--ng-bg:#4d2738;
+  --sub:#b3a6cb;
+}
+
+/* ---- 面・影・角をそろえる ---- */
+.card{border-radius:var(--r-l);box-shadow:var(--sh-2)}
+.card,.fmBar,.cheer,.btn,.ktBtn,.tabs button,#jumpNav button{-webkit-tap-highlight-color:transparent}
+
+/* ---- 押したときの反応（全タブ共通・へこむ） ---- */
+button,.btn,[role=button],a.btn{transition:transform var(--dur-1) var(--ease-out),box-shadow var(--dur-2) var(--ease-out),background-color var(--dur-2),filter var(--dur-2)}
+button:active:not(:disabled),[role=button]:active,.fmBar:active{transform:scale(.96)}
+#jumpNav button:active{transform:scale(.9)}
+button:focus-visible,[role=button]:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b79cff;outline-offset:2px}
+button:disabled{opacity:.55}
+
+/* ---- 押しやすい大きさ ---- */
+.btn,.ktBtn{min-height:var(--tap)}
+.vGo button{min-height:36px;padding-left:12px;padding-right:12px}
+#fSignBtn{min-height:36px}
+.bgmB{position:relative}
+.bgmB::after{content:"";position:absolute;inset:-11px} /* 見た目はそのまま、さわれる範囲を44pxに */
+#moneyUnlock{min-height:36px}
+
+/* ---- いちばん上（開いてすぐ週間天気まで見えるよう、余白だけつめる・並びはそのまま） ---- */
+.wrap{padding-top:4px}
+.top{margin-bottom:2px!important}
+.datebox{margin-bottom:4px!important}
+.fmBar{margin:0 0 10px;padding:6px 12px}
+.fmBar img{width:30px;height:30px}
+#navWx{padding-top:0}
+.wxSky{padding:10px 16px 10px}
+.wxHead{margin-bottom:6px}
+.wxSky .wxBear{width:112px;height:128px;border-radius:56px 56px 16px 16px}
+.homeRow{margin:8px 0 6px}
+.cheer{margin-top:6px;line-height:1.45}
+.talk{margin-top:8px}
+
+/* ---- カウントダウン：秒がくるっと替わる ---- */
+.cdS{display:inline-block;animation:cdTick .32s var(--ease-out)}
+@keyframes cdTick{from{transform:translateY(-.32em);opacity:.25}to{transform:none;opacity:1}}
+.hero.st-hurry .big{animation:hurryPulse 1s ease-in-out infinite}
+@keyframes hurryPulse{50%{transform:scale(1.04)}}
+
+/* ---- 発車標：電車がかわったら下から入れかわる ---- */
+#ekiBoard.ebSwap .ebRow{animation:ebIn .5s var(--ease-out)}
+@keyframes ebIn{0%{transform:translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+#nextList.ebSwap li{animation:ebIn .45s var(--ease-out) both}
+#nextList.ebSwap li:nth-child(2){animation-delay:.04s}#nextList.ebSwap li:nth-child(3){animation-delay:.08s}#nextList.ebSwap li:nth-child(4){animation-delay:.12s}
+
+/* ---- 下のタブ：選んだ印がすべって動く ---- */
+#jumpNav{position:fixed}
+#jumpNav .navInk{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:var(--r-l);background:#fdeef5;z-index:-1;transition:transform var(--dur-3) var(--ease-pop),width var(--dur-3) var(--ease-pop);pointer-events:none}
+body.dark #jumpNav .navInk{background:#4a3f6b}
+#jumpNav.inkOn button.on{background:transparent}
+#jumpNav button.on .nIco{animation:navHop .45s var(--ease-pop)}
+@keyframes navHop{40%{transform:translateY(-4px) scale(1.12)}}
+
+/* ---- カードがふわっと出てくる（スクロールで1回だけ） ---- */
+.rv{opacity:0;transform:translateY(16px)}
+.rv.rvIn{opacity:1;transform:none;transition:opacity .5s var(--ease-out),transform .6s var(--ease-out)}
+
+/* ---- 数字は桁をそろえる ---- */
+.clock,.hero .big,.wbBig,.ebTime,#nextList .t,.lgRow,.psTime{font-variant-numeric:tabular-nums}
+
+/* ---- 「視差効果を減らす」がオンなら動きをほぼ止める ---- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+}
+/* 朝・昼・夜のタイル：時間は名前の下に小さく（390px以下でも「風／6m」と折り返さない） */
+.wxTop .mbox{gap:8px;padding:6px 10px}
+.wxTop .mbox .h{font-size:var(--fs-base);font-weight:900;line-height:1.1;min-width:3.6em}
+.wxTop .mbox .h small{display:block;font-size:var(--fs-2xs);font-weight:700;opacity:.92;margin-top:1px}
+.wxTop .mbox .ic{white-space:nowrap;letter-spacing:-.18em;font-size:var(--fs-xl)}
+.wxTop .mbox .p{white-space:nowrap}
+/* 日付の行：「平日ダイヤ」が2行目に落ちない */
+.datebox>div:first-child{flex-wrap:nowrap!important;min-width:0}
+.datebox .subrow{white-space:nowrap}
+@media (max-width:400px){.date{font-size:24px!important}.clock{font-size:24px!important}.datebox .badge{padding:3px 8px}}
+/* 服装の朝・昼・夜：長いことばが隣の欄に重ならないよう、欄の中で折り返す */
+.ofW{white-space:normal;font-size:var(--fs-s);line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.ofW{word-break:normal;overflow-wrap:break-word}
+/* 案内所のバー：1行にまとめて少し低く（例の文は横に小さく） */
+.fmBar .t{display:flex;align-items:baseline;gap:8px}
+.fmBar b{flex:none}
+.fmBar small{flex:1;min-width:0}
+/* 切りかえボタン（おととい/きのう/きょう・テーマなど）：全タブで「行き／帰り」と同じカプセル型に */
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:var(--r-pill);background:var(--lav2);border:1.5px solid #fff;box-shadow:var(--sh-1)}
+.seg button{border:0;background:transparent;border-radius:var(--r-pill);padding:8px 14px;min-height:36px;font-weight:var(--fw-m);color:var(--sub)}
+.seg button.on{background:linear-gradient(120deg,#ffb3d9,#c9b0ff);color:#fff;box-shadow:0 2px 8px rgba(201,176,255,.45)}
+body.dark .seg{background:#2e2648;border-color:rgba(255,255,255,.08)}
+body.dark .seg button{background:transparent;border:0}
+body.dark .seg button.on{background:linear-gradient(120deg,#ff8fc8,#a98bff);color:#fff}
+/* そのあとの電車：右の「おうちを出る 7:16」を1行に（左の印は必要なら折り返す） */
+.list li{gap:8px}
+.list li>span:first-child{min-width:0}
+.ekiList .r{white-space:nowrap;flex:none}
+body.dark .maker,body.dark .maker b{color:#f1ebff}body.dark .maker span{color:var(--sub)}
+/* 京急公式の運行情報リンク：押しやすい高さに */
+a.link{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap)}
+/* 文の最後の1文字だけが次の行に落ちないように（対応しているiPhoneだけ） */
+p,.note,.cheer,.ppSay{text-wrap-style:pretty}
+/* いちばん下まで引っぱったときやページの下の端も、ダークは暗いまま */
+html{background:#f3eaff}html:has(body.dark){background:#1d2140}
+body.dark{background-color:#1d2140}
+/* ひらく・とじる（設定・勤務記録・更新履歴など）：中身がふわっと下りてくる */
+details[open]>*:not(summary){animation:dtIn .32s var(--ease-out)}
+@keyframes dtIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}

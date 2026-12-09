@@ -609,3 +609,28 @@ document.addEventListener("DOMContentLoaded",()=>{
   badge();
 });
 })();
+
+/* 🎀 renewal v6（2026-12-10）：下のタブの印がすべる・カードがふわっと出る。見た目だけで、データにはさわらない */
+(function(){
+  try{
+    const nav=document.getElementById("jumpNav");
+    if(nav){
+      const ink=document.createElement("i");ink.className="navInk";nav.prepend(ink);nav.classList.add("inkOn");
+      const move=()=>{const b=nav.querySelector("button.on");if(!b){ink.style.width="0";return}
+        ink.style.width=b.offsetWidth+"px";ink.style.transform=`translateX(${b.offsetLeft}px)`};
+      new MutationObserver(move).observe(nav,{subtree:true,attributes:true,attributeFilter:["class"]});
+      addEventListener("resize",move);setTimeout(move,50);
+    }
+    const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(!reduce&&"IntersectionObserver" in window){
+      const vh=innerHeight;
+      const cards=[...document.querySelectorAll(".wrap > .card, .wrap > section.card")].filter(c=>c.getBoundingClientRect().top>vh);
+      const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("rvIn");io.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px"});
+      cards.forEach(c=>{c.classList.add("rv");io.observe(c)});
+      // 念のための保険：スクロールしたら、画面に入ったカードは必ず出す（IOが動かない環境でも消えたままにならない）
+      let tk=0;addEventListener("scroll",()=>{if(tk)return;tk=setTimeout(()=>{tk=0;cards.forEach(c=>{if(!c.classList.contains("rvIn")&&c.getBoundingClientRect().top<innerHeight)c.classList.add("rvIn")})},120)},{passive:true});
+      // ジャンプ（下のタブ）で飛んだときは待たずに出す
+      if(nav)nav.addEventListener("click",()=>setTimeout(()=>cards.forEach(c=>{const r=c.getBoundingClientRect();if(r.top<innerHeight*1.2)c.classList.add("rvIn")}),60));
+    }
+  }catch(e){}
+})();

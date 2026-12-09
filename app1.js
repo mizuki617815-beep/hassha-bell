@@ -98,7 +98,7 @@ function nextDeparture(kind,now){
   return null;
 }
 function fmtCount(min){const s=Math.max(0,Math.floor(min*60));const h=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;
-  if(h>0)return `${h}<small>時間</small>${pad(mm)}<small>分</small>`;return `${mm}<small>分</small>${pad(ss)}<small>秒</small>`}
+  if(h>0)return `${h}<small>時間</small>${pad(mm)}<small>分</small>`;return `${mm}<small>分</small><span class="cdS">${pad(ss)}</span><small>秒</small>`}
 
 // ===== ヘッダー =====
 function renderHead(now){
@@ -177,7 +177,7 @@ function arrTag(arr,target,start,isBest,inCard){const d=target-arr;
     if(isBest&&!inCard)return`<span class="poSt best">⭐ おすすめ・目標の${d}分前</span>`;
     if(d>=0)return`<span class="poSt ok">🌸 間に合う・目標の${d}分前</span>`;
     return`<span class="poSt ng">⚠️ 目標より${-d}分おそい</span>`}
-  const m=start-arr,[c,l]=marginLv(m),t=m>=0?`開始${m}分前`:`開始に${-m}分おくれ`;
+  const m=start-arr,[c,l]=marginLv(m),hm=x=>x>=60?`${Math.floor(x/60)}時間${x%60?x%60+"分":""}`:`${x}分`,t=m>=0?`開始${hm(m)}前`:`開始に${hm(-m)}おくれ`; /* 329分前→5時間29分前（2026-12-10 renewal） */
   if(isBest&&!inCard)return`<span class="poSt best">⭐ ${l.slice(2)}・${t}</span>`;
   return`<span class="poSt ${c}">${l}・${t}</span>`}
 function goTag(g,r){if(!g)return"";return arrTag(r.abs+rideGo(r),g.target,g.start,!!(g.best&&r.abs===g.best.abs))}
@@ -190,7 +190,7 @@ function renderNow(){
   if(!res.length){hero.innerHTML='<div class="lbl">電車が見つからないよ</div>';msg.innerHTML="";{const eb=document.getElementById("ekiBoard");eb.innerHTML="";eb.dataset.h=""}document.getElementById("ekiTrack").innerHTML="";return}
   const f=res[0];const first=f.k>0?' <span class="badge b-hd">始発</span>':"";
   {const tip=go?`🧸 京急蒲田は${f.p===1?"3階の1番線":f.p===4?"2階の4番線":"ホームを確認"}から。T3は1番線着。乗るならやや前寄りの車両がおすすめ ・ T3着 ${hm(f.abs+rideGo(f))} ・ きょうもいってらっしゃい🧸`:`🧸 T3は2番線から。この電車は京急蒲田の${f.f===3?"3階・1番線（横浜方面）に着くよ。改札まで1つ下りるからゆっくりね":f.f===2?"2階・4番線（品川方面）に着くよ":"4番線あたりに着くよ"} ・ おつかれさま🧸`;
-   {const eb=document.getElementById("ekiBoard"),h=`<div class="ebTop"><span>DEPARTURE ・ つぎの電車</span><span class="ebSt">${go?"京急蒲田":"羽田空港第3ターミナル"}</span></div><div class="ebRow">${pill(f.t)}<span class="ebTime">${hm(f.abs)}</span><span class="ebDest">${go?"羽田空港方面":"京急蒲田方面"}</span>${go?plat(f):platBk(f)}</div><div class="ebTick"><span>${tip}</span></div>`;if(eb.dataset.h!==h){eb.innerHTML=h;eb.dataset.h=h}} /* 中身が変わったときだけ書きかえる（毎秒だと流れる帯が最初に戻る） */
+   {const eb=document.getElementById("ekiBoard"),h=`<div class="ebTop"><span>DEPARTURE ・ つぎの電車</span><span class="ebSt">${go?"京急蒲田":"羽田空港第3ターミナル"}</span></div><div class="ebRow">${pill(f.t)}<span class="ebTime">${hm(f.abs)}</span><span class="ebDest">${go?"羽田空港方面":"京急蒲田方面"}</span>${go?plat(f):platBk(f)}</div><div class="ebTick"><span>${tip}</span></div>`;if(eb.dataset.h!==h){const was=eb.dataset.h;eb.innerHTML=h;eb.dataset.h=h;if(was){const nl=document.getElementById("nextList");[eb,nl].forEach(x=>{if(!x)return;x.classList.remove("ebSwap");void x.offsetWidth;x.classList.add("ebSwap");clearTimeout(x._sw);x._sw=setTimeout(()=>x.classList.remove("ebSwap"),800)})}}} /* 中身が変わったときだけ書きかえる（毎秒だと流れる帯が最初に戻る） */
    const left=go?f.deadline-m:f.abs-m-S.t3,pct=Math.max(0,Math.min(100,(1-left/30)*100));
    document.getElementById("ekiTrack").innerHTML=`<span class="etA">${go?"🏠":"💼"}</span><i class="etDone" style="width:${pct.toFixed(1)}%"></i><span class="etTr" style="left:${pct.toFixed(1)}%">🚃</span><span class="etB">🚉</span>`}
   if(go){
@@ -716,7 +716,7 @@ async function loadJMA(){
   el.innerHTML=html;
 }
 let SEL=null; // タップで選んだ日
-function defaultDay(){const now=jstNow();const t=new Date(now);if(now.getHours()*60+now.getMinutes()>=390)t.setDate(t.getDate()+1);return ymd(t)}
+function defaultDay(){const now=jstNow();const t=new Date(now);if(now.getHours()>=21)t.setDate(t.getDate()+1);return ymd(t)} /* 2026-12-10 本人：6:30で「あした」になるのは意図してない→きょうの夜(〜21時)が終わるまではきょう */
 function selectDay(d){SEL=d;renderWx()}
 // ===== 天気クマの挿絵 =====
 // 【絵の変更ルール(明記)】
@@ -762,8 +762,8 @@ function updateWxBear(sl,dayW,dd){
   if(w2){i2.src=img.src;i2.alt=img.alt;c2.textContent=cap.textContent;w2.style.display=""}
 }
 function slotBox(lbl,time,x,cls){
-  if(!x)return `<div class="mbox ${cls||""}"><span class="h">${lbl} ${time}</span><span class="p">データなし</span></div>`;
-  return `<div class="mbox ${cls||""}"><span class="h">${lbl} ${time}</span><span class="ic">${icon(x.w)}</span><span class="tmp">${x.t}<small>℃</small></span><span class="p">☂${x.p??"-"}%<br>風${x.wind}m</span></div>`;
+  if(!x)return `<div class="mbox ${cls||""}"><span class="h">${lbl}<small>${time}</small></span><span class="p">データなし</span></div>`;
+  return `<div class="mbox ${cls||""}"><span class="h">${lbl}<small>${time}</small></span><span class="ic">${icon(x.w)}</span><span class="tmp">${x.t}<small>℃</small></span><span class="p">☂${x.p??"-"}%<br>風${x.wind}m</span></div>`;
 }
 // 空の窓：いまの時間帯（朝焼け・昼・夕方・夜）と、その日の天気（クマの絵と同じ判定）で空の色と降りものを変える
 /* 空の時間帯は、その日の東京の日の出・日の入り（Open-Meteo）で決める。
@@ -1100,13 +1100,48 @@ function fixRepeat(o,day){const d=new Date(day+"T12:00:00+09:00");const dd=n=>{c
   for(let p=0;p<12;p++){const s=o[p];if(y1.indexOf(s)===p&&(y2.indexOf(s)===p||(dayLuck(day+"swap",s)+1)/2<FSWAP)){const q=p<11?p+1:p-1;[o[p],o[q]]=[o[q],o[p]]}}
   return o}
 const FCACHE={};
-function fRank(day){const s=Math.max(0,SIGNS.indexOf(S.sign)),key=day+"|"+s;if(FCACHE[key])return FCACHE[key];
+/* 🔭 占いの決め方 v2（2026-12-11の分から。本人：「ずっと仕事運がいい」「順位が合ってない気がする」）
+   ・総合の順位：毎日取っている Zodiac Timeline の点数（fortune.json の zt）が高い順。同点のときだけ自分の星の計算で並べる。
+     その日の点数がない日（取得前・取れなかった日）は、これまでどおりの計算（FLUCK・FSWAP）にする
+   ・夫婦運・仕事運・金運：前は3つとも「月の角度」が中心で総合と一緒に上下していた →「月がどの部屋（ハウス）にいるか」で
+     運ごとに得意な部屋を変え、それぞれの星（夫婦＝金星、仕事＝火星・太陽・水星・土星、金＝木星・金星）と合わせて別々に計算。
+     同じ★が4日以上続かないようにする
+   ・2026-12-10までの日は前の計算のまま（これまでの占いの記録が変わらないように） */
+const FNEW="2026-12-11";
+const fZt=day=>{const z=FORT&&FORT.zt&&FORT.zt[day];return z&&SIGNS.every(n=>typeof z[n]==="number")?z:null};
+// 部屋（ハウス1〜12）ごとの得意・不得意
+const FHS={love:[1,0,0,.5,2,-.5,2,-.5,0,-.5,1,-1],work:[1,.5,1,-1,-.5,2,0,-.5,.5,2,.5,-1],money:[.5,2,0,0,.5,-.5,0,1.5,0,.5,1.5,-1]};
+const CATC={};
+function catScores(day){if(CATC[day])return CATC[day];const t=new Date(day+"T12:00:00+09:00").getTime(),L=ASTRO.lonAll(t),rm=ASTRO.retro("mercury",t);
+  return CATC[day]=SIGNS.map((_,s)=>{const hM=houseOf(L.moon,s),hV=houseOf(L.venus,s),hJ=houseOf(L.jupiter,s),
+    ven=asp(L.venus,s,ASP.benef),jup=asp(L.jupiter,s,ASP.benef),mar=asp(L.mars,s,ASP.malef),sat=asp(L.saturn,s,ASP.malef),mer=asp(L.mercury,s,ASP.neut),sun=asp(L.sun,s,ASP.neut);
+    return{love:FHS.love[hM-1]*1.5+ven*.6+([5,7].includes(hV)?.5:0)+.8*dayLuck(day+"L2",s),
+      work:FHS.work[hM-1]*1.5+mar*.4+sun*.3+mer*.3+sat*.2-(rm?.3:0)+.8*dayLuck(day+"W2",s),
+      money:FHS.money[hM-1]*1.5+jup*.5+ven*.3+([2,8,11].includes(hJ)?.5:0)+.8*dayLuck(day+"M2",s)}})}
+function catRaw(day,s,k){const v=catScores(day).map(x=>x[k]);return stOfPos(v.map((x,i)=>[x,i]).sort((a,b)=>b[0]-a[0]).findIndex(x=>x[1]===s))}
+const CSTC={};
+function catStar(day,s,k,dep){const key=day+s+k;if(CSTC[key]!=null)return CSTC[key];const r=catRaw(day,s,k);dep=dep||0;if(dep>45)return r; /* 45日より前は見ない */
+  const d0=new Date(day+"T12:00:00+09:00").getTime(),dd=n=>new Date(d0-n*864e5+9*3600e3).toISOString().slice(0,10);
+  const p=[1,2,3].map(n=>catStar(dd(n),s,k,dep+1));
+  return CSTC[key]=(p[0]===r&&p[1]===r&&p[2]===r)?(r>=3?r-1:r+1):r} /* 表示する★が3日続いたあと4日目も同じなら1つずらす */
+function fRank(day){const s=Math.max(0,SIGNS.indexOf(S.sign)),zt=day>=FNEW?fZt(day):null,key=day+"|"+s+"|"+(zt?1:0);if(FCACHE[key])return FCACHE[key];
   const t=new Date(day+"T12:00:00+09:00").getTime();
   const L=ASTRO.lonAll(t);const retro={mercury:ASTRO.retro("mercury",t),venus:ASTRO.retro("venus",t),mars:ASTRO.retro("mars",t)};
   const all=SIGNS.map((_,i)=>scoreSign(L,i,retro));all.forEach((x,i)=>{x.total+=FLUCK*dayLuck(day,i);x.love+=FLUCK*dayLuck(day+'L',i);x.work+=FLUCK*dayLuck(day+'W',i);x.money+=FLUCK*dayLuck(day+'M',i)});
-  const order=fixRepeat(all.map((x,i)=>[x.total+x.moon*.01,i]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]),day);
-  return FCACHE[key]={L,retro,all,rank:order.indexOf(s)+1,s}}
+  const order=zt?all.map((x,i)=>[zt[SIGNS[i]],x.total+x.moon*.01,i]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]).map(x=>x[2])
+    :fixRepeat(all.map((x,i)=>[x.total+x.moon*.01,i]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]),day);
+  const rank=order.indexOf(s)+1;
+  const st=day>=FNEW?{total:stOfPos(rank-1),love:catStar(day,s,"love"),work:catStar(day,s,"work"),money:catStar(day,s,"money")}
+    :{total:starsByRank(all.map(x=>x.total),s),love:starsByRank(all.map(x=>x.love),s),work:starsByRank(all.map(x=>x.work),s),money:starsByRank(all.map(x=>x.money),s)}; /* 前の日は前のまま */
+  return FCACHE[key]={L,retro,all,rank,s,st,zt:!!zt}}
 function starsByRank(vals,s){const sorted=vals.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);const r=sorted.findIndex(x=>x[1]===s);return r<2?5:r<5?4:r<8?3:r<10?2:1}
+/* ⭐ 星の数（2026-12-10 本人：「ずっと仕事運いい」「順位と合ってない気がする」→見直し）
+   ・前は12星座中5つが★4以上（4割の日が★4〜5）で甘め。→★5は1位だけ、★4は2〜4位、★3は5〜8位、★2は9〜11位、★1は12位（★4以上は3割）
+   ・総合の★は、表示している順位（前の日と同じにならない入れかえ後）から出す。前は入れかえ前の点数から出していて、順位と★がずれる日があった
+   ・2026-12-11の分から（それより前の日は前の★のまま）。順位と運ごとの★の決め方は上の「占いの決め方 v2」 */
+const RANK_ST=[5,4,4,4,3,3,3,3,2,2,2,1];
+const stOfPos=r=>RANK_ST[Math.max(0,Math.min(11,r))];
+
 let FORT=null;
 async function loadFortuneData(){try{const r=await fetch("fortune.json",{cache:"no-store"});if(r.ok){FORT=await r.json();renderFortune()}}catch(e){}}
 function star(n){return "★".repeat(n)+"<i>"+"★".repeat(5-n)+"</i>"}
@@ -1381,8 +1416,8 @@ document.getElementById("fShareBtn").addEventListener("click",fShare);
 let TH_M=null,TH_SEL=null;
 function fFortOf(day){const jg=!fEarlyLock(day)&&FORT&&FORT.jugem&&FORT.jugem[day]&&FORT.jugem[day][S.sign];
   if(jg)return{rank:+jg.rank,stars:[+jg.total||0,+jg.love||0,+jg.job||0,+jg.money||0],head:esc(jg.content),col:esc(jg.color),item:esc(jg.item)};
-  const {L,all,rank,s}=fRank(day),el=((L.moon-L.sun)%360+360)%360,lday=Math.floor(el/12)%30,stT=starsByRank(all.map(x=>x.total),s),col=SIGN_COL[Math.floor(L.moon/30)];
-  return{rank,stars:[stT,starsByRank(all.map(x=>x.love),s),starsByRank(all.map(x=>x.work),s),starsByRank(all.map(x=>x.money),s)],head:FHEAD[all[s].hM-1][tierOf(stT)][lday%4],col:col[0],item:FITEM2[Math.floor(L.moon/3)%120]}}
+  const {L,all,rank,s}=fRank(day),el=((L.moon-L.sun)%360+360)%360,lday=Math.floor(el/12)%30,_st=fRank(day).st,stT=_st.total,col=SIGN_COL[Math.floor(L.moon/30)];
+  return{rank,stars:[stT,_st.love,_st.work,_st.money],head:FHEAD[all[s].hM-1][tierOf(stT)][lday%4],col:col[0],item:FITEM2[Math.floor(L.moon/3)%120]}}
 function fTarotHist(){const box=document.getElementById("fTarotHist");if(!box)return;const o=tGet(),today=ymd(jstNow());
   if(!TH_M)TH_M=today.slice(0,7);
   const Y=+TH_M.slice(0,4),M=+TH_M.slice(5,7),startDow=new Date(Y,M-1,1).getDay(),days=new Date(Y,M,0).getDate(),keys=Object.keys(o).sort();
@@ -1497,29 +1532,29 @@ function renderFortune(){
     S.sign=_sv;return;
   }
   // 天体計算(その日の正午の星の位置)
-  const {L,retro,all,rank}=fRank(day);
+  const {L,retro,all,rank,st:_st,zt:_zt}=fRank(day);
   const me=all[s];const H=HOUSE[me.hM-1];
   // 月の満ち欠け(太陽と月の角度)と、月が星座のどのあたりにいるか(デーカン)
   const el=((L.moon-L.sun)%360+360)%360;const ph=FPHASE[Math.floor(((el+22.5)%360)/45)];
   const pg=el<135?0:el<225?1:2;const dec=Math.min(2,Math.floor((L.moon%30)/10));
-  const msg=(()=>{const h=me.hM-1,t=tierOf(starsByRank(all.map(x=>x.total),s)),base=dec*3+pg,flat=FMSG[h].flat();
+  const msg=(()=>{const h=me.hM-1,t=tierOf(_st.total),base=dec*3+pg,flat=FMSG[h].flat();
     // ★の数と本文の雰囲気をそろえる：★1〜2の日は「勢いのある文」、★5の日は「休む・注意の文」を出さず、同じハウスの別の文にする
     const bad=t===3?FMSG_UP:t===0?FMSG_DOWN:null;if(!bad||!bad.has(h*9+base))return flat[base];
     for(let k=1;k<9;k++){const j=(base+k)%9;if(!bad.has(h*9+j))return flat[j]}return flat[base]})();const item=FITEM[me.hM-1][dec];
   // ★の数(家族・仕事・総合)に合わせて文章の雰囲気を選ぶ
-  const stM=starsByRank(all.map(x=>x.money),s),stT=starsByRank(all.map(x=>x.total),s),stL=starsByRank(all.map(x=>x.love),s),stW=starsByRank(all.map(x=>x.work),s);
+  const stM=_st.money,stT=_st.total,stL=_st.love,stW=_st.work;
   const tone=stT>=5?"星のめぐり合わせがとてもいい日。":stT<=2?"星の角度が少しきびしい日。あせらず落ち着いていこう。":"";
   const lday=Math.floor(el/12)%30,v4=lday%4;
   const dn=Math.floor(new Date(day+"T00:00:00Z").getTime()/86400000); // 日ごとに1つずつずらして、同じ組み合わせの日が続いても8日間は同じ文が出ない
   const lv=FLOVE2[tierOf(stL)][aspIdx(L.moon,L.venus)][dn%8],wk=FWORK2[tierOf(stW)][aspIdx(L.moon,L.mars)][(dn+3)%8];
   const mo=FMONEY[tierOf(stM)][aspIdx(L.moon,L.jupiter)][(dn+5)%8];const moonMsg=FMOON[lday][Math.floor(L.sun/30)%4];const item2=FITEM2[Math.floor(L.moon/3)%120];
   const col=SIGN_COL[Math.floor(L.moon/30)];
-  fBadgeSet(rank,starsByRank(all.map(x=>x.total),s));fBarsSet([["夫婦運",starsByRank(all.map(x=>x.love),s),lv],["仕事運",starsByRank(all.map(x=>x.work),s),wk],["金運",starsByRank(all.map(x=>x.money),s),mo]]);fBearSet(rank,day);document.getElementById("fHead").innerHTML=`<b>${FHEAD[me.hM-1][tierOf(stT)][lday%4]}</b>${tone?`<div class="fTone">${tone}</div>`:""}<div class="fBody">${msg}</div>`;document.getElementById("fLines").innerHTML=`<div class="fMoonLn"><b>${ph[0]} 今夜の月</b>${moonMsg}<small>（${ph[1]}）</small></div>`+(retro.mercury?`<div class="fTone" style="margin-top:6px">📨 水星が逆行中。連絡や予定は<b>ていねいに確認</b>してね</div>`:"");
+  fBadgeSet(rank,stT);fBarsSet([["夫婦運",stL,lv],["仕事運",stW,wk],["金運",stM,mo]]);fBearSet(rank,day);document.getElementById("fHead").innerHTML=`<b>${FHEAD[me.hM-1][tierOf(stT)][lday%4]}</b>${tone?`<div class="fTone">${tone}</div>`:""}<div class="fBody">${msg}</div>`;document.getElementById("fLines").innerHTML=`<div class="fMoonLn"><b>${ph[0]} 今夜の月</b>${moonMsg}<small>（${ph[1]}）</small></div>`+(retro.mercury?`<div class="fTone" style="margin-top:6px">📨 水星が逆行中。連絡や予定は<b>ていねいに確認</b>してね</div>`:"");
 
   document.getElementById("fLucky").innerHTML=`<span><b>ラッキーカラー</b><em class="lv"><i class="dot" style="background:${col[1]}"></i>${col[0]}</em></span><span><b>ラッキーアイテム</b><em class="lv">🎀 ${item2}</em></span>${honeyHtml(rank)}`;
   const sn=x=>SIGNS[Math.floor(x/30)];
   document.getElementById("fSky").innerHTML=`🌙 今日の星の動き：月は${sn(L.moon)}(あなたの第${me.hM}ハウス)・太陽は${sn(L.sun)}・金星は${sn(L.venus)}${retro.venus?"(逆行中)":""}・水星は${sn(L.mercury)}${retro.mercury?"(逆行中)":""}`;
-  document.getElementById("fCredit").innerHTML=`順位・運勢は、その日の月や惑星の実際の位置とあなたの星座との角度に、その日のめぐりを合わせて計算した西洋占星術の占いだよ`;
+  document.getElementById("fCredit").innerHTML=_zt?`順位：<a href="https://zodiactimeline.com/" target="_blank" rel="noopener">Zodiac Timeline</a> のその日の点数をもとにしたよ。夫婦運・仕事運・金運と文章は、その日の月や惑星の実際の位置から計算した西洋占星術の占いだよ`:`順位・運勢は、その日の月や惑星の実際の位置とあなたの星座との角度に、その日のめぐりを合わせて計算した西洋占星術の占いだよ`;
   S.sign=_sv;
 }
 function esc(x){return String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c])}

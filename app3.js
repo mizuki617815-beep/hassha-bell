@@ -158,7 +158,7 @@ function drawIn(){
   const pk=selP,e=live(R.m[pk])?R.m[pk]:{};
   if(!draft||draft.pk!==pk)draft={pk,at:Date.now(),items:JSON.parse(JSON.stringify(e.items||{})),memo:e.memo||"",f:{}};const F=(id,v)=>draft.f[id]!=null?draft.f[id]:(v??""),ot=otOf(pk),w=addM(pk,-1),bn=bonusOf(pk),be=bn&&live(R.b[pk])?R.b[pk]:{};
   const[y,m]=pk.split("-").map(Number),isFuture=pk>latestPay();
-  let h=`<div class="recNav"><button id="rPrev">‹</button><div>${y}年${m}月の給料<small>${MDW(salDate(pk))}支給${isFuture?"（まだ先）":""}</small></div><button id="rNext">›</button></div>`;
+  let h=`<div class="recNav"><button id="rPrev" aria-label="前へ">‹</button><div>${y}年${m}月の給料<small>${MDW(salDate(pk))}支給${isFuture?"（まだ先）":""}</small></div><button id="rNext" aria-label="次へ">›</button></div>`;
   h+=bearSay(flash||tabSay());
   h+=`<div class="recBox recPdf"><button class="ktBtn main" id="rPdfBtn">📥 ファイルを読み込む</button><input type="file" id="rPdf" accept=".pdf,.zip,application/pdf,application/zip" multiple style="display:none">
     <div class="recNote" id="rImpMsg">${impMsg||"明細のPDF（何枚でも）か、フォルダごとダウンロードした .zip を選んでね。iPhoneの中だけで読むよ（シフトやタイムシートのCSVもここから入れられるよ）"}</div></div>`;
@@ -217,7 +217,7 @@ function slipView(ms){const have=[];for(const k of ms){if(live(R.m[k]))have.push
       <div class="recSum"><div><small>総支給額</small><b>${V(e.g)}</b></div><div><small>手取り（差引支給額）</small><b>${V(e.n)}</b></div>${ded!=null?`<div class="wide"><small>控除の合計</small><b>${YEN(ded)}</b></div>`:""}</div>
       ${e.items?itTbl(e.items):`<div class="recNote">この月は内訳がないよ（手入力の月）</div>`}
       ${e.memo?`<div class="recSub">📝 備考</div><div class="recNote">${e.memo.replace(/</g,"&lt;")}</div>`:""}</div></div>`}
-function fyNav(){return`<div class="recNav"><button id="rFyPrev">‹</button><div>${selFY}年度<small>${selFY}年4月〜${selFY+1}年3月の支給</small></div><button id="rFyNext">›</button></div>`}
+function fyNav(){return`<div class="recNav"><button id="rFyPrev" aria-label="前の年度">‹</button><div>${selFY}年度<small>${selFY}年4月〜${selFY+1}年3月の支給</small></div><button id="rFyNext" aria-label="次の年度">›</button></div>`}
 function drawSee(){
   const ms=fyMonths(selFY),lb=ms.map(k=>+k.slice(5)+"月");
   const net=ms.map(k=>live(R.m[k])?+R.m[k].n||0:0),oh=ms.map(k=>{const o=otOf(k);return o?o.h:0});
@@ -621,6 +621,11 @@ document.addEventListener("DOMContentLoaded",()=>{
       new MutationObserver(move).observe(nav,{subtree:true,attributes:true,attributeFilter:["class"]});
       addEventListener("resize",move);setTimeout(move,50);
     }
+    /* 読み上げ（VoiceOver）用：絵文字・記号だけのボタンに名前をつける（あとから作られるボタンも） */
+    const NAMES={"◀":"前へ","▶":"次へ","‹":"前へ","›":"次へ","✕":"とじる","×":"とじる","⇄":"入れかえ","🔄":"更新","⏭":"次の曲","⏮":"前の曲","🔍":"さがす"};
+    const nameOne=b=>{const t=(b.textContent||"").trim();if(NAMES[t])b.setAttribute("aria-label",NAMES[t]);else if(!t&&b.title)b.setAttribute("aria-label",b.title)};
+    const nameIt=root=>{if(root.matches&&root.matches("button:not([aria-label])"))nameOne(root);root.querySelectorAll&&root.querySelectorAll("button:not([aria-label])").forEach(nameOne)};
+    nameIt(document);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>n.nodeType===1&&nameIt(n)))).observe(document.body,{childList:true,subtree:true});
     const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
     if(!reduce&&"IntersectionObserver" in window){
       const vh=innerHeight;

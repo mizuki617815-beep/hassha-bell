@@ -594,7 +594,10 @@ function renderCheer(force){
     else if(same(payDay(Y,M,25)))payMsg="💰 ママ、今日は給料日！今月もおつかれさま💕 "+pick(PAY_ONEDARI)+"<br>"}
   let recMsg=window.impNag?window.impNag():"";if(!recMsg){const r=window.recMissing&&window.recMissing();if(r)recMsg=`<button type="button" class="recNag" onclick="window.recOpenAt('${r.k}')">📚 <b>${r.t}明細</b>入れてね<span>›</span></button>`}
   const verMsg=window.verNag?window.verNag():"";if(verMsg)recMsg=verMsg; // お知らせは1つだけ（週間天気を下に押し出さないように、1行の帯）
-  document.getElementById("cheerTxt").innerHTML=recMsg+payMsg+pre+cheerPick(key,CHEER[key]);
+  {const ct=document.getElementById("cheerTxt");ct.innerHTML=recMsg+`<span class="chBody" role="button" tabindex="0">${payMsg+pre+cheerPick(key,CHEER[key])}</span>`;
+    /* お知らせが長い日も週間天気が見えるように、文は2行まで。長いときだけ「…」→タップで全部（2026-12-10 renewal） */
+    const b=ct.querySelector(".chBody");box.classList.remove("chOpen");requestAnimationFrame(()=>box.classList.toggle("chMore",b.scrollHeight>b.clientHeight+2));
+    b.onclick=()=>{if(box.classList.contains("chMore")||box.classList.contains("chOpen"))box.classList.toggle("chOpen")};b.onkeydown=e=>{if(e.key==="Enter")b.onclick()}}
   // バッジ
   const chips=[];const has=Object.keys(SHIFTS).length>0;
   if(has){const mc=monthCount(now);if(mc.total)chips.push(`🗓 今月 ${mc.cnt}回出勤`);
@@ -662,7 +665,8 @@ function outfit(sl){
   if(Math.max(wind,d?d.wind||0:0)>=5){extra+="<br>💨 風が強めだから体感はもっと寒いよ";chips.push({t:"風つよめ",c:"wind"})}
   const chipHtml=chips.map(c=>typeof c==="string"?`<span class="chip">${c}</span>`:`<span class="chip ${c.c}">${c.t}</span>`).join("");
   /* 朝・昼・夜の着こなし（1日の流れ）。長い説明はここに短くまとめ、雨・風だけ下に1行 */
-  const cell=(k,l,t,w)=>`<div class="ofC ${k}"><div class="ofR"><span class="ofL">${l}</span><span class="ofT">${t}</span></div><span class="ofW">${w}</span></div>`;
+  const ofWrap=w=>String(w).replace(/＋/g,"＋<wbr>").replace(/(で)(OK)/g,"<wbr>$1$2").replace(/(<\/b>)(?!<wbr>)/g,"$1<wbr>"); /* 「ダウン＋マフラ／ー」「でO／K」と変なところで折り返さない（2026-12-10） */
+  const cell=(k,l,t,w)=>`<div class="ofC ${k}"><div class="ofR"><span class="ofL">${l}</span><span class="ofT">${t}</span></div><span class="ofW">${ofWrap(w)}</span></div>`;
   const gap=d?d.t-m.t:0,inner=d?(d.t>=22?"半袖":d.t>=17?"薄手長袖":"薄手ニット"):"";
   const mid=!d?"":gap>=8?`<b>${inner}</b>でOK`:feel<=12?`中は<b>ニット</b>`:"朝のままでOK";
   const eve=!e?"":(e.t<=m.t-2)?"<b>しっかり防寒</b>":(d&&d.t-e.t>=6)?"<b>上着をまた着て</b>":"朝のままでOK";
@@ -1434,7 +1438,7 @@ function fTarotHist(){const box=document.getElementById("fTarotHist");if(!box)re
       th=`<div class="thTRow"><img src="tarot/${f}.webp" alt="${nm}" onerror="this.outerHTML='<span class=&quot;thDetE&quot;>${TAROT[rc.n][1]}</span>'"><div class="thDetT"><b>${nm}</b> <span class="pos${rc.r?" r":""}">${rc.r?"逆位置":"正位置"}</span><div class="thDetKw">${x[0]}</div><div class="thDetAdv">🍀 ${tPick(x,7,TH_SEL)}</div>${rc.a?`<div class="thDetA">🃏 アドバイスカード：${TAROT[rc.a.n][0]}（${rc.a.r?"逆位置":"正位置"}）〈${(rc.a.r?TAROT_REV:TAROT_UP)[TAROT[rc.a.n][0]][0]}〉</div>`:""}</div></div>`}
     else th=`<div class="thNone">この日はタロットを引いてないよ🧸</div>`;
     det=`<div class="thDet"><div class="thDetD">${dd.getMonth()+1}/${dd.getDate()}（${"日月火水木金土"[dd.getDay()]}）の記録</div><div class="thF"><span class="thRk">${fo.rank}位</span><span class="thOf"> / 12星座（${S.sign}）</span><div class="fort thFort">${stars}</div><div class="thHead2">${fo.head}</div><div class="thLuck">🎨 ラッキーカラー：${fo.col}　🎀 ラッキーアイテム：${fo.item}</div></div>${th}${window.spHistHtml?window.spHistHtml(TH_SEL):""}</div>`}
-  box.innerHTML=`<div class="thHead"><button type="button" class="thNav" data-thm="-1"${canPrev?"":" disabled"}>‹</button><div class="thTtl">📖 これまでの占い<span>${Y}年${M}月</span></div><button type="button" class="thNav" data-thm="1"${canNext?"":" disabled"}>›</button></div><div class="thDow">${["日","月","火","水","木","金","土"].map((w,i)=>`<span class="${i===0?"sun":i===6?"sat":""}">${w}</span>`).join("")}</div><div class="thGrid">${cells}</div>${det}<div class="thNote">星占いの順位と、引いたタロットが見返せるよ。タロットは端末に約3か月分たまるよ。絵文字が逆さまなのは逆位置のカード🧸</div>`}
+  box.innerHTML=`<div class="thHead"><button type="button" class="thNav" data-thm="-1" aria-label="前の月"${canPrev?"":" disabled"}>‹</button><div class="thTtl">📖 これまでの占い<span>${Y}年${M}月</span></div><button type="button" class="thNav" data-thm="1" aria-label="次の月"${canNext?"":" disabled"}>›</button></div><div class="thDow">${["日","月","火","水","木","金","土"].map((w,i)=>`<span class="${i===0?"sun":i===6?"sat":""}">${w}</span>`).join("")}</div><div class="thGrid">${cells}</div>${det}<div class="thNote">星占いの順位と、引いたタロットが見返せるよ。タロットは端末に約3か月分たまるよ。絵文字が逆さまなのは逆位置のカード🧸</div>`}
 document.getElementById("fTarotHist").addEventListener("click",e=>{const nv=e.target.closest("[data-thm]");if(nv){if(nv.disabled)return;const d=new Date(+TH_M.slice(0,4),+TH_M.slice(5,7)-1+ +nv.dataset.thm,1);TH_M=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");TH_SEL=null;fTarotHist();return}
   const c=e.target.closest("[data-thd]");if(c){TH_SEL=TH_SEL===c.dataset.thd?null:c.dataset.thd;fTarotHist()}});
 function fGateUpd(day){const today=FOFF===0||FOFF===-1,open=!today||fOpened(day),busy=document.getElementById("fAnim").style.display!=="none";

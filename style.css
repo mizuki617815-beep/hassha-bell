@@ -1889,3 +1889,44 @@ body.dark{background-color:#1d2140}
 /* ひらく・とじる（設定・勤務記録・更新履歴など）：中身がふわっと下りてくる */
 details[open]>*:not(summary){animation:dtIn .32s var(--ease-out)}
 @keyframes dtIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+/* ひとこと：文は2行まで（長い日だけ…でたたむ。タップで全部） */
+#cheerTxt{display:block}
+#cheerTxt .chBody{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#cheer.chOpen #cheerTxt .chBody{display:block;-webkit-line-clamp:unset}
+#cheer.chMore #cheerTxt .chBody{cursor:pointer}
+#cheer.chMore:not(.chOpen) #cheerTxt .chBody::after{content:""}
+#cheer.chMore:not(.chOpen) .chips::after{content:"▾";display:inline-block;font-size:var(--fs-xs);font-weight:900;color:var(--sub);margin-left:6px}
+#cheer .chips{display:block;margin-top:2px}
+#cheer .chip:first-child{margin-left:0}
+/* エアコンの温度：「冷／房」と折り返さない */
+.acTemps{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.acTemps .acT{white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+/* 記録室の見出し：「記録／室」と折り返さない */
+.recHead h3{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:var(--fs-xl)}
+/* 切りかえボタンは横いっぱいに均等（行き／帰りとおそろい） */
+.seg{display:flex}.seg button{flex:1 1 0;white-space:nowrap}
+.recHead h3{font-size:min(var(--fs-xl),3.9vw);letter-spacing:-.02em}
+/* 380px以下（小さいiPhone）：日付と曜日は1行に。ダイヤの印だけ次の行へ。朝・昼・夜の欄がはみ出さないように少しつめる */
+.date{white-space:nowrap}
+@media (max-width:380px){
+  .datebox>div:first-child{flex-wrap:wrap!important;row-gap:2px}
+  .date{font-size:22px!important}.clock{font-size:22px!important}
+  .wxSky .wxBear{width:96px;height:112px;border-radius:48px 48px 14px 14px}
+  .wxTop{gap:8px}
+  .wxTop .mbox{gap:5px;padding:5px 7px}
+  .wxTop .mbox .h{font-size:var(--fs-m);min-width:3.2em}
+  .wxTop .mbox .ic{font-size:var(--fs-l)}
+  .wxSky .mbox .tmp{font-size:var(--fs-xl)}
+  .wxTop .mbox .p{font-size:var(--fs-2xs)}
+  .ofW{font-size:var(--fs-xs)}
+  #jumpNav .nLbl{font-size:var(--fs-s)}
+}
+.ofW{word-break:keep-all;overflow-wrap:anywhere}
+@media (max-width:380px){.ofR{gap:3px}.ofT{letter-spacing:-.04em}.ofL{padding-left:5px!important;padding-right:5px!important}}
+a.link{display:flex;width:100%}
+@media (max-width:380px){
+  .lgHd{font-size:var(--fs-base);white-space:nowrap}.lgHd small{font-size:var(--fs-xs)!important}
+  #navCount .pTtl{font-size:var(--fs-m);letter-spacing:0;white-space:nowrap}
+  .maker{gap:12px!important}.maker img{width:112px!important;height:112px!important}.maker span{font-size:var(--fs-s)!important;white-space:nowrap}
+}
+@media (max-width:380px){.lgHd{letter-spacing:-.03em;gap:4px}}

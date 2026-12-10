@@ -1,5 +1,5 @@
 // ゆめいろ旅手帳：電波がなくても開けるようにする仕組み（手帳と同じ考え方）
-const CACHE="tabi-v2";
+const CACHE="tabi-v3";
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["./","./index.html","./icon.png?v=1","../avatar.webp","../face-guide.webp","../face-talk.webp","../face-yay.webp","../face-ask.webp"])).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("tabi-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{

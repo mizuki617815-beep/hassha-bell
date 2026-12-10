@@ -344,6 +344,25 @@ body.dark #jmap .lb{fill:#fff;stroke:#2b2442}
 #jmap.zoomed .lb{opacity:1}
 .mapStat{display:flex;justify-content:center;gap:16px;margin-top:4px;font-size:var(--fs-m);font-weight:800;color:var(--sub)}.mapStat b{font-size:var(--fs-xl);color:var(--ttl)}
 
+/* 🏨 泊まったホテル */
+.tSeg{margin:0 0 12px;background:var(--card);box-shadow:var(--sh-1)}
+.tSeg button{padding:10px 4px;font-size:var(--fs-m)}
+.htl{display:flex;gap:12px;padding:10px;cursor:pointer;margin-bottom:10px;align-items:center}
+.htl .ph{width:92px;height:92px;border-radius:var(--r-m);flex:0 0 auto}
+.htl .hTx{flex:1;min-width:0}
+.htl .hTx small{display:block;font-size:var(--fs-xs);font-weight:800;color:var(--pinkInk)}body.dark .htl .hTx small{color:#ffb3d4}
+.htl .hTx b{display:block;font-size:var(--fs-l);font-weight:900;line-height:1.35;margin:1px 0 3px}
+.htl .hTx .meta{font-size:var(--fs-s);color:var(--sub);font-weight:700}
+.hearts{color:#ff7aa8;letter-spacing:1px;font-size:var(--fs-s)}.hearts i{font-style:normal;color:#e6dcf5}body.dark .hearts i{color:#4d4370}
+.again{display:inline-block;font-size:var(--fs-2xs);font-weight:900;color:#fff;background:linear-gradient(90deg,#ffb36b,#ff8fc4);border-radius:var(--r-pill);padding:2px 8px;margin-left:4px;vertical-align:1px}
+.times{display:inline-block;font-size:var(--fs-2xs);font-weight:900;color:var(--lavInk);background:var(--lav2);border-radius:var(--r-pill);padding:2px 8px;margin-left:4px;vertical-align:1px}body.dark .times{color:var(--lavInkD)}
+.bigH .hearts{font-size:28px;letter-spacing:4px}
+body.dark .tdHero.noPh{background:linear-gradient(135deg,#4a2c48,#3a2f5c)}
+.rate{display:flex;gap:6px}.rate button{border:0;background:transparent;font-size:30px;padding:0 2px;cursor:pointer;color:#e6dcf5;line-height:1}body.dark .rate button{color:#4d4370}
+.rate button.on{color:#ff7aa8}
+.hSort{display:flex;gap:6px;margin:0 0 10px;overflow-x:auto;scrollbar-width:none}.hSort::-webkit-scrollbar{display:none}
+.fi.sel{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#b79cff 50%),linear-gradient(135deg,#b79cff 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+
 /* はんこ（チェックしたとき） */
 .stamp{position:fixed;z-index:145;pointer-events:none;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;border:4px solid #ff6fa8;color:#ff6fa8;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;background:rgba(255,255,255,.75);animation:stampIn 1s var(--ease-pop) forwards}
 .stamp b{font-size:20px;line-height:1}.stamp span{font-size:var(--fs-2xs);margin-top:2px}
@@ -424,10 +443,12 @@ body.dark #nav button.on{background:linear-gradient(135deg,#3a2f5c,#4a2c48);colo
 
   <!-- 📔 旅の記録・年表 -->
   <section class="page" id="pg-trip">
+    <div class="seg tSeg" id="tSeg"><button data-v="trip" class="on">📔 旅の記録</button><button data-v="hotel">🏨 泊まったホテル</button></div>
     <button class="addBtn" id="addTrip">＋ 旅を記録する</button>
     <div class="card" id="allCard" style="display:none"><div class="cTtl">🌈 これまでの旅</div><div class="allSum" id="allSum"></div><div class="fav" id="allFav"></div></div>
     <div class="search tSearch" id="tSearchW" style="display:none">🔍<input id="tQ" type="search" placeholder="旅をさがす（県・タイトル・ひとこと）" enterkeyhint="search"></div>
     <div id="tBody"></div>
+    <div id="hBody" style="display:none"></div>
   </section>
 
   <!-- ⚙️ 設定 -->
@@ -455,7 +476,7 @@ body.dark #nav button.on{background:linear-gradient(135deg,#3a2f5c,#4a2c48);colo
       <div class="set"><label>バックアップを書き出す<div class="sub">写真以外の記録をファイルに保存</div></label><button class="cTtl more" id="sExp" style="margin:0">保存</button></div>
       <div class="set"><label>バックアップから戻す<div class="sub">書き出したファイルを読みこむ</div></label><button class="cTtl more" id="sRes" style="margin:0">読む</button><input type="file" id="sResF" accept=".json,application/json" hidden></div>
     </div>
-    <div class="card"><div class="cTtl">📜 アップデート履歴</div><div class="hist"><b>ver1.1</b>（2026-12-10）これからの旅の「あと何日」、旅のしおり風の画面と旅ごとの地図、年ごとのふりかえり、これまでの旅のまとめ、旅をさがす、地図の地方ズームと県の名前、制覇のはんこ、スポットの行った日・じぶんメモ、旅の画面から写真を足す<br><b>ver1.0</b>（2026-12-10）はじめての公開。スポット制覇リスト、ゆめいろ日本地図、旅の記録と年表、バッジ、この日の思い出、スプレッドシート同期</div></div>
+    <div class="card"><div class="cTtl">📜 アップデート履歴</div><div class="hist"><b>ver1.2</b>（2026-12-10）泊まったホテルのリスト（お気に入り度・また泊まりたい・よかったところ・写真、旅や県の画面にも表示、ホテルのバッジ）<br><b>ver1.1</b>（2026-12-10）これからの旅の「あと何日」、旅のしおり風の画面と旅ごとの地図、年ごとのふりかえり、これまでの旅のまとめ、旅をさがす、地図の地方ズームと県の名前、制覇のはんこ、スポットの行った日・じぶんメモ、旅の画面から写真を足す<br><b>ver1.0</b>（2026-12-10）はじめての公開。スポット制覇リスト、ゆめいろ日本地図、旅の記録と年表、バッジ、この日の思い出、スプレッドシート同期</div></div>
     <div class="card"><div class="cTtl">🌷 クレジット</div><div class="hist">スポットの写真：Wikimedia Commons（各写真の作者・ライセンスはスポットの画面に表示）<br>日本地図：Geolonia「japanese-prefectures」（Wikipedia「日本地図.svg」がもと、GFDL）</div></div>
   </section>
 </div>
@@ -483,7 +504,7 @@ const FACES={guide:"../face-guide.webp",yay:"../face-yay.webp",talk:"../face-tal
 /* ================= 保存（端末内） ================= */
 const KEY="tabi_v1";
 let ST=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})();
-ST.pref=ST.pref||{};ST.chk=ST.chk||{};ST.trips=ST.trips||{};ST.set=ST.set||{dark:"auto"};
+ST.pref=ST.pref||{};ST.chk=ST.chk||{};ST.trips=ST.trips||{};ST.hotels=ST.hotels||{};ST.set=ST.set||{dark:"auto"};
 const now=()=>new Date().toISOString();
 function save(dirty=true){if(dirty)ST.dirty=true;setTimeout(()=>typeof cloudSet==="function"&&cloudSet());try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){toast("保存できなかったよ…容量がいっぱいかも")}if(dirty)queueSync()}
 const isChk=id=>!!(ST.chk[id]&&ST.chk[id].v);
@@ -496,6 +517,11 @@ const nightsOf=t=>t.d1&&t.d2&&t.d2>t.d1?Math.round((new Date(t.d2)-new Date(t.d1
 const daysOf=t=>t.d1?nightsOf(t)+1:0;
 function tripPrefs(){const s=new Set();pastTrips().forEach(t=>(t.prefs||[]).forEach(c=>s.add(c)));return s}
 const PBOX={"10":[745.2,413.1,93,97.4],"11":[768.5,482.9,87.2,47.9],"12":[847,498.9,79.9,109],"13":[786.0,517.7,71.2,52.0],"14":[784.5,538.1,63.9,49.4],"15":[688.6,276.5,161.3,165.6],"16":[626.1,420.4,72.7,63.9],"17":[586.9,371,82.8,132.2],"18":[528.7,482.9,101.7,84.3],"19":[729.3,511.9,69.7,72.7],"20":[666.8,416,103.2,167.1],"21":[589.8,468.3,100.3,119.1],"22":[678.4,542.4,123.5,94.4],"23":[617.4,562.8,87.2,75.6],"24":[554.9,577.3,81.4,138],"25":[550.5,536.6,50.9,81.4],"26":[483.7,527.9,87.2,98.8],"27":[498.2,594.8,49.4,69.7],"28":[437.2,536.6,90.1,135.1],"29":[531.7,619.5,52.3,82.8],"30":[495.3,655.8,71.2,85.7],"31":[354.4,541,103.2,47.9],"32":[242.5,471.2,135.1,180.2],"33":[364.6,562.8,85.7,84.3],"34":[270.1,583.1,106.1,91.5],"35":[180,616.5,120.6,81.4],"36":[389.3,665.9,82.8,62.5],"37":[383.4,636.9,65.4,47.9],"38":[262.8,655.8,129.3,125],"39":[300.6,696.5,136.6,101.7],"40":[114.6,677.6,87.2,84.3],"41":[92.8,708.1,59.6,56.7],"42":[-0.1,602,136.6,194.7],"43":[103,747.3,106.1,97.4],"44":[172.8,705.2,94.4,87.2],"45":[156.8,782.2,94.4,132.2],"46":[75.4,824.3,116.2,171.5],"47":[564.7,870.6,83.2,97.1],"9":[812.1,403,69.7,87.2],"8":[839.7,420.4,87.2,107.5],"7":[799,327.4,135.1,107.5],"6":[825.2,222.8,77,126.4],"5":[832.4,96.4,87.2,148.2],"4":[877.5,231.5,97.4,113.3],"3":[900.7,99.3,98.8,155.5],"2":[842.6,1.9,125,119.1],"1":[50.7,30.6,591.4,417]};
+const hotelList=()=>Object.values(ST.hotels).filter(h=>!h.del).sort((a,b)=>(b.d||"").localeCompare(a.d||"")||(b.u||"").localeCompare(a.u||""));
+const pastHotels=()=>hotelList().filter(h=>!h.d||h.d<=TODAY());
+const hKey=n=>String(n||"").replace(/[\s　]/g,"").toLowerCase();
+const HTAGS=["♨️ 温泉","🍳 朝ごはん","🍽️ 夜ごはん","🌅 景色","🛁 部屋風呂","🏯 和室","✨ きれい","🅿️ 駐車場","💰 コスパ"];
+const hearts=n=>`<span class="hearts">${"♥".repeat(n||0)}<i>${"♥".repeat(5-(n||0))}</i></span>`;
 /* 地図の色：自分で入れた状態と、旅の記録に入っている県（＝行った）の大きいほう */
 function prefLevel(c){let v=prefState(c);if(v<1&&tripPrefs().has(c))v=1;return v}
 const prefDone=p=>p.s.filter(s=>isChk(s.id)).length;
@@ -576,6 +602,9 @@ function badgeDefs(){
     ["go47","🗾","47都道府県 踏破","全部の都道府県に行く",go===47],
     ["st47","🏨","全国お泊まり制覇","全部の都道府県に泊まる",stay===47],
     ["ph100","📸","思い出100枚","旅の写真を100枚入れる",ph>=100],
+    ["h1","🏨","はじめてのホテル記録","泊まったホテルを1つ入れる",pastHotels().length>=1],
+    ["h10","🛎️","ホテル10軒","ちがうホテルに10軒泊まる",new Set(pastHotels().map(h=>hKey(h.name))).size>=10],
+    ["onsen5","♨️","温泉宿めぐり","温泉のホテルに5軒泊まる",new Set(pastHotels().filter(h=>(h.tags||[]).includes("♨️ 温泉")).map(h=>hKey(h.name))).size>=5],
     ["bear3","🧸","クマ3人旅","ファーちゃん・小さいクマちゃん・先生がそろった旅",tl.some(t=>(t.bears||[]).length===3)],
     ...REGIONS.map((r,i)=>["r"+i,["⛄","🍎","🗼","🗻","⛩️","🍑","🍊","🌺"][i]||"⭐",r+"マスター",r+"のスポットをぜんぶ制覇",regFull(r)])];
   return b.map(([id,ic,nm,how,got])=>({id,ic,nm,how,got}))}
@@ -714,6 +743,7 @@ function openPref(c){const p=PREFS[c-1],dn=prefDone(p),trips=pastTrips().filter(
    <div class="pStat"><span>${esc(p.r)}・スポット ${dn}/${p.s.length}</span><div class="st3" data-st="${c}">${["まだ","行った","泊まった"].map((t,i)=>`<button data-v="${i}" class="${prefState(c)===i?"on":""}">${t}</button>`).join("")}</div></div>
    <div class="bar ${prefFull(p)?"full":""}"><i style="width:${dn/p.s.length*100}%"></i></div>
    ${p.s.map(spotRow).join("")}
+   ${(()=>{const hs=hotelList().filter(h=>h.pref===c);return hs.length?`<div class="fl">🏨 この県で泊まったところ</div>${hs.map(h=>hotelCard(h,0)).join("")}`:""})()}
    <div class="fl">📔 この県の旅</div>${trips.length?trips.map(t=>`<div class="spot" data-trip="${t.id}" style="cursor:pointer">${(t.cover||t.ph?.[0])?phBox("th",t.cover||t.ph[0].id):`<div class="ph"><span class="phLd">🧳</span></div>`}<div class="sTx"><b>${esc(t.title||prefNames(t))}</b><span>${fmtD(t)}</span></div></div>`).join(""):`<div class="empty">まだ記録がないよ</div>`}`,()=>{selP=0;if(TAB==="map")rMap()})}
 
 /* ================= 📔 旅の記録・年表 ================= */
@@ -721,8 +751,11 @@ const prefNames=t=>(t.prefs||[]).map(c=>PREFS[c-1].short).join("・")||"旅";
 function fmtD(t){if(!t.d1)return"日付なし";const f=s=>{const[y,m,d]=s.split("-");return`${+m}/${+d}`};const y=t.d1.slice(0,4);
   if(!t.d2||t.d2===t.d1)return`${y}年 ${f(t.d1)}`;const n=Math.round((new Date(t.d2)-new Date(t.d1))/864e5);return`${y}年 ${f(t.d1)}〜${f(t.d2)}（${n}泊${n+1}日）`}
 function fmtS(t){if(!t.d1)return"";const f=s=>s.slice(0,10).replace(/-0?/g,"/").replace(/^\d+\//,"");return t.d1.slice(0,4)+"/"+f(t.d1)+(t.d2&&t.d2!==t.d1?"〜"+f(t.d2):"")}
-let TQ="";
-function rTrip(){const all=tripList(),past=pastTrips();
+let TQ="",TV="trip",HS="new";
+$("tSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;TV=b.dataset.v;$("tSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));rTrip();hydrate(document.body)};
+function rTrip(){const hv=TV==="hotel";$("addTrip").textContent=hv?"＋ 泊まったホテルを記録する":"＋ 旅を記録する";
+  $("tQ").placeholder=hv?"ホテルをさがす（名前・県・ひとこと）":"旅をさがす（県・タイトル・ひとこと）";
+  $("tBody").style.display=hv?"none":"";$("hBody").style.display=hv?"":"none";if(hv){$("allCard").style.display="none";rHotels();return}const all=tripList(),past=pastTrips();
   $("allCard").style.display=past.length?"":"none";$("tSearchW").style.display=all.length>2?"":"none";
   if(past.length){const days=past.reduce((a,t)=>a+daysOf(t),0),nt=past.reduce((a,t)=>a+nightsOf(t),0),ps=new Set(past.flatMap(t=>t.prefs||[])),phn=past.reduce((a,t)=>a+(t.ph||[]).length,0);
     const cnt={};past.forEach(t=>(t.prefs||[]).forEach(c=>cnt[c]=(cnt[c]||0)+1));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
@@ -736,7 +769,88 @@ function rTrip(){const all=tripList(),past=pastTrips();
   h+=Object.keys(by).sort((a,b)=>b.localeCompare(a)).map(y=>{const ts=by[y],ps=new Set(ts.flatMap(t=>t.prefs||[])),phn=ts.reduce((a,t)=>a+(t.ph||[]).length,0);
     return`<div class="year"><b>${y==="日付なし"?y:y+"年"}</b><span>旅 ${ts.length}回・${ps.size}県・写真 ${phn}枚</span>${y!=="日付なし"&&!q?`<button data-yr="${y}">ふりかえる ›</button>`:""}</div><div class="tl">${ts.map(tripCard).join("")}</div>`}).join("");
   $("tBody").innerHTML=h||`<div class="card empty">見つからなかったよ🧸</div>`}
-$("tQ").oninput=e=>{TQ=e.target.value;rTrip();hydrate($("tBody"))};
+$("tQ").oninput=e=>{TQ=e.target.value;rTrip();hydrate($("tBody"));hydrate($("hBody"))};
+function rHotels(){const all=hotelList();$("tSearchW").style.display=all.length>2?"":"none";
+  if(!all.length){$("hBody").innerHTML=`<div class="card"><div class="bear"><img src="${FACES.talk}" alt=""><div class="bubble"><span class="who">ファーちゃん</span>泊まったホテルや旅館をしまっておこうよ🏨<br>また泊まりたいところは、ハートをいっぱいつけてね💕</div></div></div>`;return}
+  const q=TQ.trim();const hit=h=>!q||[h.name,h.area,h.memo,PREFS[h.pref-1]?.k,(h.tags||[]).join("")].join(" ").includes(q);
+  const cnt={};all.forEach(h=>{const k=hKey(h.name);cnt[k]=(cnt[k]||0)+1});
+  const ps=new Set(pastHotels().map(h=>h.pref)),nights=pastHotels().reduce((a,h)=>a+(+h.n||1),0),uniq=new Set(pastHotels().map(h=>hKey(h.name))).size;
+  let list=all.filter(hit);
+  if(HS==="love")list=list.slice().sort((a,b)=>(b.rate||0)-(a.rate||0)||(b.again?1:0)-(a.again?1:0));
+  if(HS==="pref")list=list.slice().sort((a,b)=>(a.pref||99)-(b.pref||99)||(b.d||"").localeCompare(a.d||""));
+  if(HS==="again")list=list.filter(h=>h.again);
+  let h=`<div class="card"><div class="allSum"><div><b>${uniq}<small>軒</small></b><span>泊まったホテル</span></div><div><b>${nights}<small>泊</small></b><span>お泊まり</span></div><div><b>${ps.size}<small>県</small></b><span>泊まった県</span></div></div></div>
+   <div class="hSort">${[["new","🕒 新しい順"],["love","💕 好きな順"],["pref","🗾 県の順"],["again","🔁 また泊まりたい"]].map(([v,t])=>`<button class="chip ${HS===v?"on":""}" data-hs="${v}">${t}</button>`).join("")}</div>`;
+  let lastP=0;
+  h+=list.map(x=>{let head="";if(HS==="pref"&&x.pref!==lastP){lastP=x.pref;head=`<div class="reg">${esc(PREFS[x.pref-1]?.k||"県なし")}</div>`}
+    return head+hotelCard(x,cnt[hKey(x.name)])}).join("")||`<div class="card empty">見つからなかったよ🧸</div>`;
+  $("hBody").innerHTML=h}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-hs]");if(!b)return;HS=b.dataset.hs;rHotels();hydrate($("hBody"))});
+function hotelCard(x,times){const cv=x.ph?.[0]?.id;const fut=x.d&&x.d>TODAY();
+  return`<div class="card htl" data-hotel="${x.id}">${cv?phBox("th",cv):`<div class="ph"><span class="phLd">🏨</span></div>`}
+   <div class="hTx"><small>${esc(PREFS[x.pref-1]?.k||"")}${x.area?"・"+esc(x.area):""}</small><b>${esc(x.name)}${x.again?`<span class="again">また泊まりたい</span>`:""}${times>1?`<span class="times">${times}回</span>`:""}</b>
+   <div class="meta">${hearts(x.rate)} ${x.d?`・${fmtHd(x)}`:""}${fut?`<span class="fTag">これから</span>`:""}</div></div></div>`}
+function fmtHd(h){if(!h.d)return"";const[y,m,d]=h.d.split("-");return`${y}/${+m}/${+d}${(+h.n||1)>1?`〜${h.n}泊`:""}`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-hotel]");if(b)openHotel(b.dataset.hotel)});
+function openHotel(id){const x=ST.hotels[id];if(!x)return;const t=x.trip&&ST.trips[x.trip]&&!ST.trips[x.trip].del?ST.trips[x.trip]:null;
+  const others=hotelList().filter(o=>o.id!==id&&hKey(o.name)===hKey(x.name));const cv=x.ph?.[0]?.id;const p=PREFS[x.pref-1];
+  openSheet(`<div class="tdHero ${cv?"":"noPh"}">${cv?phBox("full",cv,"tdPh"):`<div class="tdPh ph"><span class="phLd" style="font-size:48px;opacity:.8">🏨</span></div>`}
+     <div class="tdOv"><span>${esc(p?.k||"")}${x.area?"・"+esc(x.area):""}</span><h2>${esc(x.name)}</h2></div><button class="xBtn tdX" data-x>✕</button></div>
+   <div class="tdStats">${[[x.d?x.d.slice(0,4):"-","年"],[+x.n||1,"泊"],[others.length+1,"回目"],[(x.ph||[]).length,"枚"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
+   <div style="text-align:center"><span class="bigH">${hearts(x.rate)}</span>${x.again?`<div><span class="again" style="font-size:var(--fs-s);padding:3px 12px">🔁 また泊まりたい</span></div>`:""}</div>
+   ${(x.tags||[]).length?`<div class="pc" style="justify-content:center;margin-top:10px">${x.tags.map(g=>`<span class="br">${esc(g)}</span>`).join("")}</div>`:""}
+   ${x.memo?`<div class="memo">${esc(x.memo)}</div>`:""}
+   ${x.d?`<div class="kv" style="margin-top:12px"><b>🗓️</b><span>${fmtHd(x)}</span></div>`:""}
+   ${t?`<div class="kv"><b>📔</b><span data-trip="${t.id}" style="cursor:pointer;text-decoration:underline">${esc(t.title||prefNames(t))}</span></div>`:""}
+   ${others.length?`<div class="kv"><b>🔁</b><span>ほかにも泊まった日：${others.map(o=>fmtHd(o)).join("、")}</span></div>`:""}
+   ${(x.ph||[]).length>1?`<div class="fl">📷 写真</div><div class="phGrid">${x.ph.map((q,i)=>`<button class="g" data-hview="${id}" data-i="${i}">${phBox("th",q.id)}</button>`).join("")}</div>`:""}
+   <a class="bigBtn sec" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.name+" "+(p?.k||"")+" "+(x.area||""))}" target="_blank" rel="noopener">🗺️ Googleマップで見る</a>
+   <button class="bigBtn sec" data-hedit="${id}">✏️ なおす</button>`)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-hedit]");if(b)editHotel(b.dataset.hedit)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-hadd]");if(!b)return;const t=ST.trips[b.dataset.hadd];editHotel(null,t)});
+
+/* ホテルを入れる・なおす */
+let HED=null;
+function editHotel(id,trip){const x=id?JSON.parse(JSON.stringify(ST.hotels[id])):{id:uid(),name:"",pref:trip?.prefs?.[0]||0,area:"",d:trip?.d1||TODAY(),n:Math.max(1,trip?nightsOf(trip):1),trip:trip?.id||"",rate:0,again:false,tags:[],memo:"",ph:[]};
+  HED={x,isNew:!id,added:[],removed:[]};drawHEd()}
+function drawHEd(){const x=HED.x;const names=[...new Set(hotelList().map(h=>h.name))];
+  const trips=tripList().slice(0,40);
+  openSheet(`<div class="sHead"><h2>${HED.isNew?"🏨 泊まったホテル":"✏️ ホテルをなおす"}</h2><button class="xBtn" data-x>✕</button></div>
+   <label class="fl">ホテル・旅館の名前</label><input class="fi" id="hNm" maxlength="60" list="hNames" placeholder="例：〇〇温泉 △△旅館" value="${esc(x.name)}"><datalist id="hNames">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+   <div class="row2"><div><label class="fl">県</label><select class="fi sel" id="hPf"><option value="0">えらんでね</option>${REGIONS.map(r=>`<optgroup label="${esc(r)}">${PREFS.filter(p=>p.r===r).map(p=>`<option value="${p.code}" ${x.pref===p.code?"selected":""}>${esc(p.k)}</option>`).join("")}</optgroup>`).join("")}</select></div>
+     <div><label class="fl">市町村・温泉地</label><input class="fi" id="hAr" maxlength="30" placeholder="例：下呂温泉" value="${esc(x.area)}"></div></div>
+   <div class="row2"><div><label class="fl">泊まった日</label><input class="fi" type="date" id="hD" value="${esc(x.d)}"></div><div><label class="fl">何泊</label><select class="fi sel" id="hN">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option ${(+x.n||1)===n?"selected":""}>${n}</option>`).join("")}</select></div></div>
+   <label class="fl">どの旅のとき？</label><select class="fi sel" id="hTr"><option value="">旅の記録とはつなげない</option>${trips.map(t=>`<option value="${t.id}" ${x.trip===t.id?"selected":""}>${esc(fmtS(t)+" "+(t.title||prefNames(t)))}</option>`).join("")}</select>
+   <label class="fl">お気に入り度</label><div class="rate" id="hRt">${[1,2,3,4,5].map(n=>`<button data-rt="${n}" class="${n<=x.rate?"on":""}" aria-label="${n}">♥</button>`).join("")}</div>
+   <div class="brs" style="margin-top:10px"><button id="hAg" class="${x.again?"on":""}"><i>🔁</i>また泊まりたい！</button></div>
+   <label class="fl">よかったところ</label><div class="tog" id="hTg">${HTAGS.map(g=>`<button data-tg="${esc(g)}" class="${x.tags.includes(g)?"on":""}">${esc(g)}</button>`).join("")}</div>
+   <label class="fl">ひとこと</label><textarea class="fi" id="hMm" maxlength="1000" placeholder="お風呂、ごはん、お部屋のこと…">${esc(x.memo)}</textarea>
+   <label class="fl">写真（1枚目が表紙）</label><div class="phGrid" id="hPh"></div>
+   <button class="bigBtn pri" id="hSave">💾 しまう</button>
+   ${HED.isNew?"":`<button class="bigBtn del" id="hDel">このホテルの記録を消す</button>`}`);
+  $("hTr").onchange=()=>{const t=ST.trips[$("hTr").value];if(t){if(!+$("hPf").value&&t.prefs?.[0])$("hPf").value=t.prefs[0];if(t.d1)$("hD").value=t.d1}};
+  drawHPh()}
+function drawHPh(){const x=HED.x,box=$("hPh");if(!box)return;box.innerHTML=x.ph.map((p,i)=>`<button class="g" data-hphi="${i}">${phBox("th",p.id)}${i===0?'<span class="cv">★表紙</span>':""}</button>`).join("")+`<button class="add" id="hAdd"><i>＋</i>写真を入れる</button>`;hydrate(box)}
+$("sBox").addEventListener("click",async e=>{if(!HED)return;const x=HED.x;let b;
+  if(b=e.target.closest("[data-rt]")){const n=+b.dataset.rt;x.rate=x.rate===n?n-1:n;$("hRt").querySelectorAll("button").forEach(q=>q.classList.toggle("on",+q.dataset.rt<=x.rate))}
+  else if(e.target.closest("#hAg")){x.again=!x.again;$("hAg").classList.toggle("on",x.again)}
+  else if(b=e.target.closest("[data-tg]")){const g=b.dataset.tg;x.tags=x.tags.includes(g)?x.tags.filter(q=>q!==g):[...x.tags,g];b.classList.toggle("on")}
+  else if(e.target.closest("#hAdd"))$("phIn").click();
+  else if(b=e.target.closest("[data-hphi]")){const i=+b.dataset.hphi,p=x.ph[i];
+    openMini(`<div class="row2"><button class="bigBtn sec" data-pa="cover">★ 表紙にする</button><button class="bigBtn sec" data-pa="left">◀ 前へ</button></div><button class="bigBtn del" data-pa="del">この写真をはずす</button>`,a=>{
+      if(a==="cover"){x.ph.splice(i,1);x.ph.unshift(p)}if(a==="left"&&i>0)[x.ph[i-1],x.ph[i]]=[x.ph[i],x.ph[i-1]];if(a==="del"){x.ph.splice(i,1);HED.removed.push(p)}drawHPh()})}
+  else if(e.target.closest("#hSave"))saveHEd();
+  else if(e.target.closest("#hDel")){if(!confirm("このホテルの記録を消してもいい？（写真も消えるよ）"))return;const o=ST.hotels[x.id];
+    for(const p of o.ph||[])await phDel(p.id).catch(()=>{});ST.hotels[x.id]={id:x.id,del:1,u:now(),ph:(o.ph||[]).filter(p=>p.fid).map(p=>({id:p.id,fid:p.fid,gone:1}))};save();HED=null;closeSheet();toast("記録を消したよ");render()}});
+function saveHEd(){const x=HED.x;x.name=$("hNm").value.trim();x.pref=+$("hPf").value;x.area=$("hAr").value.trim();x.d=$("hD").value;x.n=+$("hN").value||1;x.trip=$("hTr").value;x.memo=$("hMm").value.trim();
+  if(!x.name){toast("ホテルの名前を入れてね");return}
+  HED.removed.forEach(p=>{phDel(p.id).catch(()=>{});if(p.fid)(ST.gone=ST.gone||[]).push(p.fid)});
+  x.u=now();ST.hotels[x.id]=x;
+  // 泊まった県は地図でも「泊まった」に
+  if(x.pref&&(!x.d||x.d<=TODAY())&&prefState(x.pref)<2)ST.pref[x.pref]={s:2,u:now()};
+  save();const isNew=HED.isNew,trip=x.trip;HED=null;closeSheet();toast(isNew?"ホテルの記録、しまっておいたよ🏨":"なおしたよ");if(isNew)confetti(innerWidth/2,innerHeight/2,20);checkBadges();
+  if(TAB==="trip"&&TV==="trip"&&trip&&isNew)openTrip(trip);render()}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-hview]");if(!b)return;const x=ST.hotels[b.dataset.hview];showViewer(x.ph,+b.dataset.i)});
 function miniMap(codes){const cs=codes.filter(c=>PBOX[c]);let vb="0 0 1000 1000";
   if(cs.length){const bx=cs.map(c=>PBOX[c]);let x1=Math.min(...bx.map(b=>b[0])),y1=Math.min(...bx.map(b=>b[1])),x2=Math.max(...bx.map(b=>b[0]+b[2])),y2=Math.max(...bx.map(b=>b[1]+b[3]));
     const w=Math.max(x2-x1,y2-y1,160)*1.6;vb=[(x1+x2)/2-w/2,(y1+y2)/2-w/2,w,w].map(v=>Math.round(v)).join(" ")}
@@ -774,12 +888,13 @@ function openTrip(id){const t=ST.trips[id];if(!t)return;const brs=(t.bears||[]).
    ${t.memo?`<div class="memo">${esc(t.memo)}</div>`:""}
    ${sp.length?`<div class="fl">💮 行ったスポット</div><div class="pc">${sp.map(s=>`<span data-spot="${s.id}" style="cursor:pointer">${esc(s.n)}</span>`).join("")}</div>`:""}
    <div class="fl">📷 写真 ${(t.ph||[]).length}枚</div><div class="phGrid">${(t.ph||[]).map((p,i)=>`<button class="g" data-view="${id}" data-i="${i}">${phBox("th",p.id)}</button>`).join("")}<button class="add" data-addph="${id}"><i>＋</i>写真を足す</button></div>
+   <div class="fl">🏨 泊まったところ</div>${hotelList().filter(h=>h.trip===id).map(h=>hotelCard(h,0)).join("")}<button class="bigBtn sec" data-hadd="${id}" style="margin-top:0">＋ 泊まったホテルを足す</button>
    <button class="bigBtn sec" data-edit="${id}">✏️ なおす</button>`)}
 /* 旅の画面から、なおすを開かずに写真を足す */
 let ADDTO=null;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-addph]");if(!b)return;ADDTO=b.dataset.addph;$("phIn").click()});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-edit]");if(b)editTrip(b.dataset.edit)});
-$("addTrip").onclick=()=>editTrip(null);
+$("addTrip").onclick=()=>TV==="hotel"?editHotel(null):editTrip(null);
 
 /* 旅の記録を入れる・なおす */
 let ED=null;
@@ -819,6 +934,7 @@ $("phIn").onchange=async e=>{const fs=[...e.target.files];e.target.value="";if(!
   if(ADDTO&&!ED){const t=ST.trips[ADDTO];ADDTO=null;if(!t)return;toast(`写真を${fs.length}枚しまってるよ…`);
     for(const f of fs){try{const full=await shrink(f,1280,.76),th=await shrink(f,360,.72);const id=uid();await phPut({id,full,th});(t.ph=t.ph||[]).push({id})}catch(err){toast("読みこめない写真があったよ")}}
     t.u=now();save();openTrip(t.id);toast("写真を足したよ📷");checkBadges();render();return}
+  if(HED){toast(`写真を${fs.length}枚しまってるよ…`);for(const f of fs){try{const full=await shrink(f,1280,.76),th=await shrink(f,360,.72);const id=uid();await phPut({id,full,th});HED.x.ph.push({id});HED.added.push(id)}catch(err){toast("読みこめない写真があったよ")}}drawHPh();toast("写真を入れたよ📷");return}
   if(!ED)return;toast(`写真を${fs.length}枚しまってるよ…`);
   for(const f of fs){try{const full=await shrink(f,1280,.76),th=await shrink(f,360,.72);const id=uid();await phPut({id,full,th});ED.t.ph.push({id});ED.added.push(id)}catch(err){toast("読みこめない写真があったよ")}}
   drawEdPh();toast("写真を入れたよ📷")};
@@ -833,10 +949,11 @@ function saveEd(){const t=ED.t;t.d1=$("eD1").value;t.d2=$("eD2").value&&$("eD2")
   save();const isNew=ED.isNew;ED=null;closeSheet();toast(pickBy(L_SAVE,Date.now()));if(isNew)confetti(innerWidth/2,innerHeight/2,24);checkBadges();render()}
 
 /* 写真ビューア */
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-view]");if(!b)return;const t=ST.trips[b.dataset.view],i=+b.dataset.i;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(!b)return;showViewer(ST.trips[b.dataset.view].ph,+b.dataset.i)});
+function showViewer(list,i){const t={ph:list};
   $("vTrack").innerHTML=t.ph.map(p=>`<div><img data-vid="${p.id}" alt=""></div>`).join("");$("viewer").classList.add("show");
   for(const im of $("vTrack").querySelectorAll("img"))phURL(im.dataset.vid,false).then(u=>{if(u)im.src=u});
-  requestAnimationFrame(()=>{$("vTrack").scrollLeft=i*$("vTrack").clientWidth;vCount()})});
+  requestAnimationFrame(()=>{$("vTrack").scrollLeft=i*$("vTrack").clientWidth;vCount()})}
 const vCount=()=>{const n=$("vTrack").children.length,i=Math.round($("vTrack").scrollLeft/($("vTrack").clientWidth||1));$("vCnt").textContent=`${i+1} / ${n}`};
 $("vTrack").onscroll=vCount;$("vClose").onclick=()=>$("viewer").classList.remove("show");
 
@@ -849,7 +966,7 @@ function applyDark(){const m=ST.set.dark||"auto";document.body.classList.toggle(
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{applyDark();if(TAB==="map")rMap()});
 $("sUrl").onchange=()=>{const u=$("sUrl").value.trim();if(u&&!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)){syncNote("⚠️ URLの形がちがうみたい（https://script.google.com/macros/s/…/exec）",true);return}ST.set.url=u;save(false);if(u)sync(true)};
 $("sSync").onclick=()=>{if(!ST.set.url){syncNote("⚠️ 先にURLを貼ってね",true);return}sync(true)};
-$("sExp").onclick=()=>{const o={app:"tabi",v:1,at:now(),pref:ST.pref,chk:ST.chk,trips:ST.trips};const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.download=`yumeiro-tabi-${now().slice(0,10)}.json`;a.click();toast("バックアップを保存したよ")};
+$("sExp").onclick=()=>{const o={app:"tabi",v:1,at:now(),pref:ST.pref,chk:ST.chk,trips:ST.trips,hotels:ST.hotels};const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.download=`yumeiro-tabi-${now().slice(0,10)}.json`;a.click();toast("バックアップを保存したよ")};
 $("sRes").onclick=()=>$("sResF").click();
 $("sResF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=="tabi")throw 0;merge(o);save();render();toast("バックアップを読みこんだよ")}catch(err){toast("読みこめなかったよ…")}};
 /* 引っ越しコード：T1.<スポット0/1の並び>.<県 0/1/2の並び> */
@@ -871,7 +988,11 @@ function merge(o){let ch=false;
   for(const [k,v] of Object.entries(o.trips||{}))if(newer(v,ST.trips[k])){
     if(v.del&&ST.trips[k])(ST.trips[k].ph||[]).forEach(p=>phDel(p.id).catch(()=>{}));
     ST.trips[k]=v;ch=true}
+  for(const [k,v] of Object.entries(o.hotels||{}))if(newer(v,ST.hotels[k])){
+    if(v.del&&ST.hotels[k])(ST.hotels[k].ph||[]).forEach(p=>phDel(p.id).catch(()=>{}));
+    ST.hotels[k]=v;ch=true}
   return ch}
+const phOwners=()=>[...Object.values(ST.trips),...Object.values(ST.hotels)];
 const post=async o=>{const r=await fetch(ST.set.url,{method:"POST",body:JSON.stringify(o)});const j=await r.json();if(!j.ok)throw new Error(j.err||"post");return j};
 const b64=blob=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.readAsDataURL(blob)});
 async function sync(manual){if(!ST.set.url||syncing||!navigator.onLine&&!manual)return;syncing=true;cloudSet();if(manual)syncNote("⏳ そろえてるよ…");
@@ -879,15 +1000,15 @@ async function sync(manual){if(!ST.set.url||syncing||!navigator.onLine&&!manual)
     const r=await fetch(ST.set.url+"?t="+Date.now(),{cache:"no-store"});const j=await r.json();if(!j||!j.ok)throw new Error("read");
     const ch=merge(j);
     // 1) まだドライブに送ってない写真を送る
-    let up=0;for(const t of Object.values(ST.trips)){if(t.del)continue;for(const p of t.ph||[]){if(p.fid)continue;const o=await phGet(p.id);if(!o)continue;
+    let up=0;for(const t of phOwners()){if(t.del)continue;for(const p of t.ph||[]){if(p.fid)continue;const o=await phGet(p.id);if(!o)continue;
       const res=await post({cmd:"photo",id:p.id,trip:t.id,b64:await b64(o.full)});p.fid=res.fid;t.u=now();up++;if(manual)syncNote(`⏳ 写真を送ってるよ… ${up}枚`)}}
     // 2) 消した写真はドライブのゴミ箱へ
-    const gone=[...(ST.gone||[]),...Object.values(ST.trips).filter(t=>t.del).flatMap(t=>(t.ph||[]).filter(p=>p.gone&&p.fid).map(p=>p.fid))];
-    if(gone.length){await post({cmd:"trash",fids:gone});ST.gone=[];Object.values(ST.trips).forEach(t=>{if(t.del)t.ph=[]})}
+    const gone=[...(ST.gone||[]),...phOwners().filter(t=>t.del).flatMap(t=>(t.ph||[]).filter(p=>p.gone&&p.fid).map(p=>p.fid))];
+    if(gone.length){await post({cmd:"trash",fids:gone});ST.gone=[];phOwners().forEach(t=>{if(t.del)t.ph=[]})}
     // 3) 記録をシートに書く
-    if(ch||ST.dirty||up||manual)await post({cmd:"save",pref:Object.fromEntries(Object.entries(ST.pref).map(([k,v])=>[k,{...v,n:PREFS[k-1].k}])),chk:Object.fromEntries(Object.entries(ST.chk).filter(([k])=>SPOT[k]).map(([k,v])=>[k,{...v,n:SPOT[k].n}])),trips:ST.trips});
+    if(ch||ST.dirty||up||manual)await post({cmd:"save",pref:Object.fromEntries(Object.entries(ST.pref).map(([k,v])=>[k,{...v,n:PREFS[k-1].k}])),chk:Object.fromEntries(Object.entries(ST.chk).filter(([k])=>SPOT[k]).map(([k,v])=>[k,{...v,n:SPOT[k].n}])),trips:ST.trips,hotels:ST.hotels});
     // 4) ほかの端末で入れた写真をもらう
-    let dl=0;for(const t of Object.values(ST.trips)){if(t.del)continue;for(const p of t.ph||[]){if(!p.fid)continue;if(await phGet(p.id))continue;
+    let dl=0;for(const t of phOwners()){if(t.del)continue;for(const p of t.ph||[]){if(!p.fid)continue;if(await phGet(p.id))continue;
       const g=await (await fetch(ST.set.url+"?photo="+encodeURIComponent(p.fid))).json();if(!g.ok)continue;
       const bin=Uint8Array.from(atob(g.b64),c=>c.charCodeAt(0));const full=new Blob([bin],{type:"image/jpeg"});const th=await shrink(full,360,.72);await phPut({id:p.id,full,th});dl++;if(manual)syncNote(`⏳ 写真をもらってるよ… ${dl}枚`)}}
     ST.dirty=false;ST.syncNg=false;ST.set.last=now();save(false);
@@ -900,7 +1021,8 @@ async function sync(manual){if(!ST.set.url||syncing||!navigator.onLine&&!manual)
 let onClose=null;
 function openSheet(html,cb){const prev=onClose;onClose=null;prev&&prev();$("sBox").innerHTML=`<div class="sGrip"></div>`+html;$("sheet").classList.add("show");$("sBox").scrollTop=0;onClose=cb||null;hydrate($("sBox"));document.body.style.overflow="hidden"}
 function closeSheet(){$("sheet").classList.remove("show");document.body.style.overflow="";const c=onClose;onClose=null;
-  if(ED){ED.added.forEach(id=>phDel(id).catch(()=>{}));ED=null} /* しまわずに閉じたときは、入れかけの写真を片づける */
+  if(ED){ED.added.forEach(id=>phDel(id).catch(()=>{}));ED=null}
+  if(HED){HED.added.forEach(id=>phDel(id).catch(()=>{}));HED=null} /* しまわずに閉じたときは、入れかけの写真を片づける */
   c&&c()}
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.closest("[data-x]"))closeSheet()});
 /* 下に引っぱって閉じる */

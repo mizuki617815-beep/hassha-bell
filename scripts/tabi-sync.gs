@@ -8,16 +8,17 @@
  *  3. 出てきたURL（…/exec）を旅手帳の「設定」→「スプレッドシートと同期」に貼る
  *  コードを直したら「デプロイを管理」→ 編集 →「新バージョン」で更新（URLはそのまま）
  *
- * シート：「旅の記録」「制覇」「県」（人が見てもわかる形。消さないでね）
+ * シート：「旅の記録」「制覇」「県」「泊まったホテル」（人が見てもわかる形。消さないでね）
  * 写真：ドライブの「ゆめいろ旅手帳の写真」フォルダ（思い出用に小さくした写真だけ）
  */
 const FOLDER_NAME = 'ゆめいろ旅手帳の写真';
 const SH = {
   trips: ['id', '開始', '終了', 'タイトル', '県', 'ひとこと', 'クマ', '写真', '表紙', 'スポット', '更新', '削除'],
   chk:   ['スポットID', 'スポット', '行った', 'チェックした日', '更新', 'メモ'],
-  pref:  ['県番号', '県', '状態', '更新']
+  pref:  ['県番号', '県', '状態', '更新'],
+  hotels:['id', 'ホテル', '県番号', '市町村', '泊まった日', '泊', '旅のid', 'お気に入り度', 'また泊まりたい', 'よかったところ', 'ひとこと', '写真', '更新', '削除']
 };
-const NAMES = { trips: '旅の記録', chk: '制覇', pref: '県' };
+const NAMES = { trips: '旅の記録', chk: '制覇', pref: '県', hotels: '泊まったホテル' };
 
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function sheet_(k) {
@@ -53,7 +54,14 @@ function doGet(e) {
       const b = ownFile_(p.photo).getBlob();
       return out_({ ok: 1, b64: Utilities.base64Encode(b.getBytes()) });
     }
-    const trips = {}, chk = {}, pref = {};
+    const trips = {}, chk = {}, pref = {}, hotels = {};
+    rows_('hotels').forEach(r => {
+      if (!r[0]) return;
+      const h = { id: r[0], name: r[1], pref: Number(r[2]) || 0, area: r[3], d: r[4], n: Number(r[5]) || 1, trip: r[6], rate: Number(r[7]) || 0,
+        again: r[8] === '○', tags: r[9] ? r[9].split(',') : [], memo: r[10], ph: r[11] ? JSON.parse(r[11]) : [], u: r[12] };
+      if (r[13]) h.del = 1;
+      hotels[h.id] = h;
+    });
     rows_('trips').forEach(r => {
       if (!r[0]) return;
       const t = { id: r[0], d1: r[1], d2: r[2], title: r[3], prefs: r[4] ? r[4].split(',').map(Number) : [], memo: r[5],
@@ -63,7 +71,7 @@ function doGet(e) {
     });
     rows_('chk').forEach(r => { if (r[0]) chk[r[0]] = { v: r[2] === '○' ? 1 : 0, d: r[3], u: r[4], m: r[5] || '' }; });
     rows_('pref').forEach(r => { if (r[0]) pref[r[0]] = { s: Math.max(0, ST_TXT.indexOf(r[2])), u: r[3] }; });
-    return out_({ ok: 1, trips, chk, pref });
+    return out_({ ok: 1, trips, chk, pref, hotels });
   } catch (err) { return out_({ ok: 0, err: String(err) }); }
 }
 
@@ -73,7 +81,7 @@ function doPost(e) {
   try {
     const o = JSON.parse(e.postData.contents);
     if (o.cmd === 'photo') {
-      const blob = Utilities.newBlob(Utilities.base64Decode(o.b64), 'image/jpeg', (o.trip || 'trip') + '_' + o.id + '.jpg');
+      const blob = Utilities.newBlob(Utilities.base64Decode(o.b64), 'image/jpeg', (o.trip || 'photo') + '_' + o.id + '.jpg');
       const f = folder_().createFile(blob);
       return out_({ ok: 1, fid: f.getId() });
     }
@@ -85,6 +93,9 @@ function doPost(e) {
       write_('trips', Object.values(o.trips || {}).sort((a, b) => String(b.d1 || '').localeCompare(String(a.d1 || ''))).map(t => [
         t.id, t.d1 || '', t.d2 || '', t.title || '', (t.prefs || []).join(','), t.memo || '', (t.bears || []).join(','),
         JSON.stringify((t.ph || []).map(p => ({ id: p.id, fid: p.fid || '' })).filter(p => p.fid)), t.cover || '', (t.spots || []).join(','), t.u || '', t.del ? '削除' : '']));
+      write_('hotels', Object.values(o.hotels || {}).sort((a, b) => String(b.d || '').localeCompare(String(a.d || ''))).map(h => [
+        h.id, h.name || '', h.pref || '', h.area || '', h.d || '', h.n || 1, h.trip || '', h.rate || 0, h.again ? '○' : '', (h.tags || []).join(','), h.memo || '',
+        JSON.stringify((h.ph || []).map(p => ({ id: p.id, fid: p.fid || '' })).filter(p => p.fid)), h.u || '', h.del ? '削除' : '']));
       write_('chk', Object.keys(o.chk || {}).sort().map(k => { const c = o.chk[k]; return [k, c.n || '', c.v ? '○' : '', c.d || '', c.u || '', c.m || '']; }));
       write_('pref', Object.keys(o.pref || {}).sort((a, b) => a - b).map(k => { const c = o.pref[k]; return [k, c.n || '', ST_TXT[c.s] || 'まだ', c.u || '']; }));
       return out_({ ok: 1 });

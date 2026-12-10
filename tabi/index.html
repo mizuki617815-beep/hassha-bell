@@ -382,6 +382,77 @@ body.dark .ocrBtn{background:rgba(255,255,255,.05);border-color:#5a4d80;color:va
 body.dark .cand button{background:#4a2c48;color:#ffb3d4}
 .ocrHit{animation:hit 1.4s ease}@keyframes hit{0%,60%{box-shadow:0 0 0 3px #ffb6d6;background:#fff6fb}100%{box-shadow:none}}
 
+/* 🎯 ミッション */
+.ms{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--r-m);background:linear-gradient(90deg,#fff6d8,#ffeef6);margin-top:8px;cursor:pointer;border:0;width:100%;text-align:left}
+.ms:first-child{margin-top:0}body.dark .ms{background:linear-gradient(90deg,#4a4020,#4a2c48)}
+.ms i{font-style:normal;font-size:24px;flex:0 0 auto}.ms div{flex:1;min-width:0}
+.ms b{display:block;font-size:var(--fs-base);font-weight:900;line-height:1.4}.ms span{font-size:var(--fs-s);color:var(--sub);font-weight:700}
+.ms .bar{height:6px;margin-top:5px}
+
+/* 🚗 交通・距離・費用 */
+.trs{display:flex;flex-wrap:wrap;gap:6px}
+.trs button{border:1.5px solid var(--line);background:var(--cardSolid);border-radius:var(--r-pill);padding:7px 12px;font-size:var(--fs-m);font-weight:800;color:var(--sub);cursor:pointer}
+.trs button.on{border-color:#b79cff;background:#f3eaff;color:var(--lavInk)}body.dark .trs button.on{background:#3a2f5c;color:var(--lavInkD)}
+.unit{position:relative}.unit .fi{padding-right:40px}.unit em{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:900;color:var(--sub);font-size:var(--fs-s)}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.facts span{font-size:var(--fs-s);font-weight:800;border-radius:var(--r-pill);padding:4px 11px;background:var(--sky2);color:#2f6fd6}body.dark .facts span{color:#a8cbff}
+
+/* 🧳 しおり */
+.plan{margin-top:14px;border-radius:var(--r-l);padding:14px;background:linear-gradient(160deg,#fffaf0,#fff0f7);box-shadow:var(--sh-1);border:2px dashed #ffd0e4}
+body.dark .plan{background:linear-gradient(160deg,#3a3320,#3d2740);border-color:#6a4560}
+.plan h3{margin:0 0 4px;font-size:var(--fs-xl);font-weight:900;color:var(--pinkInk)}body.dark .plan h3{color:#ffb3d4}
+.chk{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px dashed var(--line);font-size:var(--fs-base);font-weight:700;cursor:pointer}
+.chk:last-child{border-bottom:0}
+.chk i{font-style:normal;width:24px;height:24px;border-radius:8px;border:2px solid #d9c8ff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:14px;color:#fff}
+.chk.on i{background:linear-gradient(135deg,#ff9fcf,#b79cff);border-color:transparent}.chk.on span{text-decoration:line-through;color:var(--sub)}
+.chk span{flex:1}.chk button{border:0;background:none;color:var(--sub);font-size:var(--fs-l);cursor:pointer;padding:2px 6px}
+.addRow{display:flex;gap:6px;margin-top:8px}.addRow .fi{padding:8px 12px}.addRow button{flex:0 0 auto;border:0;border-radius:var(--r-m);background:var(--lav2);color:var(--lavInk);font-weight:900;padding:0 14px;cursor:pointer}
+.dayBox{margin-top:8px}.dayBox b{display:block;font-size:var(--fs-s);font-weight:900;color:var(--sub);margin:8px 2px 4px}
+.dayBox textarea{min-height:60px}
+.want button{border:1.5px dashed #d9c8ff;background:transparent;border-radius:var(--r-pill);padding:5px 10px;font-size:var(--fs-s);font-weight:800;color:var(--sub);cursor:pointer}
+.want button.on{border-style:solid;border-color:#ff9fcf;background:#fff0f7;color:var(--pinkInk)}body.dark .want button.on{background:#4a2c48;color:#ffb3d4}
+.want button.done{border-color:#7fdcc5;background:#e2f9f3;color:#1f9e7a}
+body.dark .want button.done{background:#1f3f3d;border-color:#3f8f7d;color:#6fe0bd}
+
+/* 📊 旅のデータ */
+.bars{display:grid;gap:7px}
+.brow{display:flex;align-items:center;gap:8px;font-size:var(--fs-s);font-weight:800}
+.brow b{width:78px;flex:0 0 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brow em{font-style:normal;width:42px;text-align:right;color:var(--sub)}
+.vb{display:flex;align-items:flex-end;gap:4px;height:96px;margin-top:6px}
+.vb div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:var(--fs-2xs);font-weight:800;color:var(--sub)}
+.vb i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#ffb6d6,#c7a8ff);margin-bottom:4px;min-height:3px}
+.vb i.w{background:linear-gradient(180deg,#a8d4ff,#c7a8ff)}.vb i.su{background:linear-gradient(180deg,#ffd86b,#ff9fcf)}.vb i.au{background:linear-gradient(180deg,#ffb36b,#ff8fa8)}
+.earth{display:flex;align-items:center;gap:12px;margin-top:10px;background:var(--sky2);border-radius:var(--r-m);padding:10px 12px}
+.earth i{font-style:normal;font-size:30px}.earth b{font-size:var(--fs-l);font-weight:900}.earth span{display:block;font-size:var(--fs-s);color:var(--sub);font-weight:700}
+
+/* 🧸 アルバム */
+.alb{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:var(--r-m);overflow:hidden}
+.alb button{aspect-ratio:1;border:0;padding:0;position:relative;cursor:pointer}.alb .ph{position:absolute;inset:0}
+.vBear{border:0;border-radius:var(--r-pill);padding:7px 12px;font-size:var(--fs-m);font-weight:800;cursor:pointer;background:rgba(255,255,255,.18);color:#fff}
+.vBear.on{background:linear-gradient(135deg,#ff9fcf,#b79cff)}
+.vBar{gap:8px}.vBar #vCnt{margin-right:auto}
+
+/* ▶ スライドショー */
+.slide{position:fixed;inset:0;z-index:125;background:#140c1e;display:none;flex-direction:column}
+.slide.show{display:flex}
+.slide .sv{position:absolute;inset:0;overflow:hidden}
+.slide .sv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+.slide .sv img.on{opacity:1;animation:kb 6s ease-out forwards}
+@keyframes kb{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.14) translate(-2%,-2%)}}
+.slide .cap{position:absolute;left:0;right:0;bottom:0;padding:60px 20px calc(30px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(20,10,30,.8));color:#fff}
+.slide .cap small{font-size:var(--fs-s);font-weight:800;opacity:.9}.slide .cap b{display:block;font-size:var(--fs-2xl);font-weight:900;margin-top:2px}
+.slide .sx{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));z-index:2;border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:var(--r-pill);padding:8px 14px;font-weight:800;cursor:pointer}
+.slide .dots{position:absolute;left:16px;right:90px;top:calc(22px + env(safe-area-inset-top));display:flex;gap:3px;z-index:2}
+.slide .dots i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.slide .dots i b{display:block;height:100%;width:0;background:#fff}
+.slide .dots i.done b{width:100%}.slide .dots i.cur b{animation:prog var(--sd) linear forwards}@keyframes prog{to{width:100%}}
+.playBtn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:var(--r-pill);padding:8px 14px;font-size:var(--fs-m);font-weight:900;color:#fff;background:linear-gradient(135deg,#b79cff,#ff8fc4);cursor:pointer;box-shadow:var(--sh-1)}
+
+/* 🎁 優待 */
+.perk{margin-top:12px;border-radius:var(--r-m);padding:10px 12px;background:linear-gradient(90deg,#fff6d8,#fff0f7);font-size:var(--fs-s);font-weight:700;line-height:1.6}
+body.dark .perk{background:linear-gradient(90deg,#4a4020,#4a2c48)}
+.perk b{display:block;font-size:var(--fs-base);font-weight:900;margin-bottom:6px}
+.perk .row2 a{margin-top:0;font-size:var(--fs-m);padding:10px 6px}
+
 /* はんこ（チェックしたとき） */
 .stamp{position:fixed;z-index:145;pointer-events:none;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;border:4px solid #ff6fa8;color:#ff6fa8;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;background:rgba(255,255,255,.75);animation:stampIn 1s var(--ease-pop) forwards}
 .stamp b{font-size:20px;line-height:1}.stamp span{font-size:var(--fs-2xs);margin-top:2px}
@@ -431,6 +502,7 @@ body.dark #nav button.on{background:linear-gradient(135deg,#3a2f5c,#4a2c48);colo
         <div class="stats"><div class="stat"><i>🗾</i><div>行った県<br><b id="sGo">0</b><small> /47</small></div></div><div class="stat"><i>🏨</i><div>泊まった県<br><b id="sStay">0</b><small> /47</small></div></div><div class="stat"><i>📔</i><div>旅の記録<br><b id="sTrip">0</b><small> 回</small></div></div></div></div>
     </div>
     <div class="card" id="nextCard" style="display:none"><div class="cTtl" id="nextTtl">🧳 次の旅</div><div id="next"></div></div>
+    <div class="card" id="msCard" style="display:none"><div class="cTtl">🎯 ファーちゃんのミッション</div><div id="ms"></div></div>
     <div class="card" id="otdCard" style="display:none"><div class="cTtl">💌 この日の思い出</div><div id="otd"></div></div>
     <div class="card"><div class="cTtl">🎀 ファーちゃんの行きたいところ<button class="more" id="pickNext">ほかの</button></div><div id="pick"></div></div>
     <div class="card"><div class="cTtl">📔 さいきんの旅<button class="more" data-go="trip">ぜんぶ</button></div><div id="recent"></div></div>
@@ -450,24 +522,27 @@ body.dark #nav button.on{background:linear-gradient(135deg,#3a2f5c,#4a2c48);colo
   <!-- 🗾 地図 -->
   <section class="page" id="pg-map">
     <div class="card"><div class="cTtl">🗾 ゆめいろ日本地図</div>
-      <div class="seg" id="mMode" style="margin:0 0 6px"><button data-m="go" class="on">行った・泊まった</button><button data-m="pct">スポット制覇率</button></div>
+      <div class="seg" id="mMode" style="margin:0 0 6px"><button data-m="go" class="on">行った・泊まった</button><button data-m="pct">制覇率</button><button data-m="bear">🧸 クマと</button></div>
       <div class="bear sm" style="margin:8px 0 2px"><img src="../face-talk.webp" alt=""><div class="bubble" id="mMsg"></div></div>
       <div class="mapBox"><svg id="jmap" viewBox="0 0 1000 1000" role="img" aria-label="日本地図"><g class="svg-map" transform="matrix(1.453, 0, 0, 1.453, -435.334, -216.945)"><g class="prefectures" transform="matrix(1, 0, 0, 1, 6, 18)"><g class="pf" data-c="47" transform="matrix(0.999, -0.035, 0.035, 0.999, 219.772, 844.318)"><polygon points="490.301 -67.426 495.949 -71.662 488.889 -74.487 487.476 -84.372 497.361 -81.547 497.361 -75.899 507.247 -77.311 505.834 -80.135 518.544 -95.669 521.368 -88.608 521.368 -82.96 515.72 -74.487 508.659 -74.487 507.247 -68.838 498.774 -68.838 500.186 -66.014 491.713 -60.365 481.828 -60.365 488.889 -47.656 481.828 -51.892 474.767 -40.595 480.416 -37.77 466.294 -30.71 466.294 -42.007 476.179 -50.48 473.355 -61.777 480.416 -60.365"/></g><g class="pf" data-c="46" transform="matrix(1, 0, 0, 1, 345.51, -137.366)"><polygon points="23 938 26 940 23 941"/><polygon points="33 949 32 943 39 939 48 945 47 950 41 954 35 953"/><polygon points="64 943 64 948 59 949 58 942 62 939 63 929 70 919 71 928"/><polygon points="38 844 43 848 52 844 57 850 56 852 61 859 66 864 65 869 70 871 73 880 80 881 80 888 78 891 75 890 70 896 75 899 73 903 76 902 69 905 66 910 50 918 50 913 55 910 59 898 53 889 54 884 48 881 53 879 54 883 57 884 61 878 54 872 50 874 44 887 46 898 51 901 49 906 43 907 40 901 27 901 28 897 25 896 27 894 22 890 31 890 35 880 32 871 27 867 30 860 28 848 31 846 35 848"/><polygon points="31 837 34 836 33 838"/><polygon points="27 848 24 842 29 840 30 844"/><polygon points="4 868 6 865 7 867 2 875 0 874"/><polygon points="12 864 9 861 14 861"/></g><g class="pf" data-c="45" transform="matrix(1, 0, 0, 1, 401.51, 669.634)"><polygon points="36 0 38 1 43 0 48 5 56 5 59 1 63 2 63 7 65 7 54 17 53 21 56 22 52 23 51 25 53 26 47 34 41 51 39 74 34 79 32 91 27 89 22 84 24 81 24 74 17 73 14 64 9 62 10 57 5 52 0 45 1 43 22 41 19 35 23 30 18 23 18 16 23 14 32 0"/></g><g class="pf" data-c="44" transform="matrix(1, 0, 0, 1, 412.51, 616.634)"><polygon points="0 34 3 29 0 26 2 24 1 19 5 13 12 9 19 10 20 3 33 7 38 0 47 4 49 10 46 18 43 17 43 20 35 22 36 26 40 28 56 27 50 36 56 36 53 38 56 40 61 38 62 41 57 41 55 45 65 49 59 49 61 51 57 54 60 55 54 56 54 60 52 60 52 55 48 54 45 58 37 58 32 53 27 54 25 53 21 49 22 43 15 30 9 30 10 36 8 39"/></g><g class="pf" data-c="43" transform="matrix(1, 0, 0, 1, 364.51, 645.634)"><path d="M8,37 L13,38 L13,48 L5,57 L1,58 L1,52 L5,51 L0,50 L4,40 L3,37 L8,37 Z M20,47 L14,47 L12,43 L19,39 L26,39 L23,47 L20,47 Z M24,34 L26,34 L26,38 L23,38 L24,34 Z M38,67 L33,61 L24,65 L19,61 L32,46 L30,40 L32,41 L31,39 L37,34 L26,34 L34,28 L35,23 L27,15 L26,10 L31,10 L30,7 L35,3 L39,4 L40,0 L48,5 L56,10 L58,7 L57,1 L63,1 L70,14 L69,20 L73,24 L69,24 L60,38 L55,40 L55,47 L60,54 L56,59 L59,65 L38,67 Z"/></g><g class="pf" data-c="42" transform="matrix(1, 0, 0, 1, 293.51, 545.634)"><path d="M53,1 L55,0 L57,2 L54,5 L55,9 L49,15 L48,19 L51,18 L49,22 L51,21 L48,25 L48,20 L46,22 L46,19 L45,22 L42,20 L44,20 L45,15 L47,15 L45,14 L49,10 L46,8 L48,3 L52,3 L53,1 Z M46,29 L43,35 L37,36 L40,22 L41,24 L45,25 L44,22 L45,26 L48,25 L46,29 Z M67,59 L68,61 L64,63 L60,59 L62,59 L61,56 L64,53 L67,55 L66,57 L68,58 L67,59 Z M28,110 L25,115 L26,110 L23,107 L26,106 L26,102 L28,102 L30,94 L28,105 L33,106 L30,108 L28,106 L28,110 Z M24,112 L21,111 L21,109 L23,111 L22,108 L24,112 Z M19,113 L20,110 L19,116 L16,111 L19,113 Z M6,118 L9,117 L10,119 L12,115 L16,125 L9,124 L9,129 L0,126 L1,124 L3,126 L4,125 L2,125 L5,122 L4,116 L6,118 Z M65,80 L62,81 L64,78 L65,80 Z M67,82 L70,84 L67,86 L67,82 Z M29,88 L31,85 L33,87 L29,88 Z M54,76 L51,77 L55,74 L54,76 Z M66,86 L64,89 L66,96 L73,98 L72,102 L78,109 L86,112 L79,117 L92,118 L94,123 L92,130 L82,134 L80,128 L85,124 L84,122 L79,121 L71,123 L68,129 L60,134 L64,129 L63,126 L65,127 L67,123 L64,125 L63,118 L59,117 L56,111 L59,100 L63,104 L62,108 L63,106 L66,108 L64,115 L75,118 L71,112 L72,107 L69,103 L66,105 L65,99 L62,99 L62,97 L58,100 L60,98 L57,96 L57,93 L57,95 L53,93 L57,87 L54,86 L55,83 L60,82 L60,85 L65,84 L66,86 Z M49,88 L48,92 L42,94 L47,91 L45,89 L48,84 L52,84 L54,81 L55,84 L49,88 Z M15,115 L15,113 L18,116 L15,118 L15,115 Z M64,101 L63,104 L62,101 L64,98 L64,101 Z"/></g><g class="pf" data-c="41" transform="matrix(1, 0, 0, 1, 357.51, 618.634)"><polygon points="15 6 28 6 34 12 41 10 40 16 32 21 30 28 25 23 19 29 22 39 14 36 8 29 9 25 2 23 0 16 2 13 5 17 4 13 6 9 2 6 3 4 6 6 6 0 7 2 11 2 12 7"/></g><g class="pf" data-c="40" transform="matrix(1, 0, 0, 1, 372.51, 597.634)"><polygon points="40 53 32 48 31 52 27 51 22 55 23 58 18 58 18 52 15 49 17 42 25 37 26 31 19 33 13 27 0 27 7 23 3 20 10 15 13 21 20 20 21 15 17 17 14 14 19 15 23 12 25 5 35 3 36 0 42 1 38 5 41 5 43 2 46 4 53 0 49 8 52 10 50 11 55 22 60 22 59 29 52 28 45 32 41 38 42 43 40 45 43 48"/></g><g class="pf" data-c="39" transform="matrix(1, 0, 0, 1, 500.51, 610.634)"><path d="M61,0 L74,6 L80,4 L81,12 L88,13 L86,17 L88,21 L94,22 L87,41 L75,25 L65,21 L55,23 L55,21 L56,24 L44,28 L50,28 L44,29 L42,32 L41,29 L38,33 L39,38 L37,44 L34,44 L30,52 L25,53 L25,61 L22,64 L25,70 L21,66 L14,68 L9,65 L5,67 L6,61 L10,60 L9,57 L6,57 L8,54 L5,41 L9,44 L15,36 L20,33 L16,24 L27,23 L30,13 L37,4 L61,0 Z M1,69 L0,70 L0,67 L1,69 Z"/></g><g class="pf" data-c="38" transform="matrix(1, 0, 0, 1, 474.51, 582.634)"><path d="M34,21 L31,20 L35,17 L34,21 Z M55,6 L51,6 L55,0 L57,3 L55,6 Z M60,5 L61,5 L60,7 L57,6 L60,5 Z M58,10 L54,12 L55,7 L60,8 L58,10 Z M32,85 L25,83 L25,86 L23,86 L24,81 L27,82 L21,76 L24,76 L22,72 L25,72 L22,71 L23,69 L20,67 L24,70 L28,66 L28,63 L24,63 L27,60 L19,60 L21,57 L19,56 L22,51 L16,50 L8,56 L0,57 L35,37 L41,18 L50,15 L48,11 L51,10 L59,24 L70,20 L80,22 L84,18 L89,20 L87,28 L63,32 L56,41 L53,51 L42,52 L46,61 L41,64 L35,72 L31,69 L34,82 L32,85 Z"/></g><g class="pf" data-c="37" transform="matrix(1, 0, 0, 1, 557.51, 569.634)"><path d="M6,33 L1,31 L4,21 L0,17 L6,20 L19,10 L26,13 L30,9 L31,14 L34,11 L37,14 L36,17 L45,22 L44,25 L31,23 L22,30 L15,27 L6,33 Z M27,5 L25,4 L29,4 L27,5 Z M40,0 L42,0 L40,8 L38,7 L38,5 L35,9 L35,5 L31,3 L40,0 Z"/></g><g class="pf" data-c="36" transform="matrix(1, 0, 0, 1, 561.51, 589.634)"><path d="M50,2 L52,0 L51,4 L50,2 Z M41,2 L49,0 L49,3 L52,4 L48,13 L55,20 L50,24 L57,26 L38,36 L33,43 L27,42 L25,38 L27,34 L20,33 L19,25 L13,27 L0,21 L2,13 L11,7 L18,10 L27,3 L40,5 L41,2 Z"/></g><g class="pf" data-c="35" transform="matrix(1, 0, 0, 1, 417.51, 555.634)"><path d="M45,0 L47,6 L43,11 L45,15 L50,15 L48,20 L50,24 L56,22 L58,24 L61,20 L60,16 L64,14 L64,21 L66,23 L67,29 L72,31 L72,36 L69,36 L70,44 L65,46 L65,54 L61,48 L57,48 L52,42 L47,44 L50,41 L46,38 L35,42 L32,39 L30,42 L29,40 L27,42 L27,38 L25,43 L21,45 L19,43 L16,45 L15,40 L9,36 L3,43 L3,36 L0,32 L4,27 L1,21 L4,17 L10,17 L5,15 L7,12 L16,14 L17,17 L24,17 L30,15 L29,12 L41,1 L43,2 L45,0 Z M64,54 L59,56 L62,52 L64,54 Z M75,50 L83,48 L78,50 L77,53 L73,50 L69,53 L67,48 L70,46 L75,50 Z M18,15 L18,13 L22,14 L18,15 Z M51,46 L48,46 L51,43 L51,46 Z"/></g><g class="pf" data-c="34" transform="matrix(1, 0, 0, 1, 479.51, 532.634)"><path d="M73,40 L72,42 L69,40 L72,43 L70,42 L68,47 L63,45 L63,42 L54,44 L51,48 L39,49 L37,53 L30,55 L28,53 L25,56 L26,53 L23,47 L25,45 L17,44 L9,51 L10,54 L5,52 L4,46 L2,44 L2,37 L0,35 L5,30 L7,24 L6,22 L12,17 L20,19 L22,16 L27,18 L35,16 L32,11 L38,8 L45,0 L58,2 L65,4 L68,7 L66,14 L70,19 L69,24 L73,40 Z M45,53 L43,56 L41,53 L46,51 L45,53 Z M21,54 L20,50 L23,51 L22,59 L19,59 L21,56 L17,51 L21,54 Z M15,48 L16,50 L12,52 L15,48 Z M35,57 L33,56 L36,56 L35,57 Z M24,58 L26,58 L25,61 L28,61 L26,63 L20,62 L23,56 L26,56 L24,58 Z M59,49 L59,52 L56,49 L59,49 Z M57,50 L53,52 L54,50 L57,50 Z M60,44 L62,45 L59,47 L60,44 Z"/></g><g class="pf" data-c="33" transform="matrix(1, 0, 0, 1, 544.51, 518.634)"><polygon points="58 8 59 14 51 22 52 29 50 32 54 38 53 41 46 39 49 42 43 49 34 48 39 49 36 53 34 52 33 57 27 55 25 58 23 52 23 55 19 51 15 55 10 52 12 56 8 54 4 38 5 33 1 28 3 21 0 18 1 15 8 14 7 10 14 10 13 7 15 6 18 0 25 2 29 7 39 1 38 3 45 6 46 12"/></g><g class="pf" data-c="32" transform="matrix(1, 0, 0, 1, 460.51, 455.634)"><path d="M74,14 L78,13 L75,17 L72,15 L73,19 L71,16 L74,14 Z M79,16 L77,19 L77,15 L79,14 L81,17 L79,16 Z M83,5 L88,0 L93,5 L92,9 L89,9 L91,11 L86,12 L83,5 Z M2,100 L10,98 L25,84 L35,78 L41,70 L52,65 L55,59 L53,55 L70,51 L76,46 L79,49 L87,48 L84,50 L82,51 L88,59 L87,68 L79,70 L81,73 L77,79 L64,77 L57,85 L51,88 L54,93 L46,95 L41,93 L39,96 L31,94 L25,99 L26,101 L24,107 L19,112 L21,114 L17,116 L18,120 L15,124 L13,122 L7,124 L5,120 L7,115 L2,115 L0,111 L4,106 L2,100 Z"/></g><g class="pf" data-c="31" transform="matrix(1, 0, 0, 1, 537.51, 503.634)"><polygon points="7 33 0 31 4 25 2 22 10 20 11 11 5 3 7 2 9 6 15 8 23 4 34 6 55 5 64 0 71 17 71 21 65 23 53 27 52 21 45 18 46 16 36 22 32 17 25 15 22 21 20 22 21 25 14 25 15 29 8 30"/></g><g class="pf" data-c="30" transform="matrix(1, 0, 0, 1, 634.51, 582.634)"><path d="M41,32 L44,38 L49,41 L45,46 L46,50 L38,55 L37,59 L35,59 L36,56 L19,51 L14,44 L17,41 L9,37 L4,30 L0,30 L3,25 L0,24 L6,21 L1,18 L5,16 L4,14 L8,14 L0,6 L2,3 L5,6 L31,0 L35,9 L31,10 L25,17 L30,24 L28,30 L41,32 Z M49,23 L49,26 L44,29 L44,26 L49,23 Z"/></g><g class="pf" data-c="29" transform="matrix(1, 0, 0, 1, 659.51, 557.634)"><polygon points="24 48 19 51 19 54 17 54 17 57 16 57 3 55 5 49 0 42 6 35 10 34 6 25 8 20 6 11 11 0 17 5 21 2 25 5 27 3 29 7 26 8 28 9 27 13 36 18 28 24 31 29 29 30 31 33 29 37 30 44 29 47"/></g><g class="pf" data-c="28" transform="matrix(1, 0, 0, 1, 594.51, 500.634)"><path d="M31,90 L23,93 L23,88 L20,89 L20,86 L38,67 L39,69 L32,79 L35,88 L31,90 Z M3,59 L4,56 L0,50 L2,47 L1,40 L9,32 L8,26 L14,24 L14,20 L7,3 L16,0 L33,1 L32,5 L36,10 L41,9 L42,11 L42,17 L36,17 L35,23 L42,28 L47,26 L49,33 L59,35 L58,40 L55,41 L56,45 L62,48 L60,49 L62,60 L59,62 L53,60 L40,66 L25,56 L11,57 L11,53 L8,58 L5,56 L3,59 Z"/></g><g class="pf" data-c="27" transform="matrix(1, 0, 0, 1, 636.51, 540.634)"><polygon points="16 0 24 8 28 5 27 8 31 9 34 17 29 28 31 37 29 42 3 48 0 45 7 44 14 37 17 28 19 30 17 22 20 20 18 9 20 8 14 5 13 1"/></g><g class="pf" data-c="26" transform="matrix(1, 0, 0, 1, 626.51, 494.634)"><polygon points="44 63 41 55 37 54 38 51 34 54 26 46 27 41 17 39 15 32 10 34 3 29 4 23 10 23 10 17 9 15 4 16 0 11 1 7 3 10 2 8 19 0 23 7 15 14 18 15 20 11 20 15 24 17 23 21 25 18 27 19 25 14 31 11 32 14 31 20 34 25 46 27 51 32 48 46 51 56 55 56 59 62 60 66 58 68 54 65 50 68"/></g><g class="pf" data-c="25" transform="matrix(1, 0, 0, 1, 672.51, 500.634)"><path d="M20,0 L27,3 L28,9 L31,9 L34,16 L35,19 L31,29 L33,30 L34,40 L30,50 L24,53 L17,50 L16,55 L13,56 L9,50 L5,50 L2,40 L5,26 L0,21 L3,17 L6,18 L9,11 L12,13 L18,10 L18,7 L21,8 L20,0 Z M20,13 L20,16 L18,13 L14,16 L16,24 L8,32 L8,36 L5,42 L7,45 L9,36 L15,35 L16,31 L25,25 L26,21 L20,13 Z"/></g><g class="pf" data-c="24" transform="matrix(1, 0, 0, 1, 675.51, 528.634)"><polygon points="8 95 3 92 0 86 1 86 1 83 3 83 8 80 8 77 13 76 14 73 13 66 15 62 13 59 15 58 12 53 20 47 11 42 12 38 10 37 13 36 11 32 10 28 13 27 14 22 21 25 27 22 31 12 30 2 36 0 43 7 48 15 42 16 43 20 36 32 35 40 51 47 53 52 56 51 55 55 50 55 55 56 55 61 51 62 53 60 50 58 49 60 43 61 46 57 42 57 39 62 39 60 36 63 34 61 34 64 32 62 25 66 22 68 23 73 21 72 22 70 18 73 22 77 20 77 22 80 19 78 20 81 13 85"/></g><g class="pf" data-c="23" transform="matrix(1, 0, 0, 1, 718.51, 518.634)"><polygon points="42 46 18 52 20 47 23 49 31 43 33 46 35 43 34 40 28 37 26 41 18 40 14 37 16 29 12 40 16 45 13 45 9 41 10 36 8 33 8 28 12 21 5 25 0 17 1 11 5 3 15 0 21 8 26 10 33 8 39 12 46 8 47 14 52 11 60 13 50 33 42 38"/></g><g class="pf" data-c="22" transform="matrix(1, 0, 0, 1, 760.51, 504.634)"><polygon points="73 14 77 14 77 27 83 31 81 36 85 42 85 46 78 55 77 61 70 65 64 59 67 45 65 41 66 38 72 37 62 31 55 33 51 38 53 41 44 45 42 54 36 61 38 65 25 61 0 60 0 52 8 47 18 27 33 17 33 5 37 0 40 8 39 19 44 20 48 29 53 27 52 20 56 12 61 17"/></g><g class="pf" data-c="21" transform="matrix(1, 0, 0, 1, 699.51, 453.634)"><polygon points="66 4 69 10 64 20 67 24 66 28 60 35 55 35 53 40 59 43 64 50 62 53 68 59 66 63 68 66 65 66 67 70 65 73 58 77 52 73 45 75 40 73 34 65 24 68 20 76 19 82 12 75 6 77 4 76 8 66 7 63 4 56 1 56 0 50 5 41 11 44 12 42 25 41 28 37 22 29 24 23 29 13 26 10 30 5 34 7 35 11 44 0 47 2 52 0 52 2 56 0"/></g><g class="pf" data-c="20" transform="matrix(1, 0, 0, 1, 752.51, 417.634)"><polygon points="68 18 59 21 60 23 55 27 54 34 57 39 66 39 67 45 64 47 66 53 63 54 66 57 66 63 70 65 71 70 68 72 64 69 58 71 53 66 43 77 46 80 43 82 45 87 41 92 41 104 26 114 18 112 13 115 12 109 14 106 12 102 15 102 13 99 15 95 9 89 11 86 6 79 0 76 2 71 7 71 13 64 14 60 11 56 16 46 13 40 19 32 18 29 21 28 22 17 27 10 27 7 34 8 34 13 36 14 44 10 48 12 48 7 53 2 60 0 63 2 63 7 68 11"/></g><g class="pf" data-c="19" transform="matrix(1, 0, 0, 1, 795.51, 483.634)"><polygon points="2 21 0 16 3 14 0 11 10 0 15 5 21 3 25 6 28 4 39 7 43 15 48 18 47 27 38 35 26 38 21 33 17 41 18 48 13 50 9 41 4 40 5 29"/></g><g class="pf" data-c="18" transform="matrix(1, 0, 0, 1, 657.51, 463.634)"><polygon points="40 0 46 8 56 9 61 14 66 13 64 19 70 27 67 31 54 32 53 34 47 31 42 40 35 37 36 45 33 44 33 47 27 50 24 48 21 55 18 54 15 58 3 56 0 51 1 45 3 49 10 46 6 49 13 50 15 47 13 48 13 45 19 47 17 45 20 43 18 40 26 41 25 35 28 33 29 38 31 39 32 32 25 19 34 6 34 2"/></g><g class="pf" data-c="17" transform="matrix(1, 0, 0, 1, 697.51, 386.634)"><path d="M37,26 L34,23 L41,23 L37,26 Z M28,77 L31,80 L26,90 L21,91 L16,86 L6,85 L0,77 L15,62 L26,44 L27,33 L25,29 L25,24 L22,23 L27,10 L52,0 L56,1 L57,5 L51,6 L50,15 L46,14 L39,22 L37,18 L34,19 L32,28 L38,30 L41,26 L41,36 L33,38 L31,48 L28,50 L30,54 L28,57 L29,61 L27,69 L28,77 Z"/></g><g class="pf" data-c="16" transform="matrix(1, 0, 0, 1, 724.51, 420.634)"><polygon points="41 37 31 33 27 35 27 33 22 35 19 33 10 44 9 40 5 38 1 43 0 35 2 27 1 23 3 20 1 16 4 14 6 4 14 2 11 8 23 15 31 11 33 3 43 0 47 3 50 14 49 25 46 26 47 29"/></g><g class="pf" data-c="15" transform="matrix(1, 0, 0, 1, 767.51, 321.634)"><path d="M7,113 L4,102 L0,99 L14,94 L23,87 L30,87 L45,75 L55,60 L60,46 L79,34 L80,36 L79,35 L85,28 L94,0 L102,3 L102,10 L111,16 L109,20 L101,23 L101,31 L98,39 L101,44 L104,46 L95,56 L97,65 L89,65 L88,68 L79,69 L78,72 L80,76 L76,82 L81,87 L80,101 L73,94 L71,98 L67,99 L68,104 L65,105 L65,108 L53,114 L53,107 L48,103 L48,98 L45,96 L38,98 L33,103 L33,108 L29,106 L21,110 L19,109 L19,104 L12,103 L12,106 L7,113 Z M36,46 L28,47 L35,38 L33,35 L30,37 L30,31 L34,23 L43,14 L39,30 L46,31 L43,40 L36,46 Z"/></g><g class="pf" data-c="14" transform="matrix(1, 0, 0, 1, 833.51, 501.634)"><polygon points="10 0 24 6 28 11 28 6 30 6 27 4 30 2 44 9 40 13 36 12 39 16 36 16 36 23 42 26 38 30 39 33 35 33 36 28 33 24 26 22 15 25 11 28 12 34 10 34 4 30 4 17 0 17 9 9"/></g><g class="pf" data-c="13" transform="matrix(1, 0, 0, 1, 834.51, 487.634)"><path d="M49,173 L49,178 L44,171 L49,173 Z M34,113 L32,115 L29,114 L31,111 L34,113 Z M11,104 L13,106 L11,107 L11,104 Z M18,98 L16,96 L18,92 L18,98 Z M22,75 L22,69 L26,70 L26,76 L22,75 Z M48,7 L49,12 L47,16 L41,15 L43,19 L39,20 L43,20 L43,23 L29,16 L26,18 L29,20 L27,20 L27,25 L23,20 L9,14 L4,11 L0,3 L3,0 L18,4 L23,8 L30,5 L30,9 L36,6 L40,7 L42,5 L48,7 Z"/></g><g class="pf" data-c="12" transform="matrix(1, 0, 0, 1, 876.51, 474.634)"><polygon points="5 29 7 25 6 20 6 13 0 0 8 10 19 15 37 11 37 8 55 20 55 24 45 24 34 35 32 57 19 61 7 75 0 71 5 69 3 66 4 63 3 58 5 53 1 49 4 45 7 46 7 42 13 39 18 33 11 26 6 30"/></g><g class="pf" data-c="11" transform="matrix(1, 0, 0, 1, 822.51, 463.634)"><polygon points="48 4 49 5 51 12 54 11 54 11 60 24 60 31 54 29 52 31 48 30 42 33 42 29 35 32 30 28 15 24 12 27 1 24 0 19 16 10 21 0 32 2 38 6"/></g><g class="pf" data-c="10" transform="matrix(1, 0, 0, 1, 806.51, 415.634)"><polygon points="64 52 54 54 48 50 37 48 32 58 16 67 12 65 12 59 9 56 12 55 10 49 13 47 12 41 3 41 0 36 1 29 6 25 5 23 14 20 26 14 26 11 29 10 28 5 32 4 34 0 41 7 49 9 47 12 50 14 47 17 46 26 54 29 48 42 53 49 62 48"/></g><g class="pf" data-c="09" transform="matrix(1, 0, 0, 1, 852.51, 408.634)"><polygon points="19 60 18 59 16 55 7 56 2 49 8 36 0 33 1 24 4 21 1 19 3 16 28 0 40 3 46 7 47 13 47 24 48 27 45 29 47 39 44 46 33 48 30 53 27 53 26 57"/></g><g class="pf" data-c="08" transform="matrix(1, 0, 0, 1, 871.51, 420.634)"><polygon points="5 54 5 54 2 55 0 48 7 45 8 41 11 41 14 36 25 34 28 27 26 17 29 15 28 12 28 1 38 10 44 4 44 0 54 5 46 29 47 35 44 42 46 52 51 61 49 63 51 66 52 62 60 74 42 62 42 65 24 69 13 64"/></g><g class="pf" data-c="07" transform="matrix(1, 0, 0, 1, 843.51, 356.634)"><polygon points="82 69 72 64 72 68 66 74 56 65 55 59 49 55 37 52 12 68 4 66 5 52 0 47 4 41 2 37 3 34 12 33 13 30 21 30 19 21 28 11 25 9 32 11 38 10 40 14 44 13 47 15 53 14 56 10 54 9 55 0 61 0 65 4 74 4 75 10 80 12 79 10 83 10 83 4 87 4 93 18 93 45 91 61"/></g><g class="pf" data-c="06" transform="matrix(1, 0, 0, 1, 861.51, 284.634)"><polygon points="14 1 24 0 28 5 42 8 44 13 48 14 53 22 51 30 48 30 52 41 45 53 46 59 43 65 36 67 37 72 36 81 38 82 35 86 29 87 26 85 22 86 20 82 14 83 7 81 4 76 7 68 7 60 15 57 17 53 8 47 8 40 0 37 13 14"/></g><g class="pf" data-c="05" transform="matrix(1, 0, 0, 1, 866.51, 197.634)"><polygon points="54 97 47 102 43 101 39 100 37 95 23 92 19 87 9 88 11 78 16 69 17 47 11 39 3 42 0 33 6 36 12 28 15 19 15 11 10 6 14 7 17 3 29 5 32 2 39 7 42 5 45 7 55 0 55 5 60 5 59 16 55 21 57 39 52 40 55 44 52 48 54 53 50 59 47 70 55 83 52 86 55 91"/></g><g class="pf" data-c="04" transform="matrix(1, 0, 0, 1, 897.51, 290.634)"><path d="M33,70 L29,70 L29,76 L25,76 L26,78 L21,76 L20,70 L11,70 L7,66 L1,66 L0,61 L7,59 L10,53 L9,47 L16,35 L12,24 L15,24 L17,16 L12,8 L16,9 L23,4 L33,9 L41,8 L39,12 L45,16 L49,11 L55,14 L57,0 L64,1 L67,8 L62,5 L63,10 L59,14 L62,19 L60,17 L56,20 L60,22 L57,28 L61,28 L61,32 L58,30 L60,34 L57,35 L58,38 L61,37 L59,39 L61,41 L61,45 L57,43 L58,40 L55,41 L57,39 L56,37 L39,40 L36,43 L40,45 L35,46 L38,47 L32,57 L33,70 Z M43,41 L44,43 L42,43 L43,41 Z"/></g><g class="pf" data-c="03" transform="matrix(1, 0, 0, 1, 913.51, 199.634)"><polygon points="48 92 41 91 39 105 33 102 29 107 23 103 25 99 17 100 7 95 8 89 5 84 8 81 0 68 3 57 7 51 5 46 8 42 5 38 10 37 8 19 12 14 16 15 29 5 31 8 35 5 40 7 46 0 54 11 52 16 57 19 55 23 61 28 64 43 62 53 65 49 66 54 68 55 62 60 64 62 67 59 67 63 63 63 63 68 60 69 65 68 60 71 62 73 60 75 64 74 58 81 62 83 57 83 60 86 57 86 59 88 53 89 52 86 54 91 52 91 52 94 50 90"/></g><g class="pf" data-c="02" transform="matrix(1, 0, 0, 1, 873.51, 132.634)"><polygon points="3 71 3 63 0 60 6 51 12 51 18 47 21 31 17 27 20 26 21 19 27 23 31 20 35 23 37 38 40 45 46 41 45 37 47 33 58 42 61 39 65 23 61 16 55 22 41 25 47 0 64 11 73 6 71 37 73 51 77 62 81 61 86 67 80 74 75 72 71 75 69 72 56 82 52 81 53 70 48 70 48 65 38 72 35 70 32 72 25 67 22 70 10 68 7 72"/></g><g class="pf" data-c="01" transform="matrix(1, 0, 0, 1, 328.507, 152.387)"><path d="M4,240 L3,245 L0,246 L0,237 L6,235 L4,240 Z M33,261 L32,250 L28,243 L23,242 L21,237 L17,236 L15,231 L19,223 L17,212 L19,209 L28,207 L34,198 L37,202 L39,201 L43,192 L49,187 L39,173 L40,166 L47,164 L60,174 L71,171 L71,174 L78,177 L83,174 L89,165 L83,140 L86,135 L93,132 L97,126 L96,103 L100,95 L101,85 L98,67 L90,48 L93,39 L92,33 L94,36 L99,35 L105,28 L131,55 L139,68 L155,85 L184,104 L213,109 L214,113 L219,118 L238,118 L260,91 L262,96 L252,119 L252,129 L255,135 L265,138 L263,140 L264,137 L258,137 L263,149 L269,156 L273,157 L280,149 L287,148 L277,156 L275,163 L258,166 L256,172 L252,177 L247,177 L245,175 L246,173 L243,172 L240,178 L243,180 L228,181 L220,178 L205,186 L191,202 L182,216 L179,225 L180,240 L178,248 L164,237 L141,228 L113,211 L100,209 L103,206 L88,214 L72,230 L69,227 L73,227 L68,226 L66,220 L58,212 L47,213 L42,220 L39,230 L40,234 L52,242 L62,242 L71,254 L80,257 L82,260 L76,265 L72,267 L63,263 L60,265 L60,261 L57,260 L55,265 L48,269 L48,278 L40,282 L37,287 L30,284 L27,278 L28,269 L33,261 Z M71,48 L73,45 L77,47 L79,52 L75,55 L71,52 L71,48 Z M65,35 L65,33 L67,35 L66,45 L63,35 L65,35 Z M369,17 L367,13 L365,13 L363,17 L365,23 L364,26 L359,28 L357,35 L350,34 L351,41 L341,50 L341,54 L335,54 L335,56 L339,58 L339,62 L336,65 L332,64 L332,69 L329,66 L330,71 L327,78 L331,79 L336,70 L341,69 L346,59 L356,50 L358,40 L363,43 L369,41 L384,24 L397,15 L406,13 L407,10 L404,6 L407,2 L402,0 L396,2 L384,20 L373,22 L369,17 Z M290,99 L295,93 L303,91 L308,84 L311,85 L314,79 L304,82 L296,77 L293,79 L289,89 L280,104 L280,107 L266,122 L268,129 L273,128 L273,132 L274,119 L282,114 L283,109 L286,109 L287,102 L290,99 Z M322,125 L334,115 L329,113 L325,116 L326,117 L319,119 L319,123 L321,122 L322,125 Z M300,142 L304,137 L297,139 L300,142 Z M291,146 L293,143 L289,144 L291,146 Z"/></g></g><g class="bl" transform="matrix(0.954, 0, 0, 1, 15.739, 0)"><line x1="463.689" y1="481.145" x2="713.674" y2="336.624"/><line x1="442.125" y1="483.932" x2="335.796" y2="483.932"/><line x1="638.184" y1="830.143" x2="638.184" y2="731.541"/><line x1="655.658" y1="718.715" x2="823.545" y2="718.715"/></g></g> <g id="mLbl"></g></svg></div>
       <div class="legend" id="mLeg"></div>
       <div class="zoom" id="mZoom"></div>
       <div class="mapStat" id="mStat"></div>
+      <button class="bigBtn sec" id="shareMap">📤 わたしの制覇マップを画像にする</button>
     </div>
     <div class="card"><div class="cTtl">🌸 地方ごとの制覇率</div><div id="mReg"></div></div>
   </section>
 
   <!-- 📔 旅の記録・年表 -->
   <section class="page" id="pg-trip">
-    <div class="seg tSeg" id="tSeg"><button data-v="trip" class="on">📔 旅の記録</button><button data-v="hotel">🏨 泊まったホテル</button></div>
+    <div class="seg tSeg" id="tSeg"><button data-v="trip" class="on">📔 旅</button><button data-v="hotel">🏨 ホテル</button><button data-v="album">🧸 アルバム</button></div>
     <button class="addBtn" id="addTrip">＋ 旅を記録する</button>
     <button class="ocrBtn" id="ocrList" style="display:none">📷<span>予約のスクショから記録する<small>楽天・じゃらん・一休・るるぶ・Yahoo!・アゴダ・Booking.com・Expedia・Trip.com・Airbnb・JTB・予約メールなど</small></span></button>
     <div class="card" id="allCard" style="display:none"><div class="cTtl">🌈 これまでの旅</div><div class="allSum" id="allSum"></div><div class="fav" id="allFav"></div></div>
     <div class="search tSearch" id="tSearchW" style="display:none">🔍<input id="tQ" type="search" placeholder="旅をさがす（県・タイトル・ひとこと）" enterkeyhint="search"></div>
+    <div class="card" id="dataCard" style="display:none"><div class="cTtl">📊 旅のデータ</div><div id="tData"></div></div>
     <div id="tBody"></div>
+    <div id="aBody" style="display:none"></div>
     <div id="hBody" style="display:none"></div>
     <input type="file" id="ocrIn" accept="image/*" hidden>
   </section>
@@ -497,7 +572,7 @@ body.dark #nav button.on{background:linear-gradient(135deg,#3a2f5c,#4a2c48);colo
       <div class="set"><label>バックアップを書き出す<div class="sub">写真以外の記録をファイルに保存</div></label><button class="cTtl more" id="sExp" style="margin:0">保存</button></div>
       <div class="set"><label>バックアップから戻す<div class="sub">書き出したファイルを読みこむ</div></label><button class="cTtl more" id="sRes" style="margin:0">読む</button><input type="file" id="sResF" accept=".json,application/json" hidden></div>
     </div>
-    <div class="card"><div class="cTtl">📜 アップデート履歴</div><div class="hist"><b>ver1.2</b>（2026-12-10）泊まったホテルのリスト（予約のスクショからの読みとり、お気に入り度・また泊まりたい・よかったところ・写真、旅や県の画面にも表示、ホテルのバッジ）<br><b>ver1.1</b>（2026-12-10）これからの旅の「あと何日」、旅のしおり風の画面と旅ごとの地図、年ごとのふりかえり、これまでの旅のまとめ、旅をさがす、地図の地方ズームと県の名前、制覇のはんこ、スポットの行った日・じぶんメモ、旅の画面から写真を足す<br><b>ver1.0</b>（2026-12-10）はじめての公開。スポット制覇リスト、ゆめいろ日本地図、旅の記録と年表、バッジ、この日の思い出、スプレッドシート同期</div></div>
+    <div class="card"><div class="cTtl">📜 アップデート履歴</div><div class="hist"><b>ver1.3</b>（2026-12-10）ファーちゃんのミッション、旅のしおり（持ち物チェック・行きたいところ・日ごとの予定）、行きかた・走った距離・旅の費用、旅のデータ（地球何周・月別・ランキング）、クマのアルバムとクマと行った地図、スライドショー、制覇マップを画像にする、ホテルの優待チェック<br><b>ver1.2</b>（2026-12-10）泊まったホテルのリスト（予約のスクショからの読みとり、お気に入り度・また泊まりたい・よかったところ・写真、旅や県の画面にも表示、ホテルのバッジ）<br><b>ver1.1</b>（2026-12-10）これからの旅の「あと何日」、旅のしおり風の画面と旅ごとの地図、年ごとのふりかえり、これまでの旅のまとめ、旅をさがす、地図の地方ズームと県の名前、制覇のはんこ、スポットの行った日・じぶんメモ、旅の画面から写真を足す<br><b>ver1.0</b>（2026-12-10）はじめての公開。スポット制覇リスト、ゆめいろ日本地図、旅の記録と年表、バッジ、この日の思い出、スプレッドシート同期</div></div>
     <div class="card"><div class="cTtl">🌷 クレジット</div><div class="hist">スポットの写真：Wikimedia Commons（各写真の作者・ライセンスはスポットの画面に表示）<br>日本地図：Geolonia「japanese-prefectures」（Wikipedia「日本地図.svg」がもと、GFDL）</div></div>
   </section>
 </div>
@@ -505,7 +580,8 @@ body.dark #nav button.on{background:linear-gradient(135deg,#3a2f5c,#4a2c48);colo
 <nav id="nav"><button data-t="home" class="on"><span class="nIco">🏠</span><span class="nLbl">ホーム</span></button><button data-t="list"><span class="nIco">✅</span><span class="nLbl">制覇</span></button><button data-t="map"><span class="nIco">🗾</span><span class="nLbl">地図</span></button><button data-t="trip"><span class="nIco">📔</span><span class="nLbl">旅の記録</span></button><button data-t="set"><span class="nIco">⚙️</span><span class="nLbl">設定</span></button></nav>
 
 <div class="sheet" id="sheet"><div class="sBox" id="sBox"></div></div>
-<div class="viewer" id="viewer"><div class="vBar"><span id="vCnt"></span><button id="vClose">とじる</button></div><div class="vTrack" id="vTrack"></div></div>
+<div class="viewer" id="viewer"><div class="vBar"><span id="vCnt"></span><button class="vBear" id="vBear">🧸 クマが写ってる</button><button id="vClose">とじる</button></div><div class="vTrack" id="vTrack"></div></div>
+<div class="slide" id="slide"><div class="sv" id="sv"></div><div class="dots" id="sDots"></div><button class="sx" id="sX">とじる</button><div class="cap"><small id="sCapS"></small><b id="sCapB"></b></div></div>
 <div id="toast"><img src="../avatar.webp" alt=""><span id="toastTx"></span></div>
 <input type="file" id="phIn" accept="image/*" multiple hidden>
 
@@ -542,6 +618,9 @@ const hotelList=()=>Object.values(ST.hotels).filter(h=>!h.del).sort((a,b)=>(b.d|
 const pastHotels=()=>hotelList().filter(h=>!h.d||h.d<=TODAY());
 const hKey=n=>String(n||"").replace(/[\s　]/g,"").toLowerCase();
 const HTAGS=["♨️ 温泉","🍳 朝ごはん","🍽️ 夜ごはん","🌅 景色","🛁 部屋風呂","🏯 和室","✨ きれい","🅿️ 駐車場","💰 コスパ"];
+const TRS=[["car","🚗","車"],["plane","✈️","飛行機"],["shinkansen","🚄","新幹線"],["train","🚃","電車"],["bus","🚌","バス"],["ferry","⛴️","船"],["walk","🚶","歩き・自転車"]];
+const yen=n=>"¥"+Math.round(n).toLocaleString("ja-JP");
+const EARTH=40075;
 const hearts=n=>`<span class="hearts">${"♥".repeat(n||0)}<i>${"♥".repeat(5-(n||0))}</i></span>`;
 /* 地図の色：自分で入れた状態と、旅の記録に入っている県（＝行った）の大きいほう */
 function prefLevel(c){let v=prefState(c);if(v<1&&tripPrefs().has(c))v=1;return v}
@@ -626,6 +705,9 @@ function badgeDefs(){
     ["h1","🏨","はじめてのホテル記録","泊まったホテルを1つ入れる",pastHotels().length>=1],
     ["h10","🛎️","ホテル10軒","ちがうホテルに10軒泊まる",new Set(pastHotels().map(h=>hKey(h.name))).size>=10],
     ["onsen5","♨️","温泉宿めぐり","温泉のホテルに5軒泊まる",new Set(pastHotels().filter(h=>(h.tags||[]).includes("♨️ 温泉")).map(h=>hKey(h.name))).size>=5],
+    ["km1","🌏","地球1周ドライブ","車で走った距離が合計40,075km",pastTrips().reduce((a,t)=>a+(+t.km||0),0)>=EARTH],
+    ["sky","✈️","空の旅","飛行機で行った旅を記録する",tl.some(t=>(t.tr||[]).includes("plane"))],
+    ["alb30","📸","クマのアルバム30枚","クマが写ってる写真を30枚あつめる",bearPhotos().length>=30],
     ["bear3","🧸","クマ3人旅","ファーちゃん・小さいクマちゃん・先生がそろった旅",tl.some(t=>(t.bears||[]).length===3)],
     ...REGIONS.map((r,i)=>["r"+i,["⛄","🍎","🗼","🗻","⛩️","🍑","🍊","🌺"][i]||"⭐",r+"マスター",r+"のスポットをぜんぶ制覇",regFull(r)])];
   return b.map(([id,ic,nm,how,got])=>({id,ic,nm,how,got}))}
@@ -647,7 +729,7 @@ function rHome(){
   const otd=pastTrips().filter(t=>t.d1&&+t.d1.slice(0,4)<ys&&inRange(md,t.d1.slice(5),(t.d2||t.d1).slice(5)));
   $("otdCard").style.display=otd.length?"":"none";
   $("otd").innerHTML=otd.slice(0,3).map(t=>`<div class="otd" data-trip="${t.id}">${t.cover||t.ph?.[0]?phBox("th",t.cover||t.ph[0].id):phBox("none","")}<div><b>${ys-+t.d1.slice(0,4)}年前の今日は…</b><span>${esc(t.title||prefNames(t))}</span></div></div>`).join("");
-  rPick();
+  rPick();rMission();
   const tl=pastTrips().slice(0,8);
   $("recent").innerHTML=tl.length?`<div class="hs">${tl.map(t=>`<button class="tMini" data-trip="${t.id}">${(t.cover||t.ph?.[0])?phBox("th",t.cover||t.ph[0].id):`<div class="ph"><span class="phLd">🧳</span></div>`}<div class="t"><b>${esc(t.title||prefNames(t))}</b><span>${fmtS(t)}</span></div></button>`).join("")}</div>`:`<div class="empty">まだ旅の記録がないよ。<br>「旅の記録」から、思い出をしまっていこうね🧸</div>`;
   const bs=badgeDefs();$("bdgShelf").innerHTML=bs.slice().sort((a,b)=>b.got-a.got).slice(0,10).map(b=>`<button class="bdg ${b.got?"got":""}" data-bdg="${b.id}">${b.got?b.ic:"？"}</button>`).join("");
@@ -660,6 +742,21 @@ function rNext(){const td=TODAY();const on=tripList().find(t=>t.d1&&t.d1<=td&&(t
   $("nextTtl").textContent=on?"🧳 いま旅の途中":"🧳 次の旅";
   const line=on?(dIn===1?"いってきまーす！いっぱい写真撮ってね📷":`${dIn}日目やね！今日はどこ行く？`):n===1?"明日からやね！忘れものないかな？わたしも入れてね🧸":n<=7?`あと${n}日！わたしも連れていってね🧸`:"楽しみやね〜！わたしも連れていってね🧸";
   $("next").innerHTML=`<div class="nx" data-trip="${t.id}"><div class="nxN ${on?"on":""}">${on?`<b>${dIn}日目</b><span>旅の途中</span>`:`<span>あと</span><b>${n}</b><span>日</span>`}</div><div class="nxT"><small>${fmtD(t)}</small><b>${esc(t.title||prefNames(t))}</b><span>${line}</span></div></div>`}
+function missions(){const out=[];
+  const noStay=PREFS.filter(p=>prefLevel(p.code)<2),noGo=PREFS.filter(p=>prefLevel(p.code)<1);
+  if(noGo.length&&noGo.length<=10)out.push({i:"🗾",b:`47都道府県まで あと${noGo.length}県！`,s:noGo.map(p=>p.k).join("・"),v:(47-noGo.length)/47,go:"map"});
+  if(noStay.length&&noStay.length<=8)out.push({i:"🏨",b:`全国お泊まり制覇まで あと${noStay.length}県！`,s:noStay.map(p=>p.k).join("・")+(noStay.length===1?" に泊まったら全国制覇やで✨":""),v:(47-noStay.length)/47,pref:noStay[0].code});
+  const one=PREFS.filter(p=>!prefFull(p)&&p.s.length-prefDone(p)===1);
+  one.slice(0,2).forEach(p=>{const left=p.s.find(s=>!isChk(s.id));out.push({i:"👑",b:`${p.k}はあと1か所で県制覇！`,s:`のこりは「${left.n}」`,v:(p.s.length-1)/p.s.length,spot:left.id})});
+  const reg=REGIONS.map(r=>{const ps=PREFS.filter(p=>p.r===r),d=ps.reduce((a,p)=>a+prefDone(p),0),t=ps.reduce((a,p)=>a+p.s.length,0);return{r,d,t}}).filter(x=>x.d<x.t).sort((a,b)=>(a.t-a.d)-(b.t-b.d))[0];
+  if(reg&&reg.t-reg.d<=6)out.push({i:"🌸",b:`${reg.r}マスターまで あと${reg.t-reg.d}か所`,s:"地方のスポットをぜんぶ制覇しよう",v:reg.d/reg.t,zr:reg.r});
+  const n=SPOTS.filter(s=>isChk(s.id)).length,next=[10,50,100,150,200,SPOTS.length].find(x=>x>n);
+  if(next&&out.length<4)out.push({i:"💮",b:`スポット${next===SPOTS.length?"完全制覇":next+"か所"}まで あと${next-n}か所`,s:`いま ${n}か所`,v:n/next,go:"list"});
+  return out.slice(0,4)}
+function rMission(){const ms=missions();$("msCard").style.display=ms.length?"":"none";
+  $("ms").innerHTML=ms.map((m,i)=>`<button class="ms" data-ms="${i}"><i>${m.i}</i><div><b>${esc(m.b)}</b><span>${esc(m.s)}</span><div class="bar"><i style="width:${Math.round(m.v*100)}%"></i></div></div></button>`).join("");$("ms")._m=ms}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ms]");if(!b)return;const m=$("ms")._m[+b.dataset.ms];
+  if(m.pref)openPref(m.pref);else if(m.spot)openSpot(m.spot);else if(m.zr){go("map");zoomTo(m.zr)}else if(m.go)go(m.go)});
 const inRange=(md,a,b)=>a<=b?md>=a&&md<=b:md>=a||md<=b;
 let pickSeed=0;
 function rPick(){const todo=SPOTS.filter(s=>!isChk(s.id));
@@ -735,11 +832,13 @@ let MM="go",selP=0;
 function mix(a,b,t){const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=h(a),B=h(b);return"#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")}
 function rMap(){const dark=document.body.classList.contains("dark");const cs=getComputedStyle(document.body);const V=k=>cs.getPropertyValue(k).trim();
   document.querySelectorAll("#jmap .pf").forEach(g=>{const c=+g.dataset.c,p=PREFS[c-1];let f;
-    if(MM==="go"){const lv=prefLevel(c);f=prefFull(p)?V("--mapAll"):[V("--mapNone"),V("--mapGo"),V("--mapStay")][lv]}
+    if(MM==="bear"){const bt=pastTrips().filter(t=>(t.bears||[]).length&&(t.prefs||[]).includes(c));f=bt.some(t=>t.bears.length===3)?V("--mapAll"):bt.length?V("--mapStay"):V("--mapNone")}
+    else if(MM==="go"){const lv=prefLevel(c);f=prefFull(p)?V("--mapAll"):[V("--mapNone"),V("--mapGo"),V("--mapStay")][lv]}
     else{const t=prefDone(p)/p.s.length;f=t>=1?V("--mapAll"):t===0?V("--mapNone"):mix(dark?"#4a3f70":"#e4d9ff",dark?"#b79cff":"#9b7cf0",t)}
     g.style.fill=f;g.classList.toggle("sel",c===selP)});
-  $("mLeg").innerHTML=MM==="go"?`<span><i style="background:var(--mapNone)"></i>まだ</span><span><i style="background:var(--mapGo)"></i>行った</span><span><i style="background:var(--mapStay)"></i>泊まった</span><span><i style="background:var(--mapAll)"></i>スポット全制覇</span>`:`<span>0%</span><span class="gradLeg"></span><span>99%</span><span><i style="background:var(--mapAll)"></i>100%</span>`;
+  $("mLeg").innerHTML=MM==="bear"?`<span><i style="background:var(--mapNone)"></i>まだ</span><span><i style="background:var(--mapStay)"></i>クマと行った</span><span><i style="background:var(--mapAll)"></i>クマ3人で行った</span>`:MM==="go"?`<span><i style="background:var(--mapNone)"></i>まだ</span><span><i style="background:var(--mapGo)"></i>行った</span><span><i style="background:var(--mapStay)"></i>泊まった</span><span><i style="background:var(--mapAll)"></i>スポット全制覇</span>`:`<span>0%</span><span class="gradLeg"></span><span>99%</span><span><i style="background:var(--mapAll)"></i>100%</span>`;
   const go=PREFS.filter(p=>prefLevel(p.code)>=1).length,stay=PREFS.filter(p=>prefLevel(p.code)>=2).length;
+  if(MM==="bear"){const n=new Set(pastTrips().filter(t=>(t.bears||[]).length).flatMap(t=>t.prefs||[])).size;$("mMsg").innerHTML=n?`わたしと一緒に行った県は ${n}県やで🧸<br>旅の記録で「いっしょに行ったクマ」を選んだ旅から色づくよ`:"旅の記録で「いっしょに行ったクマ」を選ぶと、ここが色づくよ🧸"}else
   $("mMsg").innerHTML=MM==="go"?(go===47?(stay===47?"全国ぜんぶ行って、ぜんぶ泊まったよ！":`47都道府県ぜんぶ行ったね！お泊まりはあと${47-stay}県🏨`):`行った県は${go}こ。あと${47-go}県だよ！`):"県をタップすると、その県のスポットが見られるよ";
   if(!$("mZoom").children.length)$("mZoom").innerHTML=REG_ZOOM().map(r=>`<button class="chip ${ZR===r?"on":""}" data-z="${r}">${r==="all"?"🗾 全国":esc(r)}</button>`).join("");
   const nDone=SPOTS.filter(s=>isChk(s.id)).length;$("mStat").innerHTML=`<span>行った <b>${go}</b></span><span>泊まった <b>${stay}</b></span><span>県制覇 <b>${PREFS.filter(prefFull).length}</b></span>`;
@@ -774,14 +873,16 @@ function fmtD(t){if(!t.d1)return"日付なし";const f=s=>{const[y,m,d]=s.split(
 function fmtS(t){if(!t.d1)return"";const f=s=>s.slice(0,10).replace(/-0?/g,"/").replace(/^\d+\//,"");return t.d1.slice(0,4)+"/"+f(t.d1)+(t.d2&&t.d2!==t.d1?"〜"+f(t.d2):"")}
 let TQ="",TV="trip",HS="new";
 $("tSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;TV=b.dataset.v;$("tSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));rTrip();hydrate(document.body)};
-function rTrip(){const hv=TV==="hotel";$("addTrip").textContent=hv?"＋ 泊まったホテルを記録する":"＋ 旅を記録する";
+function rTrip(){const hv=TV==="hotel",av=TV==="album";$("aBody").style.display=av?"":"none";$("dataCard").style.display="none";
+  if(av){["tBody","hBody","allCard","tSearchW","ocrList"].forEach(k=>$(k).style.display="none");$("addTrip").style.display="none";rAlbum();return}$("addTrip").style.display="";$("addTrip").textContent=hv?"＋ 泊まったホテルを記録する":"＋ 旅を記録する";
   $("tQ").placeholder=hv?"ホテルをさがす（名前・県・ひとこと）":"旅をさがす（県・タイトル・ひとこと）";
   $("tBody").style.display=hv?"none":"";$("ocrList").style.display=hv?"":"none";$("hBody").style.display=hv?"":"none";if(hv){$("allCard").style.display="none";rHotels();return}const all=tripList(),past=pastTrips();
   $("allCard").style.display=past.length?"":"none";$("tSearchW").style.display=all.length>2?"":"none";
   if(past.length){const days=past.reduce((a,t)=>a+daysOf(t),0),nt=past.reduce((a,t)=>a+nightsOf(t),0),ps=new Set(past.flatMap(t=>t.prefs||[])),phn=past.reduce((a,t)=>a+(t.ph||[]).length,0);
     const cnt={};past.forEach(t=>(t.prefs||[]).forEach(c=>cnt[c]=(cnt[c]||0)+1));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
     $("allSum").innerHTML=[[past.length,"回","旅"],[days,"日","旅した日"],[nt,"泊","お泊まり"],[ps.size,"県","行った県"],[phn,"枚","写真"],[new Set(past.flatMap(t=>t.spots||[])).size,"か所","スポット"]].map(([v,u,l])=>`<div><b>${v}<small>${u}</small></b><span>${l}</span></div>`).join("");
-    $("allFav").innerHTML=top&&top[1]>1?`いちばんよく行ったのは <b>${esc(PREFS[top[0]-1].k)}</b>（${top[1]}回）`:""}
+    $("allFav").innerHTML=top&&top[1]>1?`いちばんよく行ったのは <b>${esc(PREFS[top[0]-1].k)}</b>（${top[1]}回）`:"";
+    rData(past)}
   if(!all.length){$("tBody").innerHTML=`<div class="card"><div class="bear"><img src="${FACES.ask}" alt=""><div class="bubble"><span class="who">ファーちゃん</span>ママ、これまでの旅を一緒にしまっていこうよ！日付と行き先と、お気に入りの写真を入れてね📷<br>これから行く旅を入れておくと、ホームで「あと何日」を数えるよ🧳</div></div></div>`;return}
   const q=TQ.trim();const hit=t=>!q||[t.title,t.memo,prefNames(t),(t.prefs||[]).map(c=>PREFS[c-1].k).join(""),(t.spots||[]).map(i=>SPOT[i]?.n).join("")].join(" ").includes(q);
   const fut=all.filter(isFuture).filter(hit).sort((a,b)=>a.d1.localeCompare(b.d1));
@@ -791,6 +892,28 @@ function rTrip(){const hv=TV==="hotel";$("addTrip").textContent=hv?"＋ 泊ま�
     return`<div class="year"><b>${y==="日付なし"?y:y+"年"}</b><span>旅 ${ts.length}回・${ps.size}県・写真 ${phn}枚</span>${y!=="日付なし"&&!q?`<button data-yr="${y}">ふりかえる ›</button>`:""}</div><div class="tl">${ts.map(tripCard).join("")}</div>`}).join("");
   $("tBody").innerHTML=h||`<div class="card empty">見つからなかったよ🧸</div>`}
 $("tQ").oninput=e=>{TQ=e.target.value;rTrip();hydrate($("tBody"));hydrate($("hBody"))};
+function rData(past){if(past.length<2){$("dataCard").style.display="none";return}$("dataCard").style.display="";
+  const km=past.reduce((a,t)=>a+(+t.km||0),0),cost=past.filter(t=>t.cost),nt=cost.reduce((a,t)=>a+nightsOf(t),0);
+  const mon=Array.from({length:12},(_,i)=>past.filter(t=>t.d1&&+t.d1.slice(5,7)===i+1).length),mx=Math.max(1,...mon);
+  const sea=m=>m<=2||m===12?"w":m<=5?"":m<=8?"su":"au";
+  const trc={};past.forEach(t=>(t.tr||[]).forEach(k=>trc[k]=(trc[k]||0)+1));const trl=Object.entries(trc).sort((a,b)=>b[1]-a[1]);const trm=Math.max(1,...trl.map(x=>x[1]));
+  const pc={};past.forEach(t=>(t.prefs||[]).forEach(c=>pc[c]=(pc[c]||0)+1));const top=Object.entries(pc).sort((a,b)=>b[1]-a[1]).slice(0,5);const pm=Math.max(1,...top.map(x=>x[1]));
+  const yrs={};past.forEach(t=>{if(t.d1){const y=t.d1.slice(0,4);yrs[y]=(yrs[y]||0)+1}});const yl=Object.entries(yrs).sort();const ym=Math.max(1,...yl.map(x=>x[1]));
+  $("tData").innerHTML=`${km?`<div class="earth" style="margin-top:0"><i>🌏</i><div><b>${km.toLocaleString()}km 走ったよ</b><span>地球${(km/EARTH).toFixed(2)}周ぶん${km>=EARTH?"！地球を1周しちゃった🎉":`・1周まであと${(EARTH-km).toLocaleString()}km`}</span></div></div>`:""}
+   ${cost.length?`<div class="earth" style="background:var(--lemon2)"><i>💰</i><div><b>旅の費用 ${yen(cost.reduce((a,t)=>a+t.cost,0))}</b><span>${cost.length}回の旅の合計${nt?`・1泊あたり ${yen(cost.reduce((a,t)=>a+t.cost,0)/nt)}`:""}</span></div></div>`:""}
+   <div class="fl">🗓️ 何月に旅してる？</div><div class="vb">${mon.map((n,i)=>`<div>${n?n:""}<i class="${sea(i+1)}" style="height:${n/mx*70}%"></i>${i+1}</div>`).join("")}</div>
+   ${yl.length>1?`<div class="fl">📈 年ごとの旅の回数</div><div class="bars">${yl.map(([y,n])=>`<div class="brow"><b>${y}年</b><div class="bar"><i style="width:${n/ym*100}%"></i></div><em>${n}回</em></div>`).join("")}</div>`:""}
+   ${trl.length?`<div class="fl">🚗 旅の行きかた</div><div class="bars">${trl.map(([k,n])=>{const x=TRS.find(r=>r[0]===k);return`<div class="brow"><b>${x[1]} ${x[2]}</b><div class="bar"><i style="width:${n/trm*100}%"></i></div><em>${n}回</em></div>`}).join("")}</div>`:""}
+   <div class="fl">🏆 よく行く県ランキング</div><div class="bars">${top.map(([c,n],i)=>`<div class="brow"><b>${["🥇","🥈","🥉","4.","5."][i]} ${esc(PREFS[c-1].short)}</b><div class="bar"><i style="width:${n/pm*100}%"></i></div><em>${n}回</em></div>`).join("")}</div>`}
+function bearPhotos(){const out=[];[...pastTrips().map(t=>[t,"t"]),...pastHotels().map(h=>[h,"h"])].forEach(([o,k])=>(o.ph||[]).forEach(p=>{if(p.b)out.push({p,o,k,d:o.d1||o.d||""})}));return out.sort((a,b)=>b.d.localeCompare(a.d))}
+function rAlbum(){const bp=bearPhotos();const bt=pastTrips().filter(t=>(t.bears||[]).length);const ps=new Set(bt.flatMap(t=>t.prefs||[]));
+  let h=`<div class="card hero"><div class="bear"><img src="${FACES.yay}" alt=""><div class="bubble"><span class="who">ファーちゃん</span>${bp.length?`わたしたちが写ってる写真、${bp.length}枚あるよ！<br>一緒に行った県は ${ps.size}県🧸`:`写真を大きく開いて「🧸 クマが写ってる」をタップすると、ここに集まるよ！`}</div></div></div>`;
+  if(bp.length){h+=`<div style="margin:0 2px 10px;display:flex;gap:8px;align-items:center"><button class="playBtn" id="albPlay">▶ スライドショー</button><span class="sub" style="font-weight:800">クマと行った旅 ${bt.length}回</span></div>`;
+    const by={};bp.forEach(x=>{const y=x.d.slice(0,4)||"日付なし";(by[y]=by[y]||[]).push(x)});
+    h+=Object.keys(by).sort((a,b)=>b.localeCompare(a)).map(y=>`<div class="year"><b>${y==="日付なし"?y:y+"年"}</b><span>${by[y].length}枚</span></div><div class="alb">${by[y].map(x=>`<button data-alb="${x.k}:${x.o.id}:${x.p.id}">${phBox("th",x.p.id)}</button>`).join("")}</div>`).join("")}
+  $("aBody").innerHTML=h}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-alb]");if(!b)return;const [k,oid,pid]=b.dataset.alb.split(":");const o=k==="t"?ST.trips[oid]:ST.hotels[oid];showViewer(o.ph,o.ph.findIndex(p=>p.id===pid),o)});
+document.addEventListener("click",e=>{if(!e.target.closest("#albPlay"))return;slideShow(bearPhotos().slice().reverse().map(x=>({id:x.p.id,s:x.d.replace(/-/g,"/"),b:x.o.title||x.o.name||prefNames(x.o)})))});
 function rHotels(){const all=hotelList();$("tSearchW").style.display=all.length>2?"":"none";
   if(!all.length){$("hBody").innerHTML=`<div class="card"><div class="bear"><img src="${FACES.talk}" alt=""><div class="bubble"><span class="who">ファーちゃん</span>泊まったホテルや旅館をしまっておこうよ🏨<br>また泊まりたいところは、ハートをいっぱいつけてね💕</div></div></div>`;return}
   const q=TQ.trim();const hit=h=>!q||[h.name,h.area,h.memo,PREFS[h.pref-1]?.k,(h.tags||[]).join("")].join(" ").includes(q);
@@ -825,6 +948,8 @@ function openHotel(id){const x=ST.hotels[id];if(!x)return;const t=x.trip&&ST.tri
    ${t?`<div class="kv"><b>📔</b><span data-trip="${t.id}" style="cursor:pointer;text-decoration:underline">${esc(t.title||prefNames(t))}</span></div>`:""}
    ${others.length?`<div class="kv"><b>🔁</b><span>ほかにも泊まった日：${others.map(o=>fmtHd(o)).join("、")}</span></div>`:""}
    ${(x.ph||[]).length>1?`<div class="fl">📷 写真</div><div class="phGrid">${x.ph.map((q,i)=>`<button class="g" data-hview="${id}" data-i="${i}">${phBox("th",q.id)}</button>`).join("")}</div>`:""}
+   ${`<div class="perk"><b>🎁 優待チェック</b>${x.d&&x.d>TODAY()?"泊まる前に、JAFやベネフィット・ワンの優待がないか見てみてね":"次に泊まるときは、予約の前に優待がないか見てみてね"}
+     <div class="row2" style="margin-top:6px"><a class="bigBtn sec" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(x.name+" JAF 会員優待")}">JAF優待をさがす</a><a class="bigBtn sec" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(x.name+" ベネフィット・ステーション")}">ベネフィット・ワン</a></div></div>`}
    <a class="bigBtn sec" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.name+" "+(p?.k||"")+" "+(x.area||""))}" target="_blank" rel="noopener">🗺️ Googleマップで見る</a>
    <button class="bigBtn sec" data-hedit="${id}">✏️ なおす</button>`)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hedit]");if(b)editHotel(b.dataset.hedit)});
@@ -995,7 +1120,7 @@ function saveHEd(){const x=HED.x;x.name=$("hNm").value.trim();x.pref=+$("hPf").v
   if(x.pref&&(!x.d||x.d<=TODAY())&&prefState(x.pref)<2)ST.pref[x.pref]={s:2,u:now()};
   save();const isNew=HED.isNew,trip=x.trip;HED=null;closeSheet();toast(isNew?"ホテルの記録、しまっておいたよ🏨":"なおしたよ");if(isNew)confetti(innerWidth/2,innerHeight/2,20);checkBadges();
   if(TAB==="trip"&&TV==="trip"&&trip&&isNew)openTrip(trip);render()}
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-hview]");if(!b)return;const x=ST.hotels[b.dataset.hview];showViewer(x.ph,+b.dataset.i)});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-hview]");if(!b)return;const x=ST.hotels[b.dataset.hview];showViewer(x.ph,+b.dataset.i,x)});
 function miniMap(codes){const cs=codes.filter(c=>PBOX[c]);let vb="0 0 1000 1000";
   if(cs.length){const bx=cs.map(c=>PBOX[c]);let x1=Math.min(...bx.map(b=>b[0])),y1=Math.min(...bx.map(b=>b[1])),x2=Math.max(...bx.map(b=>b[0]+b[2])),y2=Math.max(...bx.map(b=>b[1]+b[3]));
     const w=Math.max(x2-x1,y2-y1,160)*1.6;vb=[(x1+x2)/2-w/2,(y1+y2)/2-w/2,w,w].map(v=>Math.round(v)).join(" ")}
@@ -1009,9 +1134,10 @@ function openYear(y){const ts=pastTrips().filter(t=>t.d1&&t.d1.startsWith(y)).so
   const busiest=mon.indexOf(Math.max(...mon))+1;
   const line=ts.length>=6?`${y}年は${ts.length}回も旅したね！ママ、旅の達人やわ✨`:ts.length>=3?`${y}年もいっぱい連れていってくれてありがとう🧸`:`${y}年の旅、どれもすてきな思い出やね🧸`;
   openSheet(`<div class="sHead"><h2></h2><button class="xBtn" data-x>✕</button></div>
-   <div class="yrHead"><small>MY TRAVEL ${y}</small><h2>${y}年のふりかえり</h2></div>
+   <div class="yrHead"><small>MY TRAVEL ${y}</small><h2>${y}年のふりかえり</h2>${phn?`<button class="playBtn" data-yplay="${y}" style="margin-top:8px">▶ ${y}年の思い出スライドショー</button>`:""}</div>
    <div class="tdStats">${[[ts.length,"旅"],[days,"日"],[nt,"泊"],[ps.length,"県"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
    <div class="tdMap">${miniMap(ps)}<div style="flex:1;min-width:0"><div class="pc">${ps.map(c=>`<span>${esc(PREFS[c-1].short)}</span>`).join("")}</div><div class="sub" style="font-weight:800">写真 ${phn}枚・スポット ${sp}か所</div></div></div>
+   ${(()=>{const km=ts.reduce((a,t)=>a+(+t.km||0),0),co=ts.reduce((a,t)=>a+(+t.cost||0),0);return km||co?`<div class="facts" style="justify-content:center">${km?`<span>🛣️ ${km.toLocaleString()}km（地球${(km/EARTH).toFixed(2)}周）</span>`:""}${co?`<span>💰 ${yen(co)}</span>`:""}</div>`:""})()}
    <div class="fl">🗓️ 月ごとの旅</div><div class="months">${mon.map((n,i)=>`<div><i class="${n?"on":""}">${n?`<em>${n}</em>`:""}</i>${i+1}</div>`).join("")}</div>
    ${covers.length?`<div class="mosaic ${covers.length<3?"few":""}">${covers.map(([t,id])=>`<button data-trip="${t.id}">${phBox("th",id)}</button>`).join("")}</div>`:""}
    <div class="bear sm" style="margin-top:14px"><img src="${FACES.yay}" alt=""><div class="bubble">${line}${mon[busiest-1]>1?`<br>いちばん旅したのは${busiest}月やったね`:""}</div></div>
@@ -1022,7 +1148,7 @@ function tripCard(t){const cv=t.cover||t.ph?.[0]?.id;const brs=(t.bears||[]).map
    <div class="pc">${(t.prefs||[]).map(c=>`<span>${esc(PREFS[c-1].short)}</span>`).join("")}${brs.map(b=>`<span class="br">${b.i} ${esc(b.n)}</span>`).join("")}</div>
    ${t.memo?`<div class="tMemo">${esc(t.memo)}</div>`:""}</div></div>`}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-trip]");if(t)openTrip(t.dataset.trip)});
-function openTrip(id){const t=ST.trips[id];if(!t)return;const brs=(t.bears||[]).map(k=>BEARS.find(b=>b.k===k)).filter(Boolean);const sp=(t.spots||[]).map(i=>SPOT[i]).filter(Boolean);
+function openTrip(id){const t=ST.trips[id];if(!t)return;PLT=id;const brs=(t.bears||[]).map(k=>BEARS.find(b=>b.k===k)).filter(Boolean);const sp=(t.spots||[]).map(i=>SPOT[i]).filter(Boolean);
   const cv=t.cover||t.ph?.[0]?.id,fut=isFuture(t);
   openSheet(`<div class="tdHero ${cv?"":"noPh"}">${cv?phBox("full",cv,"tdPh"):`<div class="tdPh ph"><span class="phLd" style="font-size:48px;opacity:.8">🧳</span></div>`}
      <div class="tdOv"><span>${fmtD(t)}${fut?" ・これからの旅":""}</span><h2>${esc(t.title||prefNames(t))}</h2></div><button class="xBtn tdX" data-x>✕</button></div>
@@ -1030,11 +1156,36 @@ function openTrip(id){const t=ST.trips[id];if(!t)return;const brs=(t.bears||[]).
    <div class="tdMap">${miniMap(t.prefs||[])}<div style="flex:1;min-width:0"><div class="pc">${(t.prefs||[]).map(c=>`<span>${esc(PREFS[c-1].k)}</span>`).join("")}</div>
      ${brs.length?`<div class="pc">${brs.map(b=>`<span class="br">${b.i} ${esc(b.n)}</span>`).join("")}</div>`:""}
      ${brs.length===3?`<div class="sub" style="font-weight:800">クマ3人旅やったね🧸🎀🎓</div>`:""}</div></div>
+   ${(t.tr||[]).length||t.km||t.cost?`<div class="facts">${(t.tr||[]).map(k=>{const x=TRS.find(r=>r[0]===k);return x?`<span>${x[1]} ${x[2]}</span>`:""}).join("")}${t.km?`<span>🛣️ ${(+t.km).toLocaleString()}km</span>`:""}${t.cost?`<span>💰 ${yen(t.cost)}${nightsOf(t)?`（1泊あたり ${yen(t.cost/nightsOf(t))}）`:""}</span>`:""}</div>`:""}
    ${t.memo?`<div class="memo">${esc(t.memo)}</div>`:""}
+   ${(t.ph||[]).length>1?`<div style="margin-top:12px"><button class="playBtn" data-play="${id}">▶ スライドショーで見る</button></div>`:""}
+   ${planHTML(t)}
    ${sp.length?`<div class="fl">💮 行ったスポット</div><div class="pc">${sp.map(s=>`<span data-spot="${s.id}" style="cursor:pointer">${esc(s.n)}</span>`).join("")}</div>`:""}
    <div class="fl">📷 写真 ${(t.ph||[]).length}枚</div><div class="phGrid">${(t.ph||[]).map((p,i)=>`<button class="g" data-view="${id}" data-i="${i}">${phBox("th",p.id)}</button>`).join("")}<button class="add" data-addph="${id}"><i>＋</i>写真を足す</button></div>
    <div class="fl">🏨 泊まったところ</div>${hotelList().filter(h=>h.trip===id).map(h=>hotelCard(h,0)).join("")}<button class="bigBtn sec" data-hadd="${id}" style="margin-top:0">＋ 泊まったホテルを足す</button>
    <button class="bigBtn sec" data-edit="${id}">✏️ なおす</button>`)}
+/* ================= 🧳 旅のしおり（これからの旅・旅の途中） ================= */
+const PACK=["🧸 ファーちゃん・小さいクマちゃん・先生","📱 スマホの充電器","🪪 運転免許証","💳 ETCカード","🎁 JAF・ベネフィット・ワンの優待チェック","💊 いつものお薬","🧴 スキンケア・化粧品","👕 着がえ","☔ 折りたたみ傘","🔋 モバイルバッテリー"];
+function planOf(t){if(!t.plan)t.plan={pack:PACK.map(x=>({t:x,on:0})),want:[],days:[]};return t.plan}
+function planHTML(t){const td=TODAY(),live=isFuture(t)||(t.d1&&t.d1<=td&&(t.d2||t.d1)>=td);if(!live&&!t.plan)return"";
+  const pl=planOf(t),n=Math.max(1,daysOf(t)||1);const ss=(t.prefs||[]).flatMap(c=>PREFS[c-1].s);
+  const done=pl.pack.filter(x=>x.on).length;
+  return`<div class="plan" id="plan"><h3>🧳 ${live?"旅のしおり":"そのときのしおり"}</h3><div class="sub" style="font-weight:700">${live?`持ち物 ${done}/${pl.pack.length}・行きたいところ ${pl.want.length}か所`:"旅の前に書いたしおりだよ"}</div>
+   <div class="fl">✅ 持ち物チェック</div><div>${pl.pack.map((x,i)=>`<div class="chk ${x.on?"on":""}" data-pk="${i}"><i>${x.on?"✓":""}</i><span>${esc(x.t)}</span><button data-pkd="${i}" aria-label="けす">×</button></div>`).join("")}</div>
+   <div class="addRow"><input class="fi" id="pkNew" placeholder="持ち物を足す" maxlength="30"><button id="pkAdd">＋</button></div>
+   ${ss.length?`<div class="fl">🎀 行きたいところ（制覇リストから）</div><div class="tog want">${ss.map(s=>`<button data-wt="${s.id}" class="${pl.want.includes(s.id)?"on":""} ${isChk(s.id)?"done":""}">${isChk(s.id)?"💮 ":""}${esc(s.n)}</button>`).join("")}</div>`:""}
+   <div class="fl">🗓️ 日ごとの予定</div><div class="dayBox">${Array.from({length:Math.min(n,10)},(_,i)=>{const d=t.d1?new Date(new Date(t.d1+"T00:00:00").getTime()+i*864e5):null;
+     return`<b>${i+1}日目${d?`（${d.getMonth()+1}/${d.getDate()} ${"日月火水木金土"[d.getDay()]}）`:""}</b><textarea class="fi" data-dy="${i}" placeholder="${i===0?"例：8:00 出発 → 11:00 ○○ → 15:00 チェックイン":"例：朝ごはん → ○○ → おみやげ"}">${esc(pl.days[i]||"")}</textarea>`}).join("")}</div></div>`}
+let PLT=null;
+document.addEventListener("click",e=>{const pl=e.target.closest("#plan");if(!pl)return;const id=pl.closest(".sBox")&&PLT;const t=ST.trips[id];if(!t)return;const P=planOf(t);let b;
+  if(b=e.target.closest("[data-pkd]")){P.pack.splice(+b.dataset.pkd,1)}
+  else if(b=e.target.closest("[data-pk]")){const x=P.pack[+b.dataset.pk];x.on=x.on?0:1;if(x.on&&P.pack.every(q=>q.on))setTimeout(()=>{confetti(innerWidth/2,innerHeight/2,26);toast("持ち物ぜんぶOK！いってらっしゃーい🧳🧸")},100)}
+  else if(e.target.closest("#pkAdd")){const v=$("pkNew").value.trim();if(!v)return;P.pack.push({t:v,on:0})}
+  else if(b=e.target.closest("[data-wt]")){const i=b.dataset.wt;P.want=P.want.includes(i)?P.want.filter(x=>x!==i):[...P.want,i]}
+  else return;
+  t.u=now();save();const y=$("sBox").scrollTop;openTrip(id);$("sBox").scrollTop=y});
+document.addEventListener("change",e=>{const ta=e.target.closest("[data-dy]");if(!ta||!PLT)return;const t=ST.trips[PLT];if(!t)return;planOf(t).days[+ta.dataset.dy]=ta.value;t.u=now();save()});
+
 /* 旅の画面から、なおすを開かずに写真を足す */
 let ADDTO=null;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-addph]");if(!b)return;ADDTO=b.dataset.addph;$("phIn").click()});
@@ -1053,6 +1204,9 @@ function drawEd(){const t=ED.t;
    <label class="fl">行った県（いくつでも）</label><div class="pPick">${REGIONS.map(r=>`<div class="rg">${esc(r)}</div><div class="tog">${PREFS.filter(p=>p.r===r).map(p=>`<button data-ep="${p.code}" class="${t.prefs.includes(p.code)?"on":""}">${esc(p.short)}</button>`).join("")}</div>`).join("")}</div>
    <div id="eSpWrap"></div>
    <label class="fl">いっしょに行ったクマ</label><div class="brs">${BEARS.map(b=>`<button data-eb="${b.k}" class="${t.bears.includes(b.k)?"on":""}"><i>${b.i}</i>${esc(b.n)}</button>`).join("")}</div>
+   <label class="fl">どうやって行った？</label><div class="trs">${TRS.map(([k,i,n])=>`<button data-etr="${k}" class="${(t.tr||[]).includes(k)?"on":""}">${i} ${n}</button>`).join("")}</div>
+   <div class="row2"><div><label class="fl">車で走った距離</label><div class="unit"><input class="fi" id="eKm" type="number" inputmode="numeric" min="0" placeholder="例：1150" value="${t.km||""}"><em>km</em></div></div>
+     <div><label class="fl">旅の費用（だいたい）</label><div class="unit"><input class="fi" id="eCost" type="number" inputmode="numeric" min="0" placeholder="例：85000" value="${t.cost||""}"><em>円</em></div></div></div>
    <label class="fl">ひとこと</label><textarea class="fi" id="eMemo" maxlength="2000" placeholder="楽しかったこと、おいしかったもの、また行きたいところ…">${esc(t.memo)}</textarea>
    <label class="fl">写真（タップで表紙にする・はずす）</label><div class="phGrid" id="ePh"></div>
    <div class="note">写真は思い出用に小さくしてしまうよ。元の写真はiPhoneの写真アプリに残しておいてね</div>
@@ -1064,6 +1218,7 @@ function drawEdSpots(){const t=ED.t;const ss=t.prefs.flatMap(c=>PREFS[c-1].s);
 async function drawEdPh(){const t=ED.t;const box=$("ePh");if(!box)return;
   box.innerHTML=t.ph.map((p,i)=>`<button class="g" data-ephi="${i}">${phBox("th",p.id)}${(t.cover||t.ph[0].id)===p.id?'<span class="cv">★表紙</span>':""}</button>`).join("")+`<button class="add" id="eAdd"><i>＋</i>写真を入れる</button>`;hydrate(box)}
 $("sBox").addEventListener("click",async e=>{if(!ED)return;const t=ED.t;let b;
+  if(b=e.target.closest("[data-etr]")){const k=b.dataset.etr;t.tr=(t.tr||[]).includes(k)?t.tr.filter(x=>x!==k):[...(t.tr||[]),k];b.classList.toggle("on");return}
   if(b=e.target.closest("[data-ep]")){const c=+b.dataset.ep;t.prefs=t.prefs.includes(c)?t.prefs.filter(x=>x!==c):[...t.prefs,c].sort((a,b)=>a-b);b.classList.toggle("on");t.spots=t.spots.filter(i=>t.prefs.includes(SPOT[i].code));drawEdSpots()}
   else if(b=e.target.closest("[data-es]")){const i=b.dataset.es;t.spots=t.spots.includes(i)?t.spots.filter(x=>x!==i):[...t.spots,i];b.classList.toggle("on")}
   else if(b=e.target.closest("[data-eb]")){const k=b.dataset.eb;t.bears=t.bears.includes(k)?t.bears.filter(x=>x!==k):[...t.bears,k];b.classList.toggle("on")}
@@ -1083,7 +1238,7 @@ $("phIn").onchange=async e=>{const fs=[...e.target.files];e.target.value="";if(!
   if(!ED)return;toast(`写真を${fs.length}枚しまってるよ…`);
   for(const f of fs){try{const full=await shrink(f,1280,.76),th=await shrink(f,360,.72);const id=uid();await phPut({id,full,th});ED.t.ph.push({id});ED.added.push(id)}catch(err){toast("読みこめない写真があったよ")}}
   drawEdPh();toast("写真を入れたよ📷")};
-function saveEd(){const t=ED.t;t.d1=$("eD1").value;t.d2=$("eD2").value&&$("eD2").value>t.d1?$("eD2").value:"";t.title=$("eTi").value.trim();t.memo=$("eMemo").value.trim();
+function saveEd(){const t=ED.t;t.d1=$("eD1").value;t.d2=$("eD2").value&&$("eD2").value>t.d1?$("eD2").value:"";t.title=$("eTi").value.trim();t.memo=$("eMemo").value.trim();t.km=Math.max(0,+$("eKm").value||0);t.cost=Math.max(0,+$("eCost").value||0);
   if(!t.prefs.length&&!t.title){toast("行った県かタイトルを入れてね");return}
   // 消した写真は端末からも消す（同期ずみのものはドライブからも消す）
   ED.removed.forEach(p=>{phDel(p.id).catch(()=>{});if(p.fid)(ST.gone=ST.gone||[]).push(p.fid)});
@@ -1094,13 +1249,59 @@ function saveEd(){const t=ED.t;t.d1=$("eD1").value;t.d2=$("eD2").value&&$("eD2")
   save();const isNew=ED.isNew;ED=null;closeSheet();toast(pickBy(L_SAVE,Date.now()));if(isNew)confetti(innerWidth/2,innerHeight/2,24);checkBadges();render()}
 
 /* 写真ビューア */
-document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(!b)return;showViewer(ST.trips[b.dataset.view].ph,+b.dataset.i)});
-function showViewer(list,i){const t={ph:list};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(!b)return;showViewer(ST.trips[b.dataset.view].ph,+b.dataset.i,ST.trips[b.dataset.view])});
+let VOWN=null;
+function showViewer(list,i,owner){const t={ph:list};VOWN=owner||null;$("vBear").style.display=owner?"":"none";
   $("vTrack").innerHTML=t.ph.map(p=>`<div><img data-vid="${p.id}" alt=""></div>`).join("");$("viewer").classList.add("show");
   for(const im of $("vTrack").querySelectorAll("img"))phURL(im.dataset.vid,false).then(u=>{if(u)im.src=u});
   requestAnimationFrame(()=>{$("vTrack").scrollLeft=i*$("vTrack").clientWidth;vCount()})}
-const vCount=()=>{const n=$("vTrack").children.length,i=Math.round($("vTrack").scrollLeft/($("vTrack").clientWidth||1));$("vCnt").textContent=`${i+1} / ${n}`};
+const vIdx=()=>Math.round($("vTrack").scrollLeft/($("vTrack").clientWidth||1));
+const vCount=()=>{const n=$("vTrack").children.length,i=vIdx();$("vCnt").textContent=`${i+1} / ${n}`;const p=VOWN&&VOWN.ph[i];$("vBear").classList.toggle("on",!!(p&&p.b))};
+$("vBear").onclick=()=>{if(!VOWN)return;const p=VOWN.ph[vIdx()];if(!p)return;p.b=p.b?0:1;VOWN.u=now();save();vCount();if(p.b)toast("アルバムに入れたよ🧸");if(TAB==="trip"&&TV==="album")rAlbum(),hydrate($("aBody"))};
 $("vTrack").onscroll=vCount;$("vClose").onclick=()=>$("viewer").classList.remove("show");
+
+/* ================= ▶ スライドショー ================= */
+let SL=null;
+function slideShow(items){if(!items.length)return;const D=4200;clearInterval(SL&&SL.iv);$("slide").classList.add("show");
+  $("sv").innerHTML=items.map(()=>`<img alt="">`).join("");$("sDots").innerHTML=items.slice(0,40).map(()=>`<i><b></b></i>`).join("");$("slide").style.setProperty("--sd",D+"ms");
+  const ims=[...$("sv").children];let k=-1;
+  const load=i=>{const it=items[i];if(it&&!ims[i].src)phURL(it.id,false).then(u=>{if(u)ims[i].src=u})};
+  const show=()=>{k++;if(k>=items.length){closeSlide();return}ims.forEach((im,i)=>im.classList.toggle("on",i===k));load(k+1);load(k+2);
+    [...$("sDots").children].forEach((d,i)=>{d.className=i<k?"done":i===k?"cur":""});$("sCapS").textContent=items[k].s||"";$("sCapB").textContent=items[k].b||""};
+  load(0);load(1);show();SL={iv:setInterval(show,D)}}
+function closeSlide(){if(SL)clearInterval(SL.iv);SL=null;$("slide").classList.remove("show")}
+$("sX").onclick=closeSlide;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-play]");if(!b)return;const t=ST.trips[b.dataset.play];slideShow((t.ph||[]).map(p=>({id:p.id,s:fmtD(t),b:t.title||prefNames(t)})))});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-yplay]");if(!b)return;const y=b.dataset.yplay;
+  slideShow(pastTrips().filter(t=>t.d1&&t.d1.startsWith(y)).sort((a,b)=>a.d1.localeCompare(b.d1)).flatMap(t=>(t.ph||[]).map(p=>({id:p.id,s:fmtD(t),b:t.title||prefNames(t)}))))});
+
+/* ================= 📤 制覇マップを画像にする ================= */
+async function shareMap(){toast("画像を作ってるよ…🎨");const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#ffe3f1");g.addColorStop(.45,"#efe4ff");g.addColorStop(1,"#dff0ff");x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle="rgba(255,255,255,.7)";for(let i=0;i<40;i++){x.beginPath();x.arc((i*263)%W,(i*397)%H,(i%3)+1.5,0,7);x.fill()}
+  const F='"Hiragino Maru Gothic ProN","Zen Maru Gothic",sans-serif';
+  x.fillStyle="#7357c4";x.font=`900 64px ${F}`;x.textAlign="center";x.fillText("わたしの全国制覇マップ",W/2,120);
+  x.font=`700 30px ${F}`;x.fillStyle="#a291b3";const d=new Date();x.fillText(`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()} ・ ゆめいろ旅手帳`,W/2,172);
+  // 地図（今の色のまま）
+  const sv=$("jmap").cloneNode(true);sv.setAttribute("xmlns","http://www.w3.org/2000/svg");sv.setAttribute("viewBox","0 0 1000 1000");sv.querySelector("#mLbl")?.remove();
+  const cs=getComputedStyle(document.body);sv.querySelectorAll(".pf").forEach(p=>{const f=$("jmap").querySelector(`.pf[data-c="${p.dataset.c}"]`).style.fill;p.querySelectorAll("polygon,path").forEach(e=>{e.setAttribute("fill",f||"#f1ebff");e.setAttribute("stroke","#fff");e.setAttribute("stroke-width","1.5")})});
+  sv.querySelectorAll(".bl line").forEach(l=>{l.setAttribute("stroke","#d8c8f5");l.setAttribute("stroke-dasharray","4 4")});
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(sv)],{type:"image/svg+xml"}));
+  const im=await new Promise((ok,ng)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ng;i.src=url});
+  x.fillStyle="rgba(255,255,255,.75)";x.beginPath();x.roundRect(60,210,W-120,840,48);x.fill();x.drawImage(im,90,230,W-180,W-180);
+  // 数字
+  const n=SPOTS.filter(s=>isChk(s.id)).length,go=PREFS.filter(p=>prefLevel(p.code)>=1).length,st=PREFS.filter(p=>prefLevel(p.code)>=2).length;
+  const tiles=[[go+"/47","行った県"],[st+"/47","泊まった県"],[Math.round(n/SPOTS.length*100)+"%","スポット制覇"]];
+  tiles.forEach(([v,l],i)=>{const tx=60+i*((W-120)/3)+8,tw=(W-120)/3-16;x.fillStyle="#fff";x.beginPath();x.roundRect(tx,1080,tw,150,32);x.fill();
+    x.fillStyle="#7357c4";x.font=`900 56px ${F}`;x.textAlign="center";x.fillText(v,tx+tw/2,1155);x.fillStyle="#a291b3";x.font=`800 28px ${F}`;x.fillText(l,tx+tw/2,1200)});
+  // ファーちゃん
+  try{const b=await new Promise((ok,ng)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ng;i.src="../face-yay.webp"});x.save();x.beginPath();x.arc(W-150,1000,95,0,7);x.closePath();x.fillStyle="#fff";x.fill();x.clip();x.drawImage(b,W-245,905,190,190);x.restore();
+    x.strokeStyle="#ff9fcf";x.lineWidth=8;x.beginPath();x.arc(W-150,1000,95,0,7);x.stroke()}catch(e){}
+  x.fillStyle="#c4467f";x.font=`800 30px ${F}`;x.textAlign="center";x.fillText("Hi, I'm your travel bear! 🧸",W/2,1300);
+  const blob=await new Promise(ok=>c.toBlob(ok,"image/png"));const file=new File([blob],"seiha-map.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==="AbortError")return}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="seiha-map.png";a.click();toast("画像を保存したよ📷")}
+$("shareMap").onclick=()=>shareMap().catch(()=>toast("画像が作れなかったよ…"));
 
 /* ================= ⚙️ 設定 ================= */
 function rSet(){$("sDark").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===(ST.set.dark||"auto")));$("sUrl").value=ST.set.url||"";syncNote();

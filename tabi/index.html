@@ -363,6 +363,25 @@ body.dark .tdHero.noPh{background:linear-gradient(135deg,#4a2c48,#3a2f5c)}
 .hSort{display:flex;gap:6px;margin:0 0 10px;overflow-x:auto;scrollbar-width:none}.hSort::-webkit-scrollbar{display:none}
 .fi.sel{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#b79cff 50%),linear-gradient(135deg,#b79cff 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat}
 
+/* 📷 スクショ読みとり */
+.ocrBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:2px dashed #d9c8ff;background:rgba(255,255,255,.6);color:var(--lavInk);border-radius:var(--r-l);padding:12px;font-size:var(--fs-base);font-weight:900;cursor:pointer;margin:-4px 0 14px}
+body.dark .ocrBtn{background:rgba(255,255,255,.05);border-color:#5a4d80;color:var(--lavInkD)}
+.ocrBtn small{display:block;font-size:var(--fs-2xs);font-weight:700;color:var(--sub)}
+.ocrBox{position:fixed;inset:0;z-index:130;background:rgba(60,40,90,.4);display:flex;align-items:center;justify-content:center;padding:20px}
+.ocrCard{width:100%;max-width:400px;background:var(--cardSolid);border-radius:26px;padding:22px 18px 18px;box-shadow:var(--sh-3);text-align:center}
+.ocrCard .ln{font-size:var(--fs-base);font-weight:800;min-height:1.6em;margin:6px 0 30px}
+.ocrCard .tr{position:relative;height:14px;border-radius:99px;background:var(--lav2);margin:0 20px}
+.ocrCard .fl{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#b79cff,#ff8fc4);transition:width .3s}
+.ocrCard .bb{position:absolute;top:-34px;left:-20px;width:44px;height:44px;border-radius:50%;border:3px solid #ff9fcf;object-fit:cover;background:#fff;transition:left .3s,transform .2s}
+.ocrCard .bb.hop{transform:translateY(-5px)}
+.ocrCard .pp{font-size:var(--fs-s);font-weight:800;color:var(--sub);margin-top:10px}
+.ocrCard .nt{font-size:var(--fs-xs);color:var(--sub);margin-top:12px;line-height:1.6}
+.cand{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cand span{font-size:var(--fs-xs);font-weight:800;color:var(--sub);align-self:center}
+.cand button{border:1.5px dashed #ff9fcf;background:#fff6fb;color:var(--pinkInk);border-radius:var(--r-pill);padding:5px 10px;font-size:var(--fs-s);font-weight:800;cursor:pointer}
+body.dark .cand button{background:#4a2c48;color:#ffb3d4}
+.ocrHit{animation:hit 1.4s ease}@keyframes hit{0%,60%{box-shadow:0 0 0 3px #ffb6d6;background:#fff6fb}100%{box-shadow:none}}
+
 /* はんこ（チェックしたとき） */
 .stamp{position:fixed;z-index:145;pointer-events:none;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;border:4px solid #ff6fa8;color:#ff6fa8;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;background:rgba(255,255,255,.75);animation:stampIn 1s var(--ease-pop) forwards}
 .stamp b{font-size:20px;line-height:1}.stamp span{font-size:var(--fs-2xs);margin-top:2px}
@@ -445,10 +464,12 @@ body.dark #nav button.on{background:linear-gradient(135deg,#3a2f5c,#4a2c48);colo
   <section class="page" id="pg-trip">
     <div class="seg tSeg" id="tSeg"><button data-v="trip" class="on">📔 旅の記録</button><button data-v="hotel">🏨 泊まったホテル</button></div>
     <button class="addBtn" id="addTrip">＋ 旅を記録する</button>
+    <button class="ocrBtn" id="ocrList" style="display:none">📷<span>予約のスクショから記録する<small>じゃらん・楽天・一休・Booking.com・予約メールなど</small></span></button>
     <div class="card" id="allCard" style="display:none"><div class="cTtl">🌈 これまでの旅</div><div class="allSum" id="allSum"></div><div class="fav" id="allFav"></div></div>
     <div class="search tSearch" id="tSearchW" style="display:none">🔍<input id="tQ" type="search" placeholder="旅をさがす（県・タイトル・ひとこと）" enterkeyhint="search"></div>
     <div id="tBody"></div>
     <div id="hBody" style="display:none"></div>
+    <input type="file" id="ocrIn" accept="image/*" hidden>
   </section>
 
   <!-- ⚙️ 設定 -->
@@ -476,7 +497,7 @@ body.dark #nav button.on{background:linear-gradient(135deg,#3a2f5c,#4a2c48);colo
       <div class="set"><label>バックアップを書き出す<div class="sub">写真以外の記録をファイルに保存</div></label><button class="cTtl more" id="sExp" style="margin:0">保存</button></div>
       <div class="set"><label>バックアップから戻す<div class="sub">書き出したファイルを読みこむ</div></label><button class="cTtl more" id="sRes" style="margin:0">読む</button><input type="file" id="sResF" accept=".json,application/json" hidden></div>
     </div>
-    <div class="card"><div class="cTtl">📜 アップデート履歴</div><div class="hist"><b>ver1.2</b>（2026-12-10）泊まったホテルのリスト（お気に入り度・また泊まりたい・よかったところ・写真、旅や県の画面にも表示、ホテルのバッジ）<br><b>ver1.1</b>（2026-12-10）これからの旅の「あと何日」、旅のしおり風の画面と旅ごとの地図、年ごとのふりかえり、これまでの旅のまとめ、旅をさがす、地図の地方ズームと県の名前、制覇のはんこ、スポットの行った日・じぶんメモ、旅の画面から写真を足す<br><b>ver1.0</b>（2026-12-10）はじめての公開。スポット制覇リスト、ゆめいろ日本地図、旅の記録と年表、バッジ、この日の思い出、スプレッドシート同期</div></div>
+    <div class="card"><div class="cTtl">📜 アップデート履歴</div><div class="hist"><b>ver1.2</b>（2026-12-10）泊まったホテルのリスト（予約のスクショからの読みとり、お気に入り度・また泊まりたい・よかったところ・写真、旅や県の画面にも表示、ホテルのバッジ）<br><b>ver1.1</b>（2026-12-10）これからの旅の「あと何日」、旅のしおり風の画面と旅ごとの地図、年ごとのふりかえり、これまでの旅のまとめ、旅をさがす、地図の地方ズームと県の名前、制覇のはんこ、スポットの行った日・じぶんメモ、旅の画面から写真を足す<br><b>ver1.0</b>（2026-12-10）はじめての公開。スポット制覇リスト、ゆめいろ日本地図、旅の記録と年表、バッジ、この日の思い出、スプレッドシート同期</div></div>
     <div class="card"><div class="cTtl">🌷 クレジット</div><div class="hist">スポットの写真：Wikimedia Commons（各写真の作者・ライセンスはスポットの画面に表示）<br>日本地図：Geolonia「japanese-prefectures」（Wikipedia「日本地図.svg」がもと、GFDL）</div></div>
   </section>
 </div>
@@ -755,7 +776,7 @@ let TQ="",TV="trip",HS="new";
 $("tSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;TV=b.dataset.v;$("tSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));rTrip();hydrate(document.body)};
 function rTrip(){const hv=TV==="hotel";$("addTrip").textContent=hv?"＋ 泊まったホテルを記録する":"＋ 旅を記録する";
   $("tQ").placeholder=hv?"ホテルをさがす（名前・県・ひとこと）":"旅をさがす（県・タイトル・ひとこと）";
-  $("tBody").style.display=hv?"none":"";$("hBody").style.display=hv?"":"none";if(hv){$("allCard").style.display="none";rHotels();return}const all=tripList(),past=pastTrips();
+  $("tBody").style.display=hv?"none":"";$("ocrList").style.display=hv?"":"none";$("hBody").style.display=hv?"":"none";if(hv){$("allCard").style.display="none";rHotels();return}const all=tripList(),past=pastTrips();
   $("allCard").style.display=past.length?"":"none";$("tSearchW").style.display=all.length>2?"":"none";
   if(past.length){const days=past.reduce((a,t)=>a+daysOf(t),0),nt=past.reduce((a,t)=>a+nightsOf(t),0),ps=new Set(past.flatMap(t=>t.prefs||[])),phn=past.reduce((a,t)=>a+(t.ph||[]).length,0);
     const cnt={};past.forEach(t=>(t.prefs||[]).forEach(c=>cnt[c]=(cnt[c]||0)+1));const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
@@ -809,6 +830,111 @@ function openHotel(id){const x=ST.hotels[id];if(!x)return;const t=x.trip&&ST.tri
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hedit]");if(b)editHotel(b.dataset.hedit)});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hadd]");if(!b)return;const t=ST.trips[b.dataset.hadd];editHotel(null,t)});
 
+/* ================= 📷 予約のスクショ → ホテルの記録（手帳のシフト読みとりと同じく、このiPhoneの中だけで文字を読む） ================= */
+/* 🏨 予約のスクショの文字 → ホテル名・泊まった日・泊数・県・市町村（iPhoneの中だけで動く） */
+const PREF_NAMES=["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+const PREF_EN=["hokkaido","aomori","iwate","miyagi","akita","yamagata","fukushima","ibaraki","tochigi","gunma","saitama","chiba","tokyo","kanagawa","niigata","toyama","ishikawa","fukui","yamanashi","nagano","gifu","shizuoka","aichi","mie","shiga","kyoto","osaka","hyogo","nara","wakayama","tottori","shimane","okayama","hiroshima","yamaguchi","tokushima","kagawa","ehime","kochi","fukuoka","saga","nagasaki","kumamoto","oita","miyazaki","kagoshima","okinawa"];
+const EN_MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+// 日本語の読みとりは数字を①②…で返すことがある（⑳②⑥年⑪月②④日 → 2026年11月24日）
+const CIRC="①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳";
+function normOCR(t){return String(t||"").replace(/[①-⑳]/g,c=>String(CIRC.indexOf(c)+1)).replace(/[⓪〇](?=[\d①-⑳])/g,"0")
+  .replace(/[０-９Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
+  .replace(/[／]/g,"/").replace(/[～~〜ー－—–]\s*(?=\d|20\d\d|[0-9０-９])/g,"〜").replace(/[：]/g,":").replace(/[（]/g,"(").replace(/[）]/g,")")
+  .replace(/([　-鿿＀-￯])[ \t]+(?=[　-鿿＀-￯])/g,"$1") // 日本語の文字のあいだのすきまを消す
+  .replace(/([　-鿿])[ \t]+(?=[　-鿿])/g,"$1")
+  .replace(/(\d)[ \t]+(?=[年月日泊/])/g,"$1").replace(/([年月\/])[ \t]+(?=\d)/g,"$1")}
+const ymdS=(y,m,d)=>y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+function guessYear(m,d,today){const t=new Date(today+"T00:00:00"),y=t.getFullYear();let best=null;
+  for(const yy of [y-1,y,y+1]){const v=new Date(yy,m-1,d);const diff=Math.abs(v-t);if(!best||diff<best[0])best=[diff,yy]}return best[1]}
+function datesIn(line,today){const out=[];let m;
+  const re=/(?:(20\d{2})\s*[年\/.\-]\s*)?(\d{1,2})\s*(?:月|\/|\.|-)\s*(\d{1,2})\s*日?/g;
+  while(m=re.exec(line)){const mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>31)continue;
+    if(!m[1]&&!/月/.test(m[0])&&!/\//.test(m[0]))continue; // 「1.5」みたいな数字はとらない
+    if(!m[1]&&/\d{3,}/.test(line.slice(Math.max(0,m.index-1),m.index)))continue;
+    const y=m[1]?+m[1]:guessYear(mo,d,today);out.push({d:ymdS(y,mo,d),i:m.index})}
+  const re2=/(?:(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?\s+(20\d{2}))|(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?\s+(20\d{2}))/gi;
+  while(m=re2.exec(line)){const mo=EN_MON[(m[2]||m[4]).slice(0,3).toLowerCase()],d=+(m[1]||m[5]),y=+(m[3]||m[6]);out.push({d:ymdS(y,mo,d),i:m.index})}
+  return out.sort((a,b)=>a.i-b.i)}
+const NAME_KEY=/(ホテル|旅館|ホステル|ゲストハウス|リゾート|イン(?![ターク])|INN|Inn|Hotel|HOTEL|hotel|Resort|RESORT|Hostel|荘|亭|館|閣|楼|ヴィラ|Villa|ステイ|STAY|Stay|庵|苑|やど|宿|の湯|温泉|ロッジ|ペンション|Lodge|Suites?|オーベルジュ|ドーミーイン|東横|アパ|ルートイン|コンフォート)/;
+const NAME_LABEL=/(宿泊施設|施設名|ホテル名|宿名|宿泊先|お宿|Property|ホテル・旅館)/;
+const NG=/(予約|宿泊日|宿泊期間|期間|\d泊|番号|チェック|check|日時|合計|料金|金額|円|¥|￥|税|様|@|http|www\.|電話|TEL|Tel|FAX|住所|〒|メール|キャンセル|ポイント|支払|クーポン|人数|大人|子供|プラン|部屋タイプ|ご案内|確認|お問い合わせ|楽天|じゃらん|一休|Booking|booking|Expedia|Agoda|アゴダ|トリップ|Trip\.com|PM|AM|\d{1,2}:\d{2}|\d{4,})/;
+function parseStay(raw,today){const text=normOCR(raw);const lines=text.split(/\n+/).map(l=>l.trim()).filter(Boolean);
+  const res={name:"",cands:[],d:"",n:0,pref:0,area:""};
+  // 日付：チェックイン・アウトの近くの日付をとる（予約した日はとらない）
+  let cin=null,cout=null,any=[];
+  lines.forEach((l,i)=>{if(/(予約日|予約受付|申込日|受付日|予約した日|booked on|Booking date|発行日|作成日)/i.test(l))return;
+    const ds=datesIn(l,today);const nx=i+1<lines.length?datesIn(lines[i+1],today):[];
+    if(/(チェックイン|check.?in|到着|ご到着|宿泊日|ご宿泊日|宿泊期間|ご利用日|ご宿泊期間|滞在期間|日程|Arrival)/i.test(l)){
+      const src=ds.length?ds:nx;if(src[0]&&!cin)cin=src[0].d;if(src.length>1&&/[〜\-]|から|to/.test(l)&&!cout)cout=src[1].d}
+    if(/(チェックアウト|check.?out|出発|ご出発|Departure)/i.test(l)){const src=ds.length?ds:nx;if(src[0]&&!cout)cout=src[src.length>1&&/(チェックイン|check.?in)/i.test(l)?1:0].d}
+    if(ds.length>=2&&/〜|から|-|to/i.test(l.slice(ds[0].i,ds[1].i+1))&&!cin){cin=ds[0].d;cout=cout||ds[1].d}
+    any.push(...ds.map(x=>x.d))});
+  if(!cin&&any.length)cin=any.sort()[0];
+  res.d=cin||"";
+  const nm=text.match(/(\d{1,2})\s*泊/)||text.match(/(\d{1,2})\s*nights?/i);
+  if(cin&&cout&&cout>cin)res.n=Math.round((new Date(cout)-new Date(cin))/864e5);
+  if(nm&&+nm[1]>0&&+nm[1]<31&&(!res.n||res.n>30))res.n=+nm[1];
+  if(!res.n)res.n=nm&&+nm[1]>0&&+nm[1]<31?+nm[1]:1;
+  // 県・市町村：住所っぽい行を優先
+  const addr=lines.filter(l=>/(〒|住所|所在地|Address|\d{3}-\d{4})/i.test(l)||PREF_NAMES.some(p=>l.includes(p)));
+  for(const l of [...addr,...lines]){const pi=PREF_NAMES.findIndex(p=>l.includes(p));if(pi<0)continue;res.pref=pi+1;
+    const rest=l.slice(l.indexOf(PREF_NAMES[pi])+PREF_NAMES[pi].length);const c=rest.match(/^(.{1,6}?郡)?(.{1,6}?[市町村区])/);
+    if(c)res.area=(c[2]||"").replace(/^郡/,"");break}
+  if(!res.pref){for(const l of [...addr,...lines].reverse()){const w=l.toLowerCase();const pi=PREF_EN.findIndex(p=>new RegExp("\\b"+p+"\\b").test(w)&&!(p==="saga"&&/sagami/.test(w)));if(pi>=0){res.pref=pi+1;break}}}
+  // ホテル名の候補
+  const sc=[];lines.forEach((l,i)=>{let s=0,t=l.replace(/^(宿泊施設|施設名|ホテル名|宿名|宿泊先|お宿|Property)\s*[:：]?\s*/,"").trim();
+    if(t.length<2||t.length>40)return;
+    if(NAME_LABEL.test(l)&&t!==l)s+=6;
+    if(i>0&&NAME_LABEL.test(lines[i-1])&&lines[i-1].length<12)s+=6;
+    if(NAME_KEY.test(t))s+=4;
+    if(NG.test(t))s-=6;
+    if(PREF_NAMES.some(p=>t.startsWith(p))&&/[市町村区]\S*\d/.test(t))s-=6; // 住所の行
+    if(/^\d|[!?！？。、]$/.test(t))s-=3;
+    if(/\d.*\d.*\d/.test(t))s-=2;
+    s-=i*0.03;if(s>0)sc.push([s,t])});
+  const seen=new Set();res.cands=sc.sort((a,b)=>b[0]-a[0]).map(x=>x[1]).filter(t=>!seen.has(t)&&seen.add(t)).slice(0,4);
+  res.name=res.cands[0]||"";
+  return res}
+
+const TJS="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+let tjsP=null;const loadT=()=>tjsP||(tjsP=new Promise((ok,ng)=>{if(window.Tesseract)return ok(window.Tesseract);const sc=document.createElement("script");sc.src=TJS;sc.onload=()=>window.Tesseract?ok(window.Tesseract):ng(new Error("t"));sc.onerror=()=>{tjsP=null;ng(new Error("net"))};document.head.appendChild(sc)}));
+async function ocrPrep(file){let img;try{img=await createImageBitmap(file)}catch(e){img=await new Promise((ok,ng)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ng;i.src=URL.createObjectURL(file)})}
+  const r=Math.min(2,Math.max(1,1600/img.width)),W=Math.round(img.width*r),H=Math.round(img.height*r),c=document.createElement("canvas");c.width=W;c.height=H;
+  const x=c.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H);const d=x.getImageData(0,0,W,H);let sum=0;
+  for(let j=0;j<d.data.length;j+=4){const v=d.data[j]*.299+d.data[j+1]*.587+d.data[j+2]*.114;d.data[j]=d.data[j+1]=d.data[j+2]=v;sum+=v}
+  if(sum/(W*H)<110)for(let j=0;j<d.data.length;j+=4)d.data[j]=d.data[j+1]=d.data[j+2]=255-d.data[j]; // ダークモードのスクショは白黒を反転
+  x.putImageData(d,0,0);return c}
+const OCR_LINES=["読みとりの準備をしてるよ…","メガネをかけたよ👓","ホテルの名前をさがしてるよ🏨","チェックインの日はどこかな📅","住所から県をさがしてるよ🗾","何泊かな？🌙","もうちょっとだよ🧸"];
+function ocrUI(){const el=document.createElement("div");el.className="ocrBox";
+  el.innerHTML=`<div class="ocrCard"><div class="ln">${OCR_LINES[0]}</div><div class="tr"><div class="fl"></div><img class="bb" src="../face-talk.webp" alt=""></div><div class="pp">0%</div><div class="nt">このiPhoneの中だけで読んでるから、画像はどこにも送らないよ。<br>はじめての1回だけ、読みとりの部品をダウンロードするよ</div></div>`;
+  document.body.appendChild(el);let v=0,li=0;const fl=el.querySelector(".fl"),bb=el.querySelector(".bb"),pc=el.querySelector(".pp"),ln=el.querySelector(".ln");
+  const iv=setInterval(()=>{bb.classList.toggle("hop");li=Math.min(OCR_LINES.length-1,Math.floor(v/100*OCR_LINES.length));ln.textContent=OCR_LINES[li]},300);
+  return{set(p){v=Math.max(v,Math.min(100,p));fl.style.width=v+"%";bb.style.left=`calc(${v}% - 22px)`;pc.textContent=Math.floor(v)+"%"},
+    async done(ok){clearInterval(iv);this.set(100);bb.src=ok?"../face-yay.webp":"../face-oops.webp";bb.classList.remove("hop");ln.textContent=ok?"できたよ！🧸✨":"うまく読めなかったよ…";await new Promise(r=>setTimeout(r,ok?900:1400));el.remove()},
+    close(){clearInterval(iv);el.remove()}}}
+let ocrBusy=false;
+$("ocrList").onclick=()=>{editHotel(null);$("ocrIn").click()};
+$("ocrIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f||ocrBusy||!HED)return;ocrBusy=true;const ui=ocrUI();let w;
+  try{ui.set(3);const T=await loadT();ui.set(12);const c=await ocrPrep(f);ui.set(18);
+    w=await T.createWorker("jpn+eng",1,{logger:m=>{if(m&&m.status==="recognizing text")ui.set(25+70*(m.progress||0));else if(m&&/load|initializ/.test(m.status||""))ui.set(18+6*(m.progress||0))}});
+    const r=await w.recognize(c);const st=parseStay(r.data.text,TODAY());const got=!!(st.name||st.d||st.pref);
+    await ui.done(got);if(!got){toast("うまく読めなかったよ…手で入れてね🙏");return}
+    fillHotel(st)}
+  catch(err){ui.close();toast(String(err&&err.message)==="net"?"読みとりの部品をダウンロードできなかったよ。電波のいいところでもう一回ためしてね":"うまく読めなかったよ…手で入れてね🙏")}
+  finally{ocrBusy=false;if(w)w.terminate().catch(()=>{})}};
+function fillHotel(st){if(!HED||!$("hNm"))return;const hit=el=>{el.classList.remove("ocrHit");void el.offsetWidth;el.classList.add("ocrHit")};
+  if(st.name){$("hNm").value=st.name;hit($("hNm"))}
+  const cs=st.cands.filter(c=>c!==st.name);$("hCand").innerHTML=cs.length?`<span>もしかして：</span>${cs.map(c=>`<button data-cand="${esc(c)}">${esc(c)}</button>`).join("")}`:"";
+  if(st.pref){$("hPf").value=st.pref;hit($("hPf"))}
+  if(st.area){$("hAr").value=st.area;hit($("hAr"))}
+  if(st.d){$("hD").value=st.d;hit($("hD"));
+    const t=tripList().find(t=>t.d1&&t.d1<=st.d&&(t.d2||t.d1)>=st.d);if(t&&!$("hTr").value){$("hTr").value=t.id;hit($("hTr"))}}
+  if(st.n){$("hN").value=String(Math.min(10,st.n));hit($("hN"))}
+  // 同じホテルに前も泊まっていたら、そのときのお気に入り度やよかったところを引きつぐ
+  const prev=hotelList().find(h=>hKey(h.name)===hKey(st.name));
+  if(prev){HED.x.tags=[...(prev.tags||[])];$("hTg").querySelectorAll("button").forEach(b=>b.classList.toggle("on",HED.x.tags.includes(b.dataset.tg)))}
+  toast(prev?"読みとったよ！前にも泊まったホテルやね🏨":"読みとったよ！ちがうところは直してね🧸")}
+
 /* ホテルを入れる・なおす */
 let HED=null;
 function editHotel(id,trip){const x=id?JSON.parse(JSON.stringify(ST.hotels[id])):{id:uid(),name:"",pref:trip?.prefs?.[0]||0,area:"",d:trip?.d1||TODAY(),n:Math.max(1,trip?nightsOf(trip):1),trip:trip?.id||"",rate:0,again:false,tags:[],memo:"",ph:[]};
@@ -816,7 +942,8 @@ function editHotel(id,trip){const x=id?JSON.parse(JSON.stringify(ST.hotels[id]))
 function drawHEd(){const x=HED.x;const names=[...new Set(hotelList().map(h=>h.name))];
   const trips=tripList().slice(0,40);
   openSheet(`<div class="sHead"><h2>${HED.isNew?"🏨 泊まったホテル":"✏️ ホテルをなおす"}</h2><button class="xBtn" data-x>✕</button></div>
-   <label class="fl">ホテル・旅館の名前</label><input class="fi" id="hNm" maxlength="60" list="hNames" placeholder="例：〇〇温泉 △△旅館" value="${esc(x.name)}"><datalist id="hNames">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+   ${HED.isNew?`<button class="ocrBtn" id="hOcr" style="margin:0 0 4px">📷<span>予約のスクショから読みとる<small>画像はこのiPhoneの中だけで読むよ</small></span></button>`:""}
+   <label class="fl">ホテル・旅館の名前</label><input class="fi" id="hNm" maxlength="60" list="hNames" placeholder="例：〇〇温泉 △△旅館" value="${esc(x.name)}"><div class="cand" id="hCand"></div><datalist id="hNames">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
    <div class="row2"><div><label class="fl">県</label><select class="fi sel" id="hPf"><option value="0">えらんでね</option>${REGIONS.map(r=>`<optgroup label="${esc(r)}">${PREFS.filter(p=>p.r===r).map(p=>`<option value="${p.code}" ${x.pref===p.code?"selected":""}>${esc(p.k)}</option>`).join("")}</optgroup>`).join("")}</select></div>
      <div><label class="fl">市町村・温泉地</label><input class="fi" id="hAr" maxlength="30" placeholder="例：下呂温泉" value="${esc(x.area)}"></div></div>
    <div class="row2"><div><label class="fl">泊まった日</label><input class="fi" type="date" id="hD" value="${esc(x.d)}"></div><div><label class="fl">何泊</label><select class="fi sel" id="hN">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<option ${(+x.n||1)===n?"selected":""}>${n}</option>`).join("")}</select></div></div>
@@ -836,6 +963,8 @@ $("sBox").addEventListener("click",async e=>{if(!HED)return;const x=HED.x;let b;
   else if(e.target.closest("#hAg")){x.again=!x.again;$("hAg").classList.toggle("on",x.again)}
   else if(b=e.target.closest("[data-tg]")){const g=b.dataset.tg;x.tags=x.tags.includes(g)?x.tags.filter(q=>q!==g):[...x.tags,g];b.classList.toggle("on")}
   else if(e.target.closest("#hAdd"))$("phIn").click();
+  else if(e.target.closest("#hOcr"))$("ocrIn").click();
+  else if(b=e.target.closest("[data-cand]")){$("hNm").value=b.dataset.cand;$("hNm").classList.remove("ocrHit");void $("hNm").offsetWidth;$("hNm").classList.add("ocrHit")}
   else if(b=e.target.closest("[data-hphi]")){const i=+b.dataset.hphi,p=x.ph[i];
     openMini(`<div class="row2"><button class="bigBtn sec" data-pa="cover">★ 表紙にする</button><button class="bigBtn sec" data-pa="left">◀ 前へ</button></div><button class="bigBtn del" data-pa="del">この写真をはずす</button>`,a=>{
       if(a==="cover"){x.ph.splice(i,1);x.ph.unshift(p)}if(a==="left"&&i>0)[x.ph[i-1],x.ph[i]]=[x.ph[i],x.ph[i-1]];if(a==="del"){x.ph.splice(i,1);HED.removed.push(p)}drawHPh()})}

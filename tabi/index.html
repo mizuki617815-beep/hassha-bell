@@ -464,7 +464,7 @@ body.dark #nav button.on{background:linear-gradient(135deg,#3a2f5c,#4a2c48);colo
   <section class="page" id="pg-trip">
     <div class="seg tSeg" id="tSeg"><button data-v="trip" class="on">📔 旅の記録</button><button data-v="hotel">🏨 泊まったホテル</button></div>
     <button class="addBtn" id="addTrip">＋ 旅を記録する</button>
-    <button class="ocrBtn" id="ocrList" style="display:none">📷<span>予約のスクショから記録する<small>じゃらん・楽天・一休・Booking.com・予約メールなど</small></span></button>
+    <button class="ocrBtn" id="ocrList" style="display:none">📷<span>予約のスクショから記録する<small>楽天・じゃらん・一休・るるぶ・Yahoo!・アゴダ・Booking.com・Expedia・Trip.com・Airbnb・JTB・予約メールなど</small></span></button>
     <div class="card" id="allCard" style="display:none"><div class="cTtl">🌈 これまでの旅</div><div class="allSum" id="allSum"></div><div class="fav" id="allFav"></div></div>
     <div class="search tSearch" id="tSearchW" style="display:none">🔍<input id="tQ" type="search" placeholder="旅をさがす（県・タイトル・ひとこと）" enterkeyhint="search"></div>
     <div id="tBody"></div>
@@ -842,6 +842,7 @@ function normOCR(t){return String(t||"").replace(/[①-⑳]/g,c=>String(CIRC.ind
   .replace(/[／]/g,"/").replace(/[～~〜ー－—–]\s*(?=\d|20\d\d|[0-9０-９])/g,"〜").replace(/[：]/g,":").replace(/[（]/g,"(").replace(/[）]/g,")")
   .replace(/([　-鿿＀-￯])[ \t]+(?=[　-鿿＀-￯])/g,"$1") // 日本語の文字のあいだのすきまを消す
   .replace(/([　-鿿])[ \t]+(?=[　-鿿])/g,"$1")
+  .replace(/([぀-鿿])[ \t]+(?=[A-Za-z0-9])/g,"$1").replace(/([A-Za-z0-9])[ \t]+(?=[぀-鿿])/g,"$1")
   .replace(/(\d)[ \t]+(?=[年月日泊/])/g,"$1").replace(/([年月\/])[ \t]+(?=\d)/g,"$1")}
 const ymdS=(y,m,d)=>y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
 function guessYear(m,d,today){const t=new Date(today+"T00:00:00"),y=t.getFullYear();let best=null;
@@ -851,13 +852,23 @@ function datesIn(line,today){const out=[];let m;
   while(m=re.exec(line)){const mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>31)continue;
     if(!m[1]&&!/月/.test(m[0])&&!/\//.test(m[0]))continue; // 「1.5」みたいな数字はとらない
     if(!m[1]&&/\d{3,}/.test(line.slice(Math.max(0,m.index-1),m.index)))continue;
-    const y=m[1]?+m[1]:guessYear(mo,d,today);out.push({d:ymdS(y,mo,d),i:m.index})}
+    const y=m[1]?+m[1]:guessYear(mo,d,today);out.push({d:ymdS(y,mo,d),i:m.index});
+    // 「12月6日〜8日」のように、終わりが日にちだけのとき
+    const tail=line.slice(m.index+m[0].length).match(/^\s*(?:\([^)]*\))?\s*(?:〜|から|-)\s*(\d{1,2})\s*日/);
+    if(tail){const d2=+tail[1];let y2=y,m2=mo;if(d2<=d){m2++;if(m2>12){m2=1;y2++}}out.push({d:ymdS(y2,m2,d2),i:m.index+m[0].length+1})}}
   const re2=/(?:(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?\s+(20\d{2}))|(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?\s+(20\d{2}))/gi;
-  while(m=re2.exec(line)){const mo=EN_MON[(m[2]||m[4]).slice(0,3).toLowerCase()],d=+(m[1]||m[5]),y=+(m[3]||m[6]);out.push({d:ymdS(y,mo,d),i:m.index})}
+  const used=[];while(m=re2.exec(line)){const mo=EN_MON[(m[2]||m[4]).slice(0,3).toLowerCase()],d=+(m[1]||m[5]),y=+(m[3]||m[6]);out.push({d:ymdS(y,mo,d),i:m.index});used.push([m.index,m.index+m[0].length])}
+  // 年が書いてない英語の日付（Dec 6 - Dec 8, 2026 の「Dec 6」など）：同じ行の年、なければ今日に近い年
+  const yr=(line.match(/\b(20\d{2})\b/)||[])[1];
+  const re3=/\b(?:(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}))\b(?!\s*:)/gi;
+  while(m=re3.exec(line)){if(used.some(([a,b])=>m.index>=a&&m.index<b))continue;const mo=EN_MON[(m[2]||m[3]).slice(0,3).toLowerCase()],d=+(m[1]||m[4]);if(d<1||d>31)continue;
+    out.push({d:ymdS(yr?+yr:guessYear(mo,d,today),mo,d),i:m.index})}
   return out.sort((a,b)=>a.i-b.i)}
-const NAME_KEY=/(ホテル|旅館|ホステル|ゲストハウス|リゾート|イン(?![ターク])|INN|Inn|Hotel|HOTEL|hotel|Resort|RESORT|Hostel|荘|亭|館|閣|楼|ヴィラ|Villa|ステイ|STAY|Stay|庵|苑|やど|宿|の湯|温泉|ロッジ|ペンション|Lodge|Suites?|オーベルジュ|ドーミーイン|東横|アパ|ルートイン|コンフォート)/;
+const SITES=/(楽天トラベル|楽天|じゃらん|一休|ikyu|Booking\.com|Booking|booking|Expedia|エクスペディア|Agoda|agoda|アゴダ|るるぶ|Yahoo|ヤフー|Hotels\.com|ホテルズドットコム|Trip\.com|トリップドットコム|Airbnb|エアビー|JTB|近畿日本ツーリスト|KNT|日本旅行|Relux|リラックス|ゆこゆこ|Google|HIS|エイチ・アイ・エス|ベストリザーブ|ステイナビ|STAYJAPAN|Rakuten)/;
+const LABEL_RE=/^[【\[(（<〈《]?\s*(宿泊施設名|宿泊施設|施設名|ホテル名|宿名|お宿名|お宿|宿泊先|予約施設|ご宿泊施設|ご宿泊先|物件名|Property name|Property|Hotel name|Accommodation)\s*[】\])）>〉》]?\s*[:：]?\s*/i;
+const NAME_KEY=/(ホテル|旅館|ホステル|ゲストハウス|リゾート|イン(?![ターク])|INN|Inn|Hotel|HOTEL|hotel|Resort|RESORT|Hostel|荘|亭|館|閣|楼|ヴィラ|Villa|ステイ|STAY|Stay|庵|苑|やど|宿|の湯|温泉|ロッジ|ペンション|Lodge|Suites?|オーベルジュ|ドーミーイン|東横|アパ|ルートイン|コンフォート|貸切|古民家|一棟|コテージ|グランピング|民宿|別邸|山荘|Apartment|Condo|House|Cottage|Ryokan|ryokan|星のや|リッチモンド|ニューオータニ|プリンス|ヒルトン|マリオット|ハイアット|ウェスティン|シェラトン|ANAクラウン|ホリデイ)/;
 const NAME_LABEL=/(宿泊施設|施設名|ホテル名|宿名|宿泊先|お宿|Property|ホテル・旅館)/;
-const NG=/(予約|宿泊日|宿泊期間|期間|\d泊|番号|チェック|check|日時|合計|料金|金額|円|¥|￥|税|様|@|http|www\.|電話|TEL|Tel|FAX|住所|〒|メール|キャンセル|ポイント|支払|クーポン|人数|大人|子供|プラン|部屋タイプ|ご案内|確認|お問い合わせ|楽天|じゃらん|一休|Booking|booking|Expedia|Agoda|アゴダ|トリップ|Trip\.com|PM|AM|\d{1,2}:\d{2}|\d{4,})/;
+const NG=/(予約|確定|完了|ありがとう|詳細|内容|ホスト|Host|confirmed|Your|宿泊日|宿泊期間|期間|\d泊|番号|チェック|check|日時|合計|料金|金額|円|¥|￥|税|様|@|http|www\.|電話|TEL|Tel|FAX|住所|〒|メール|キャンセル|ポイント|支払|クーポン|人数|大人|子供|プラン|部屋タイプ|ご案内|確認|お問い合わせ|楽天|じゃらん|一休|Booking|booking|Expedia|Agoda|アゴダ|トリップ|Trip\.com|PM|AM|\d{1,2}:\d{2}|\d{4,})/;
 function parseStay(raw,today){const text=normOCR(raw);const lines=text.split(/\n+/).map(l=>l.trim()).filter(Boolean);
   const res={name:"",cands:[],d:"",n:0,pref:0,area:""};
   // 日付：チェックイン・アウトの近くの日付をとる（予約した日はとらない）
@@ -882,9 +893,10 @@ function parseStay(raw,today){const text=normOCR(raw);const lines=text.split(/\n
     if(c)res.area=(c[2]||"").replace(/^郡/,"");break}
   if(!res.pref){for(const l of [...addr,...lines].reverse()){const w=l.toLowerCase();const pi=PREF_EN.findIndex(p=>new RegExp("\\b"+p+"\\b").test(w)&&!(p==="saga"&&/sagami/.test(w)));if(pi>=0){res.pref=pi+1;break}}}
   // ホテル名の候補
-  const sc=[];lines.forEach((l,i)=>{let s=0,t=l.replace(/^(宿泊施設|施設名|ホテル名|宿名|宿泊先|お宿|Property)\s*[:：]?\s*/,"").trim();
+  const sc=[];lines.forEach((l,i)=>{let s=0,t=l.replace(LABEL_RE,"").trim();
     if(t.length<2||t.length>40)return;
-    if(NAME_LABEL.test(l)&&t!==l)s+=6;
+    if(SITES.test(t)&&t.replace(SITES,"").replace(/[!！.\s]/g,"").length<3)return; // サイトの名前だけの行
+    if(t!==l)s+=6;
     if(i>0&&NAME_LABEL.test(lines[i-1])&&lines[i-1].length<12)s+=6;
     if(NAME_KEY.test(t))s+=4;
     if(NG.test(t))s-=6;
@@ -892,6 +904,10 @@ function parseStay(raw,today){const text=normOCR(raw);const lines=text.split(/\n
     if(/^\d|[!?！？。、]$/.test(t))s-=3;
     if(/\d.*\d.*\d/.test(t))s-=2;
     s-=i*0.03;if(s>0)sc.push([s,t])});
+  // 名前っぽいことばがないとき（「星のや京都」「鎌倉の古民家」など）：見出しや日付・住所じゃない、いちばん上の行
+  if(!sc.length){for(const l of lines){const t=l.replace(LABEL_RE,"").trim();
+    if(t.length<3||t.length>36||NG.test(t)||SITES.test(t)||/[〒@]|\d{2,}|[!?！？。]$/.test(t)||PREF_NAMES.some(p=>t.startsWith(p))||datesIn(t,today).length)continue;
+    if(!/[\u3040-\u9fffA-Za-z]{2}/.test(t))continue;sc.push([1,t]);if(sc.length>=3)break}}
   const seen=new Set();res.cands=sc.sort((a,b)=>b[0]-a[0]).map(x=>x[1]).filter(t=>!seen.has(t)&&seen.add(t)).slice(0,4);
   res.name=res.cands[0]||"";
   return res}

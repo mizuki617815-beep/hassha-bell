@@ -810,3 +810,10 @@
   - 見た目チェックの自動化：.github/workflows/check.yml（main に html/js/css が push されたときだけ。scripts/check/shoot.js → verify.js。エラー・横はみ出しで ✕、画面は Artifacts に7日）。Claude は使わない
   - ダークの整理：「body.dark S{P:…}」と、ライトに1回だけある「S{P:…}」の組を、--dk-… の入れかえ（:root＝ライト、body.dark＝ダーク、style.css の最後）にまとめた。245か所。詳細度で結果が変わる12か所はそのまま。前後で11パターン・約4.9万か所の計算後の色が同じことを確認。残りの body.dark ルール（複数セレクタ・2回以上出てくるもの）はそのまま
   - sw yumebell-v175
+- （追記 2026-12-10 深夜）
+  - 季節の空の飾り：app3.js の season() が #wxSky[data-season]（xmas 12/1〜25・newyear 12/26〜1/7・valentine 2/1〜14・sakura 3/20〜4/15）。.wxScene の最後の <i class="sx-season"> に CSS だけで描く（文字にはかぶらない・視差効果を減らすなら止まる）
+  - 起動画面：splash/ に iPhone Pro Max・Plus（430×932・440×956・428×926 の3倍）のライト／ダーク6枚。index.html の apple-touch-startup-image。iPhoneはホーム画面に追加したときに読むので、今のアプリには出ないことがある（追加し直すとこの端末の保存データが消えるので、するならバックアップしてから）。作り直しは tools の splash.js（Playwrightで撮影→256色に減色）
+  - navigator.storage.persist()（app3.js）：保存データを消されにくく
+  - 読み上げ・コントラスト：#fmOpen の aria-label をはずす（見えている文字と名前をそろえる）、#odFrom/#odTo に aria-label、.b-wd の文字 #2a6cc4、--lav-400 を #7f57e0（白地で4.5以上）。Lighthouse の見やすさ 93→100
+  - 自動チェックに Lighthouse（scripts/check/lh-check.js、下限 速さ40・見やすさ90・作りのよさ90。点数は GitHub の実行結果のまとめに出る）
+  - sw yumebell-v176

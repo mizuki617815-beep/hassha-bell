@@ -630,6 +630,12 @@ document.addEventListener("DOMContentLoaded",()=>{
     const fitFold=()=>{try{const c=document.getElementById("cheer"),w=document.getElementById("wx"),nv=document.getElementById("jumpNav");if(!c||!w||!nv||scrollY>4)return;
       c.classList.remove("chTight");const top=nv.getBoundingClientRect().top;if(w.getBoundingClientRect().bottom>top+2){c.classList.add("chTight");const b=c.querySelector(".chBody");if(b)c.classList.toggle("chMore",b.scrollHeight>b.clientHeight+2)}}catch(e){}};
     setTimeout(fitFold,300);setTimeout(fitFold,1800);addEventListener("orientationchange",()=>setTimeout(fitFold,400));
+    /* 🎄 季節の空の飾り（天気の空のうしろにそっと）：クリスマス・お正月・バレンタイン・桜（2026-12-10） */
+    const season=()=>{try{const sk=document.getElementById("wxSky");if(!sk)return;const d=(typeof jstNow==="function"?jstNow():new Date()),md=(d.getMonth()+1)*100+d.getDate();
+      const k=md>=1201&&md<=1225?"xmas":(md>=1226||md<=107)?"newyear":md>=201&&md<=214?"valentine":md>=320&&md<=415?"sakura":"";
+      if(k)sk.dataset.season=k;else delete sk.dataset.season}catch(e){}};season();setInterval(season,30*60*1000);
+    /* データを消されにくくする：iPhoneは空きが少ないとウェブアプリの保存データを消すことがあるので「大事なデータ」とお願いしておく（2026-12-10）。だめでも何も起きない */
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist().catch(()=>{})}).catch(()=>{})}catch(e){}
     const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
     if(!reduce&&"IntersectionObserver" in window){
       const vh=innerHeight;

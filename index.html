@@ -8,9 +8,16 @@
 <meta name="apple-mobile-web-app-title" content="ゆめいろ手帳">
 <meta name="theme-color" content="#ffe3f1">
 <link rel="apple-touch-icon" href="app-icon.jpg?v=20261121">
+<!-- 起動したときの画面（ホーム画面から開いた一瞬の白い画面のかわり）。iPhone Pro Max・Plus の縦向き、ライト／ダーク（2026-12-10）。iPhoneはホーム画面に追加したときに読みこむ -->
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/splash-1290x2796-dark.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/splash-1320x2868-dark.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="splash/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="splash/splash-1284x2778-dark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261210n">
+<link rel="stylesheet" href="style.css?v=20261210o">
 <script>
 // 🧸 お知らせ（下から出て消える。うまくいかなかったときはタップするまで残す）と確認（はい/いいえを Promise で返す）
 const YU_FACE="face-ask.webp"; // 場面ごとの顔（2026-11-22）：確認=ask・消す確認=really・お知らせ=yay・エラー=oops
@@ -48,14 +55,14 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
     </div>
     <div style="text-align:right"><span class="clkLbl">現在<br>時刻</span><div class="clock" id="clock">--:--:--</div></div>
   </div>
-  <button class="fmBar" id="fmOpen" type="button" aria-label="ファーちゃんの案内所"><img src="face-guide.webp" alt=""><span class="t"><b>🧸 案内所🗺️ さがす・聞く</b><small>例：残業単価どこ？ シートのURLは？</small></span><span class="q">🔍</span></button>
+  <button class="fmBar" id="fmOpen" type="button"><img src="face-guide.webp" alt=""><span class="t"><b>🧸 案内所🗺️ さがす・聞く</b><small>例：残業単価どこ？ シートのURLは？</small></span><span class="q">🔍</span></button>
 
   <div id="bdayBar" style="display:none"></div>
 
   <!-- 天気&コーデ -->
   <div class="card" id="navWx">
     <!-- 🪟 ファーちゃんのお天気ルーム（2026-11-29） -->
-    <div class="wxSky" id="wxSky"><div class="wxScene" aria-hidden="true"><i class="sx-grain"></i><i class="sx-st"></i><i class="sx-sun"></i><i class="sx-moon"></i><i class="sx-pl"></i><i class="sx-c1"></i><i class="sx-c2"></i><i class="sx-wd"></i><i class="sx-fog"></i><i class="sx-hz"></i><i class="sx-r1"></i><i class="sx-s1"></i><i class="sx-r2"></i><i class="sx-s2"></i><i class="sx-gl"></i><i class="sx-bt"></i><i class="sx-fl"></i></div>
+    <div class="wxSky" id="wxSky"><div class="wxScene" aria-hidden="true"><i class="sx-grain"></i><i class="sx-st"></i><i class="sx-sun"></i><i class="sx-moon"></i><i class="sx-pl"></i><i class="sx-c1"></i><i class="sx-c2"></i><i class="sx-wd"></i><i class="sx-fog"></i><i class="sx-hz"></i><i class="sx-r1"></i><i class="sx-s1"></i><i class="sx-r2"></i><i class="sx-s2"></i><i class="sx-gl"></i><i class="sx-bt"></i><i class="sx-fl"></i><i class="sx-season"></i></div>
     <div class="wxHead"><span class="ttl" id="mTitle">🌙 あしたの朝 5:30〜6:30</span><span class="mini">大田区</span></div>
     <div class="wxTop"><div class="wxBearBox" id="wxBearBox" style="display:none"><img class="wxBear" id="wxBear" alt="天気に合わせたクマちゃんの挿絵"><div class="wxBearCap" id="wxBearCap"></div></div><div class="morning" id="morning"></div></div>
     </div>
@@ -247,9 +254,9 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
   <div class="card" id="navOdekake">
     <div style="display:flex;align-items:center;gap:10px;margin:0 2px 8px"><img src="odekake-bear.webp" alt="駅のホームで路線図を広げるファーちゃん" width="60" height="60" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid var(--pink);background:#fff;flex:none"><div class="sec secT" style="margin:0">🧳 おでかけ乗り換えガイド</div></div>
     <div class="row od">
-      <select id="odFrom"></select>
+      <select id="odFrom" aria-label="出発する駅"></select>
       <button class="swap" id="odSwap" aria-label="入れ替え">⇄</button>
-      <select id="odTo"></select>
+      <select id="odTo" aria-label="着く駅"></select>
     </div>
     <div id="odRes"></div>
     <a class="btn2" id="odWeb" target="_blank" rel="noopener">🔎 ジョルダンで今の時刻をしらべる</a>
@@ -342,7 +349,7 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
     <details id="verHist">
       <summary>📝 アップデート履歴 <span class="verBadge" id="verHistBadge">ver4.2</span></summary>
       <ul class="verList">
-        <li data-short="🎀 リニューアルしたよ！"><span class="vNo">ver6.0</span><span class="vDate">12/10</span><span class="vTxt">🎀 <b>全体リニューアル</b>：色・影・余白・ボタンの形を全タブでそろえて、ライトとダークの色合わせも見直したよ。開いてすぐ週間天気が見えるように上をすっきり。朝・昼・夜の欄は時間を名前の下に（せまい画面でも折り返さない）。カウントダウンの秒がくるっと替わる・発車標の電車が替わるときに入れかわる・下のタブの印がすべる・カードがふわっと出る・ボタンを押すとへこむ。「開始329分前」→「5時間29分前」。小さいボタンを押しやすく、薄い文字を読みやすく。天気は夜21時まで「きょう」を表示。絵は一度保存したら次の更新でも取り直さないので開くのが速くなったよ。iPhoneの「視差効果を減らす」がオンなら動きは控えめに。🔮 <b>占いの見直し</b>（12/11の分から）：総合の順位は Zodiac Timeline のその日の点数をもとに。夫婦運・仕事運・金運は運ごとに別々に計算して、同じ★が4日以上続かないように。★5は1位だけに。<br>（追記）お知らせが長い日は文を2行にして週間天気が見えるように（タップで全部）。小さい画面（380px以下）で日付・朝昼夜の欄・服装の欄が折り返したりはみ出したりしないように。エアコンの温度・記録室の見出しの折り返しを直したよ。ボタンに読み上げ用の名前をつけたよ。<br>（追記2）中身の整理：よく使う色に名前をつけてまとめた（見た目は同じ）。占い・タロットの文章を別のファイルに分けて、アプリが軽く開くように・更新のときに取り直すのが少なくなるようにしたよ。<br>（追記3）お知らせが長くて週間天気がかくれる日は、ひとことを1行に（タップで全部）。見分けがつかないくらい近い色をまとめて、色の名前を整理したよ。<br>（追記4）年末年始：京急は12/30・12/31も土休日ダイヤで走るので、電車の時刻をその日は土休日ダイヤで出すように。天気が取れなかったときは、空の右上に「いつのデータか」を出すように。ダークの色の書き方を整理したよ（見た目は同じ）</span></li>
+        <li data-short="🎀 リニューアルしたよ！"><span class="vNo">ver6.0</span><span class="vDate">12/10</span><span class="vTxt">🎀 <b>全体リニューアル</b>：色・影・余白・ボタンの形を全タブでそろえて、ライトとダークの色合わせも見直したよ。開いてすぐ週間天気が見えるように上をすっきり。朝・昼・夜の欄は時間を名前の下に（せまい画面でも折り返さない）。カウントダウンの秒がくるっと替わる・発車標の電車が替わるときに入れかわる・下のタブの印がすべる・カードがふわっと出る・ボタンを押すとへこむ。「開始329分前」→「5時間29分前」。小さいボタンを押しやすく、薄い文字を読みやすく。天気は夜21時まで「きょう」を表示。絵は一度保存したら次の更新でも取り直さないので開くのが速くなったよ。iPhoneの「視差効果を減らす」がオンなら動きは控えめに。🔮 <b>占いの見直し</b>（12/11の分から）：総合の順位は Zodiac Timeline のその日の点数をもとに。夫婦運・仕事運・金運は運ごとに別々に計算して、同じ★が4日以上続かないように。★5は1位だけに。<br>（追記）お知らせが長い日は文を2行にして週間天気が見えるように（タップで全部）。小さい画面（380px以下）で日付・朝昼夜の欄・服装の欄が折り返したりはみ出したりしないように。エアコンの温度・記録室の見出しの折り返しを直したよ。ボタンに読み上げ用の名前をつけたよ。<br>（追記2）中身の整理：よく使う色に名前をつけてまとめた（見た目は同じ）。占い・タロットの文章を別のファイルに分けて、アプリが軽く開くように・更新のときに取り直すのが少なくなるようにしたよ。<br>（追記3）お知らせが長くて週間天気がかくれる日は、ひとことを1行に（タップで全部）。見分けがつかないくらい近い色をまとめて、色の名前を整理したよ。<br>（追記4）年末年始：京急は12/30・12/31も土休日ダイヤで走るので、電車の時刻をその日は土休日ダイヤで出すように。天気が取れなかったときは、空の右上に「いつのデータか」を出すように。ダークの色の書き方を整理したよ（見た目は同じ）。<br>（追記5）天気の空に季節の飾り（クリスマスの電球・お正月のきらきら・バレンタインのハート・桜の花びら）。ホーム画面から開いたときの起動画面（ライト／ダーク）を用意。データを消されにくくするお願いを入れたよ。読み上げと文字の見やすさをもう少し直したよ</span></li>
         <li data-quiet data-go="きょうのタロット占い" data-short="🃏 タロットがえらんだ1枚で占えるようになったよ！"><span class="vNo">ver5.5</span><span class="vDate">12/2</span><span class="vTxt">🃏 <b>きょうのタロット</b>：扇からえらんだ1枚が、そのままきょうのカードになるよ。カードを混ぜる・えらぶ・めくるときに音が鳴るよ。占いの館の見た目も整えたよ<br>🚗 帰りのタブに、車でお迎えに来てもらうときの出発時刻（京急蒲田に着く3分前）を小さく出すよ（12/4）<br>🚉 帰りの電車に、京急蒲田で着く階（2F・3F）をつけたよ。3階着（横浜方面）はロータリーまで遠いので、お迎えの出発をおそめに出すよ（12/5）<br>🚉 行きの電車の番線にも、京急蒲田の階（1番線＝3F・4番線＝2F）をつけたよ（12/5）</span></li>
         <li data-go="じっくりタロット" data-short="🔮 じっくりタロットができたよ！"><span class="vNo">ver5.4</span><span class="vDate">12/1</span><span class="vTxt">🔮 <b>じっくりタロット</b>：占いの館のタロットの下に追加したよ（1日1回）。聞きたいことを書いて、ならべかた（過去・現在・未来／原因・いま・アドバイス／ヘキサグラム7枚／ケルト十字10枚）をえらんでね<br>🃏 カードの山を指でぐるぐるなでて混ぜて、3つに分けた山から好きな山をえらんでカット。上から順にならんだカードを、1枚目から順にめくっていくよ<br>🧸 ぜんぶめくると、ファーちゃんが質問とカード全体をつなげて読み解くよ。出たカードは図鑑にも入って、これまでの占いのカレンダーに✦がつくよ（スプレッドシートにも人ごとに残るよ）<br>・「当たった？」のスタンプとふりかえりはなくしたよ<br>🖼️ じっくりタロットの結果を画像にできるように（ならべたカード・出たカード・読み解き）<br>🛠 ⚙️設定に「テストモード」：オンのあいだは、じっくりタロットを何回でもやりなおせるよ（記録には残らないよ）</span></li>
         <li data-go="ファーちゃんの占いの館" data-short="🔮 占いの館とおしごと・おでかけ・設定がリニューアルしたよ！"><span class="vNo">ver5.3</span><span class="vDate">11/30</span><span class="vTxt">🔮 <b>占いの館をリニューアル</b>：いちばん上の「まとめ」で、順位・ファーちゃん・夫婦運/仕事運/金運（いつも同じ順番、総合運はなくしたよ）の★とひとこと・きょうのタロットがひと目でわかるよ。開いたときは順位がカウントアップ✨<br>🃏 <b>タロット</b>：紺のテーブルクロスの上に。22枚それぞれに「正位置の意味」「逆位置の意味」がついたよ。引く前に「おしごと・ふたり・わたし」のテーマをえらべるよ（えらんだ運勢がいちばん上に、ほかもぜんぶ見られるよ）。ファーちゃんが、その日がお仕事かお休みかに合わせてカードを読み解いてくれるよ。夜9時からは「当たった？」スタンプ💮<br>📖 これまで・運気の波・図鑑は、タブで切りかえる1枚に。22枚そろうとコンプリート記念🎉<br>✈︎ <b>おしごと</b>はクルーの搭乗券とフライトログ、🧳 <b>おでかけ</b>はクーポン券ときっぷ、⚙️ <b>設定</b>は手帳のもくじみたいになったよ<br>🔮 <b>占いの館</b>：天井の星空に自分の星座が光るよ。順位はタロットみたいな札に、はちみつ度はびんにたまるようになったよ。「運気の波」は「💮 当たった？」のふりかえりに入れかえたよ<br>🪟 <b>お天気ルームの空</b>：ふわふわの雲が流れて、雨の日は窓にしずく、夜は三日月と街の明かり、ときどき飛行機も✈︎ 朝・夕方・夜も天気で空の色が変わるよ<br>🃏 <b>タロットのめくり</b>：カードがふわっと持ち上がって裏返って、ふちが金色に光るよ。カードに紙の手ざわりも。逆位置はさかさまのまま出て、タップすると絵の向きを直して見られるよ<br>☁️ タロットの記録・カード図鑑・星座・ダークモードも、記録する人の名前ごとにスプレッドシートに入るようになったよ。アプリを入れ直しても元にもどるよ<br>⏱ タイムシートの読み込みとお知らせをやめたよ。勤怠は勤怠ノートだけで記録するよ<br>🌅 天気の窓の空（朝焼け・昼・夕方・夜）を、その日の東京の日の出・日の入りで切りかえるように。開いたままでも時間が来たら変わるよ</span></li>
@@ -406,7 +413,7 @@ function yuAsk(msg,ok="OK",danger=false,no="やめる"){return new Promise(res=>
 <div id="ktSheet"><div class="ktPanel" id="ktPanel"></div></div>
 <div id="ktPrint"></div>
 <script src="app2.js?v=20261202y"></script>
-<script src="app3.js?v=20261210m"></script>
+<script src="app3.js?v=20261210o"></script>
 
 
 <script>

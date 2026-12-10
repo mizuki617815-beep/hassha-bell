@@ -1865,17 +1865,11 @@ body.dark{--dk-jumpnav-button-on-color:var(--pink-100a);--dk-homeenv-sw-backgrou
 
 /* ===== 🎄 季節の空の飾り（#wxSky[data-season]）：空の絵のうしろ（.wxScene）に出すので、文字や数字にはかぶらない。視差効果を減らす設定なら止まる ===== */
 .wxScene .sx-season{position:absolute;inset:0;pointer-events:none;z-index:9}
-/* クリスマス：電球はやめて、あたたかい光のぼけ（ボケ）と、ちいさなきらめきがゆっくり息をするように（2026-12-11 本人：電球はダサい） */
-.wxSky[data-season="xmas"] .sx-season::before{content:"";position:absolute;inset:-10%;
-  background:radial-gradient(circle at 12% 18%,rgba(255,214,150,.55) 0,rgba(255,214,150,0) 9%),radial-gradient(circle at 30% 8%,rgba(255,190,215,.45) 0,rgba(255,190,215,0) 6%),
-    radial-gradient(circle at 78% 14%,rgba(255,226,170,.5) 0,rgba(255,226,170,0) 8%),radial-gradient(circle at 92% 30%,rgba(255,200,225,.4) 0,rgba(255,200,225,0) 7%),
-    radial-gradient(circle at 60% 4%,rgba(255,240,200,.45) 0,rgba(255,240,200,0) 5%),radial-gradient(circle at 46% 22%,rgba(255,220,180,.3) 0,rgba(255,220,180,0) 4%);
-  filter:blur(1px);animation:ssBreathe 6s ease-in-out infinite}
-.wxSky[data-season="xmas"] .sx-season::after{content:"";position:absolute;inset:0;opacity:.9;
-  background:radial-gradient(circle,#fff 1px,rgba(255,255,255,0) 2.2px) 8px 6px/57px 41px,radial-gradient(circle,rgba(255,236,180,.95) 1.1px,rgba(255,236,180,0) 2.4px) 30px 26px/73px 53px;
-  -webkit-mask:linear-gradient(#000 0%,rgba(0,0,0,.6) 45%,transparent 75%);mask:linear-gradient(#000 0%,rgba(0,0,0,.6) 45%,transparent 75%);animation:ssTwinkle 3.6s ease-in-out infinite}
-body:not(.dark) .wxSky[data-season="xmas"] .sx-season::before{opacity:.75;mix-blend-mode:screen}
-@keyframes ssBreathe{50%{opacity:.6;transform:scale(1.03)}}
+/* クリスマス：水彩のガーランド（Geminiで描いた絵・白い背景を抜いた weather/xmas-garland.webp）を、クマちゃんの窓（アーチ）の上にかける。文字や数字にはかぶらない。2026-12-11 本人：電球はダサい */
+.wxSky[data-season="xmas"] #wxBearBox{position:relative}
+.wxSky[data-season="xmas"] #wxBearBox::before{content:"";position:absolute;left:-13%;right:-13%;top:4px;aspect-ratio:1290/283;z-index:2;pointer-events:none;
+  background:url(weather/xmas-garland.webp?v=1) center top/100% auto no-repeat;filter:saturate(1.2) contrast(1.08) drop-shadow(0 1.5px 1.5px rgba(80,40,90,.3))}
+body.dark .wxSky[data-season="xmas"] #wxBearBox::before{filter:saturate(1.15) brightness(1.08) drop-shadow(0 2px 3px rgba(0,0,0,.55))}
 /* お正月：金色のきらきらが、ゆっくり光る */
 .wxSky[data-season="newyear"] .sx-season::before{content:"";position:absolute;inset:0;opacity:.75;
   background:radial-gradient(circle,#ffd65c 2.4px,rgba(255,214,92,.35) 3.4px,transparent 5px) 0 0/66px 58px,radial-gradient(circle,#fff6d0 1.8px,transparent 2.6px) 33px 29px/66px 58px;animation:ssTwinkle 3.2s ease-in-out infinite}

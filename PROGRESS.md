@@ -817,3 +817,4 @@
   - 読み上げ・コントラスト：#fmOpen の aria-label をはずす（見えている文字と名前をそろえる）、#odFrom/#odTo に aria-label、.b-wd の文字 #2a6cc4、--lav-400 を #7f57e0（白地で4.5以上）。Lighthouse の見やすさ 93→100
   - 自動チェックに Lighthouse（scripts/check/lh-check.js、下限 速さ40・見やすさ90・作りのよさ90。点数は GitHub の実行結果のまとめに出る）
   - sw yumebell-v176
+  - クリスマスの飾り：電球（CSS）→ 水彩のガーランドの絵（weather/xmas-garland.webp、Geminiで描いて白い背景を抜いた）を #wxBearBox::before でクマちゃんの窓の上にかける（2026-12-11 本人：電球はダサい）。sw yumebell-v178

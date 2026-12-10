@@ -1,0 +1,25 @@
+name: 見た目チェック
+# main に画面のファイル（html・js・css）が push されたときだけ動く。Claude は使わない（GitHub の中だけで動く）
+# 360/390/430px × ライト/ダーク × 平日/土休日 × 朝・昼・夕・深夜 の画面を開いて、エラーと横はみ出しを調べる
+# 見つかったら ✕ になって、GitHub からメールで知らせが来る。撮った画面は「Artifacts」から見られる（7日で消える）
+on:
+  push:
+    branches: [main]
+    paths: ["**.html", "**.js", "**.css", "!scripts/**", "!tabi/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: cd scripts/check && npm i --no-save --no-audit --no-fund playwright@1 @fontsource/zen-maru-gothic@5 && npx playwright install --with-deps chromium
+      - run: node scripts/check/shoot.js . /tmp/shots
+      - run: node scripts/check/verify.js /tmp/shots/report.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: shots, path: /tmp/shots, retention-days: 7 }

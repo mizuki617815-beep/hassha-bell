@@ -62,7 +62,10 @@ const pad=n=>String(n).padStart(2,"0");
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const WEEK=["日","月","火","水","木","金","土"];
 function isHoliday(d){const w=d.getDay();return w===0||w===6||HOLI.has(ymd(d))}
-function dia(d){if(S.dia!=="auto")return S.dia;return isHoliday(d)?"hd":"wd"}
+/* 京急が平日でも「土休日ダイヤ」で走る日（年末年始など）。時刻表の中身は変えず、どちらのダイヤを使うかだけ。
+   2026-12-30〜2027-01-03は土休日ダイヤ（12/29は平日ダイヤ）：京急の年末年始の特別ダイヤのお知らせ（2026年発表）より。1/1〜1/3は祝日・土日なのでもとから土休日。毎年お知らせを見て足す */
+const DIA_HD_EXTRA=new Set(["2026-12-30","2026-12-31"]);
+function dia(d){if(S.dia!=="auto")return S.dia;return isHoliday(d)||DIA_HD_EXTRA.has(ymd(d))?"hd":"wd"}
 function hm(m){m=Math.round(m);let h=Math.floor(m/60),mi=m%60;return `${h>=24?h-24:h}:${pad(mi)}`}
 function svc(now){let d=new Date(now);let m=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;if(now.getHours()<3){d.setDate(d.getDate()-1);m+=1440}d.setHours(0,0,0,0);return{d,m}}
 function table(kind,d){const k=dia(d);const nd=new Date(d);nd.setHours(0,0,0,0);const isNew=nd>=(k==="hd"?DIA_HD_FROM:DIA_WD_FROM);
@@ -117,7 +120,7 @@ const DIA_VER="2025年12月13日改正＋2026年11月21日・24日ダイヤ変�
 function diaNotice(now){
   const md=(now.getMonth()+1)*100+now.getDate();const el=document.getElementById("diaNote");if(!el)return;
   let t="";
-  if(md>=1227||md<=104)t="🎍 年末年始は<b>特別ダイヤ</b>になることがあるよ。乗る前に京急公式の時刻表を見てね";
+  if(md>=1227||md<=104)t=DIA_HD_EXTRA.has(ymd(now))?"🎍 きょうは平日だけど、京急は<b>土休日ダイヤ</b>で走るよ（年末年始）。電車の時刻も土休日ダイヤで出してるよ":"🎍 年末年始は<b>特別ダイヤ</b>になることがあるよ。乗る前に京急公式の時刻表を見てね";
   if(S.dia!=="auto")t=(t?t+"<br>":"")+"✋ ダイヤを手動で切り替え中だよ(設定で「自動」に戻せる)";
   const dc=diaCheckMsg(now);
   el.innerHTML=(dc?`<div class="dnote diaAlert">${dc}</div>`:"")+(t?`<div class="dnote">${t}</div>`:"");
@@ -871,12 +874,14 @@ async function loadWx(){
     const n=jstNow();
     WX={sun,issued:`${n.getMonth()+1}/${n.getDate()} ${n.getHours()}:${pad(n.getMinutes())} 取得`,source:"Open-Meteo(気象庁モデルほか)",slots,days};
     try{localStorage.setItem("yumebell_wx4",JSON.stringify(WX))}catch(e){}
+    {const sk=document.getElementById("wxSky");if(sk)delete sk.dataset.stale}
     renderWx();
   }catch(e){
     const el=document.getElementById("wxNote");
     const bEl=document.getElementById("bubble"),wait=bEl&&/取ってきてるよ/.test(bEl.textContent);
     if(wait)bEl.innerHTML="天気を取ってこられなかったよ。電波のいいところで、画面を下に引っぱって更新してね🧸"; // お知らせは1回だけ（2026-11-22）
-    if(el)el.innerHTML=wait?"":`⚠️ 天気を取ってこられなかったよ(電波を確認してね)${WX.days.length?" ・ 前回のデータを表示中":""}`; // 「取ってきてるよ」と同時に出ないように（2026-11-22）
+    {const sk=document.getElementById("wxSky");if(sk&&WX.days.length&&WX.issued)sk.dataset.stale=`📡 ${String(WX.issued).replace(" 取得","")}のデータ`} /* 取れなかったときは空の右下に「いつのデータか」を出す（2026-12-10） */
+    if(el)el.innerHTML=wait?"":`⚠️ 天気を取ってこられなかったよ(電波を確認してね)${WX.days.length?` ・ 前回のデータ（${String(WX.issued||"").replace(" 取得","")}に取ったもの）を表示中`:""}`; // 「取ってきてるよ」と同時に出ないように（2026-11-22）
   }
 }
 

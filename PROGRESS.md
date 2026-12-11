@@ -818,3 +818,4 @@
   - 自動チェックに Lighthouse（scripts/check/lh-check.js、下限 速さ40・見やすさ90・作りのよさ90。点数は GitHub の実行結果のまとめに出る）
   - sw yumebell-v176
   - クリスマスの飾り：電球（CSS）→ 水彩のガーランドの絵（weather/xmas-garland.webp、Geminiで描いて白い背景を抜いた）を #wxBearBox::before でクマちゃんの窓の上にかける（2026-12-11 本人：電球はダサい）。sw yumebell-v178
+  - クリスマスの飾りはなし（電球もガーランドも、本人「合わない」2026-12-11）。季節の飾りはお正月・バレンタイン・桜だけ。sw yumebell-v179

@@ -1812,13 +1812,8 @@ body.dark{background-color:var(--night-800i)}
 /* ひらく・とじる（設定・勤務記録・更新履歴など）：中身がふわっと下りてくる */
 details[open]>*:not(summary){animation:dtIn .32s var(--ease-out)}
 @keyframes dtIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-/* ひとこと：文は2行まで（長い日だけ…でたたむ。タップで全部） */
+/* ひとこと：文は省略しないで全部出す（2026-12-12 本人：省略されるのはいや） */
 #cheerTxt{display:block}
-#cheerTxt .chBody{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-#cheer.chOpen #cheerTxt .chBody{display:block;-webkit-line-clamp:unset}
-#cheer.chMore #cheerTxt .chBody{cursor:pointer}
-#cheer.chMore:not(.chOpen) #cheerTxt .chBody::after{content:""}
-#cheer.chMore:not(.chOpen) .chips::after{content:"▾";display:inline-block;font-size:var(--fs-xs);font-weight:900;color:var(--sub);margin-left:6px}
 #cheer .chips{display:block;margin-top:2px}
 #cheer .chip:first-child{margin-left:0}
 /* エアコンの温度：「冷／房」と折り返さない */
@@ -1853,8 +1848,6 @@ a.link{display:flex;width:100%}
   .maker{gap:12px!important}.maker img{width:112px!important;height:112px!important}.maker span{font-size:var(--fs-s)!important;white-space:nowrap}
 }
 @media (max-width:380px){.lgHd{letter-spacing:-.03em;gap:4px}}
-/* 週間天気がかくれる日だけ：ひとことの文を1行に（タップで全部） */
-#cheer.chTight:not(.chOpen) #cheerTxt .chBody{-webkit-line-clamp:1}
 /* 天気が取れなかったとき：空の右下に「いつのデータか」 */
 .wxSky[data-stale]::after{content:attr(data-stale);position:absolute;right:10px;top:9px;z-index:3;font-size:var(--fs-2xs);font-weight:900;color:var(--white);background:rgba(40,30,70,.72);padding:3px 9px;border-radius:var(--r-pill);pointer-events:none} /* 右上の「大田区」の上にかぶせる */
 

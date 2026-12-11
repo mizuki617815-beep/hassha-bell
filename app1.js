@@ -597,10 +597,8 @@ function renderCheer(force){
     else if(same(payDay(Y,M,25)))payMsg="💰 ママ、今日は給料日！今月もおつかれさま💕 "+pick(PAY_ONEDARI)+"<br>"}
   let recMsg=window.impNag?window.impNag():"";if(!recMsg){const r=window.recMissing&&window.recMissing();if(r)recMsg=`<button type="button" class="recNag" onclick="window.recOpenAt('${r.k}')">📚 <b>${r.t}明細</b>入れてね<span>›</span></button>`}
   const verMsg=window.verNag?window.verNag():"";if(verMsg)recMsg=verMsg; // お知らせは1つだけ（週間天気を下に押し出さないように、1行の帯）
-  {const ct=document.getElementById("cheerTxt");ct.innerHTML=recMsg+`<span class="chBody" role="button" tabindex="0">${payMsg+pre+cheerPick(key,CHEER[key])}</span>`;
-    /* お知らせが長い日も週間天気が見えるように、文は2行まで。長いときだけ「…」→タップで全部（2026-12-10 renewal） */
-    const b=ct.querySelector(".chBody");box.classList.remove("chOpen");requestAnimationFrame(()=>box.classList.toggle("chMore",b.scrollHeight>b.clientHeight+2));
-    b.onclick=()=>{if(box.classList.contains("chMore")||box.classList.contains("chOpen"))box.classList.toggle("chOpen")};b.onkeydown=e=>{if(e.key==="Enter")b.onclick()}}
+  {const ct=document.getElementById("cheerTxt");ct.innerHTML=recMsg+`<span class="chBody">${payMsg+pre+cheerPick(key,CHEER[key])}</span>`;
+    /* 文は省略しないで全部出す（2026-12-12 本人：省略されるのはいや） */}
   // バッジ
   const chips=[];const has=Object.keys(SHIFTS).length>0;
   if(has){const mc=monthCount(now);if(mc.total)chips.push(`🗓 今月 ${mc.cnt}回出勤`);

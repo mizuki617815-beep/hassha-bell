@@ -626,10 +626,6 @@ document.addEventListener("DOMContentLoaded",()=>{
     const nameOne=b=>{const t=(b.textContent||"").trim();if(NAMES[t])b.setAttribute("aria-label",NAMES[t]);else if(!t&&b.title)b.setAttribute("aria-label",b.title)};
     const nameIt=root=>{if(root.matches&&root.matches("button:not([aria-label])"))nameOne(root);root.querySelectorAll&&root.querySelectorAll("button:not([aria-label])").forEach(nameOne)};
     nameIt(document);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>n.nodeType===1&&nameIt(n)))).observe(document.body,{childList:true,subtree:true});
-    /* 開いたときに週間天気（#wx）が下のタブにかくれる日は、ひとことの文を1行にする（お知らせが長い日だけ・2026-12-10） */
-    const fitFold=()=>{try{const c=document.getElementById("cheer"),w=document.getElementById("wx"),nv=document.getElementById("jumpNav");if(!c||!w||!nv||scrollY>4)return;
-      c.classList.remove("chTight");const top=nv.getBoundingClientRect().top;if(w.getBoundingClientRect().bottom>top+2){c.classList.add("chTight");const b=c.querySelector(".chBody");if(b)c.classList.toggle("chMore",b.scrollHeight>b.clientHeight+2)}}catch(e){}};
-    setTimeout(fitFold,300);setTimeout(fitFold,1800);addEventListener("orientationchange",()=>setTimeout(fitFold,400));
     /* 🎍 季節の空の飾り（天気の空のうしろにそっと）：お正月・バレンタイン・桜（2026-12-10。クリスマスは本人の希望でなし 2026-12-11） */
     const season=()=>{try{const sk=document.getElementById("wxSky");if(!sk)return;const d=(typeof jstNow==="function"?jstNow():new Date()),md=(d.getMonth()+1)*100+d.getDate();
       const k=(md>=1226||md<=107)?"newyear":md>=201&&md<=214?"valentine":md>=320&&md<=415?"sakura":"";

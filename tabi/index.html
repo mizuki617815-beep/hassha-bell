@@ -466,6 +466,22 @@ body.dark .wishBtn{background:#4a4020;color:#ffd27a}
 /* 📷 写真から旅をつくる */
 .exifNote{font-size:var(--fs-s);font-weight:800;color:var(--ok,#1f9e7a);background:var(--mint2);border-radius:var(--r-m);padding:8px 12px;margin-top:8px}
 
+/* 🎫 チケット帳（スクラップブック風） */
+.tkHead{display:flex;gap:8px;margin-bottom:12px}.tkHead .ocrBtn{margin:0;flex:1;padding:12px 8px;font-size:var(--fs-m)}
+.tkGrid{columns:2;column-gap:12px;padding:6px 2px 0}
+.tk{break-inside:avoid;display:block;width:100%;border:0;text-align:left;background:#fff;padding:8px 8px 10px;border-radius:6px;box-shadow:0 4px 12px rgba(150,110,200,.2);transform:rotate(var(--rot,0deg));margin:0 0 18px;position:relative;cursor:pointer}
+body.dark .tk{background:#3a3058}
+.tk:before{content:"";position:absolute;top:-9px;left:50%;width:58px;height:18px;margin-left:-29px;transform:rotate(var(--tape,-4deg));background:repeating-linear-gradient(45deg,var(--tc1,#ffd0e4) 0 6px,var(--tc2,#ffe6f1) 6px 12px);opacity:.88;border-radius:2px;z-index:2}
+.tk .tkPh{position:relative;min-height:70px;border-radius:3px;overflow:hidden}.tk .tkPh img{height:auto}
+.tk b{display:block;font-size:var(--fs-m);font-weight:900;margin-top:7px;line-height:1.35}
+.tk span{display:block;font-size:var(--fs-2xs);font-weight:800;color:var(--sub);margin-top:2px}
+.tk .kd{position:absolute;right:12px;top:12px;font-size:var(--fs-2xs);font-weight:900;background:rgba(255,255,255,.92);color:var(--pinkInk);border-radius:var(--r-pill);padding:2px 8px;z-index:1}
+.tkRow{display:flex;gap:10px;overflow-x:auto;padding:12px 2px 6px;scrollbar-width:none}.tkRow::-webkit-scrollbar{display:none}
+.tkRow .tk{flex:0 0 118px;width:118px;margin:0}
+.kinds{display:flex;flex-wrap:wrap;gap:6px}
+.matchBox{margin-top:8px;border-radius:var(--r-m);background:var(--mint2);padding:9px 12px;font-size:var(--fs-s);font-weight:800;line-height:1.6}
+.matchBox label{display:flex;align-items:center;gap:8px;margin-top:4px;font-weight:800}.matchBox input{width:20px;height:20px;accent-color:#ff8fc4}
+
 /* はんこ（チェックしたとき） */
 .stamp{position:fixed;z-index:145;pointer-events:none;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;border:4px solid #ff6fa8;color:#ff6fa8;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;background:rgba(255,255,255,.75);animation:stampIn 1s var(--ease-pop) forwards}
 .stamp b{font-size:20px;line-height:1}.stamp span{font-size:var(--fs-2xs);margin-top:2px}
@@ -548,7 +564,7 @@ body.dark #nav button.on{background:linear-gradient(135deg,#3a2f5c,#4a2c48);colo
 
   <!-- 📔 旅の記録・年表 -->
   <section class="page" id="pg-trip">
-    <div class="seg tSeg" id="tSeg"><button data-v="trip" class="on">📔 旅</button><button data-v="hotel">🏨 ホテル</button><button data-v="album">🧸 アルバム</button></div>
+    <div class="seg tSeg" id="tSeg"><button data-v="trip" class="on">📔 旅</button><button data-v="hotel">🏨 ホテル</button><button data-v="ticket">🎫 チケット</button><button data-v="album">🧸 アルバム</button></div>
     <button class="addBtn" id="addTrip">＋ 旅を記録する</button>
     <button class="ocrBtn" id="fromPh">📷<span>写真から旅をつくる<small>撮った日と場所から、日付と県を自動で入れるよ</small></span></button>
     <button class="ocrBtn" id="ocrList" style="display:none">📷<span>予約のスクショから記録する<small>楽天・じゃらん・一休・るるぶ・Yahoo!・アゴダ・Booking.com・Expedia・Trip.com・Airbnb・JTB・予約メールなど</small></span></button>
@@ -557,6 +573,8 @@ body.dark #nav button.on{background:linear-gradient(135deg,#3a2f5c,#4a2c48);colo
     <div class="card" id="dataCard" style="display:none"><div class="cTtl">📊 旅のデータ</div><div id="tData"></div></div>
     <div id="tBody"></div>
     <div id="aBody" style="display:none"></div>
+    <div id="kBody" style="display:none"></div>
+    <input type="file" id="tkIn" accept="image/*" multiple hidden>
     <div id="hBody" style="display:none"></div>
     <input type="file" id="ocrIn" accept="image/*" hidden>
   </section>
@@ -587,7 +605,7 @@ body.dark #nav button.on{background:linear-gradient(135deg,#3a2f5c,#4a2c48);colo
       <div class="set"><label>バックアップを書き出す<div class="sub">写真以外の記録をファイルに保存</div></label><button class="cTtl more" id="sExp" style="margin:0">保存</button></div>
       <div class="set"><label>バックアップから戻す<div class="sub">書き出したファイルを読みこむ</div></label><button class="cTtl more" id="sRes" style="margin:0">読む</button><input type="file" id="sResF" accept=".json,application/json" hidden></div>
     </div>
-    <div class="card"><div class="cTtl">📜 アップデート履歴</div><div class="hist"><b>ver1.4</b>（2026-12-10）写真から旅をつくる（撮った日と場所から日付・県を自動で）、わたしのスポット、⭐行きたい県、続けて次の旅を入れる、はんこ・バッジの音<br><b>ver1.3</b>（2026-12-10）ファーちゃんのミッション、旅のしおり（持ち物チェック・行きたいところ・日ごとの予定）、行きかた・走った距離・旅の費用、旅のデータ（地球何周・月別・ランキング）、クマのアルバムとクマと行った地図、スライドショー、制覇マップを画像にする、ホテルの優待チェック<br><b>ver1.2</b>（2026-12-10）泊まったホテルのリスト（予約のスクショからの読みとり、お気に入り度・また泊まりたい・よかったところ・写真、旅や県の画面にも表示、ホテルのバッジ）<br><b>ver1.1</b>（2026-12-10）これからの旅の「あと何日」、旅のしおり風の画面と旅ごとの地図、年ごとのふりかえり、これまでの旅のまとめ、旅をさがす、地図の地方ズームと県の名前、制覇のはんこ、スポットの行った日・じぶんメモ、旅の画面から写真を足す<br><b>ver1.0</b>（2026-12-10）はじめての公開。スポット制覇リスト、ゆめいろ日本地図、旅の記録と年表、バッジ、この日の思い出、スプレッドシート同期</div></div>
+    <div class="card"><div class="cTtl">📜 アップデート履歴</div><div class="hist"><b>ver1.5</b>（2026-12-12）🎫チケット帳（入場券・拝観券・きっぷ・御朱印など。写真から名前・日付・値段・スポットを読みとり、スクラップブック風に貼る。旅やスポットの画面にも表示、バッジ3つ）<br><b>ver1.4</b>（2026-12-10）写真から旅をつくる（撮った日と場所から日付・県を自動で）、わたしのスポット、⭐行きたい県、続けて次の旅を入れる、はんこ・バッジの音<br><b>ver1.3</b>（2026-12-10）ファーちゃんのミッション、旅のしおり（持ち物チェック・行きたいところ・日ごとの予定）、行きかた・走った距離・旅の費用、旅のデータ（地球何周・月別・ランキング）、クマのアルバムとクマと行った地図、スライドショー、制覇マップを画像にする、ホテルの優待チェック<br><b>ver1.2</b>（2026-12-10）泊まったホテルのリスト（予約のスクショからの読みとり、お気に入り度・また泊まりたい・よかったところ・写真、旅や県の画面にも表示、ホテルのバッジ）<br><b>ver1.1</b>（2026-12-10）これからの旅の「あと何日」、旅のしおり風の画面と旅ごとの地図、年ごとのふりかえり、これまでの旅のまとめ、旅をさがす、地図の地方ズームと県の名前、制覇のはんこ、スポットの行った日・じぶんメモ、旅の画面から写真を足す<br><b>ver1.0</b>（2026-12-10）はじめての公開。スポット制覇リスト、ゆめいろ日本地図、旅の記録と年表、バッジ、この日の思い出、スプレッドシート同期</div></div>
     <div class="card"><div class="cTtl">🌷 クレジット</div><div class="hist">スポットの写真：Wikimedia Commons（各写真の作者・ライセンスはスポットの画面に表示）<br>日本地図：Geolonia「japanese-prefectures」（Wikipedia「日本地図.svg」がもと、GFDL）</div></div>
   </section>
 </div>
@@ -616,7 +634,7 @@ const FACES={guide:"../face-guide.webp",yay:"../face-yay.webp",talk:"../face-tal
 /* ================= 保存（端末内） ================= */
 const KEY="tabi_v1";
 let ST=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})();
-ST.pref=ST.pref||{};ST.chk=ST.chk||{};ST.trips=ST.trips||{};ST.hotels=ST.hotels||{};ST.my=ST.my||{};ST.set=ST.set||{dark:"auto"};
+ST.pref=ST.pref||{};ST.chk=ST.chk||{};ST.trips=ST.trips||{};ST.hotels=ST.hotels||{};ST.my=ST.my||{};ST.tickets=ST.tickets||{};ST.set=ST.set||{dark:"auto"};
 const now=()=>new Date().toISOString();
 function save(dirty=true){if(dirty)ST.dirty=true;setTimeout(()=>typeof cloudSet==="function"&&cloudSet());try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){toast("保存できなかったよ…容量がいっぱいかも")}if(dirty)queueSync()}
 const myList=c=>Object.values(ST.my).filter(m=>!m.del&&(!c||m.code===c)).sort((a,b)=>(a.u0||a.u||"").localeCompare(b.u0||b.u||"")).map(m=>({...m,my:1}));
@@ -739,6 +757,9 @@ function badgeDefs(){
     ["h1","🏨","はじめてのホテル記録","泊まったホテルを1つ入れる",pastHotels().length>=1],
     ["h10","🛎️","ホテル10軒","ちがうホテルに10軒泊まる",new Set(pastHotels().map(h=>hKey(h.name))).size>=10],
     ["onsen5","♨️","温泉宿めぐり","温泉のホテルに5軒泊まる",new Set(pastHotels().filter(h=>(h.tags||[]).includes("♨️ 温泉")).map(h=>hKey(h.name))).size>=5],
+    ["tk1","🎫","はじめてのチケット","チケット帳に1枚貼る",tkList().length>=1],
+    ["tk30","🎟️","チケットコレクター","チケットを30枚あつめる",tkList().length>=30],
+    ["gsh10","💮","御朱印めぐり","御朱印を10こあつめる",tkList().filter(k=>k.kind==="goshuin").length>=10],
     ["km1","🌏","地球1周ドライブ","車で走った距離が合計40,075km",pastTrips().reduce((a,t)=>a+(+t.km||0),0)>=EARTH],
     ["sky","✈️","空の旅","飛行機で行った旅を記録する",tl.some(t=>(t.tr||[]).includes("plane"))],
     ["alb30","📸","クマのアルバム30枚","クマが写ってる写真を30枚あつめる",bearPhotos().length>=30],
@@ -878,6 +899,8 @@ function openSpot(id){if(!SPOT[id])return openMy(id);const s=SPOT[id],p=PREFS[s.
    <label class="fl">📝 じぶんメモ</label><textarea class="fi" id="spM" maxlength="500" style="min-height:64px" placeholder="また行きたい季節、おいしかったもの…">${esc((c&&c.m)||"")}</textarea>
    ${trips.length?`<div class="kv"><b>📔</b><span>${trips.map(t=>esc(t.title||prefNames(t))).join("、")}</span></div>`:""}
    <button class="bigBtn ${on?"pri on":"pri"}" data-ckbig="${id}">${on?"💮 行った！（タップで取り消し）":"♡ 行ったらタップ"}</button>
+   ${(()=>{const ks=tkList().filter(k=>k.spot===id);return ks.length?`<div class="fl">🎫 ここのチケット</div><div class="tkRow">${ks.map(tkCard).join("")}</div>`:""})()}
+   <button class="bigBtn sec" data-tkadd="s:${id}">🎫 ここのチケットを貼る</button>
    <a class="bigBtn sec" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.n+" "+s.a)}" target="_blank" rel="noopener">🗺️ Googleマップで見る</a>
    <div class="cred" id="spCred">${s.p?"写真：Wikimedia Commons":""}</div>`);
   const keep=()=>{const o=ST.chk[id]||{v:0,d:"",u:now()};const d=$("spD")?$("spD").value:o.d,m=$("spM").value.trim();if(d!==(o.d||"")||m!==(o.m||"")){ST.chk[id]={...o,d,m,u:now()};save();if(TAB==="list")rList(),hydrate($("lBody"))}};
@@ -932,8 +955,8 @@ function fmtD(t){if(!t.d1)return"日付なし";const f=s=>{const[y,m,d]=s.split(
 function fmtS(t){if(!t.d1)return"";const f=s=>s.slice(0,10).replace(/-0?/g,"/").replace(/^\d+\//,"");return t.d1.slice(0,4)+"/"+f(t.d1)+(t.d2&&t.d2!==t.d1?"〜"+f(t.d2):"")}
 let TQ="",TV="trip",HS="new";
 $("tSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;TV=b.dataset.v;$("tSeg").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));rTrip();hydrate(document.body)};
-function rTrip(){const hv=TV==="hotel",av=TV==="album";$("aBody").style.display=av?"":"none";$("dataCard").style.display="none";
-  if(av){["tBody","hBody","allCard","tSearchW","ocrList","fromPh"].forEach(k=>$(k).style.display="none");$("addTrip").style.display="none";rAlbum();return}$("addTrip").style.display="";$("addTrip").textContent=hv?"＋ 泊まったホテルを記録する":"＋ 旅を記録する";
+function rTrip(){const hv=TV==="hotel",av=TV==="album",kv=TV==="ticket";$("aBody").style.display=av?"":"none";$("kBody").style.display=kv?"":"none";$("dataCard").style.display="none";
+  if(av||kv){["tBody","hBody","allCard","tSearchW","ocrList","fromPh"].forEach(k=>$(k).style.display="none");$("addTrip").style.display="none";av?rAlbum():rTickets();return}$("addTrip").style.display="";$("addTrip").textContent=hv?"＋ 泊まったホテルを記録する":"＋ 旅を記録する";
   $("tQ").placeholder=hv?"ホテルをさがす（名前・県・ひとこと）":"旅をさがす（県・タイトル・ひとこと）";
   $("tBody").style.display=hv?"none":"";$("ocrList").style.display=hv?"":"none";$("fromPh").style.display=hv?"none":"";$("hBody").style.display=hv?"":"none";if(hv){$("allCard").style.display="none";rHotels();return}const all=tripList(),past=pastTrips();
   $("allCard").style.display=past.length?"":"none";$("tSearchW").style.display=all.length>2?"":"none";
@@ -964,14 +987,135 @@ function rData(past){if(past.length<2){$("dataCard").style.display="none";return
    ${yl.length>1?`<div class="fl">📈 年ごとの旅の回数</div><div class="bars">${yl.map(([y,n])=>`<div class="brow"><b>${y}年</b><div class="bar"><i style="width:${n/ym*100}%"></i></div><em>${n}回</em></div>`).join("")}</div>`:""}
    ${trl.length?`<div class="fl">🚗 旅の行きかた</div><div class="bars">${trl.map(([k,n])=>{const x=TRS.find(r=>r[0]===k);return`<div class="brow"><b>${x[1]} ${x[2]}</b><div class="bar"><i style="width:${n/trm*100}%"></i></div><em>${n}回</em></div>`}).join("")}</div>`:""}
    <div class="fl">🏆 よく行く県ランキング</div><div class="bars">${top.map(([c,n],i)=>`<div class="brow"><b>${["🥇","🥈","🥉","4.","5."][i]} ${esc(PREFS[c-1].short)}</b><div class="bar"><i style="width:${n/pm*100}%"></i></div><em>${n}回</em></div>`).join("")}</div>`}
-function bearPhotos(){const out=[];[...pastTrips().map(t=>[t,"t"]),...pastHotels().map(h=>[h,"h"])].forEach(([o,k])=>(o.ph||[]).forEach(p=>{if(p.b)out.push({p,o,k,d:o.d1||o.d||""})}));return out.sort((a,b)=>b.d.localeCompare(a.d))}
+/* ================= 🎫 チケット帳（入場券・拝観券・きっぷ・御朱印…） ================= */
+const TKINDS=[["entry","🎫","入場券"],["temple","⛩️","拝観券"],["kippu","🚃","きっぷ"],["event","🎟️","チケット"],["goshuin","💮","御朱印"],["pamph","🗺️","パンフ"],["card","💌","ポストカード"],["other","🎀","その他"]];
+const TAPES=[["#ffd0e4","#ffe6f1"],["#d9ccff","#ece4ff"],["#c9f0e4","#e2f9f3"],["#ffe7a8","#fff3d6"],["#cfe6ff","#e3f1ff"]];
+const tkList=()=>Object.values(ST.tickets).filter(x=>!x.del).sort((a,b)=>(b.d||"").localeCompare(a.d||"")||(b.u||"").localeCompare(a.u||""));
+const kindOf=k=>TKINDS.find(x=>x[0]===k)||TKINDS[0];
+const hashN=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+function tkCard(x){const k=kindOf(x.kind),h=hashN(x.id),tp=TAPES[h%TAPES.length],cv=x.ph?.[0]?.id;
+  return`<button class="tk" data-tk="${x.id}" style="--rot:${(h%7-3)*.8}deg;--tape:${(h%5-2)*3}deg;--tc1:${tp[0]};--tc2:${tp[1]}"><span class="kd">${k[1]} ${k[2]}</span>${cv?`<div class="ph tkPh" data-k="th" data-id="${cv}"><span class="phLd">🎫</span></div>`:`<div class="ph tkPh" style="height:90px"><span class="phLd">${k[1]}</span></div>`}<b>${esc(x.name||k[2])}</b><span>${x.d?x.d.replace(/-/g,"/"):""}${x.pref?" ・"+esc(PREFS[x.pref-1].short):""}</span></button>`}
+let TKF="all";
+function rTickets(){const all=tkList();const ps=new Set(all.map(x=>x.pref).filter(Boolean));
+  let h=`<div class="tkHead"><button class="ocrBtn" id="tkShot">📷<span>写真から記録<small>名前・日付・場所を読みとるよ</small></span></button><button class="ocrBtn" id="tkHand" style="flex:0 0 96px">✏️<span>手で</span></button></div>`;
+  if(!all.length){h+=`<div class="card"><div class="bear"><img src="${FACES.talk}" alt=""><div class="bubble"><span class="who">ファーちゃん</span>旅先でもらった入場券や拝観券、きっぷ、御朱印…ぜんぶここに貼っていこうよ🎫<br>写真を撮ると、名前や日付を読みとって、制覇リストのスポットともつなげるよ！</div></div></div>`;$("kBody").innerHTML=h;return}
+  h+=`<div class="card"><div class="allSum"><div><b>${all.length}<small>枚</small></b><span>あつめたチケット</span></div><div><b>${ps.size}<small>県</small></b><span>の思い出</span></div><div><b>${new Set(all.map(x=>x.spot).filter(Boolean)).size}<small>か所</small></b><span>スポット</span></div></div></div>
+   <div class="hSort">${[["all","ぜんぶ"],...TKINDS.filter(k=>all.some(x=>x.kind===k[0])).map(k=>[k[0],k[1]+" "+k[2]])].map(([v,t])=>`<button class="chip ${TKF===v?"on":""}" data-tkf="${v}">${t}</button>`).join("")}</div>`;
+  const list=all.filter(x=>TKF==="all"||x.kind===TKF);const by={};list.forEach(x=>{const y=x.d?x.d.slice(0,4):"日付なし";(by[y]=by[y]||[]).push(x)});
+  h+=Object.keys(by).sort((a,b)=>b.localeCompare(a)).map(y=>`<div class="year"><b>${y==="日付なし"?y:y+"年"}</b><span>${by[y].length}枚</span></div><div class="tkGrid">${by[y].map(tkCard).join("")}</div>`).join("");
+  $("kBody").innerHTML=h}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tkf]");if(!b)return;TKF=b.dataset.tkf;rTickets();hydrate($("kBody"))});
+document.addEventListener("click",e=>{if(e.target.closest("#tkHand"))editTicket(null);else if(e.target.closest("#tkShot")){editTicket(null);TKED.auto=1;$("tkIn").click()}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tkadd]");if(!b)return;const [k,id]=b.dataset.tkadd.split(":");editTicket(null,k==="t"?{trip:id}:{spot:id})});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tk]");if(b)openTicket(b.dataset.tk)});
+function openTicket(id){const x=ST.tickets[id];if(!x)return;const k=kindOf(x.kind),t=x.trip&&ST.trips[x.trip]&&!ST.trips[x.trip].del?ST.trips[x.trip]:null,sp=x.spot&&getSpot(x.spot);
+  openSheet(`<div class="sHead"><h2>${k[1]} ${esc(x.name||k[2])}</h2><button class="xBtn" data-x>✕</button></div>
+   ${(x.ph||[]).length?`<div class="phGrid" style="grid-template-columns:repeat(${Math.min(2,x.ph.length)},1fr)">${x.ph.map((p,i)=>`<button class="g" data-tview="${id}" data-i="${i}" style="aspect-ratio:auto;height:${x.ph.length>1?180:300}px">${phBox("full",p.id)}</button>`).join("")}</div>`:""}
+   <div class="pc" style="margin-top:12px"><span class="br">${k[1]} ${k[2]}</span>${x.pref?`<span>${esc(PREFS[x.pref-1].k)}</span>`:""}</div>
+   ${x.d?`<div class="kv"><b>🗓️</b><span>${x.d.replace(/-/g,"/")}</span></div>`:""}
+   ${x.price?`<div class="kv"><b>💴</b><span>${yen(x.price)}</span></div>`:""}
+   ${sp?`<div class="kv"><b>💮</b><span data-spot="${x.spot}" style="cursor:pointer;text-decoration:underline">${esc(sp.n)}</span></div>`:""}
+   ${t?`<div class="kv"><b>📔</b><span data-trip="${t.id}" style="cursor:pointer;text-decoration:underline">${esc(t.title||prefNames(t))}</span></div>`:""}
+   ${x.memo?`<div class="memo">${esc(x.memo)}</div>`:""}
+   <button class="bigBtn sec" data-tkedit="${id}">✏️ なおす</button>`)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tview]");if(!b)return;const x=ST.tickets[b.dataset.tview];showViewer(x.ph,+b.dataset.i,x)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tkedit]");if(b)editTicket(b.dataset.tkedit)});
+
+let TKED=null;
+function editTicket(id,pre){pre=pre||{};let x;
+  if(id)x=JSON.parse(JSON.stringify(ST.tickets[id]));
+  else{const t=pre.trip&&ST.trips[pre.trip],sp=pre.spot&&getSpot(pre.spot);
+    x={id:"k"+uid(),name:sp?sp.n:"",kind:"entry",d:t?.d1||TODAY(),pref:sp?.code||t?.prefs?.[0]||0,trip:t?.id||"",spot:pre.spot||"",price:0,memo:"",ph:[]}}
+  TKED={x,isNew:!id,added:[],removed:[],auto:0};drawTkEd()}
+function spotOptions(c,sel){if(!c)return`<option value="">（先に県をえらんでね）</option>`;const p=PREFS[c-1];
+  return`<option value="">つなげない</option>`+p.s.map(s=>`<option value="${s.id}" ${sel===s.id?"selected":""}>${esc(s.n)}</option>`).join("")+myList(c).map(m=>`<option value="${m.id}" ${sel===m.id?"selected":""}>📍 ${esc(m.n)}</option>`).join("")}
+function drawTkEd(){const x=TKED.x;
+  openSheet(`<div class="sHead"><h2>${TKED.isNew?"🎫 チケットを貼る":"✏️ チケットをなおす"}</h2><button class="xBtn" data-x>✕</button></div>
+   <label class="fl">写真（表・裏など何枚でも）</label><div class="phGrid" id="tkPh"></div><div id="tkMatch"></div>
+   <label class="fl">なんのチケット？</label><div class="kinds tog">${TKINDS.map(k=>`<button data-tkk="${k[0]}" class="${x.kind===k[0]?"on":""}">${k[1]} ${k[2]}</button>`).join("")}</div>
+   <label class="fl">名前</label><input class="fi" id="tkN" maxlength="50" placeholder="例：金閣寺 拝観券" value="${esc(x.name)}"><div class="cand" id="tkCand"></div>
+   <div class="row2"><div><label class="fl">日付</label><input class="fi" type="date" id="tkD" value="${esc(x.d)}"></div><div><label class="fl">値段</label><div class="unit"><input class="fi" id="tkP" type="number" inputmode="numeric" min="0" placeholder="500" value="${x.price||""}"><em>円</em></div></div></div>
+   <label class="fl">県</label><select class="fi sel" id="tkPf"><option value="0">えらんでね</option>${REGIONS.map(r=>`<optgroup label="${esc(r)}">${PREFS.filter(p=>p.r===r).map(p=>`<option value="${p.code}" ${x.pref===p.code?"selected":""}>${esc(p.k)}</option>`).join("")}</optgroup>`).join("")}</select>
+   <label class="fl">制覇リストのスポット</label><select class="fi sel" id="tkSp">${spotOptions(x.pref,x.spot)}</select>
+   <label class="fl">どの旅のとき？</label><select class="fi sel" id="tkTr"><option value="">旅の記録とはつなげない</option>${tripList().slice(0,60).map(t=>`<option value="${t.id}" ${x.trip===t.id?"selected":""}>${esc(fmtS(t)+" "+(t.title||prefNames(t)))}</option>`).join("")}</select>
+   <label class="fl">ひとこと</label><textarea class="fi" id="tkM" maxlength="500" style="min-height:64px" placeholder="きれいだった・かわいいデザイン・また行きたい…">${esc(x.memo)}</textarea>
+   <button class="bigBtn pri" id="tkSave">🎫 貼る</button>
+   ${TKED.isNew?"":`<button class="bigBtn del" id="tkDel">このチケットをはがす</button>`}`);
+  $("tkPf").onchange=()=>{$("tkSp").innerHTML=spotOptions(+$("tkPf").value,"")};
+  $("tkSp").onchange=()=>{const sp=getSpot($("tkSp").value);if(sp&&!$("tkN").value.trim())$("tkN").value=sp.n};
+  $("tkD").onchange=()=>{const t=tripList().find(t=>t.d1&&t.d1<=$("tkD").value&&(t.d2||t.d1)>=$("tkD").value);if(t&&!$("tkTr").value)$("tkTr").value=t.id};
+  drawTkPh()}
+function drawTkPh(){const x=TKED.x,box=$("tkPh");if(!box)return;box.innerHTML=x.ph.map((p,i)=>`<button class="g" data-tkpi="${i}">${phBox("th",p.id)}${i===0?'<span class="cv">★表紙</span>':""}</button>`).join("")+`<button class="add" id="tkAdd"><i>＋</i>写真を入れる</button>`;hydrate(box)}
+$("sBox").addEventListener("click",e=>{if(!TKED)return;const x=TKED.x;let b;
+  if(b=e.target.closest("[data-tkk]")){x.kind=b.dataset.tkk;document.querySelectorAll("[data-tkk]").forEach(q=>q.classList.toggle("on",q===b))}
+  else if(e.target.closest("#tkAdd")){TKED.auto=x.ph.length?0:1;$("tkIn").click()}
+  else if(b=e.target.closest("[data-tkpi]")){const i=+b.dataset.tkpi,p=x.ph[i];
+    openMini(`<div class="row2"><button class="bigBtn sec" data-pa="cover">★ 表紙にする</button><button class="bigBtn sec" data-pa="left">◀ 前へ</button></div><button class="bigBtn del" data-pa="del">この写真をはずす</button>`,a=>{
+      if(a==="cover"){x.ph.splice(i,1);x.ph.unshift(p)}if(a==="left"&&i>0)[x.ph[i-1],x.ph[i]]=[x.ph[i],x.ph[i-1]];if(a==="del"){x.ph.splice(i,1);TKED.removed.push(p)}drawTkPh()})}
+  else if(b=e.target.closest("[data-tkc]")){$("tkN").value=b.dataset.tkc}
+  else if(e.target.closest("#tkSave"))saveTk();
+  else if(e.target.closest("#tkDel")){if(!confirm("このチケットをはがしてもいい？（写真も消えるよ）"))return;const o=ST.tickets[x.id];
+    (o.ph||[]).forEach(p=>phDel(p.id).catch(()=>{}));ST.tickets[x.id]={id:x.id,del:1,u:now(),ph:(o.ph||[]).filter(p=>p.fid).map(p=>({id:p.id,fid:p.fid,gone:1}))};save();TKED=null;closeSheet();toast("はがしたよ");render()}});
+function saveTk(){const x=TKED.x;x.name=$("tkN").value.trim();x.d=$("tkD").value;x.price=Math.max(0,+$("tkP").value||0);x.pref=+$("tkPf").value;x.spot=$("tkSp").value;x.trip=$("tkTr").value;x.memo=$("tkM").value.trim();
+  if(!x.name&&!x.ph.length){toast("写真か名前を入れてね");return}
+  TKED.removed.forEach(p=>{phDel(p.id).catch(()=>{});if(p.fid)(ST.gone=ST.gone||[]).push(p.fid)});
+  x.u=now();ST.tickets[x.id]=x;
+  // スポットにつなげたら、制覇リストにもチェック（ボックスがオンのとき）
+  const ck=$("tkCk");if(x.spot&&ck&&ck.checked&&!isChk(x.spot)){ST.chk[x.spot]={v:1,d:x.d||TODAY(),u:now()};const sp=getSpot(x.spot);if(sp)stampFx(innerWidth/2,innerHeight/2,sp)}
+  if(x.pref&&prefState(x.pref)<1&&(!x.d||x.d<=TODAY()))ST.pref[x.pref]={...ST.pref[x.pref],s:1,u:now()};
+  save();const isNew=TKED.isNew;TKED.added=[];TKED=null;closeSheet();toast(isNew?"チケット帳に貼ったよ🎫":"なおしたよ");if(isNew)confetti(innerWidth/2,innerHeight/2,18);checkBadges();render()}
+/* 写真を入れたら：撮った日・場所（EXIF）と、券に書いてある文字（OCR）から名前・日付・値段・スポットを入れる */
+$("tkIn").onchange=async e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length||!TKED)return;const x=TKED.x,auto=TKED.auto;TKED.auto=0;const ex=[];
+  toast(`写真を${fs.length}枚しまってるよ…`);
+  for(const f of fs){try{ex.push(await readExif(f));const full=await shrink(f,1600,.82),th=await shrink(f,420,.74);const id=uid();await phPut({id,full,th});x.ph.push({id});TKED.added.push(id)}catch(err){toast("読みこめない写真があったよ")}}
+  drawTkPh();
+  const ed=ex.find(q=>q.d),eg=ex.find(q=>q.lat);
+  if(ed&&TKED.isNew){$("tkD").value=ed.d;$("tkD").onchange()}
+  if(eg){const c=prefOfLL(eg.lat,eg.lon);if(c&&!+$("tkPf").value){$("tkPf").value=c;$("tkSp").innerHTML=spotOptions(c,"")}}
+  if(!auto){toast("写真を入れたよ📷");return}
+  let txt="";const ui=ocrUI();let w;
+  try{ui.set(3);const T=await loadT();ui.set(12);const c=await ocrPrep(fs[0]);ui.set(18);
+    w=await T.createWorker("jpn+eng",1,{logger:m=>{if(m&&m.status==="recognizing text")ui.set(25+70*(m.progress||0))}});
+    txt=(await w.recognize(c)).data.text;await ui.done(true)}catch(err){ui.close();toast(ed||eg?"文字は読めなかったけど、撮った日と場所は入れたよ":"文字は読めなかったよ…手で入れてね🙏")}
+  finally{if(w)w.terminate().catch(()=>{})}
+  if(txt&&TKED)fillTicket(parseTicket(txt,+$("tkPf").value||0))};
+const ALIAS={"鹿苑寺":"金閣寺","慈照寺":"銀閣寺","教王護国寺":"東寺","白鷺城":"姫路城","鶴ヶ城":"会津若松城","通天閣":"通天閣"};
+function parseTicket(raw,prefHint){let t=normOCR(raw);for(const [a,b] of Object.entries(ALIAS))if(t.replace(/\s/g,"").includes(a)&&!t.includes(b))t+="\n"+b;const flat=t.replace(/[\s・「」『』()（）【】]/g,"");const lines=t.split(/\n+/).map(l=>l.trim()).filter(Boolean);const r={cands:[],spot:"",pref:0,d:"",price:0,kind:""};
+  // 制覇リスト（とわたしのスポット）の名前が書いてあったら、そのスポット
+  const pool=[...SPOTS,...myList()];let best=null;
+  for(const sp of pool){const nm=sp.n.replace(/[\s・「」『』()（）【】]/g,"");const core=nm.replace(/(公園|神社|寺|城|美術館|博物館|温泉|水族館|動物園)$/,"");
+    let sc=0;if(nm.length>=2&&flat.includes(nm))sc=nm.length*2;else if(core.length>=3&&flat.includes(core))sc=core.length;
+    if(sc&&prefHint&&sp.code===prefHint)sc+=3;if(sc&&(!best||sc>best[0]))best=[sc,sp]}
+  if(best){r.spot=best[1].id;r.pref=best[1].code}
+  if(!r.pref){const pi=PREF_NAMES.findIndex(p=>flat.includes(p));if(pi>=0)r.pref=pi+1}
+  const ds=lines.flatMap(l=>datesIn(l,TODAY())).map(x=>x.d).filter(d=>d<=TODAY()&&d>"1990");if(ds.length)r.d=ds[0];
+  const pm=t.match(/(?:¥|￥)\s*([\d,]{2,7})|([\d,]{2,7})\s*円/);if(pm){const v=+(pm[1]||pm[2]).replace(/,/g,"");if(v>0&&v<100000)r.price=v}
+  r.kind=/(拝観|志納|参拝)/.test(flat)?"temple":/(乗車券|きっぷ|切符|入場券.*駅|駅.*入場券|運賃|鉄道|電車|線)/.test(flat)&&!/(美術館|博物館|城)/.test(flat)?"kippu":/(御朱印|奉拝)/.test(flat)?"goshuin":/(公演|ライブ|座席|席|開演|開場|LIVE)/i.test(flat)?"event":/(入場|入館|観覧|入園|Admission)/i.test(flat)?"entry":"";
+  const KEY=/(入場券|拝観券|観覧券|入館券|入園券|乗車券|きっぷ|チケット|ticket|TICKET|券|御朱印|記念)/;
+  const sc=[];lines.forEach((l,i)=>{const c=l.replace(/\s+/g," ").trim();if(c.length<2||c.length>30)return;let v=0;if(KEY.test(c))v+=3;if(/[\u3040-\u9fff]{2}/.test(c))v+=1;if(/\d{3,}|[¥￥円]|No\.|番号|有効|当日限り|日限り|大人|小人|税/.test(c))v-=4;v-=i*.05;if(v>0)sc.push([v,c])});
+  r.cands=[...new Set(sc.sort((a,b)=>b[0]-a[0]).map(x=>x[1]))].slice(0,4);
+  if(best)r.cands=[best[1].n+(r.kind==="temple"?" 拝観券":r.kind==="kippu"?" きっぷ":r.kind==="entry"?" 入場券":""),...r.cands.filter(c=>c!==best[1].n)].slice(0,4);
+  return r}
+function fillTicket(r){const hit=el=>{el.classList.remove("ocrHit");void el.offsetWidth;el.classList.add("ocrHit")};
+  if(r.cands[0]&&!$("tkN").value.trim()){$("tkN").value=r.cands[0];hit($("tkN"))}
+  $("tkCand").innerHTML=r.cands.length>1?`<span>もしかして：</span>${r.cands.slice(1).map(c=>`<button data-tkc="${esc(c)}">${esc(c)}</button>`).join("")}`:"";
+  if(r.kind){TKED.x.kind=r.kind;document.querySelectorAll("[data-tkk]").forEach(q=>q.classList.toggle("on",q.dataset.tkk===r.kind))}
+  if(r.pref){$("tkPf").value=r.pref;$("tkSp").innerHTML=spotOptions(r.pref,r.spot);hit($("tkPf"))}
+  if(r.spot){$("tkSp").value=r.spot;hit($("tkSp"))}
+  if(r.d&&(!$("tkD").value||$("tkD").value===TODAY())){$("tkD").value=r.d;$("tkD").onchange();hit($("tkD"))}
+  if(r.price&&!$("tkP").value){$("tkP").value=r.price;hit($("tkP"))}
+  const sp=r.spot&&getSpot(r.spot);
+  $("tkMatch").innerHTML=sp?`<div class="matchBox">💮 制覇リストの「${esc(sp.n)}」とつなげたよ！${isChk(sp.id)?"（もう行ったスポット）":`<label><input type="checkbox" id="tkCk" checked>制覇リストにもチェックする</label>`}</div>`:"";
+  toast(sp?"読みとったよ！スポットも見つけたよ🎫✨":"読みとったよ！ちがうところは直してね🧸")}
+
+function bearPhotos(){const out=[];[...pastTrips().map(t=>[t,"t"]),...pastHotels().map(h=>[h,"h"]),...tkList().map(k=>[k,"k"])].forEach(([o,k])=>(o.ph||[]).forEach(p=>{if(p.b)out.push({p,o,k,d:o.d1||o.d||""})}));return out.sort((a,b)=>b.d.localeCompare(a.d))}
 function rAlbum(){const bp=bearPhotos();const bt=pastTrips().filter(t=>(t.bears||[]).length);const ps=new Set(bt.flatMap(t=>t.prefs||[]));
   let h=`<div class="card hero"><div class="bear"><img src="${FACES.yay}" alt=""><div class="bubble"><span class="who">ファーちゃん</span>${bp.length?`わたしたちが写ってる写真、${bp.length}枚あるよ！<br>一緒に行った県は ${ps.size}県🧸`:`写真を大きく開いて「🧸 クマが写ってる」をタップすると、ここに集まるよ！`}</div></div></div>`;
   if(bp.length){h+=`<div style="margin:0 2px 10px;display:flex;gap:8px;align-items:center"><button class="playBtn" id="albPlay">▶ スライドショー</button><span class="sub" style="font-weight:800">クマと行った旅 ${bt.length}回</span></div>`;
     const by={};bp.forEach(x=>{const y=x.d.slice(0,4)||"日付なし";(by[y]=by[y]||[]).push(x)});
     h+=Object.keys(by).sort((a,b)=>b.localeCompare(a)).map(y=>`<div class="year"><b>${y==="日付なし"?y:y+"年"}</b><span>${by[y].length}枚</span></div><div class="alb">${by[y].map(x=>`<button data-alb="${x.k}:${x.o.id}:${x.p.id}">${phBox("th",x.p.id)}</button>`).join("")}</div>`).join("")}
   $("aBody").innerHTML=h}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-alb]");if(!b)return;const [k,oid,pid]=b.dataset.alb.split(":");const o=k==="t"?ST.trips[oid]:ST.hotels[oid];showViewer(o.ph,o.ph.findIndex(p=>p.id===pid),o)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-alb]");if(!b)return;const [k,oid,pid]=b.dataset.alb.split(":");const o=k==="t"?ST.trips[oid]:k==="k"?ST.tickets[oid]:ST.hotels[oid];showViewer(o.ph,o.ph.findIndex(p=>p.id===pid),o)});
 document.addEventListener("click",e=>{if(!e.target.closest("#albPlay"))return;slideShow(bearPhotos().slice().reverse().map(x=>({id:x.p.id,s:x.d.replace(/-/g,"/"),b:x.o.title||x.o.name||prefNames(x.o)})))});
 function rHotels(){const all=hotelList();$("tSearchW").style.display=all.length>2?"":"none";
   if(!all.length){$("hBody").innerHTML=`<div class="card"><div class="bear"><img src="${FACES.talk}" alt=""><div class="bubble"><span class="who">ファーちゃん</span>泊まったホテルや旅館をしまっておこうよ🏨<br>また泊まりたいところは、ハートをいっぱいつけてね💕</div></div></div>`;return}
@@ -1021,7 +1165,9 @@ const PREF_EN=["hokkaido","aomori","iwate","miyagi","akita","yamagata","fukushim
 const EN_MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
 // 日本語の読みとりは数字を①②…で返すことがある（⑳②⑥年⑪月②④日 → 2026年11月24日）
 const CIRC="①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳";
-function normOCR(t){return String(t||"").replace(/[①-⑳]/g,c=>String(CIRC.indexOf(c)+1)).replace(/[⓪〇](?=[\d①-⑳])/g,"0")
+function normOCR(t){return String(t||"").replace(/[①-⑳]/g,c=>String(CIRC.indexOf(c)+1)).replace(/\s+/g,m=>m.includes("\n")?"\n":" ")
+  .replace(/(令\s*和|平\s*成)\s*(\d{1,2}|元)\s*年/g,(m,e,n)=>((/令/.test(e)?2018:1988)+(n==="元"?1:+n))+"年")
+  .replace(/(\d)[.](\d{3})(?=\s*円)/g,"$1$2").replace(/[①-⑳]/g,c=>String(CIRC.indexOf(c)+1)).replace(/[⓪〇](?=[\d①-⑳])/g,"0")
   .replace(/[０-９Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
   .replace(/[／]/g,"/").replace(/[～~〜ー－—–]\s*(?=\d|20\d\d|[0-9０-９])/g,"〜").replace(/[：]/g,":").replace(/[（]/g,"(").replace(/[）]/g,")")
   .replace(/([　-鿿＀-￯])[ \t]+(?=[　-鿿＀-￯])/g,"$1") // 日本語の文字のあいだのすきまを消す
@@ -1221,6 +1367,7 @@ function openTrip(id){const t=ST.trips[id];if(!t)return;PLT=id;const brs=(t.bear
    ${planHTML(t)}
    ${sp.length?`<div class="fl">💮 行ったスポット</div><div class="pc">${sp.map(s=>`<span data-spot="${s.id}" style="cursor:pointer">${esc(s.n)}</span>`).join("")}</div>`:""}
    <div class="fl">📷 写真 ${(t.ph||[]).length}枚</div><div class="phGrid">${(t.ph||[]).map((p,i)=>`<button class="g" data-view="${id}" data-i="${i}">${phBox("th",p.id)}</button>`).join("")}<button class="add" data-addph="${id}"><i>＋</i>写真を足す</button></div>
+   <div class="fl">🎫 チケット</div>${(()=>{const ks=tkList().filter(k=>k.trip===id);return ks.length?`<div class="tkRow">${ks.map(tkCard).join("")}</div>`:""})()}<button class="bigBtn sec" data-tkadd="t:${id}" style="margin-top:0">＋ チケットを貼る</button>
    <div class="fl">🏨 泊まったところ</div>${hotelList().filter(h=>h.trip===id).map(h=>hotelCard(h,0)).join("")}<button class="bigBtn sec" data-hadd="${id}" style="margin-top:0">＋ 泊まったホテルを足す</button>
    <button class="bigBtn sec" data-edit="${id}">✏️ なおす</button>`)}
 /* ================= 🧳 旅のしおり（これからの旅・旅の途中） ================= */
@@ -1382,7 +1529,7 @@ function applyDark(){const m=ST.set.dark||"auto";document.body.classList.toggle(
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",()=>{applyDark();if(TAB==="map")rMap()});
 $("sUrl").onchange=()=>{const u=$("sUrl").value.trim();if(u&&!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)){syncNote("⚠️ URLの形がちがうみたい（https://script.google.com/macros/s/…/exec）",true);return}ST.set.url=u;save(false);if(u)sync(true)};
 $("sSync").onclick=()=>{if(!ST.set.url){syncNote("⚠️ 先にURLを貼ってね",true);return}sync(true)};
-$("sExp").onclick=()=>{const o={app:"tabi",v:1,at:now(),pref:ST.pref,chk:ST.chk,trips:ST.trips,hotels:ST.hotels,my:ST.my};const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.download=`yumeiro-tabi-${now().slice(0,10)}.json`;a.click();toast("バックアップを保存したよ")};
+$("sExp").onclick=()=>{const o={app:"tabi",v:1,at:now(),pref:ST.pref,chk:ST.chk,trips:ST.trips,hotels:ST.hotels,my:ST.my,tickets:ST.tickets};const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.download=`yumeiro-tabi-${now().slice(0,10)}.json`;a.click();toast("バックアップを保存したよ")};
 $("sRes").onclick=()=>$("sResF").click();
 $("sResF").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=="tabi")throw 0;merge(o);save();render();toast("バックアップを読みこんだよ")}catch(err){toast("読みこめなかったよ…")}};
 /* 引っ越しコード：T1.<スポット0/1の並び>.<県 0/1/2の並び> */
@@ -1405,11 +1552,12 @@ function merge(o){let ch=false;
     if(v.del&&ST.trips[k])(ST.trips[k].ph||[]).forEach(p=>phDel(p.id).catch(()=>{}));
     ST.trips[k]=v;ch=true}
   for(const [k,v] of Object.entries(o.my||{}))if(newer(v,ST.my[k])){ST.my[k]=v;ch=true}
+  for(const [k,v] of Object.entries(o.tickets||{}))if(newer(v,ST.tickets[k])){if(v.del&&ST.tickets[k])(ST.tickets[k].ph||[]).forEach(p=>phDel(p.id).catch(()=>{}));ST.tickets[k]=v;ch=true}
   for(const [k,v] of Object.entries(o.hotels||{}))if(newer(v,ST.hotels[k])){
     if(v.del&&ST.hotels[k])(ST.hotels[k].ph||[]).forEach(p=>phDel(p.id).catch(()=>{}));
     ST.hotels[k]=v;ch=true}
   return ch}
-const phOwners=()=>[...Object.values(ST.trips),...Object.values(ST.hotels)];
+const phOwners=()=>[...Object.values(ST.trips),...Object.values(ST.hotels),...Object.values(ST.tickets)];
 const post=async o=>{const r=await fetch(ST.set.url,{method:"POST",body:JSON.stringify(o)});const j=await r.json();if(!j.ok)throw new Error(j.err||"post");return j};
 const b64=blob=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.readAsDataURL(blob)});
 async function sync(manual){if(!ST.set.url||syncing||!navigator.onLine&&!manual)return;syncing=true;cloudSet();if(manual)syncNote("⏳ そろえてるよ…");
@@ -1423,7 +1571,7 @@ async function sync(manual){if(!ST.set.url||syncing||!navigator.onLine&&!manual)
     const gone=[...(ST.gone||[]),...phOwners().filter(t=>t.del).flatMap(t=>(t.ph||[]).filter(p=>p.gone&&p.fid).map(p=>p.fid))];
     if(gone.length){await post({cmd:"trash",fids:gone});ST.gone=[];phOwners().forEach(t=>{if(t.del)t.ph=[]})}
     // 3) 記録をシートに書く
-    if(ch||ST.dirty||up||manual)await post({cmd:"save",pref:Object.fromEntries(Object.entries(ST.pref).map(([k,v])=>[k,{...v,n:PREFS[k-1].k}])),chk:Object.fromEntries(Object.entries(ST.chk).filter(([k])=>getSpot(k)).map(([k,v])=>[k,{...v,n:getSpot(k).n}])),trips:ST.trips,hotels:ST.hotels,my:ST.my});
+    if(ch||ST.dirty||up||manual)await post({cmd:"save",pref:Object.fromEntries(Object.entries(ST.pref).map(([k,v])=>[k,{...v,n:PREFS[k-1].k}])),chk:Object.fromEntries(Object.entries(ST.chk).filter(([k])=>getSpot(k)).map(([k,v])=>[k,{...v,n:getSpot(k).n}])),trips:ST.trips,hotels:ST.hotels,my:ST.my,tickets:ST.tickets});
     // 4) ほかの端末で入れた写真をもらう
     let dl=0;for(const t of phOwners()){if(t.del)continue;for(const p of t.ph||[]){if(!p.fid)continue;if(await phGet(p.id))continue;
       const g=await (await fetch(ST.set.url+"?photo="+encodeURIComponent(p.fid))).json();if(!g.ok)continue;
@@ -1439,7 +1587,8 @@ let onClose=null;
 function openSheet(html,cb){const prev=onClose;onClose=null;prev&&prev();$("sBox").innerHTML=`<div class="sGrip"></div>`+html;$("sheet").classList.add("show");$("sBox").scrollTop=0;onClose=cb||null;hydrate($("sBox"));document.body.style.overflow="hidden"}
 function closeSheet(){$("sheet").classList.remove("show");document.body.style.overflow="";const c=onClose;onClose=null;
   if(ED){ED.added.forEach(id=>phDel(id).catch(()=>{}));ED=null}
-  if(HED){HED.added.forEach(id=>phDel(id).catch(()=>{}));HED=null} /* しまわずに閉じたときは、入れかけの写真を片づける */
+  if(HED){HED.added.forEach(id=>phDel(id).catch(()=>{}));HED=null}
+  if(TKED){TKED.added.forEach(id=>phDel(id).catch(()=>{}));TKED=null} /* しまわずに閉じたときは、入れかけの写真を片づける */
   c&&c()}
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.closest("[data-x]"))closeSheet()});
 /* 下に引っぱって閉じる */

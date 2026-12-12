@@ -8,7 +8,7 @@
  *  3. 出てきたURL（…/exec）を旅手帳の「設定」→「スプレッドシートと同期」に貼る
  *  コードを直したら「デプロイを管理」→ 編集 →「新バージョン」で更新（URLはそのまま）
  *
- * シート：「旅の記録」「制覇」「県」「泊まったホテル」「わたしのスポット」（人が見てもわかる形。消さないでね）
+ * シート：「旅の記録」「制覇」「県」「泊まったホテル」「わたしのスポット」「チケット帳」（人が見てもわかる形。消さないでね）
  * 写真：ドライブの「ゆめいろ旅手帳の写真」フォルダ（思い出用に小さくした写真だけ）
  */
 const FOLDER_NAME = 'ゆめいろ旅手帳の写真';
@@ -16,10 +16,11 @@ const SH = {
   trips: ['id', '開始', '終了', 'タイトル', '県', 'ひとこと', 'クマ', '写真', '表紙', 'スポット', '更新', '削除'],
   chk:   ['スポットID', 'スポット', '行った', 'チェックした日', '更新', 'メモ'],
   pref:  ['県番号', '県', '状態', '更新', '行きたい'],
+  tickets:['id', '名前', '種類', '日付', '県番号', '旅のid', 'スポットid', '値段', 'ひとこと', '写真', '更新', '削除'],
   my:    ['id', '県番号', 'スポット', 'ひとこと', '更新', '削除'],
   hotels:['id', 'ホテル', '県番号', '市町村', '泊まった日', '泊', '旅のid', 'お気に入り度', 'また泊まりたい', 'よかったところ', 'ひとこと', '写真', '更新', '削除']
 };
-const NAMES = { trips: '旅の記録', chk: '制覇', pref: '県', hotels: '泊まったホテル', my: 'わたしのスポット' };
+const NAMES = { trips: '旅の記録', chk: '制覇', pref: '県', hotels: '泊まったホテル', my: 'わたしのスポット', tickets: 'チケット帳' };
 
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function sheet_(k) {
@@ -72,9 +73,11 @@ function doGet(e) {
     });
     rows_('chk').forEach(r => { if (r[0]) chk[r[0]] = { v: r[2] === '○' ? 1 : 0, d: r[3], u: r[4], m: r[5] || '' }; });
     rows_('pref').forEach(r => { if (r[0]) pref[r[0]] = { s: Math.max(0, ST_TXT.indexOf(r[2])), u: r[3], w: r[4] === '⭐' ? 1 : 0 }; });
+    const tickets = {};
+    rows_('tickets').forEach(r => { if (!r[0]) return; const k = { id: r[0], name: r[1], kind: r[2], d: r[3], pref: Number(r[4]) || 0, trip: r[5], spot: r[6], price: Number(r[7]) || 0, memo: r[8], ph: r[9] ? JSON.parse(r[9]) : [], u: r[10] }; if (r[11]) k.del = 1; tickets[k.id] = k; });
     const my = {};
     rows_('my').forEach(r => { if (r[0]) my[r[0]] = r[5] ? { id: r[0], del: 1, u: r[4] } : { id: r[0], code: Number(r[1]) || 0, n: r[2], c: r[3], u: r[4] }; });
-    return out_({ ok: 1, trips, chk, pref, hotels, my });
+    return out_({ ok: 1, trips, chk, pref, hotels, my, tickets });
   } catch (err) { return out_({ ok: 0, err: String(err) }); }
 }
 
@@ -95,11 +98,14 @@ function doPost(e) {
     if (o.cmd === 'save') {
       write_('trips', Object.values(o.trips || {}).sort((a, b) => String(b.d1 || '').localeCompare(String(a.d1 || ''))).map(t => [
         t.id, t.d1 || '', t.d2 || '', t.title || '', (t.prefs || []).join(','), t.memo || '', (t.bears || []).join(','),
-        JSON.stringify((t.ph || []).map(p => ({ id: p.id, fid: p.fid || '' })).filter(p => p.fid)), t.cover || '', (t.spots || []).join(','), t.u || '', t.del ? '削除' : '']));
+        JSON.stringify((t.ph || []).map(p => ({ id: p.id, fid: p.fid || '', b: p.b ? 1 : 0 })).filter(p => p.fid)), t.cover || '', (t.spots || []).join(','), t.u || '', t.del ? '削除' : '']));
+      write_('tickets', Object.values(o.tickets || {}).sort((a, b) => String(b.d || '').localeCompare(String(a.d || ''))).map(k => [
+        k.id, k.name || '', k.kind || '', k.d || '', k.pref || '', k.trip || '', k.spot || '', k.price || 0, k.memo || '',
+        JSON.stringify((k.ph || []).map(p => ({ id: p.id, fid: p.fid || '', b: p.b ? 1 : 0 })).filter(p => p.fid)), k.u || '', k.del ? '削除' : '']));
       write_('my', Object.values(o.my || {}).map(m => [m.id, m.code || '', m.n || '', m.c || '', m.u || '', m.del ? '削除' : '']));
       write_('hotels', Object.values(o.hotels || {}).sort((a, b) => String(b.d || '').localeCompare(String(a.d || ''))).map(h => [
         h.id, h.name || '', h.pref || '', h.area || '', h.d || '', h.n || 1, h.trip || '', h.rate || 0, h.again ? '○' : '', (h.tags || []).join(','), h.memo || '',
-        JSON.stringify((h.ph || []).map(p => ({ id: p.id, fid: p.fid || '' })).filter(p => p.fid)), h.u || '', h.del ? '削除' : '']));
+        JSON.stringify((h.ph || []).map(p => ({ id: p.id, fid: p.fid || '', b: p.b ? 1 : 0 })).filter(p => p.fid)), h.u || '', h.del ? '削除' : '']));
       write_('chk', Object.keys(o.chk || {}).sort().map(k => { const c = o.chk[k]; return [k, c.n || '', c.v ? '○' : '', c.d || '', c.u || '', c.m || '']; }));
       write_('pref', Object.keys(o.pref || {}).sort((a, b) => a - b).map(k => { const c = o.pref[k]; return [k, c.n || '', ST_TXT[c.s] || 'まだ', c.u || '', c.w ? '⭐' : '']; }));
       return out_({ ok: 1 });

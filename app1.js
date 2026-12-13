@@ -1212,9 +1212,20 @@ async function tReadEnsure(day){const rc=tRec(day);if(!rc||!tCanDraw(day)||typeo
   const tail="占い師らしくやさしく、決めつけすぎない言い方で。2〜3文・100〜130字。前置き・見出し・箇条書き・アプリの案内はなし。";
   const q=k==="rd1"?`1枚目のカードを、${c.dl}のママのために読み解いて。カードの絵や意味にふれながら、${c.dl}の予定に合わせた具体的なひとことを入れてね。${tail}`
     :`1枚目とアドバイスカードを組み合わせて、${c.dl}どうしたらいいかを読み解いて。アドバイスカードが逆位置なら「気をつけること」として伝えて、${c.dl}の予定に合わせた具体的なひとことを入れてね。${tail}`;
-  /* NGの言い方が入っていたら、もう1回だけ頼みなおす（それでもダメなら今までの文のまま） */
-  let txt="";for(let n=0;n<2;n++){let t="";try{t=await window.fmGem(n?q+"（買い物・ごほうび・課金をすすめる言い方と、時刻・「お疲れさま」「これから」は入れないで）":q,[{r:"user",t:c.t.slice(0,500)},{r:"model",t:"うん、カードとママの予定、ちゃんと見たよ。買い物やごほうびをすすめる言い方はしないね🧸"}],"tarot")}catch(e){break}
-    t=String(t||"").replace(/[*#>`_]/g,"").replace(/\s*\n+\s*/g,"").trim();if(t.length>=20&&!tNg(t)&&!T_NOW.test(t)){txt=t;break}}
+  /* 読み解きがすぐ出ないことがある件（2026-12-14 本人）：前は賢いモデルを最大45秒待って、だめなら1回であきらめていた（つぎに開くまで出ない）。
+     → 賢いモデルに頼んで、15秒たっても来なければ軽いモデル（lite）にも同時に頼み、先に来たよい文を使う。だめなら軽いモデルでもう1回。
+     429（回数いっぱい）・未設定のときはすぐやめる。NGの言い方・時刻の言い方が入っていたら使わない */
+  const okT=t=>{t=String(t||"").replace(/[*#>`_]/g,"").replace(/\s*\n+\s*/g,"").trim();return t.length>=20&&!tNg(t)&&!T_NOW.test(t)?t:""};
+  const H=[{r:"user",t:c.t.slice(0,500)},{r:"model",t:"うん、カードとママの予定、ちゃんと見たよ。買い物やごほうびをすすめる言い方はしないね🧸"}];
+  const q2=q+"（買い物・ごほうび・課金をすすめる言い方と、時刻・「お疲れさま」「これから」は入れないで）";
+  const stopErr=e=>/429|回数|noconn|設定/.test(String(e&&e.message||e));
+  const ask=(qq,lite)=>window.fmGem(qq,H,"tarot",lite).then(okT);
+  let txt="",stop=false;
+  txt=await new Promise(res=>{let done=0,left=1,lt=null;const fin=v=>{if(v&&!done){done=1;clearTimeout(lt);res(v)}else if(!v&&--left<=0&&!done){done=1;clearTimeout(lt);res("")}};
+    ask(q,0).then(fin,e=>{if(stopErr(e))stop=true;fin("")});
+    lt=setTimeout(()=>{if(done||stop)return;left++;ask(q2,1).then(fin,e=>{if(stopErr(e))stop=true;fin("")})},15000)});
+  if(!txt&&!stop){try{txt=await ask(q2,1)}catch(e){}}
+  if(!txt)tRdTried[day+k]=0; /* 出せなかったら、つぎに画面にもどったときにもう一度ためす */
   const el=document.getElementById(k==="rd1"?"tRd1":"tRd2");if(el)el.classList.remove("tRdWait");
   if(!txt)return;
   if(txt.length>190){const cut=txt.slice(0,190),i=Math.max(cut.lastIndexOf("。"),cut.lastIndexOf("！"));txt=i>60?cut.slice(0,i+1):cut+"…"}
@@ -1570,7 +1581,7 @@ renderFortune=fGate(renderFortune);fTarotHist=fGate(fTarotHist);fTMiniSet=fGate(
 setTimeout(fdataLoad,400);
 (function(){const sel=document.getElementById("sSign");sel.innerHTML=SIGNS.map(x=>`<option>${x}</option>`).join("");sel.value=S.sign;sel.onchange=()=>{S.sign=sel.value;save();renderFortune()};
   renderFortune();loadFortuneData();setInterval(renderFortune,10*60000);
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadFortuneData()}})})();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadFortuneData();try{const d=ymd(jstNow());if(tRec(d)&&!tRec(d).rd1)tReadEnsure(d)}catch(e){}}})})();
 // ===== おでかけ乗り換えガイド =====
 const OD_ST=[["京急蒲田","京急蒲田"],["蒲田","JR蒲田"],["横浜","横浜"],["京急川崎","京急川崎"],["川崎","JR川崎"],["品川","品川"],["渋谷","渋谷"],["新宿","新宿"],["池袋","池袋"],["東京","東京"]];
 const OD_NAME=Object.fromEntries(OD_ST);

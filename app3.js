@@ -445,7 +445,41 @@ function drawFuru(){const cy=+todayK().slice(0,4);if(fuY==null)fuY=cy;const y=fu
     <tr><td>住民税の所得割（調整控除のあと）</td><td style="text-align:right">${YEN(C.wari)}</td></tr>
     <tr><td>上限の計算で使う所得税率</td><td style="text-align:right">${pct(C.rJ)}</td></tr></table>
   <div class="recNote">上限＝住民税の所得割×20%÷（90%−所得税率×1.021）＋2,000円（総務省の計算式）。${y}年分は所得税の基礎控除が大きくなった年なので、源泉徴収票の金額とはちがうことがあるよ。ワンストップ特例は寄附先が5か所までで、医療費控除などで確定申告する年は使えないよ。住宅ローン控除がある年は、ワンストップのほうが引かれる額が多くなることがあるよ。あくまで目安だから、ぎりぎりまでにしないほうが安心だよ</div>
-  ${fuForm(y,o,B,inp,wPrev)}</div>`;
+  ${fuForm(y,o,B,inp,wPrev)}</div>`+drawFuCheck();
+  return h}
+// 🔍 去年の寄附の答え合わせ（2026-12-14 本人：「目で見てちゃんと反映してるんやな、いくら安くなってるかの実感が欲しい」）
+// A年の寄附 → A+1年6月〜A+2年5月支給の明細の住民税で引かれる。源泉徴収票（なければ明細）から「寄附なし／寄附ありなら」の住民税を計算して、明細の実際の住民税とならべる。
+// 住民税＝所得割（調整控除後）＋均等割と森林環境税 5,000円（東京23区：区3,000・都1,000・森林環境税1,000）
+function fuCheckYear(){const t=todayK(),cy=+t.slice(0,4),cm=+t.slice(5,7);const started=y=>cy>y+1||(cy===y+1&&cm>=6);
+  return started(fuY)?fuY:started(fuY-1)?fuY-1:null}
+function drawFuCheck(){const A=fuCheckYear();if(A==null)return"";const w=live(R.w[A])?R.w[A]:null,st=FU[A]||{},B=fuBase(A);
+  const pay=w&&+w.pay?+w.pay:B.pay,sh=w&&w.shaho!=null&&w.shaho!==""?+w.shaho:B.sh,life=w&&w.seiho!=null&&w.seiho!==""?+w.seiho:0;
+  const done=+st.done||0,one=st.mode!=="kakutei";
+  const ms=Array.from({length:12},(_,i)=>{const mm=6+i;return`${A+1+Math.floor((mm-1)/12)}-${P2((mm-1)%12+1)}`});
+  const act=ms.map(k=>{const e=R.m[k];return live(e)&&e.items&&e.items.ded?sumIt(e,"ded",/住民税/):null});
+  const got=act.filter(v=>v!=null&&v>0);
+  let h=`<div class="recBox fuChk2" style="margin-top:10px"><div class="bt">🔍 ${A}年の寄附の答え合わせ</div><div class="recNote" style="margin:0 0 6px">${A}年に寄附した分は、${A+1}年6月〜${A+2}年5月の給料から引かれる住民税が少なくなるよ</div>
+    <div class="fuTry"><label>${A}年に寄附した額<input type="number" inputmode="numeric" min="0" step="1000" data-fuc="done" value="${done||""}" placeholder="例：60000"></label></div>`;
+  if(!done)return h+`<div class="recNote">👆 寄附した額を入れると、答え合わせできるよ（寄附金受領証明書やサイトの寄附履歴の合計）</div></div>`;
+  if(!pay)return h+`<div class="recNote">${A}年の源泉徴収票か明細がないから計算できないよ。記録室に入れてね</div></div>`;
+  if(!got.length)return h+`<div class="recNote">${A+1}年6月からの明細に「住民税」がまだないよ。明細を入れると答え合わせできるよ</div></div>`;
+  const C=fuCalc(A,{pay,sh,lifeI:life,lifeJ:"",eq:0,ideco:0,med:0,spouse:!!st.spouse,dep:+st.dep||0}),r=C.at(done,one);
+  const noY=C.wari+5000,yesY=Math.max(5000,noY-r.jumin);
+  // 実際の月額：6月は端数がのるので、7月以降の月があればそのいちばん多い値（ふつうの月）を使う
+  const later=act.slice(1).filter(v=>v!=null&&v>0),cnt={};later.forEach(v=>cnt[v]=(cnt[v]||0)+1);
+  const typ=later.length?+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||b-a)[0]:act[0];
+  const noM=noY/12,yesM=yesY/12,mx=Math.max(noM,yesM,typ)*1.08;
+  const near=Math.abs(typ-yesM)<Math.abs(typ-noM),eff=noM-typ,big=r.jumin/12>=800;
+  const bar=(l,v,cls,sub)=>`<div class="fuBar ${cls}"><div class="l">${l}</div><div class="t"><i style="width:${Math.max(4,v/mx*100)}%"></i></div><div class="v">${YEN(v)}<small>${sub}</small></div></div>`;
+  h+=`<div class="fuBars">${bar("寄附なしなら",noM,"no","／月（計算）")}${bar("寄附ありなら",yesM,"yes","／月（計算）")}${bar("実際の明細",typ,"act",`／月（${got.length}か月分）`)}</div>`;
+  h+=!big?`<div class="recNote">寄附の額が小さいので、ちがいが見分けにくいよ</div>`
+    :near?`<div class="fuOk">✅ ちゃんと反映されてるみたい！<br>寄附したおかげで、住民税が<b>月 約${YEN(Math.max(0,eff))}</b>（年 約${YEN(Math.max(0,eff)*12)}）かるくなってるよ🧸</div>`
+    :`<div class="fuNg">🤔 実際の住民税は「寄附なしなら」に近いよ。ワンストップの申請書が届いてなかったかも。会社からもらう「特別徴収税額の決定通知書」の「税額控除額」を見るか、区役所に聞いてみてね</div>`;
+  h+=`<table class="recTbl" style="margin-top:6px"><tr><td>${A}年の給与収入（${w&&+w.pay?"源泉徴収票":"明細から"}）</td><td style="text-align:right">${YEN(pay)}</td></tr>
+    <tr><td>寄附なしの住民税（年・計算）</td><td style="text-align:right">${YEN(noY)}</td></tr>
+    <tr><td>寄附で住民税から引かれる額（年・計算${one?"・ワンストップ":"・確定申告"}）</td><td style="text-align:right">−${YEN(r.jumin)}</td></tr>
+    <tr><td>実際の住民税（明細${got.length}か月分の合計）</td><td style="text-align:right">${YEN(got.reduce((a,v)=>a+v,0))}</td></tr></table>
+  <div class="recNote">計算は源泉徴収票の数字（生命保険料控除をふくむ）と住民税の決まりで出した目安だよ。医療費控除・扶養・住宅ローン控除などがあるとずれるよ。6月は端数がのるので、7月からのふつうの月でくらべてるよ</div></div>`;
   return h}
 function fuForm(y,o,B,inp,wPrev){const st=FU[y]||{};
   return`<details class="fuForm" ${o.pay?"":"open"}><summary>✏️ 計算に使った数字を見る・直す</summary>
@@ -469,6 +503,7 @@ function bindFuru(){const on=(id,f)=>{const el=$r(id);if(el)el.onclick=f};const 
   {const d=$r("fuD");if(d)d.onchange=()=>{fuD=+d.value||0;draw()}}
   document.querySelectorAll("#fuMode button").forEach(b=>b.onclick=()=>{set("mode",b.dataset.m==="one"?"":"kakutei");draw()});
   {const c=$r("fuSp");if(c)c.onchange=()=>{set("spouse",c.checked?1:"");fuD=null;draw()}}
+  document.querySelectorAll("#recBody [data-fuc]").forEach(i=>i.onchange=()=>{const A=fuCheckYear();if(A==null)return;FU[A]=FU[A]||{};if(i.value==="")delete FU[A][i.dataset.fuc];else FU[A][i.dataset.fuc]=+i.value;fuSave();draw()});
   on("fuReset",()=>{const keep=FU[y]&&FU[y].done;FU[y]=keep?{done:keep}:{};fuSave();fuD=null;draw()})}
 function bindGensen(){const on=(id,f)=>{const el=$r(id);if(el)el.onclick=f};
   on("rWPrev",()=>{selW--;editW=null;draw()});on("rWNext",()=>{selW++;editW=null;draw()});

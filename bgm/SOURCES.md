@@ -7,7 +7,6 @@
 | moonlight.mp3 | ベートーヴェン「月光」第1楽章 | Ludwig van Beethoven - sonata no. 14 in c sharp minor 'moonlight', op. 27 no. 2 - i. adagio sostenuto.ogg（Musopen） | Public domain |
 | spring1.mp3 | ヴィヴァルディ「四季」春 第1楽章 | The Modena Chamber Orchestra - Vivaldi's Spring, RV 269 - I. Allegro.ogg | Public Domain Mark |
 | winter1.mp3 | ヴィヴァルディ「四季」冬 第1楽章 | The Modena Chamber Orchestra - Vivaldi's Winter, RV 297 - I. Allegro non molto.ogg | Public Domain Mark |
-| gymnopedie.mp3 | サティ「ジムノペディ第1番」 | Erik Satie - gymnopedies - la 1 ere. lent et douloureux.ogg（Musopen） | Public domain |
 | traumerei.mp3 | シューマン「トロイメライ」 | Robert Schumann - scenes from childhood, op. 15 - vii. dreaming.ogg（Musopen） | Public domain |
 | air.mp3 | バッハ「G線上のアリア」 | Air - Air Force Strings - United States Air Force Band.mp3（アメリカ空軍軍楽隊・米国政府の作品。2026-12-02 に古いレコード風の録音から入れかえ） | Public domain |
 | nocturne.mp3 | ショパン「ノクターン 作品55-1」 | Chopin - Nocturne-op-55-no-1.ogg | CC0 |
@@ -21,3 +20,5 @@
 | pomp.mp3 | エルガー「威風堂々」第1番 | ELGAR Pomp and Circumstance in D, Opus 39, No. 1 - United States Marine Band.mp3（アメリカ海兵隊軍楽隊・米国政府の作品） | Public domain |
 | newworld.mp3 | ドヴォルザーク「家路」（新世界より） | Goin' Home - Concert Band - United States Air Force Band.mp3（アメリカ空軍軍楽隊・米国政府の作品） | Public domain |
 | danube.mp3 | ヨハン・シュトラウス2世「美しく青きドナウ」 | "An der schönen, blauen Donau" performed by the U.S. Marine Band.mp3（アメリカ海兵隊軍楽隊・米国政府の作品） | Public domain |
+
+- 2026-12-14：サティ「ジムノペディ第1番」（gymnopedie.mp3）は本人の希望で外した

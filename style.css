@@ -1888,6 +1888,7 @@ body.dark .fuHero>b{color:var(--lavInkD)}
 .fuForm{margin-top:10px}.fuForm summary{cursor:pointer;font-size:var(--fs-s);font-weight:800;color:var(--sub);min-height:var(--tap);display:flex;align-items:center}
 .fuChk{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:var(--fs-s)}
 .fuChk input{width:20px;height:20px}
+.fuDisL{flex-wrap:wrap}.fuDisL select{flex:1;min-width:0;min-height:var(--tap);font:inherit;font-size:var(--fs-s);padding:0 8px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:inherit}
 /* 🔍 去年の寄附の答え合わせ */
 .fuBars{display:flex;flex-direction:column;gap:8px;margin:6px 0 8px}
 .fuBar{display:grid;grid-template-columns:6.2em 1fr auto;align-items:center;gap:8px}

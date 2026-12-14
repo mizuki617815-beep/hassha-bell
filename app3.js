@@ -399,13 +399,15 @@ function fuBase(y){ // 明細から：その年の課税される支給・社会
   return{pay:Math.round(pay+avgP*miss),sh:Math.round(sh+avgS*miss),nm,miss,bon,have}}
 function fuCalc(y,o){
   const pay=o.pay,gi=fuKyuyo(pay,y); // 給与所得（＝合計所得）
-  const sp=o.spouse?1:0,dep=Math.max(0,+o.dep||0);
+  const sp=o.spouse?1:0,dep=Math.max(0,+o.dep||0),dis=[0,1,2,3].includes(+o.dis)?+o.dis:0;
+  // 障害者控除（0なし／1障害者／2特別障害者／3同居特別障害者）：所得税・住民税・人的控除差
+  const disI=[0,270000,400000,750000][dis],disJ=[0,260000,300000,530000][dis],disD=[0,10000,100000,220000][dis];
   const lifeI=+o.lifeI||0,lifeJ=o.lifeJ!==""&&o.lifeJ!=null?+o.lifeJ:Math.min(70000,Math.round(lifeI*70000/120000)),eqI=+o.eq||0,eqJ=Math.min(25000,Math.round(eqI/2));
   const other=(+o.ideco||0)+(+o.med||0);
-  const dedI=o.sh+lifeI+eqI+other+fuKisoI(gi,y)+sp*380000+dep*380000;
-  const dedJ=o.sh+lifeJ+eqJ+other+(gi<=24000000?430000:0)+sp*330000+dep*330000;
+  const dedI=o.sh+lifeI+eqI+other+fuKisoI(gi,y)+sp*380000+dep*380000+disI;
+  const dedJ=o.sh+lifeJ+eqJ+other+(gi<=24000000?430000:0)+sp*330000+dep*330000+disJ;
   const tI=Math.max(0,Math.floor((gi-dedI)/1000)*1000),tJ=Math.max(0,Math.floor((gi-dedJ)/1000)*1000);
-  const jinteki=50000+sp*50000+dep*50000; // 人的控除差（基礎・配偶者・一般扶養はそれぞれ5万円）
+  const jinteki=50000+sp*50000+dep*50000+disD; // 人的控除差（基礎・配偶者・一般扶養はそれぞれ5万円、障害者1万・特別障害者10万・同居特別障害者22万）
   const chosei=tJ<=2000000?Math.min(jinteki,tJ)*.05:Math.max(jinteki-(tJ-2000000),50000)*.05;
   const wari=Math.max(0,Math.floor(tJ*.1-chosei)); // 住民税の所得割（調整控除後、税額控除の前）
   const rJ=fuRate(Math.max(0,tJ-jinteki)),rI=tI>0?fuRate(tI):0;
@@ -418,7 +420,7 @@ function fuCalc(y,o){
 function drawFuru(){const cy=+todayK().slice(0,4);if(fuY==null)fuY=cy;const y=fuY,st=FU[y]||{},B=fuBase(y);
   const wPrev=live(R.w[y-1])?R.w[y-1]:null;
   const v=(k,d)=>st[k]!=null&&st[k]!==""?st[k]:d;
-  const o={pay:+v("pay",B.pay),sh:+v("sh",B.sh),lifeI:+v("lifeI",wPrev&&wPrev.seiho!=null&&wPrev.seiho!==""?+wPrev.seiho:0),lifeJ:v("lifeJ",""),eq:+v("eq",0),ideco:+v("ideco",0),med:+v("med",0),spouse:!!st.spouse,dep:+v("dep",0)};
+  const o={pay:+v("pay",B.pay),sh:+v("sh",B.sh),lifeI:+v("lifeI",wPrev&&wPrev.seiho!=null&&wPrev.seiho!==""?+wPrev.seiho:0),lifeJ:v("lifeJ",""),eq:+v("eq",0),ideco:+v("ideco",0),med:+v("med",0),spouse:!!st.spouse,dep:+v("dep",0),dis:+st.dis||0};
   const C=fuCalc(y,o),one=st.mode!=="kakutei",done=+v("done",0);
   if(fuD==null)fuD=C.lim||0;const D=Math.max(0,+fuD||0),r=C.at(D,one),left=Math.max(0,C.lim-done);
   const pct=n=>`${Math.round(n*100)}%`,inp=(k,l,val,ph,note)=>`<label>${l}<input type="number" inputmode="numeric" min="0" data-fu="${k}" value="${val}" placeholder="${ph||0}">${note?`<small style="font-size:var(--fs-2xs)">${note}</small>`:""}</label>`;
@@ -463,7 +465,7 @@ function drawFuCheck(){const A=fuCheckYear();if(A==null)return"";const w=live(R.
   if(!done)return h+`<div class="recNote">👆 寄附した額を入れると、答え合わせできるよ（寄附金受領証明書やサイトの寄附履歴の合計）</div></div>`;
   if(!pay)return h+`<div class="recNote">${A}年の源泉徴収票か明細がないから計算できないよ。記録室に入れてね</div></div>`;
   if(!got.length)return h+`<div class="recNote">${A+1}年6月からの明細に「住民税」がまだないよ。明細を入れると答え合わせできるよ</div></div>`;
-  const C=fuCalc(A,{pay,sh,lifeI:life,lifeJ:"",eq:0,ideco:0,med:0,spouse:!!st.spouse,dep:+st.dep||0}),r=C.at(done,one);
+  const C=fuCalc(A,{pay,sh,lifeI:life,lifeJ:"",eq:0,ideco:0,med:0,spouse:!!st.spouse,dep:+st.dep||0,dis:+st.dis||0}),r=C.at(done,one);
   const noY=C.wari+5000,yesY=Math.max(5000,noY-r.jumin);
   // 実際の月額：6月は端数がのるので、7月以降の月があればそのいちばん多い値（ふつうの月）を使う
   const later=act.slice(1).filter(v=>v!=null&&v>0),cnt={};later.forEach(v=>cnt[v]=(cnt[v]||0)+1);
@@ -479,7 +481,7 @@ function drawFuCheck(){const A=fuCheckYear();if(A==null)return"";const w=live(R.
     <tr><td>寄附なしの住民税（年・計算）</td><td style="text-align:right">${YEN(noY)}</td></tr>
     <tr><td>寄附で住民税から引かれる額（年・計算${one?"・ワンストップ":"・確定申告"}）</td><td style="text-align:right">−${YEN(r.jumin)}</td></tr>
     <tr><td>実際の住民税（明細${got.length}か月分の合計）</td><td style="text-align:right">${YEN(got.reduce((a,v)=>a+v,0))}</td></tr></table>
-  <div class="recNote">計算は源泉徴収票の数字（生命保険料控除をふくむ）と住民税の決まりで出した目安だよ。医療費控除・扶養・住宅ローン控除などがあるとずれるよ。6月は端数がのるので、7月からのふつうの月でくらべてるよ</div></div>`;
+  <div class="recNote">計算は源泉徴収票の数字（生命保険料控除をふくむ）と住民税の決まりで出した目安だよ。医療費控除・扶養・住宅ローン控除などがあるとずれるよ（配偶者控除・障害者控除は上のシミュレーターでこの年を開いて入れると反映するよ）。6月は端数がのるので、7月からのふつうの月でくらべてるよ</div></div>`;
   return h}
 function fuForm(y,o,B,inp,wPrev){const st=FU[y]||{};
   return`<details class="fuForm" ${o.pay?"":"open"}><summary>✏️ 計算に使った数字を見る・直す</summary>
@@ -495,6 +497,8 @@ function fuForm(y,o,B,inp,wPrev){const st=FU[y]||{};
     ${inp("done","この年にもう寄附した額",st.done??"",0)}
   </div>
   <label class="fuChk"><input type="checkbox" id="fuSp" ${st.spouse?"checked":""}> 配偶者控除をうけている（夫婦の相手の所得が少ない）</label>
+  <label class="fuChk fuDisL">障害者控除<select id="fuDis">${["なし","障害者（手帳3〜6級など）","特別障害者（手帳1・2級など）","同居特別障害者（特別障害者と同居）"].map((l,i)=>`<option value="${i}" ${(+st.dis||0)===i?"selected":""}>${l}</option>`).join("")}</select></label>
+  <div class="recNote" style="margin:2px 0 0">年末調整や確定申告で、本人・夫婦の相手・扶養家族のぶんの障害者控除をうけている年に選んでね（夫婦の相手のぶんは、相手の所得が少ないときだけ）</div>
   <div style="text-align:center;margin-top:6px"><button class="recLink" id="fuReset">明細から出した数字にもどす</button></div></details>`}
 function bindFuru(){const on=(id,f)=>{const el=$r(id);if(el)el.onclick=f};const y=fuY;
   on("fuPrev",()=>{fuY--;fuD=null;draw()});on("fuNext",()=>{fuY++;fuD=null;draw()});
@@ -503,8 +507,9 @@ function bindFuru(){const on=(id,f)=>{const el=$r(id);if(el)el.onclick=f};const 
   {const d=$r("fuD");if(d)d.onchange=()=>{fuD=+d.value||0;draw()}}
   document.querySelectorAll("#fuMode button").forEach(b=>b.onclick=()=>{set("mode",b.dataset.m==="one"?"":"kakutei");draw()});
   {const c=$r("fuSp");if(c)c.onchange=()=>{set("spouse",c.checked?1:"");fuD=null;draw()}}
+  {const c=$r("fuDis");if(c)c.onchange=()=>{set("dis",+c.value||"");fuD=null;draw()}}
   document.querySelectorAll("#recBody [data-fuc]").forEach(i=>i.onchange=()=>{const A=fuCheckYear();if(A==null)return;FU[A]=FU[A]||{};if(i.value==="")delete FU[A][i.dataset.fuc];else FU[A][i.dataset.fuc]=+i.value;fuSave();draw()});
-  on("fuReset",()=>{const keep=FU[y]&&FU[y].done;FU[y]=keep?{done:keep}:{};fuSave();fuD=null;draw()})}
+  on("fuReset",()=>{const o=FU[y]||{},n={};["done","spouse","dis","mode"].forEach(k=>{if(o[k]!=null&&o[k]!=="")n[k]=o[k]});FU[y]=n;fuSave();fuD=null;draw()})}
 function bindGensen(){const on=(id,f)=>{const el=$r(id);if(el)el.onclick=f};
   on("rWPrev",()=>{selW--;editW=null;draw()});on("rWNext",()=>{selW++;editW=null;draw()});
   on("rWEdit",()=>{editW=selW;draw()});on("rWCancel",()=>{editW=null;draw()});

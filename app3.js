@@ -503,9 +503,10 @@ function fuGain(y,o,C){const st=FU[y]||{},N=fuCalc(y,Object.assign({},o,{spouse:
   const itax=t=>Math.floor(fuItax(t)*1.021),dI=Math.max(0,itax(N.tI)-itax(C.tI)),dJ=Math.max(0,N.wari-C.wari),tot=dI+dJ;
   if(!tot)return"";const mon=Math.ceil(tot/12/100)*100,sav=Math.max(0,+st.sav||0),p=Math.min(100,Math.round(sav/tot*100));
   const nm=[o.spouse?"配偶者控除":"",o.dis?"障害者控除":""].filter(Boolean).join("・");
-  return`<div class="fuGain"><div class="fuGainH">💰 ${nm}で かるくなった税金</div>
+  return`<div class="fuGain"><div class="fuGainH">💰 ${nm}で かるくなる税金（目安）</div>
   <b class="fuGainB">${YEN(tot)}<small> / 年</small></b>
-  <div class="fuGainR"><span>所得税 −${YEN(dI)}<small>（${y}年の給料・年末調整）</small></span><span>住民税 −${YEN(dJ)}<small>（${y+1}年6月〜の1年）</small></span></div>
+  <div class="fuGainR"><span>所得税 −${YEN(dI)}<small>（${y}年分の年末調整で戻る）</small></span><span>住民税 −${YEN(dJ)}<small>（${y+1}年6月〜の1年）</small></span></div>
+  <div class="fuSetN" style="margin-top:0">申請が通っていれば、の計算だよ。年末調整の還付額と源泉徴収票（控除対象配偶者・障害者の欄）で確かめてね</div>
   <div class="fuGainS">このぶんは<b>なかったお金のつもりで貯金</b>しよう🧸 毎月 <b>${YEN(mon)}</b> ずつで1年ぴったり</div>
   <div class="fuBar act"><span class="l">貯金できた</span><span class="t"><i style="width:${p}%"></i></span><span class="v">${p}%</span></div>
   <div class="fuGainA"><label>${y}年に貯金した額<input type="number" inputmode="numeric" min="0" data-fu="sav" value="${sav||""}" placeholder="0"></label><button class="fuGainBtn" id="fuSavAdd" data-v="${mon}">＋${YEN(mon)} 貯金した</button></div>

@@ -1872,3 +1872,19 @@ body.dark{--dk-jumpnav-button-on-color:var(--pink-100a);--dk-homeenv-sw-backgrou
 @keyframes ssRise{from{transform:translateY(0)}to{transform:translateY(-240px)}}
 @keyframes ssFall{from{transform:translate(0,0)}to{transform:translate(-86px,70px)}}
 @media (prefers-reduced-motion:reduce){.sx-season::before,.sx-season::after{animation:none!important}}
+
+/* 🎁 ふるさと納税シミュレーター（記録室のまとめ） */
+.fuHero{text-align:center;margin:8px 0 10px;padding:12px 10px;border-radius:var(--r-l);background:linear-gradient(135deg,var(--pink2),var(--lav2));border:1.5px solid var(--white)}
+body.dark .fuHero{background:linear-gradient(135deg,#3a2f5c,#2e2648);border-color:var(--border-soft)}
+.fuHero small{display:block;font-size:var(--fs-s);color:var(--sub);font-weight:700}
+.fuHero>b{display:block;font-size:28px;font-weight:900;color:var(--lavInk);font-variant-numeric:tabular-nums;margin:2px 0}
+body.dark .fuHero>b{color:var(--lavInkD)}
+.fuHero small b{font-size:var(--fs-base);color:var(--lavInk)}body.dark .fuHero small b{color:var(--lavInkD)}
+.fuTry{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.fuTry label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--fs-s);font-weight:700;color:var(--sub)}
+.fuTry input{width:9.5em;text-align:right;font-size:var(--fs-l);font-weight:900;min-height:40px}
+.fuOver{color:var(--ng)!important}
+.fuWarn{color:var(--ng)}
+.fuForm{margin-top:10px}.fuForm summary{cursor:pointer;font-size:var(--fs-s);font-weight:800;color:var(--sub);min-height:var(--tap);display:flex;align-items:center}
+.fuChk{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:var(--fs-s)}
+.fuChk input{width:20px;height:20px}

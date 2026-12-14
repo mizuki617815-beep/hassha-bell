@@ -372,6 +372,104 @@ function drawGensen(){const cy=+todayK().slice(0,4);if(selW==null){const ks=Obje
   const ys=Object.keys(R.w).filter(k=>live(R.w[k])).sort();
   if(ys.length>1)h+=`<table class="recTbl" style="margin-top:8px"><tr><th>年分</th><th>支払金額</th><th>源泉徴収税額</th><th>社会保険料等</th></tr>${ys.map(y=>`<tr><td>${y}</td><td>${YEN(R.w[y].pay)}</td><td>${YEN(R.w[y].tax)}</td><td>${YEN(R.w[y].shaho)}</td></tr>`).join("")}</table>`;
   return h+`</div>`}
+// ===== 🎁 ふるさと納税シミュレーター（2026-12-14 本人の希望） =====
+// その年（1〜12月支給）の明細から給与収入・社会保険料を出し、源泉徴収票（前の年）から生命保険料控除などを入れて、
+// 自己負担2,000円でおさまる寄附の上限の目安と、寄附した額ごとの「税金が減る額・自己負担」を出す。
+// 入力（年ごとの手入力の値）は端末内 yumebell_furusato だけに保存（記録室の同期・GASのやり取りは変えない。個人の数字はコードに書かない）
+// 計算のもと：総務省 ふるさと納税のしくみ（控除額の計算）。所得税＝(寄附−2千円)×所得税率×1.021、住民税基本分＝(寄附−2千円)×10%、
+// 特例分＝(寄附−2千円)×(90%−所得税率×1.021)（上限：住民税所得割（調整控除後）の20%）。特例分の所得税率は「住民税の課税所得−人的控除差調整額」で決める。
+// 所得税の基礎控除・給与所得控除の最低額は年分ごと（2025年分：58万＋上乗せ、2026・27年分：62万＋上乗せ〈合計所得489万以下は＋42万、655万以下は＋5万〉、給与所得控除の最低74万）。住民税の基礎控除は43万
+const FK="yumebell_furusato";let FU;try{FU=JSON.parse(localStorage.getItem(FK)||"{}")}catch(e){FU={}}
+const fuSave=()=>{try{localStorage.setItem(FK,JSON.stringify(FU))}catch(e){}};
+const fuKisoI=(gi,y)=>{if(gi>23500000)return 0;if(y>=2026&&y<=2027)return gi<=4890000?1040000:gi<=6550000?670000:620000;
+  if(y>=2028)return gi<=1320000?990000:620000;if(y===2025)return gi<=1320000?950000:gi<=3360000?880000:gi<=4890000?680000:gi<=6550000?630000:580000;return 480000};
+const fuKyuyo=(x,y)=>{if(x<=0)return 0;const mn=y>=2026&&y<=2027?740000:y>=2028?690000:y>=2025?650000:550000;
+  const A=Math.floor(x/4000)*4000;let a=x<1800000?Math.floor(A*.6+100000):x<3600000?Math.floor(A*.7-80000):x<6600000?Math.floor(A*.8-440000):x<8500000?Math.floor(x*.9-1100000):x-1950000;
+  return Math.max(0,Math.min(a,x-mn))};
+const fuRate=t=>t<=1950000?.05:t<=3300000?.1:t<=6950000?.2:t<=9000000?.23:t<=18000000?.33:t<=40000000?.4:.45;
+const fuItax=t=>{const r=[[1950000,.05,0],[3300000,.1,97500],[6950000,.2,427500],[9000000,.23,636000],[18000000,.33,1536000],[40000000,.4,2796000],[1/0,.45,4796000]].find(z=>t<=z[0]);return Math.max(0,t*r[1]-r[2])};
+let fuY=null,fuD=null;
+function fuBase(y){ // 明細から：その年の課税される支給・社会保険料（そろってない月は、入っている給料の月の平均で足す）
+  const NT=/通勤|交通費|非課税|慶弔|見舞|祝金/;let pay=0,sh=0,nm=0,mPay=0,mSh=0,bon=0;const have=[];
+  for(let m=1;m<=12;m++){const k=`${y}-${P2(m)}`;const e=R.m[k];
+    if(live(e)&&(+e.g)){const nt=e.items&&e.items.pay?Object.keys(e.items.pay).filter(n=>NT.test(n)&&!/立替|精算/.test(n)).reduce((a,n)=>a+(+e.items.pay[n]||0),0):0;
+      const v=(+e.g||0)-tatekae(e)-nt;pay+=v;sh+=shaho(e);nm++;mPay+=v;mSh+=shaho(e);have.push(m)}
+    const b=R.b[k];if(live(b)&&(+b.g)){const v=(+b.g||0)-tatekae(b);pay+=v;sh+=shaho(b);bon++}}
+  const miss=12-nm,avgP=nm?mPay/nm:0,avgS=nm?mSh/nm:0;
+  return{pay:Math.round(pay+avgP*miss),sh:Math.round(sh+avgS*miss),nm,miss,bon,have}}
+function fuCalc(y,o){
+  const pay=o.pay,gi=fuKyuyo(pay,y); // 給与所得（＝合計所得）
+  const sp=o.spouse?1:0,dep=Math.max(0,+o.dep||0);
+  const lifeI=+o.lifeI||0,lifeJ=o.lifeJ!==""&&o.lifeJ!=null?+o.lifeJ:Math.min(70000,Math.round(lifeI*70000/120000)),eqI=+o.eq||0,eqJ=Math.min(25000,Math.round(eqI/2));
+  const other=(+o.ideco||0)+(+o.med||0);
+  const dedI=o.sh+lifeI+eqI+other+fuKisoI(gi,y)+sp*380000+dep*380000;
+  const dedJ=o.sh+lifeJ+eqJ+other+(gi<=24000000?430000:0)+sp*330000+dep*330000;
+  const tI=Math.max(0,Math.floor((gi-dedI)/1000)*1000),tJ=Math.max(0,Math.floor((gi-dedJ)/1000)*1000);
+  const jinteki=50000+sp*50000+dep*50000; // 人的控除差（基礎・配偶者・一般扶養はそれぞれ5万円）
+  const chosei=tJ<=2000000?Math.min(jinteki,tJ)*.05:Math.max(jinteki-(tJ-2000000),50000)*.05;
+  const wari=Math.max(0,Math.floor(tJ*.1-chosei)); // 住民税の所得割（調整控除後、税額控除の前）
+  const rJ=fuRate(Math.max(0,tJ-jinteki)),rI=tI>0?fuRate(tI):0;
+  const lim=wari>0?Math.floor(wari*.2/(.9-rJ*1.021))+2000:0;
+  const at=(D,one)=>{const b=Math.max(0,Math.min(D,gi*.3)-2000),bI=Math.max(0,Math.min(D,gi*.4)-2000);
+    const kihon=Math.floor(b*.1),tok=Math.floor(Math.min(b*(.9-rJ*1.021),wari*.2));
+    const itax=one?0:Math.floor(bI*rI*1.021),shin=one?Math.floor(tok*(rJ*1.021)/(.9-rJ*1.021)):0;
+    const tot=kihon+tok+itax+shin;return{kihon,tok,itax,shin,tot,burden:D-tot,jumin:kihon+tok+shin}};
+  return{gi,dedI,dedJ,tI,tJ,wari,rJ,rI,lim,at,itaxBase:Math.floor(fuItax(tI)*1.021)}}
+function drawFuru(){const cy=+todayK().slice(0,4);if(fuY==null)fuY=cy;const y=fuY,st=FU[y]||{},B=fuBase(y);
+  const wPrev=live(R.w[y-1])?R.w[y-1]:null;
+  const v=(k,d)=>st[k]!=null&&st[k]!==""?st[k]:d;
+  const o={pay:+v("pay",B.pay),sh:+v("sh",B.sh),lifeI:+v("lifeI",wPrev&&wPrev.seiho!=null&&wPrev.seiho!==""?+wPrev.seiho:0),lifeJ:v("lifeJ",""),eq:+v("eq",0),ideco:+v("ideco",0),med:+v("med",0),spouse:!!st.spouse,dep:+v("dep",0)};
+  const C=fuCalc(y,o),one=st.mode!=="kakutei",done=+v("done",0);
+  if(fuD==null)fuD=C.lim||0;const D=Math.max(0,+fuD||0),r=C.at(D,one),left=Math.max(0,C.lim-done);
+  const pct=n=>`${Math.round(n*100)}%`,inp=(k,l,val,ph,note)=>`<label>${l}<input type="number" inputmode="numeric" min="0" data-fu="${k}" value="${val}" placeholder="${ph||0}">${note?`<small style="font-size:var(--fs-2xs)">${note}</small>`:""}</label>`;
+  let h=`<div class="recBox fuBox" style="margin-top:12px"><div class="bt">🎁 ふるさと納税シミュレーター</div>
+  <div class="recNav"><button id="fuPrev" aria-label="前の年">‹</button><div>${y}年の寄附<small>令和${y-2018}年分の税金・${y+1}年度の住民税で引かれる</small></div><button id="fuNext" aria-label="次の年">›</button></div>`;
+  if(!o.pay){return h+`<div class="recNote">${y}年に支給された明細がまだないよ。明細を入れるか、下の「給与収入」に見込みを入れてね</div>${fuForm(y,o,B,inp)}</div>`}
+  h+=`<div class="fuHero"><small>自己負担2,000円でおさまる寄附の上限（目安）</small><b>${YEN(C.lim)}</b>
+    ${done?`<small>この年にもう寄附した ${YEN(done)} → のこり <b>${YEN(left)}</b></small>`:""}</div>
+  <div class="fuTry"><label>寄附する額をためす<input type="number" inputmode="numeric" min="0" step="1000" id="fuD" value="${D}"></label>
+    <div class="seg" id="fuMode"><button data-m="one" class="${one?"on":""}">ワンストップ特例</button><button data-m="kakutei" class="${one?"":"on"}">確定申告</button></div></div>
+  <div class="recSum">
+    <div><small>税金が減る額（合計）</small><b>${YEN(r.tot)}</b></div>
+    <div><small>自己負担</small><b class="${D>C.lim+999?"fuOver":""}">${YEN(r.burden)}</b></div>
+    ${one?"":`<div><small>所得税から戻る（確定申告のあと）</small><b>${YEN(r.itax)}</b></div>`}
+    <div><small>住民税から減る（${y+1}年6月〜の1年）</small><b>${YEN(r.jumin)}</b></div>
+    <div class="wide"><small>住民税は毎月だいたい</small><b>${YEN(r.jumin/12)} 少なくなる</b></div></div>
+  ${D>C.lim+999?`<div class="recNote fuWarn">⚠️ 上限をこえた分（${YEN(Math.max(0,D-C.lim))}くらい）は、ほとんど税金から引かれないよ</div>`:""}
+  ${!one&&C.rI<C.rJ&&D>2000?`<div class="recNote">💡 ${fuY}年分は所得税の基礎控除が大きいので、所得税の税率（${Math.round(C.rI*100)}%）が上限の計算で使う税率（${Math.round(C.rJ*100)}%）より低いよ。確定申告だとそのぶん自己負担が2,000円より少しふえるよ（ワンストップ特例なら2,000円のまま）</div>`:""}
+  <table class="recTbl" style="margin-top:8px">
+    <tr><td>給与収入（${B.nm}か月分の明細${B.bon?`＋賞与${B.bon}回`:""}${B.miss&&st.pay==null?`・のこり${B.miss}か月は平均で見込み`:""}）</td><td style="text-align:right">${YEN(o.pay)}</td></tr>
+    <tr><td>給与所得（給与所得控除のあと）</td><td style="text-align:right">${YEN(C.gi)}</td></tr>
+    <tr><td>所得税の課税所得／税率</td><td style="text-align:right">${YEN(C.tI)}／${pct(C.rI)}</td></tr>
+    <tr><td>住民税の課税所得</td><td style="text-align:right">${YEN(C.tJ)}</td></tr>
+    <tr><td>住民税の所得割（調整控除のあと）</td><td style="text-align:right">${YEN(C.wari)}</td></tr>
+    <tr><td>上限の計算で使う所得税率</td><td style="text-align:right">${pct(C.rJ)}</td></tr></table>
+  <div class="recNote">上限＝住民税の所得割×20%÷（90%−所得税率×1.021）＋2,000円（総務省の計算式）。${y}年分は所得税の基礎控除が大きくなった年なので、源泉徴収票の金額とはちがうことがあるよ。ワンストップ特例は寄附先が5か所までで、医療費控除などで確定申告する年は使えないよ。住宅ローン控除がある年は、ワンストップのほうが引かれる額が多くなることがあるよ。あくまで目安だから、ぎりぎりまでにしないほうが安心だよ</div>
+  ${fuForm(y,o,B,inp,wPrev)}</div>`;
+  return h}
+function fuForm(y,o,B,inp,wPrev){const st=FU[y]||{};
+  return`<details class="fuForm" ${o.pay?"":"open"}><summary>✏️ 計算に使った数字を見る・直す</summary>
+  <div class="recGrid" style="margin-top:6px">
+    ${inp("pay","給与収入（年間・非課税の通勤手当などをのぞく）",st.pay??"",B.pay,`明細から：${YEN(B.pay)}`)}
+    ${inp("sh","社会保険料（年間）",st.sh??"",B.sh,`明細から：${YEN(B.sh)}`)}
+    ${inp("lifeI","生命保険料控除（所得税）",st.lifeI??"",wPrev&&wPrev.seiho?wPrev.seiho:0,wPrev?`${y-1}年の源泉徴収票：${YEN(wPrev.seiho||0)}`:"源泉徴収票の「生命保険料の控除額」")}
+    ${inp("lifeJ","生命保険料控除（住民税）",st.lifeJ??"","自動","空なら所得税の額から目安で計算（最大7万）")}
+    ${inp("eq","地震保険料控除（所得税）",st.eq??"",0)}
+    ${inp("ideco","iDeCoなど（小規模企業共済等掛金）",st.ideco??"",0)}
+    ${inp("med","医療費控除など（確定申告する分）",st.med??"",0)}
+    ${inp("dep","一般の扶養家族の人数",st.dep??"",0)}
+    ${inp("done","この年にもう寄附した額",st.done??"",0)}
+  </div>
+  <label class="fuChk"><input type="checkbox" id="fuSp" ${st.spouse?"checked":""}> 配偶者控除をうけている（夫婦の相手の所得が少ない）</label>
+  <div style="text-align:center;margin-top:6px"><button class="recLink" id="fuReset">明細から出した数字にもどす</button></div></details>`}
+function bindFuru(){const on=(id,f)=>{const el=$r(id);if(el)el.onclick=f};const y=fuY;
+  on("fuPrev",()=>{fuY--;fuD=null;draw()});on("fuNext",()=>{fuY++;fuD=null;draw()});
+  const set=(k,val)=>{FU[y]=FU[y]||{};if(val===""||val==null)delete FU[y][k];else FU[y][k]=val;fuSave()};
+  document.querySelectorAll("#recBody [data-fu]").forEach(i=>i.onchange=()=>{set(i.dataset.fu,i.value===""?"":+i.value);fuD=null;draw()});
+  {const d=$r("fuD");if(d)d.onchange=()=>{fuD=+d.value||0;draw()}}
+  document.querySelectorAll("#fuMode button").forEach(b=>b.onclick=()=>{set("mode",b.dataset.m==="one"?"":"kakutei");draw()});
+  {const c=$r("fuSp");if(c)c.onchange=()=>{set("spouse",c.checked?1:"");fuD=null;draw()}}
+  on("fuReset",()=>{const keep=FU[y]&&FU[y].done;FU[y]=keep?{done:keep}:{};fuSave();fuD=null;draw()})}
 function bindGensen(){const on=(id,f)=>{const el=$r(id);if(el)el.onclick=f};
   on("rWPrev",()=>{selW--;editW=null;draw()});on("rWNext",()=>{selW++;editW=null;draw()});
   on("rWEdit",()=>{editW=selW;draw()});on("rWCancel",()=>{editW=null;draw()});
@@ -401,6 +499,7 @@ function drawSum(){
   </div>`;
   h+=`<div class="recNote">${selFY===cur?"今年度はとちゅうまでの合計だよ。":""}${t.tk?`立替精算（出張の交通費など）${YEN(t.tk)}は給料じゃないから、総支給・年収から外してるよ。`:""}社会保険料・税金は、明細の内訳がある月だけの合計。給料は支給月（4月〜翌3月）で数えてるよ。有休は有休カウンターと同じ数え方（働いた日の年度）</div>`;
   h+=drawGensen();
+  h+=drawFuru();
   h+=`<div class="recBox" style="margin-top:12px"><div class="bt">⚙️ 記録室の設定</div>
     <div class="recNote">☁️ 記録室の明細は、勤怠ノートと同じスプレッドシートにいつも保存・共有されるよ（同じシートにつないだ端末でも見られる）。${ktLinked()?"":"<b>いまは勤怠ノートがシートにつながってないから、この端末だけに保存されてるよ。⚙️設定でつないでね</b>"}</div>
     <div class="recRow" style="margin-top:8px"><button class="ktBtn" id="rExp">📤 書き出す</button><button class="ktBtn" id="rImp">📥 読み込む</button><input type="file" id="rFile" accept=".json,application/json" style="display:none"></div>
@@ -554,7 +653,7 @@ function draw(){const b=$r("recBody");if(!b)return;
   document.querySelectorAll("#recBody .slipChips button").forEach(bt=>bt.onclick=()=>{const same=selSlip&&selSlip.k===bt.dataset.sk&&selSlip.t===bt.dataset.st;selSlip=same?null:{k:bt.dataset.sk,t:bt.dataset.st};draw()});
   on("slipX",()=>{selSlip=null;draw()});
   {const ms=fyMonths(selFY);document.querySelectorAll("#rNetBox .recBars .c").forEach((c,i)=>{if(live(R.m[ms[i]])){c.style.cursor="pointer";c.onclick=()=>{selSlip={k:ms[i],t:"m"};draw();const sv=document.querySelector("#recBody .slipCard");if(sv)sv.scrollIntoView({behavior:"smooth",block:"center"})}}})}
-  if(tab==="sum")bindGensen();
+  if(tab==="sum"){bindGensen();bindFuru()}
   on("rFyPrev",()=>{selFY--;draw()});on("rFyNext",()=>{selFY++;draw()});
   on("rPdfBtn",()=>window.impPick?window.impPick():$r("rPdf").click());
   on("rEdit",()=>{editP=selP;draft=null;flash="";draw()});

@@ -1892,6 +1892,11 @@ body.dark .fuHero>b{color:var(--lavInkD)}
 .fuChk input{width:20px;height:20px}
 .fuDisL{flex-wrap:wrap}.fuDisL select{flex:1;min-width:0;min-height:var(--tap);font:inherit;font-size:var(--fs-s);padding:0 8px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:inherit}
 /* 🔍 去年の寄附の答え合わせ */
+.fuGain{margin:8px 0 0;padding:12px;border-radius:var(--r-m);background:linear-gradient(135deg,var(--ok-bg),var(--surface));border:2px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.fuGainH{font-size:var(--fs-s);font-weight:800;color:var(--sub)}.fuGainB{font-size:var(--fs-3xl);font-weight:900;color:var(--ok);font-variant-numeric:tabular-nums;line-height:1.1}.fuGainB small{font-size:var(--fs-s);color:var(--sub);font-weight:700}
+.fuGainR{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--fs-s);font-weight:800;font-variant-numeric:tabular-nums}.fuGainR small{display:block;font-size:var(--fs-2xs);color:var(--sub);font-weight:700}
+.fuGainS{font-size:var(--fs-s);line-height:1.6}.fuGainS b{color:var(--ok)}
+.fuGainA{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.fuGainA label{flex:1;min-width:9em;display:flex;flex-direction:column;gap:2px;font-size:var(--fs-xs);font-weight:800;color:var(--sub)}.fuGainBtn{min-height:var(--tap);padding:0 16px;border:0;border-radius:var(--r-pill);background:linear-gradient(135deg,#9be8d4,#6fd1b6);color:#0b4a3c;font:inherit;font-size:var(--fs-s);font-weight:900;white-space:nowrap;box-shadow:var(--sh-1)}.fuGainA input{width:100%;box-sizing:border-box;min-height:40px;text-align:right;font-size:var(--fs-l);font-weight:900}
 .fuBars{display:flex;flex-direction:column;gap:8px;margin:6px 0 8px}
 .fuBar{display:grid;grid-template-columns:6.2em 1fr auto;align-items:center;gap:8px}
 .fuBar .l{font-size:var(--fs-xs);font-weight:800;color:var(--sub);line-height:1.25}

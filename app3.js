@@ -433,7 +433,7 @@ function drawFuru(){const cy=+todayK().slice(0,4);if(fuY==null)fuY=cy;const y=fu
   const pct=n=>`${Math.round(n*100)}%`,inp=(k,l,val,ph,note)=>`<label>${l}<input type="number" inputmode="numeric" min="0" data-fu="${k}" value="${val}" placeholder="${ph||0}">${note?`<small style="font-size:var(--fs-2xs)">${note}</small>`:""}</label>`;
   let h=`<div class="recBox fuBox" style="margin-top:12px"><div class="bt">🎁 ふるさと納税シミュレーター</div>
   <div class="recNav"><button id="fuPrev" aria-label="前の年">‹</button><div>${y}年の寄附<small>令和${y-2018}年分の税金・${y+1}年度の住民税で引かれる</small></div><button id="fuNext" aria-label="次の年">›</button></div>`;
-  h+=fuSet(y)+fuForm(y,o,B,inp,wPrev);
+  h+=fuSet(y)+(o.pay&&(o.spouse||o.dis)?fuGain(y,o,C):"")+fuForm(y,o,B,inp,wPrev);
   if(!o.pay){return h+`<div class="recNote">${y}年に支給された明細がまだないよ。明細を入れるか、上の「✏️ 給与・保険料などの数字」の「給与収入」に見込みを入れてね</div></div>`}
   h+=`<div class="fuHero"><small>自己負担2,000円でおさまる寄附の上限（目安）</small><b>${YEN(C.lim)}</b>
     ${done?`<small>この年にもう寄附した ${YEN(done)} → のこり <b>${YEN(left)}</b></small>`:""}</div>
@@ -498,6 +498,18 @@ function fuSet(y){const st=FU[y]||{};
   <label class="fuChk fuDisL">障害者控除<select id="fuDis">${["なし","障害者（手帳3〜6級など）","特別障害者（手帳1・2級など）","同居特別障害者（特別障害者と同居）"].map((l,i)=>`<option value="${i}" ${(+st.dis||0)===i?"selected":""}>${l}</option>`).join("")}</select></label>
   <div class="fuSetN">年末調整や確定申告で、本人・夫婦の相手・扶養家族のぶんの障害者控除をうけている年に選んでね（夫婦の相手のぶんは、相手の所得が少ないときだけ）</div>
 </div>`}
+// 控除でかるくなった税金（配偶者控除・障害者控除のあり／なしを比べる）＋そのぶんを貯金する目安（2026-12-14 本人の希望）
+function fuGain(y,o,C){const st=FU[y]||{},N=fuCalc(y,Object.assign({},o,{spouse:false,dis:0}));
+  const itax=t=>Math.floor(fuItax(t)*1.021),dI=Math.max(0,itax(N.tI)-itax(C.tI)),dJ=Math.max(0,N.wari-C.wari),tot=dI+dJ;
+  if(!tot)return"";const mon=Math.ceil(tot/12/100)*100,sav=Math.max(0,+st.sav||0),p=Math.min(100,Math.round(sav/tot*100));
+  const nm=[o.spouse?"配偶者控除":"",o.dis?"障害者控除":""].filter(Boolean).join("・");
+  return`<div class="fuGain"><div class="fuGainH">💰 ${nm}で かるくなった税金</div>
+  <b class="fuGainB">${YEN(tot)}<small> / 年</small></b>
+  <div class="fuGainR"><span>所得税 −${YEN(dI)}<small>（${y}年の給料・年末調整）</small></span><span>住民税 −${YEN(dJ)}<small>（${y+1}年6月〜の1年）</small></span></div>
+  <div class="fuGainS">このぶんは<b>なかったお金のつもりで貯金</b>しよう🧸 毎月 <b>${YEN(mon)}</b> ずつで1年ぴったり</div>
+  <div class="fuBar act"><span class="l">貯金できた</span><span class="t"><i style="width:${p}%"></i></span><span class="v">${p}%</span></div>
+  <div class="fuGainA"><label>${y}年に貯金した額<input type="number" inputmode="numeric" min="0" data-fu="sav" value="${sav||""}" placeholder="0"></label><button class="fuGainBtn" id="fuSavAdd" data-v="${mon}">＋${YEN(mon)} 貯金した</button></div>
+  ${sav>=tot?`<div class="fuOk">✅ 今年のぶん、ぜんぶ貯金できたよ！</div>`:""}</div>`}
 function fuForm(y,o,B,inp,wPrev){const st=FU[y]||{};
   return`<details class="fuForm" ${o.pay?"":"open"}><summary>✏️ 給与・保険料などの数字を見る・直す</summary>
   <div class="recGrid" style="margin-top:6px">
@@ -519,9 +531,10 @@ function bindFuru(){const on=(id,f)=>{const el=$r(id);if(el)el.onclick=f};const 
   {const d=$r("fuD");if(d)d.onchange=()=>{fuD=+d.value||0;draw()}}
   document.querySelectorAll("#fuMode button").forEach(b=>b.onclick=()=>{set("mode",b.dataset.m==="one"?"":"kakutei");draw()});
   {const c=$r("fuSp");if(c)c.onchange=()=>{set("spouse",c.checked?1:"");fuD=null;draw()}}
+  on("fuSavAdd",e=>{const v=+e.currentTarget.dataset.v||0;set("sav",(+((FU[y]||{}).sav)||0)+v);draw()});
   {const c=$r("fuDis");if(c)c.onchange=()=>{set("dis",+c.value||"");fuD=null;draw()}}
   document.querySelectorAll("#recBody [data-fuc]").forEach(i=>i.onchange=()=>{const A=fuCheckYear();if(A==null)return;FU[A]=FU[A]||{};if(i.value==="")delete FU[A][i.dataset.fuc];else FU[A][i.dataset.fuc]=+i.value;fuSave(A);draw()});
-  on("fuReset",()=>{const o=FU[y]||{},n={};["done","spouse","dis","mode"].forEach(k=>{if(o[k]!=null&&o[k]!=="")n[k]=o[k]});FU[y]=n;fuSave(y);fuD=null;draw()})}
+  on("fuReset",()=>{const o=FU[y]||{},n={};["done","spouse","dis","mode","sav"].forEach(k=>{if(o[k]!=null&&o[k]!=="")n[k]=o[k]});FU[y]=n;fuSave(y);fuD=null;draw()})}
 function bindGensen(){const on=(id,f)=>{const el=$r(id);if(el)el.onclick=f};
   on("rWPrev",()=>{selW--;editW=null;draw()});on("rWNext",()=>{selW++;editW=null;draw()});
   on("rWEdit",()=>{editW=selW;draw()});on("rWCancel",()=>{editW=null;draw()});

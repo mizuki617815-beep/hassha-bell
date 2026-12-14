@@ -70,11 +70,12 @@ function mirrorOt(pk){const e=R.m[pk],w=addM(pk,-1);if(!S.otMonths)S.otMonths={}
   save()}
 
 // ===== 同期(勤怠ノートの sync から呼ばれる) =====
-window.recForSync=()=>R.sync?{m:R.m,b:R.b,w:R.w,f:R.f,p:R.p}:null;
+window.recForSync=()=>R.sync?{m:R.m,b:R.b,w:R.w,f:R.f,p:R.p,fu:window.fuForSync?window.fuForSync():{}}:null; // fu＝ふるさと納税の入力（2026-12-14 追加。Apps Script は data を丸ごと保存するので変更なし）
 window.recMerge=rr=>{const out={changed:false,remoteOld:false};if(!R.sync)return out;rr=rr||{};
   for(const kind of["m","b","w","f","p"]){const L=R[kind],X=rr[kind]||{};
     for(const k of new Set([...Object.keys(L),...Object.keys(X)])){const a=L[k],b=X[k],au=a?(+a.u||0):-1,bu=b?(+b.u||0):-1;
       if(bu>au){L[k]=b;out.changed=true;if(kind==="m")mirrorOt(k)}else if(au>bu)out.remoteOld=true}}
+  if(window.fuMerge){const f=window.fuMerge(rr.fu);if(f.changed)out.changed=true;if(f.remoteOld)out.remoteOld=true}
   if(out.changed){try{fixAll()}catch(e){}storeR();if(typeof renderOt==="function")renderOt()}
   return out};
 window.recRefresh=()=>{badge();if(draft&&R.m[draft.pk]&&(+R.m[draft.pk].u||0)>(draft.at||0))draft=null;if($r("recSheet")&&$r("recSheet").classList.contains("show"))draw()};
@@ -380,7 +381,13 @@ function drawGensen(){const cy=+todayK().slice(0,4);if(selW==null){const ks=Obje
 // 特例分＝(寄附−2千円)×(90%−所得税率×1.021)（上限：住民税所得割（調整控除後）の20%）。特例分の所得税率は「住民税の課税所得−人的控除差調整額」で決める。
 // 所得税の基礎控除・給与所得控除の最低額は年分ごと（2025年分：58万＋上乗せ、2026・27年分：62万＋上乗せ〈合計所得489万以下は＋42万、655万以下は＋5万〉、給与所得控除の最低74万）。住民税の基礎控除は43万
 const FK="yumebell_furusato";let FU;try{FU=JSON.parse(localStorage.getItem(FK)||"{}")}catch(e){FU={}}
-const fuSave=()=>{try{localStorage.setItem(FK,JSON.stringify(FU))}catch(e){}};
+window.fuForSync=()=>FU;
+window.fuMerge=X=>{const out={changed:false,remoteOld:false};X=X&&typeof X==="object"?X:{};
+  for(const k of new Set([...Object.keys(FU),...Object.keys(X)])){if(!/^\d{4}$/.test(k))continue;const a=FU[k],b=X[k]&&typeof X[k]==="object"?X[k]:null,au=a?(+a.u||0):-1,bu=b?(+b.u||0):-1;
+    if(bu>au){FU[k]=b;out.changed=true}else if(au>bu)out.remoteOld=true}
+  if(out.changed){try{localStorage.setItem(FK,JSON.stringify(FU))}catch(e){}if(typeof fuD!=="undefined")fuD=null}
+  return out};
+const fuSave=y=>{if(y!=null&&FU[y])FU[y].u=Date.now();try{localStorage.setItem(FK,JSON.stringify(FU))}catch(e){}if(y!=null&&R.sync&&window.ktTouch)window.ktTouch()}; // 年ごとに u（更新時刻）をつけて、記録室の同期（data.rec.fu）で新しいほうを使う
 const fuKisoI=(gi,y)=>{if(gi>23500000)return 0;if(y>=2026&&y<=2027)return gi<=4890000?1040000:gi<=6550000?670000:620000;
   if(y>=2028)return gi<=1320000?990000:620000;if(y===2025)return gi<=1320000?950000:gi<=3360000?880000:gi<=4890000?680000:gi<=6550000?630000:580000;return 480000};
 const fuKyuyo=(x,y)=>{if(x<=0)return 0;const mn=y>=2026&&y<=2027?740000:y>=2028?690000:y>=2025?650000:550000;
@@ -426,7 +433,8 @@ function drawFuru(){const cy=+todayK().slice(0,4);if(fuY==null)fuY=cy;const y=fu
   const pct=n=>`${Math.round(n*100)}%`,inp=(k,l,val,ph,note)=>`<label>${l}<input type="number" inputmode="numeric" min="0" data-fu="${k}" value="${val}" placeholder="${ph||0}">${note?`<small style="font-size:var(--fs-2xs)">${note}</small>`:""}</label>`;
   let h=`<div class="recBox fuBox" style="margin-top:12px"><div class="bt">🎁 ふるさと納税シミュレーター</div>
   <div class="recNav"><button id="fuPrev" aria-label="前の年">‹</button><div>${y}年の寄附<small>令和${y-2018}年分の税金・${y+1}年度の住民税で引かれる</small></div><button id="fuNext" aria-label="次の年">›</button></div>`;
-  if(!o.pay){return h+`<div class="recNote">${y}年に支給された明細がまだないよ。明細を入れるか、下の「給与収入」に見込みを入れてね</div>${fuForm(y,o,B,inp)}</div>`}
+  h+=fuSet(y)+fuForm(y,o,B,inp,wPrev);
+  if(!o.pay){return h+`<div class="recNote">${y}年に支給された明細がまだないよ。明細を入れるか、上の「✏️ 給与・保険料などの数字」の「給与収入」に見込みを入れてね</div></div>`}
   h+=`<div class="fuHero"><small>自己負担2,000円でおさまる寄附の上限（目安）</small><b>${YEN(C.lim)}</b>
     ${done?`<small>この年にもう寄附した ${YEN(done)} → のこり <b>${YEN(left)}</b></small>`:""}</div>
   <div class="fuTry"><label>寄附する額をためす<input type="number" inputmode="numeric" min="0" step="1000" id="fuD" value="${D}"></label>
@@ -447,7 +455,7 @@ function drawFuru(){const cy=+todayK().slice(0,4);if(fuY==null)fuY=cy;const y=fu
     <tr><td>住民税の所得割（調整控除のあと）</td><td style="text-align:right">${YEN(C.wari)}</td></tr>
     <tr><td>上限の計算で使う所得税率</td><td style="text-align:right">${pct(C.rJ)}</td></tr></table>
   <div class="recNote">上限＝住民税の所得割×20%÷（90%−所得税率×1.021）＋2,000円（総務省の計算式）。${y}年分は所得税の基礎控除が大きくなった年なので、源泉徴収票の金額とはちがうことがあるよ。ワンストップ特例は寄附先が5か所までで、医療費控除などで確定申告する年は使えないよ。住宅ローン控除がある年は、ワンストップのほうが引かれる額が多くなることがあるよ。あくまで目安だから、ぎりぎりまでにしないほうが安心だよ</div>
-  ${fuForm(y,o,B,inp,wPrev)}</div>`+drawFuCheck();
+  </div>`+drawFuCheck();
   return h}
 // 🔍 去年の寄附の答え合わせ（2026-12-14 本人：「目で見てちゃんと反映してるんやな、いくら安くなってるかの実感が欲しい」）
 // A年の寄附 → A+1年6月〜A+2年5月支給の明細の住民税で引かれる。源泉徴収票（なければ明細）から「寄附なし／寄附ありなら」の住民税を計算して、明細の実際の住民税とならべる。
@@ -483,8 +491,15 @@ function drawFuCheck(){const A=fuCheckYear();if(A==null)return"";const w=live(R.
     <tr><td>実際の住民税（明細${got.length}か月分の合計）</td><td style="text-align:right">${YEN(got.reduce((a,v)=>a+v,0))}</td></tr></table>
   <div class="recNote">計算は源泉徴収票の数字（生命保険料控除をふくむ）と住民税の決まりで出した目安だよ。医療費控除・扶養・住宅ローン控除などがあるとずれるよ（配偶者控除・障害者控除は上のシミュレーターでこの年を開いて入れると反映するよ）。6月は端数がのるので、7月からのふつうの月でくらべてるよ</div></div>`;
   return h}
+// この年の控除の設定（いつも見えるところに。2026-12-14 本人：「入力がわかりづらいところにある」）
+function fuSet(y){const st=FU[y]||{};
+  return`<div class="fuSet"><div class="fuSetT">${y}年にうけている控除</div>
+  <label class="fuChk"><input type="checkbox" id="fuSp" ${st.spouse?"checked":""}> 配偶者控除をうけている（夫婦の相手の所得が少ない）</label>
+  <label class="fuChk fuDisL">障害者控除<select id="fuDis">${["なし","障害者（手帳3〜6級など）","特別障害者（手帳1・2級など）","同居特別障害者（特別障害者と同居）"].map((l,i)=>`<option value="${i}" ${(+st.dis||0)===i?"selected":""}>${l}</option>`).join("")}</select></label>
+  <div class="fuSetN">年末調整や確定申告で、本人・夫婦の相手・扶養家族のぶんの障害者控除をうけている年に選んでね（夫婦の相手のぶんは、相手の所得が少ないときだけ）</div>
+</div>`}
 function fuForm(y,o,B,inp,wPrev){const st=FU[y]||{};
-  return`<details class="fuForm" ${o.pay?"":"open"}><summary>✏️ 計算に使った数字を見る・直す</summary>
+  return`<details class="fuForm" ${o.pay?"":"open"}><summary>✏️ 給与・保険料などの数字を見る・直す</summary>
   <div class="recGrid" style="margin-top:6px">
     ${inp("pay","給与収入（年間・非課税の通勤手当などをのぞく）",st.pay??"",B.pay,`明細から：${YEN(B.pay)}`)}
     ${inp("sh","社会保険料（年間）",st.sh??"",B.sh,`明細から：${YEN(B.sh)}`)}
@@ -496,20 +511,17 @@ function fuForm(y,o,B,inp,wPrev){const st=FU[y]||{};
     ${inp("dep","一般の扶養家族の人数",st.dep??"",0)}
     ${inp("done","この年にもう寄附した額",st.done??"",0)}
   </div>
-  <label class="fuChk"><input type="checkbox" id="fuSp" ${st.spouse?"checked":""}> 配偶者控除をうけている（夫婦の相手の所得が少ない）</label>
-  <label class="fuChk fuDisL">障害者控除<select id="fuDis">${["なし","障害者（手帳3〜6級など）","特別障害者（手帳1・2級など）","同居特別障害者（特別障害者と同居）"].map((l,i)=>`<option value="${i}" ${(+st.dis||0)===i?"selected":""}>${l}</option>`).join("")}</select></label>
-  <div class="recNote" style="margin:2px 0 0">年末調整や確定申告で、本人・夫婦の相手・扶養家族のぶんの障害者控除をうけている年に選んでね（夫婦の相手のぶんは、相手の所得が少ないときだけ）</div>
   <div style="text-align:center;margin-top:6px"><button class="recLink" id="fuReset">明細から出した数字にもどす</button></div></details>`}
 function bindFuru(){const on=(id,f)=>{const el=$r(id);if(el)el.onclick=f};const y=fuY;
   on("fuPrev",()=>{fuY--;fuD=null;draw()});on("fuNext",()=>{fuY++;fuD=null;draw()});
-  const set=(k,val)=>{FU[y]=FU[y]||{};if(val===""||val==null)delete FU[y][k];else FU[y][k]=val;fuSave()};
+  const set=(k,val)=>{FU[y]=FU[y]||{};if(val===""||val==null)delete FU[y][k];else FU[y][k]=val;fuSave(y)};
   document.querySelectorAll("#recBody [data-fu]").forEach(i=>i.onchange=()=>{set(i.dataset.fu,i.value===""?"":+i.value);fuD=null;draw()});
   {const d=$r("fuD");if(d)d.onchange=()=>{fuD=+d.value||0;draw()}}
   document.querySelectorAll("#fuMode button").forEach(b=>b.onclick=()=>{set("mode",b.dataset.m==="one"?"":"kakutei");draw()});
   {const c=$r("fuSp");if(c)c.onchange=()=>{set("spouse",c.checked?1:"");fuD=null;draw()}}
   {const c=$r("fuDis");if(c)c.onchange=()=>{set("dis",+c.value||"");fuD=null;draw()}}
-  document.querySelectorAll("#recBody [data-fuc]").forEach(i=>i.onchange=()=>{const A=fuCheckYear();if(A==null)return;FU[A]=FU[A]||{};if(i.value==="")delete FU[A][i.dataset.fuc];else FU[A][i.dataset.fuc]=+i.value;fuSave();draw()});
-  on("fuReset",()=>{const o=FU[y]||{},n={};["done","spouse","dis","mode"].forEach(k=>{if(o[k]!=null&&o[k]!=="")n[k]=o[k]});FU[y]=n;fuSave();fuD=null;draw()})}
+  document.querySelectorAll("#recBody [data-fuc]").forEach(i=>i.onchange=()=>{const A=fuCheckYear();if(A==null)return;FU[A]=FU[A]||{};if(i.value==="")delete FU[A][i.dataset.fuc];else FU[A][i.dataset.fuc]=+i.value;fuSave(A);draw()});
+  on("fuReset",()=>{const o=FU[y]||{},n={};["done","spouse","dis","mode"].forEach(k=>{if(o[k]!=null&&o[k]!=="")n[k]=o[k]});FU[y]=n;fuSave(y);fuD=null;draw()})}
 function bindGensen(){const on=(id,f)=>{const el=$r(id);if(el)el.onclick=f};
   on("rWPrev",()=>{selW--;editW=null;draw()});on("rWNext",()=>{selW++;editW=null;draw()});
   on("rWEdit",()=>{editW=selW;draw()});on("rWCancel",()=>{editW=null;draw()});

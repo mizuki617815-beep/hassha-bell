@@ -942,6 +942,8 @@ body.dark .thDet{background:rgba(255,255,255,.06)}body.dark .thTtl,body.dark .th
 #navWx .wd{flex:0 0 62px;padding:6px 2px 7px;border-radius:var(--r-m)}
 #navWx .wd .ic{font-size:var(--fs-2xl);line-height:1.25;white-space:nowrap}
 #navWx .wd .tx{display:none}
+/* 2つの絵（曇のち晴など）は小さくして枠に収める。iPhoneで枠からはみ出すと黒く欠けて見えたため（2026-12-15） */
+#navWx .wd{overflow:hidden}#navWx .wd .ic.two{font-size:var(--fs-l);line-height:calc(var(--fs-2xl) * 1.25)}.wd .ic .ar{font-style:normal;font-size:.8em;font-weight:900;color:var(--sub);margin:0 1px}
 #navWx .wd .hi,#navWx .wd .lo{font-size:var(--fs-m)}
 #navWx #wxNote{font-size:var(--fs-xs);margin-top:4px}
 body.dark .ofW{color:var(--lav-50b)}body.dark #navWx .ldBear{border-color:var(--night-700)}

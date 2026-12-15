@@ -675,8 +675,8 @@ function outfit(sl){
   const note=extra.split("<br>").filter(x=>/^(☔|🌂|💨)/.test(x)).join("<br>");
   return `<div class="ofMain">${main}</div><div class="ofTl">${tl}</div>${note?`<div class="ofNote">${note}</div>`:""}`;
 }
-function laundry(sl){
-  const x=sl.dry;if(!x)return "";const p=x.p||0;let lv,msg;
+function laundry(sl,ttl){
+  const x=sl.dry;if(!x)return "";const p=(x.pj!=null?x.pj:x.p)||0;let lv,msg;
   if(x.wet||p>=60){lv="ng";msg="🏠 <b>部屋干し</b>がいいよ。昼間に雨が降りそう"}
   else if(p>=40){lv="so";msg="🤔 <b>ちょっと心配</b>。干すなら軒下か、早めに取りこんでね"}
   else{let sc=0;sc+=x.sun>=.6?2:x.sun>=.3?1:0;sc+=x.t>=20?2:x.t>=12?1:0;sc+=x.wind>=2?1:0;if(x.hum!=null)sc+=x.hum<=50?2:x.hum<=65?1:x.hum>=80?-1:0;
@@ -685,7 +685,7 @@ function laundry(sl){
     else{lv="so";msg="🌥 <b>乾きにくいかも</b>。外に干せるけど、厚手のものは部屋干しと合わせてね"}}
   let ex="";if(lv!=="ng"&&sl.e&&(sl.e.p||0)>=50)ex+=" 夜は雨の心配があるから<b>夕方までに取りこんで</b>ね";
   if(lv!=="ng"&&x.wind>=7)ex+=" 風が強いから<b>洗濯ばさみでしっかり</b>とめてね";
-  const body=`<div class="laundry l-${lv}"><span class="lt">🧺 洗濯</span><span>${msg}${ex}<span class="ld">昼間 ${x.t}℃${x.hum!=null?"・湿度"+x.hum+"%":""}・☂${x.p??"-"}%</span></span></div>`;
+  const body=`<div class="laundry l-${lv}"><span class="lt">🧺 ${ttl||"洗濯"}</span><span>${msg}${ex}<span class="ld">昼間 ${x.t}℃${x.hum!=null?"・湿度"+x.hum+"%":""}・☂${x.pj!=null?x.pj:(x.p??"-")}%</span></span></div>`;
   // 洗濯日和(lv=ok)は外干しファーちゃん、雨の日(lv=ng)は雨の日のファーちゃん、乾きにくい日(lv=so)は曇りの日のファーちゃんの絵を添える
   const lImg=lv==="ok"?"weather/laundry.webp":lv==="ng"?"weather/laundry-rain.webp":lv==="so"?"weather/laundry-mid.webp":null;
   return lImg?`<div class="ldWrap"><img class="ldBear" src="${lImg}" alt="洗濯をするファーちゃん">${body}</div>`:body;
@@ -756,13 +756,22 @@ function updateWxBear(sl,dayW,dd){
   if(!wrap)return;
   let wind=0,rain=0;
   if(sl){wind=Math.max(sl.m?sl.m.wind||0:0,sl.n?sl.n.wind||0:0,sl.e?sl.e.wind||0:0);rain=sl.sev?sl.sev.rain||0:0}
-  if(sl&&sl.dw!=null){dayW=sl.dw;rain=sl.rmax||0;const rainy=["小雨","雨","にわか雨"].includes(dayW);wind=rainy?(sl.storm?99:0):(sl.wmax||wind)}
+  /* 絵の天気：気象庁の1日の天気（きょうの12時からは「のち」の後ろ＝これからの天気）。気象庁がない日は時間ごとの予報から（きょうは今の時刻から先だけ）。2026-12-15 */
+  const nw=jstNow(),isToday=dd&&ymd(dd)===ymd(nw),late=isToday&&nw.getHours()>=12;let fromNow=false;
+  if(dayW&&typeof dayW==="object"){const e=dayW;dayW=e.w;
+    if(e.src==="jma")dayW=wxMain(e.w,late);
+    else if(isToday&&sl&&sl.hh){const h0=Math.min(21,Math.max(5,nw.getHours()));dayW=hoursLabel(sl.hh.slice(h0,22),1)||sl.dw||e.w;fromNow=h0>5}
+    else if(sl&&sl.dw!=null)dayW=sl.dw;
+    if(late&&e.src==="jma"&&/のち/.test(e.w))fromNow=true}
+  else if(sl&&sl.dw!=null)dayW=sl.dw;
+  if(sl){rain=sl.rmax||0;const rainy=["小雨","雨","にわか雨"].includes(dayW);wind=rainy?(sl.storm?99:0):(sl.wmax||wind)}
+  dayW=wxMain(dayW,late);
   const pick=bearPick(dayW,wind,rain);
   const w2=document.getElementById("wxBearBox2"),i2=document.getElementById("wxBear2"),c2=document.getElementById("wxBearCap2");
   wxSkySet(pick&&pick.img);
   if(!pick){wrap.style.display="none";if(w2)w2.style.display="none";return}
   img.src=`weather/${pick.img}.webp?v=20261119`;
-  cap.textContent=dd?`🧸 ${dd.getMonth()+1}/${dd.getDate()}の天気：${pick.cap}`:`🧸 天気：${pick.cap}`;
+  cap.textContent=dd?`🧸 ${dd.getMonth()+1}/${dd.getDate()}${fromNow?"のこれから":"の天気"}：${pick.cap}`:`🧸 天気：${pick.cap}`;
   wrap.style.display="";
   if(w2){i2.src=img.src;i2.alt=img.alt;c2.textContent=cap.textContent;w2.style.display=""}
 }
@@ -799,15 +808,18 @@ function renderWx(){
   if(sl&&sl.m){
     mEl.innerHTML=slotBox("朝","5〜7時",sl.m,"tm")+slotBox("昼","12〜15時",sl.n,"td")+slotBox("夜","18〜21時",sl.e,"tn");
     const rt=rainRanges(sl.rh);const rainLine=rt?`<div class="note" style="margin:0 0 6px">☔ この日の雨の予報は <b>${rt}ごろ</b> だよ${(sl.rh||[]).every(h=>h<5||h>21)?"（出かける時間帯の朝・昼・夜にはかからない予報）":""}</div>`:"";
-    bEl.innerHTML=rainLine+(ahead<0?`<div class="note">🕰 ${-ahead}日前の天気だよ(当時の予報データの記録なので、実際の観測とは少しちがうことがあるよ)</div>`+outfit(sl)+laundry(sl):sevNote(sl)+outfit(sl)+laundry(sl)+(ahead>=3?'<div class="note">3日以上先の予報だから、目安くらいに見てね</div>':""));
+    /* 洗濯：きょうの14時を過ぎたら、もう干す時間じゃないので「あした」の判定を出す（2026-12-15） */
+    const ldry=(()=>{if(ahead!==0||now.getHours()<14)return laundry(sl);const t2=new Date(now);t2.setDate(t2.getDate()+1);const s2=(WX.slots||[]).find(x=>x.date===ymd(t2));
+      return s2?laundry(s2,`あした${t2.getMonth()+1}/${t2.getDate()}の洗濯`):laundry(sl)})();
+    bEl.innerHTML=rainLine+(ahead<0?`<div class="note">🕰 ${-ahead}日前の天気だよ(当時の予報データの記録なので、実際の観測とは少しちがうことがあるよ)</div>`+outfit(sl)+laundry(sl):sevNote(sl)+outfit(sl)+ldry+(ahead>=3?'<div class="note">3日以上先の予報だから、目安くらいに見てね</div>':""));
   }else{mEl.innerHTML="";bEl.innerHTML="いま天気を取ってきてるよ…ちょっと待ってね🧸"}
-  const dayE=days.find(x=>x.d===key);updateWxBear(sl,dayE?dayE.w:"",dd);
+  const dayE=days.find(x=>x.d===key);updateWxBear(sl,dayE||"",dd);
   {const cl=document.getElementById("cheerLbl");if(cl){if(key!==today){cl.textContent=`🧸 ここは今日(${now.getMonth()+1}/${now.getDate()})のひとことだよ`;cl.style.display=""}else cl.style.display="none"}}
   document.getElementById("wx").innerHTML=days.map(x=>{const d2=new Date(x.d+"T00:00:00");const w=d2.getDay();
     const cls=w===6?"sat":(w===0||HOLI.has(x.d))?"sun":"";const l=x.d===today?"きょう":`${d2.getMonth()+1}/${d2.getDate()}`;
     return `<div class="wd ${x.d===SEL?"sel":""} ${x.d===today?"today":""} ${x.d<today?"past":""}" onclick="selectDay('${x.d}')"><div class="d ${cls}">${l}(${WEEK[w]})</div><div class="ic">${icon(x.w)}</div><div class="tx">${x.w}</div><div><span class="hi">${x.hi}°</span> <span class="lo">${x.lo}°</span></div><div class="pop">☂ ${x.p??"-"}%</div>${(()=>{const q=(WX.slots||[]).find(y=>y.date===x.d);const t=q&&rainRanges(q.rh);return t?`<div class="rh">☔${t.length>9?t.split("・")[0]+"…":t}</div>`:""})()}</div>`}).join("");
   if(first){const wxEl=document.getElementById("wx"),te=wxEl.querySelector(".today");if(te)wxEl.scrollLeft=te.offsetLeft-wxEl.offsetLeft-6}
-  document.getElementById("wxNote").innerHTML=WX.issued?`日付をタップすると切り替わるよ(左にスクロールすると過去1週間) ・ ${WX.source} ・ ${WX.issued} ・ <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>`:"天気を読み込み中…☁️";
+  document.getElementById("wxNote").innerHTML=WX.issued?`日付をタップすると切り替わるよ(左にスクロールすると過去1週間) ・ ${WX.source} ・ ${WX.issued} ・ <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>${/気象庁の天気予報/.test(WX.source||"")?` ・ <a href="https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=130000" target="_blank" rel="noopener">1日の天気：気象庁</a>`:""}`:"天気を読み込み中…☁️";
 }
 
 // ===== Open-Meteo から最新の天気を取得(開くたびに)=====
@@ -821,21 +833,77 @@ function wmo(c){
   if(c>=95)return "雷雨"; return "曇";
 }
 const r1=x=>x==null?null:Math.round(x*10)/10;
+/* ===== 天気のまとめ方（2026-12-15 見直し） =====
+   本人：「実際は曇りなのに☔や洗濯表示がめちゃくちゃ」→ 原因は「1日の中でいちばん悪い1時間」で1日を雨にしていたこと。
+   ・1日の天気・降水確率（きょう〜1週間）は気象庁の東京地方の予報（bosai/forecast/130000.json）を使う。気温と時間ごとは今までどおり Open-Meteo（気象庁モデル）
+   ・「雨の時間」は ちゃんと降る時間だけ（雨のコード／1時間0.5mm以上／降水確率50%以上。0.1mmの霧雨だけでは数えない）
+   ・時間帯の天気は雲の量で 晴／晴時々曇／曇 を決める */
+const isSnowC=c=>c!=null&&((c>=71&&c<=77)||c===85||c===86);
+const hourWet=(c,p,pr)=>(c!=null&&((c>=61&&c<=67)||(c>=80&&c<=82)||c>=95))||(pr||0)>=0.5||(p!=null&&p>=50);
+function hoursLabel(hs,big){ // hs=[[code,降水確率,降水量,雲量],…]（その時間帯）
+  hs=(hs||[]).filter(h=>h&&h[0]!=null);if(!hs.length)return null;
+  const wet=hs.filter(h=>hourWet(h[0],h[1],h[2]));
+  if(wet.some(h=>h[0]>=95))return "雷雨";
+  if(wet.length&&wet.filter(h=>isSnowC(h[0])).length*2>=wet.length)return "雪";
+  const cc=hs.map(h=>h[3]).filter(v=>v!=null);
+  const base=cc.length?(()=>{const a=cc.reduce((x,y)=>x+y,0)/cc.length;return a<35?"晴":a<70?"晴時々曇":"曇"})():wmo(Math.max(...hs.map(h=>h[0]>=51?3:h[0])));
+  const need=big?3:2; // 1日なら3時間以上、時間帯なら2時間以上で「雨」
+  if(wet.length>=need)return wet.every(h=>(h[2]||0)<0.5&&h[0]<61)?"小雨":"雨";
+  if(wet.length)return (base==="晴時々曇"?"晴":base)+"一時雨";
+  return base}
+/* 気象庁の天気予報コード → アプリの天気の名前（短く。のち・時々・一時は icon() が2つの絵にする） */
+function jmaLabel(code){const c=+code;if(!c)return null;const b=Math.floor(c/100),r=c%100;
+  if(b===1||b===2){const B=b===1?"晴":"曇",O=b===1?"曇":"晴";
+    if(c===209)return "霧";if(c===223)return "曇時々晴";if(b===1&&r>=30&&r<=31)return "晴";if(c===132)return "晴時々曇";if(c===231)return "曇";
+    const T={0:B,1:B+"時々"+O,2:B+"一時雨",3:B+"時々雨",4:B+"一時雪",5:B+"時々雪",6:B+"一時雨",7:B+"時々雨",8:B+"一時雨",
+      10:B+"のち"+O,11:B+"のち"+O,12:B+"のち雨",13:B+"のち雨",14:B+"のち雨",15:B+"のち雪",16:B+"のち雪",17:B+"のち雪",18:B+"のち雨",19:B+"のち雷雨",
+      20:B+"一時雨",21:B+"一時雨",22:B+"一時雨",23:B,24:B,25:B+"のち雷雨",26:B+"のち雨",27:B+"のち雨",28:B+"のち雨",29:B+"のち雪",
+      40:B+"時々雷雨",50:B+"時々雪",60:B+"一時雪",70:B+"時々雪",81:B+"のち雪"};return T[r]||B}
+  if(b===3){if(r===50)return "雷雨";if([1].includes(r))return "雨時々晴";if(r===3)return "雨時々雪";
+    if([11,16,20,23,24,25,61].includes(r))return "雨のち晴";if([13,17,21,71].includes(r))return "雨のち曇";if([14,15,26,27].includes(r))return "雨のち雪";return "雨"}
+  if(b===4){if(r===1)return "雪時々晴";if(r===3)return "雪時々雨";if(r===11)return "雪のち晴";if(r===13)return "雪のち曇";if(r===14)return "雪のち雨";return "雪"}
+  return null}
+/* 気象庁の天気の文（例「くもり　昼過ぎ　晴れ」「くもり　夜　雨」）→ 曇のち晴・曇のち雨 など。コードだけだと「昼過ぎ晴れ」が消えるので文を優先 */
+function jmaText(t){if(!t)return null;const W={"晴れ":"晴","くもり":"曇","雨":"雨","雪":"雪","雷":"雷雨","霧":"霧"},TW=/^(朝|昼前|昼過ぎ|昼頃|日中|夕方|夜|夜遅く|明け方|夜のはじめ頃|朝晩|朝夕|未明|後)$/;
+  const tk=String(t).split(/[　\s]+/).filter(Boolean);let base=null,out=null,mode="";
+  for(const x of tk){if(/^所により|^ところにより/.test(x))break;
+    if(W[x]){if(!base){base=W[x];out=base;continue}
+      if(W[x]===base&&mode!=="のち")continue;out=base+(mode||"のち")+W[x];if(mode==="のち")base=W[x];mode="";if(/のち/.test(out))break;continue}
+    if(x==="時々"||x==="一時")mode=x;else if(TW.test(x)&&base)mode=mode||"のち"}
+  return out}
+/* 1日の天気の名前 → クマの絵・空に使う1つの天気。きょうの午後は「のち」の後ろ（これからの天気）を使う */
+function wxMain(w,late){if(!w)return w;if(["晴","晴時々曇","曇","霧","小雨","雨","にわか雨","雪","雷雨"].includes(w))return w;
+  const parts=w.split("のち");const seg=late&&parts.length>1?parts[parts.length-1]:(parts.find(p=>/雷|雪|雨/.test(p.replace(/一時.+$/,"")))||parts[0]);
+  if(/雷/.test(seg))return "雷雨";const s2=seg.replace(/一時.+$/,"");
+  if(/雪/.test(s2))return "雪";if(/雨/.test(s2))return "雨";
+  if(/^晴/.test(seg))return /曇/.test(seg)?"晴時々曇":"晴";if(/^曇/.test(seg))return "曇";if(/^時々晴|^晴/.test(seg))return "晴時々曇";if(/霧/.test(seg))return "霧";return "曇"}
 async function getJSON(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()}
 async function loadWx(){
   const base=`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&timezone=Asia%2FTokyo&wind_speed_unit=ms&forecast_days=8&past_days=7`;
   try{
-    const hv="temperature_2m,precipitation_probability,weather_code,wind_speed_10m,relative_humidity_2m,apparent_temperature,precipitation,wind_gusts_10m";
+    const hv="temperature_2m,precipitation_probability,weather_code,wind_speed_10m,relative_humidity_2m,apparent_temperature,precipitation,wind_gusts_10m,cloud_cover";
     const dv="weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset";
-    const [a,j]=await Promise.all([
+    const [a,j,jf]=await Promise.all([
       getJSON(`${base}&hourly=${hv}&daily=${dv}`),
-      getJSON(`${base}&hourly=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&models=jma_seamless`).catch(()=>null)
+      getJSON(`${base}&hourly=temperature_2m,weather_code,wind_speed_10m,cloud_cover&daily=weather_code,temperature_2m_max,temperature_2m_min&models=jma_seamless`).catch(()=>null),
+      getJSON("https://www.jma.go.jp/bosai/forecast/data/forecast/130000.json").catch(()=>null) // 気象庁の東京地方の予報（1日の天気・降水確率）
     ]);
+    /* 気象庁：日付→{w:天気の名前, p:降水確率(6〜24時の最大), pp:[[開始時,確率],…]} */
+    const JF={};try{if(Array.isArray(jf)){
+      const ar=ts=>(ts&&ts.areas||[]).find(x=>x.area&&x.area.code==="130010");
+      const t0=jf[0]&&jf[0].timeSeries||[];
+      {const a0=ar(t0[0]);if(a0)t0[0].timeDefines.forEach((t,i)=>{const d=t.slice(0,10),w=jmaText(a0.weathers&&a0.weathers[i])||jmaLabel(a0.weatherCodes[i]);if(w)(JF[d]=JF[d]||{}).w=w})}
+      {const a1=ar(t0[1]);if(a1)t0[1].timeDefines.forEach((t,i)=>{const d=t.slice(0,10),v=a1.pops[i];if(v===""||v==null)return;const o=(JF[d]=JF[d]||{});(o.pp=o.pp||[]).push([+t.slice(11,13),+v])})}
+      const t1=jf[1]&&jf[1].timeSeries||[];
+      {const a2=ar(t1[0]);if(a2)t1[0].timeDefines.forEach((t,i)=>{const d=t.slice(0,10),o=(JF[d]=JF[d]||{});const w=jmaLabel(a2.weatherCodes[i]);if(w&&!o.w)o.w=w;const v=a2.pops&&a2.pops[i];if(v!==""&&v!=null&&o.wp==null)o.wp=+v})}
+      Object.values(JF).forEach(o=>{const day=(o.pp||[]).filter(x=>x[0]>=6);o.p=day.length?Math.max(...day.map(x=>x[1])):(o.wp!=null?o.wp:null)});
+    }}catch(e){}
     const H=a.hourly, JH=j&&j.hourly, D=a.daily, JD=j&&j.daily;
     const pick=(jv,av)=>(jv!=null&&!Number.isNaN(jv))?jv:av;
     const idx={};H.time.forEach((t,i)=>idx[t]=i);
     const slots=[];
     const val=(arr,jarr,i)=>pick(jarr&&jarr[i],arr[i]);
+    const hh=i=>[val(H.weather_code,JH&&JH.weather_code,i),H.precipitation_probability?H.precipitation_probability[i]:null,H.precipitation?H.precipitation[i]:0,val(H.cloud_cover||[],JH&&JH.cloud_cover,i)];
     D.time.forEach(d=>{
       const seg=(h0,h1,mode)=>{const ii=[];for(let h=h0;h<=h1;h++){const i=idx[`${d}T${pad(h)}:00`];if(i!=null)ii.push(i)}
         const ts=ii.map(i=>val(H.temperature_2m,JH&&JH.temperature_2m,i)).filter(v=>v!=null);if(!ts.length)return null;
@@ -845,32 +913,38 @@ async function loadWx(){
         let bi=null,bt=null;ii.forEach(i=>{const v=val(H.temperature_2m,JH&&JH.temperature_2m,i);if(v==null)return;if(bt==null||(mode==="max"?v>bt:v<bt)){bt=v;bi=i}});
         // 体感温度は気象庁モデルの気温に合わせて補正(気温と体感で別のモデルの値が混ざらないように)
         const fv=(H.apparent_temperature&&bi!=null&&H.apparent_temperature[bi]!=null)?H.apparent_temperature[bi]+(bt-(H.temperature_2m[bi]??bt)):null;
-        return {f:fv!=null?r1(fv):null,t:r1(mode==="max"?Math.max(...ts):Math.min(...ts)),w:wmo(codes.length?Math.max(...codes):null),
+        return {f:fv!=null?r1(fv):null,t:r1(mode==="max"?Math.max(...ts):Math.min(...ts)),w:hoursLabel(ii.map(hh))||wmo(codes.length?Math.max(...codes):null),
           p:ps.length?Math.max(...ps):null,wind:Math.round(ws.length?Math.max(...ws):0)}};
       const dry=(()=>{const ii=[];for(let h=9;h<=16;h++){const i=idx[`${d}T${pad(h)}:00`];if(i!=null)ii.push(i)}if(!ii.length)return null;
         const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;const g=(arr,jarr)=>ii.map(i=>val(arr,jarr,i)).filter(v=>v!=null);
         const codes=g(H.weather_code,JH&&JH.weather_code);const ps=H.precipitation_probability?ii.map(i=>H.precipitation_probability[i]).filter(v=>v!=null):[];
         const hs=H.relative_humidity_2m?ii.map(i=>H.relative_humidity_2m[i]).filter(v=>v!=null):[];
         return {t:r1(avg(g(H.temperature_2m,JH&&JH.temperature_2m))),p:ps.length?Math.max(...ps):null,wind:Math.round(Math.max(0,...g(H.wind_speed_10m,JH&&JH.wind_speed_10m))),
-          hum:hs.length?Math.round(avg(hs)):null,wet:codes.some(c=>c>=51),sun:codes.filter(c=>c<=1).length/Math.max(1,codes.length)}})();
+          hum:hs.length?Math.round(avg(hs)):null,wet:ii.some(i=>{const h=hh(i);return hourWet(h[0],h[1],h[2])}),
+          sun:(()=>{const cc=ii.map(i=>hh(i)[3]).filter(v=>v!=null);return cc.length?cc.filter(v=>v<50).length/cc.length:codes.filter(c=>c<=1).length/Math.max(1,codes.length)})()}})();
       const sev=(()=>{const ii=[];for(let h=0;h<=23;h++){const i=idx[`${d}T${pad(h)}:00`];if(i!=null)ii.push(i)}
         const g=k=>H[k]?ii.map(i=>H[k][i]).filter(v=>v!=null):[];const pr=g("precipitation"),gu=g("wind_gusts_10m");
         return {rain:pr.length?Math.max(...pr):0,gust:gu.length?Math.round(Math.max(...gu)):0,thunder:ii.some(i=>(val(H.weather_code,JH&&JH.weather_code,i)||0)>=95)}})();
       const hr=(()=>{const rh=[];let dc=null,storm=false,rmax=0,wmax=0;for(let h=0;h<=23;h++){const i=idx[`${d}T${pad(h)}:00`];if(i==null)continue;
           const c=val(H.weather_code,JH&&JH.weather_code,i),p=H.precipitation_probability?H.precipitation_probability[i]:null,pr=H.precipitation?H.precipitation[i]:0,w=val(H.wind_speed_10m,JH&&JH.wind_speed_10m,i)||0;
-          const wet=(c!=null&&c>=51&&!(c>=71&&c<=77)&&c!==85&&c!==86)||(p!=null&&p>=50)||(pr||0)>=0.5;if(wet)rh.push(h);
+          const wet=hourWet(c,p,pr)&&!(isSnowC(c)&&(pr||0)<0.5);if(wet)rh.push(h);
           if(h>=5&&h<=21){if(c!=null&&(dc==null||c>dc))dc=c;if(wet&&w>=8)storm=true;if(wet)rmax=Math.max(rmax,pr||0);wmax=Math.max(wmax,w)}}
-        return {rh,dw:dc==null?null:wmo(dc),storm,rmax,wmax}})();
+        const H24=[];for(let h=0;h<=23;h++){const i=idx[`${d}T${pad(h)}:00`];H24.push(i==null?null:hh(i))}
+        return {rh,dw:dc==null?null:(hoursLabel(H24.slice(5,22),1)||wmo(dc)),storm,rmax,wmax,hh:H24}})();
       const m=seg(5,7,"min");if(m)slots.push({date:d,m,n:seg(12,15,"max"),e:seg(18,21,"min"),dry,sev,...hr});
     });
-    const days=D.time.map((d,i)=>({d,w:wmo(pick(JD&&JD.weather_code[i],D.weather_code[i])),
+    const days=D.time.map((d,i)=>{const q=slots.find(x=>x.date===d),J=JF[d];
+      const omW=q&&q.hh?hoursLabel(q.hh.slice(6,22),1):null,omP=q&&q.hh?(()=>{const v=q.hh.slice(6,22).map(h=>h&&h[1]).filter(v=>v!=null);return v.length?Math.max(...v):null})():null;
+      return {d,src:J&&J.w?"jma":"om",pp:J&&J.pp||null,
+      w:(J&&J.w)||omW||wmo(pick(JD&&JD.weather_code[i],D.weather_code[i])),
       hi:Math.round(pick(JD&&JD.temperature_2m_max[i],D.temperature_2m_max[i])),lo:Math.round(pick(JD&&JD.temperature_2m_min[i],D.temperature_2m_min[i])),
-      p:D.precipitation_probability_max?D.precipitation_probability_max[i]:null}));
+      p:J&&J.p!=null?J.p:omP!=null?omP:(D.precipitation_probability_max?D.precipitation_probability_max[i]:null)}});
+    slots.forEach(q=>{const J=JF[q.date];if(q.dry&&J&&J.pp){const v=J.pp.filter(x=>x[0]===6||x[0]===12).map(x=>x[1]);if(v.length)q.dry.pj=Math.max(...v)}}); // 洗濯は気象庁の6〜18時の降水確率を優先
     /* 日の出・日の入り（日付ごと、0時からの分） */
     const hm=t=>{const x=String(t||"").slice(11,16).split(":");return x.length===2?(+x[0])*60+(+x[1]):null};
     const sun={};if(D.sunrise&&D.sunset)D.time.forEach((d,i)=>{const r=hm(D.sunrise[i]),st=hm(D.sunset[i]);if(r!=null&&st!=null)sun[d]=[r,st]});
     const n=jstNow();
-    WX={sun,issued:`${n.getMonth()+1}/${n.getDate()} ${n.getHours()}:${pad(n.getMinutes())} 取得`,source:"Open-Meteo(気象庁モデルほか)",slots,days};
+    WX={sun,issued:`${n.getMonth()+1}/${n.getDate()} ${n.getHours()}:${pad(n.getMinutes())} 取得`,source:Object.keys(JF).length?"気象庁の天気予報＋Open-Meteo(気象庁モデル)":"Open-Meteo(気象庁モデルほか)",slots,days};
     try{localStorage.setItem("yumebell_wx4",JSON.stringify(WX))}catch(e){}
     {const sk=document.getElementById("wxSky");if(sk)delete sk.dataset.stale}
     renderWx();

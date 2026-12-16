@@ -1951,6 +1951,30 @@ function recTab(r,A){
 
 // ---- events ----
 function newId(){return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+
+async function importRaceByUrl(){
+ const txt=prompt('netkeibaのレースURLを貼ってください');if(!txt)return;
+ const u=nkUrl(txt);if(!u){S.msg='URLが読めませんでした。netkeibaのレースURLを貼ってください。';render();return}
+ const m=await gsMcp();if(!m){S.msg='設定でGASのURLとあいことばを入れてください。';render();return}
+ S.msg='レース情報を取りに行っています…';render();
+ try{
+  const url='https://'+(u.jra?'race':'nar')+'.netkeiba.com/race/shutuba.html?race_id='+u.id;
+  const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=['=IMPORTHTML("'+url+'","table",1)'];
+  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:A40',values:rows},{cache:false});
+  let vals=null;
+  for(let t=0;t<6;t++){if(t)await new Promise(ok=>setTimeout(ok,2500));
+   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:L40'},{cache:false});
+   vals=gsVals(rd&&rd.payload);if(vals&&vals.length>5)break;}
+  try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:A40',values:cl},{cache:false})}catch(e){}
+  const hs=[];
+  (vals||[]).forEach(row=>{const no=parseInt(row[1]);if(!no||!row[3])return;
+   hs.push({no,waku:parseInt(row[0])||null,name:String(row[3]).trim(),jockey:String(row[6]||'').trim(),odds:parseFloat(row[9])||null,weight:parseInt(row[8])||null,past:[]});});
+  if(hs.length<2){S.msg='レース情報が読めませんでした。少し待って再試行してください。';render();return}
+  const yr=u.id.slice(0,4),mo=u.id.slice(4,6);
+  addRace({name:'取り込みレース',venue:'',date:'',rno:parseInt(u.id.slice(10,12))||null,rid:u.id,central:u.jra,horses:hs},{});
+  S.msg=hs.length+'頭を取り込みました。過去走は入っていないため、指数は簡易表示です。';render();
+ }catch(e){S.msg='取り込めませんでした。少し待って再試行してください。';render()}
+}
 function addRace(o,meta){
   const r=Object.assign(o,{id:newId(),paddock:{order:[],star:null},budget:S.settings.bud0||1000,updated:Date.now()});
   ['name','venue','dist'].forEach(k=>{if(!r[k]&&meta[k])r[k]=meta[k]});
@@ -1965,7 +1989,7 @@ function pasteBox(ids){
    <div class="pbx"><i class="bear bear-guide" aria-hidden="true"></i><p class="big">netkeibaでブックマーク<b>「Claude競馬に送る」</b>→<b>「コピーする」</b>のあと、下の枠に貼る（スマホは<b>長押し→「ペースト」</b>、パソコンは<b>Ctrl+V</b>）。貼ると自動で読み込むよ</p></div>
    ${S.urlHint?`<div class="hint"><p>URLだけでは、このページからnetkeibaの中身を取得できないの（claude.aiのページは外部サイトに接続できない仕様なの）。下のボタンでレースを開き、ブックマーク「Claude競馬に送る」を押してね。</p><a class="btn pri" href="${esc(S.urlHint.url)}" target="_blank" rel="noopener noreferrer">netkeibaでこのレースを開く</a></div>`:''}
    <textarea id="f_odds_h" hidden></textarea><textarea id="f_paste" rows="3" placeholder="ここを長押し→「ペースト」"></textarea>
-   <div class="btns"><button class="pri" data-act="read">読み込む</button><button data-act="clip">コピーした文を貼る（PC）</button>${ids.length?'':'<button data-act="demo">サンプルで試す</button>'}</div>
+   <div class="btns"><button class="pri" data-act="impurl">レース情報を取り込む</button><button data-act="read">読み込む</button><button data-act="clip">コピーした文を貼る（PC）</button>${ids.length?'':'<button data-act="demo">サンプルで試す</button>'}</div>
    <p class="note">同じレースを貼ると最新のオッズ・人気・馬体重・取消に更新、違うレースなら新しく追加するよ</p>
    <details class="bmin"><summary>🧸 ブックマーク「Claude競馬に送る」を作る・新しくする</summary>
     <div class="btns"><button class="pri" data-act="cpbm">ブックマーク用の文をコピー</button></div>
@@ -2061,7 +2085,7 @@ function act(el,ev){
     case 'fly':S.fly=S.fly===+v?null:+v;break;
     case 'copy':copy(copyText(r,render.B));return;
     case 'saverec':saveRec(r);break;
-    case 'resget':resGet(r);break;case 'shutget':shutubaGet(r);break;
+    case 'resget':resGet(r);break;case 'shutget':shutubaGet(r);break;case 'impurl':importRaceByUrl();return;
     case 'delrec':delete S.records[v];del('records',v);break;
     default:return;
   }

@@ -2128,5 +2128,10 @@ loadLocal();render();
 sync();
 
 }
+/* 引っ張って更新 */
+(function(){let y0=null;const bar=document.createElement('div');bar.style.cssText='position:fixed;top:0;left:0;right:0;text-align:center;padding:8px;font-size:13px;color:var(--mut);background:var(--bg);transform:translateY(-100%);transition:transform .15s;z-index:50';bar.textContent='引っ張って更新🧸';document.body.appendChild(bar);
+document.addEventListener('touchstart',e=>{y0=window.scrollY<=0?e.touches[0].clientY:null},{passive:true});
+document.addEventListener('touchmove',e=>{if(y0==null)return;const d=e.touches[0].clientY-y0;if(d>60){bar.style.transform='translateY(0)';bar.textContent=d>110?'離すと更新するよ🧸':'引っ張って更新🧸'}},{passive:true});
+document.addEventListener('touchend',e=>{if(y0==null)return;const d=e.changedTouches[0].clientY-y0;y0=null;bar.style.transform='translateY(-100%)';if(d>110)location.reload()},{passive:true});})();
 </script>
 </body></html>

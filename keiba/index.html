@@ -2056,7 +2056,7 @@ async function importRaceById(id,jra,venue,date,rno,quiet){
    vals=gsVals(rd&&rd.payload);if(vals&&vals.length>5)break;}
   try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:cl},{cache:false})}catch(e){}
   const hs=[];let rname='';
-  (vals||[]).forEach((row,ri)=>{if(ri>=38&&row[0]&&!rname)rname=String(row[0]).trim();const no=parseInt(row[1]);if(!no||!row[3])return;
+  (vals||[]).forEach((row,ri)=>{if(ri>=38&&row[0]&&!rname){rname=String(row[0]).trim().split('|')[0].trim();}const no=parseInt(row[1]);if(!no||!row[3])return;
    hs.push({no,waku:parseInt(row[0])||null,name:String(row[3]).trim(),jockey:String(row[6]||'').trim(),odds:parseFloat(row[9])||null,weight:parseInt(row[8])||null,past:[]});});
   if(hs.length<2){S.msg='レース情報が読めなかったよ。開催日か見てみてね。';render();return}
   addRace({name:rname||((venue||'')+(rno?rno+'R':'')),venue:venue||'',date:date||'',rno:rno||null,rid:id,central:!!jra,horses:hs},{});

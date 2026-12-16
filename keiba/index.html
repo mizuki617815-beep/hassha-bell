@@ -2141,5 +2141,10 @@ sync();
 document.addEventListener('touchstart',e=>{y0=window.scrollY<=0?e.touches[0].clientY:null},{passive:true});
 document.addEventListener('touchmove',e=>{if(y0==null)return;const d=e.touches[0].clientY-y0;if(d>60){bar.style.transform='translateY(0)';bar.textContent=d>110?'離すと更新するよ🧸':'引っ張って更新🧸'}},{passive:true});
 document.addEventListener('touchend',e=>{if(y0==null)return;const d=e.changedTouches[0].clientY-y0;y0=null;bar.style.transform='translateY(-100%)';if(d>110)location.reload()},{passive:true});})();
+/* 使いやすさ追加2 */
+(function(){function enhance(){
+document.querySelectorAll('.card').forEach(c=>{if(/入力1枚|フォーメーション/.test(c.textContent)&&!c.querySelector('.donechk')){const l=document.createElement('label');l.style.cssText='display:block;margin-top:6px;font-size:13px';l.innerHTML='<input type="checkbox" class="donechk"> 入力済み🧸';l.querySelector('input').onchange=e=>{c.style.opacity=e.target.checked?.55:1};c.appendChild(l)}});
+}
+let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(enhance,300)}).observe(document.body,{childList:true,subtree:true});enhance();})();
 </script>
 </body></html>

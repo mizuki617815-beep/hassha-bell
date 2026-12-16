@@ -1992,16 +1992,24 @@ function importDialog(){
  document.body.appendChild(ov);
  const dv=ov.querySelector('#dv'),dr=ov.querySelector('#dr'),dj=ov.querySelector('#dj');
  function chips(el,items,sel,fn){el.innerHTML='';items.forEach(it=>{const b=document.createElement('button');b.textContent=it;b.style.cssText='padding:10px 14px;border-radius:999px;font-size:15px'+((Array.isArray(sel)?sel.includes(it):String(it)===String(sel))?';background:var(--acc,#e91e63);color:#fff':'');b.onclick=()=>fn(it);el.appendChild(b)})}
- function draw(){chips(dv,venues,selV,v=>{selV=v;draw()});chips(dj,Object.keys(JRA),selV,v=>{selV=v;draw()});ov.querySelector('#dk').style.display='none';chips(ov.querySelector('#dkai'),[1,2,3,4,5,6],selKai,v=>{selKai=v;draw()});chips(ov.querySelector('#dnichi'),[1,2,3,4,5,6,7,8],selNichi,v=>{selNichi=v;draw()});chips(dr,[1,2,3,4,5,6,7,8,9,10,11,12,'まとめて'],selR,v=>{if(v==='まとめて')selR=[1,2,3,4,5,6,7,8,9,10,11,12];else{const i=selR.indexOf(v);if(i>=0)selR.splice(i,1);else selR.push(v)}draw()})}
+ function draw(){chips(dv,venues,selV,v=>{selV=v;draw()});chips(dj,Object.keys(JRA),selV,v=>{selV=v;draw()});ov.querySelector('#dk').style.display=JRA[selV]?'':'none';chips(ov.querySelector('#dkai'),[1,2,3,4,5,6],selKai,v=>{selKai=v;draw()});chips(ov.querySelector('#dnichi'),[1,2,3,4,5,6,7,8],selNichi,v=>{selNichi=v;draw()});chips(dr,[1,2,3,4,5,6,7,8,9,10,11,12,'まとめて'],selR,v=>{if(v==='まとめて')selR=[1,2,3,4,5,6,7,8,9,10,11,12];else{const i=selR.indexOf(v);if(i>=0)selR.splice(i,1);else selR.push(v)}draw()})}
  draw();
  ov.querySelector('#dcancel').onclick=()=>ov.remove();
  ov.querySelector('#dok').onclick=()=>{if(!selV){alert('競馬場を選んでね');return}
   const dt=ov.querySelector('#dd').value||today;const p=dt.split('-');
   const jra=!!JRA[selV];
   if(!selR.length){alert('レース番号を選んでね🧸');return}
-  ov.remove();importSelected(selV,dt,jra,selR.slice().sort((a,b)=>a-b))};
+  const rs=selR.slice().sort((a,b)=>a-b);const z=x=>('0'+x).slice(-2);
+  const list=rs.map(n=>({id:jra?p[0]+JRA[selV]+z(selKai)+z(selNichi)+z(n):p[0]+NAR_CODE[selV]+p[1]+p[2]+z(n),rno:n}));
+  ov.remove();importSelected(list,jra,selV,dt)};
 }
-async function importRaceById(id,jra,venue,date,rno){
+async function importSelected(list,jra,venue,date){
+ if(RSG.busy){S.msg='いま結果を取り込み中だよ。終わってからもう一回押してね🧸';render();return}
+ const many=list.length>1;let ok=0;
+ for(const it of list){S.msg='レース情報を取りに行ってるよ…('+(ok+1)+'/'+list.length+')🧸';render();if(await importRaceById(it.id,jra,venue,date,it.rno,many))ok++}
+ if(many)resultDialog('🧸 '+list.length+'レース中 '+ok+'レースを取り込んだよ！<br>過去走は入ってないから、指数は簡易表示だよ。');
+}
+async function importRaceById(id,jra,venue,date,rno,quiet){
  const m=await gsMcp();if(!m){S.msg='設定でGASのURLとあいことばを入れてね。';render();return}
  S.msg='レース情報を取りに行ってるよ…ちょっと待ってね🧸';render();
  try{
@@ -2018,7 +2026,7 @@ async function importRaceById(id,jra,venue,date,rno){
    hs.push({no,waku:parseInt(row[0])||null,name:String(row[3]).trim(),jockey:String(row[6]||'').trim(),odds:parseFloat(row[9])||null,weight:parseInt(row[8])||null,past:[]});});
   if(hs.length<2){S.msg='レース情報が読めなかったよ。開催日か見てみてね。';render();return}
   addRace({name:(venue||'')+(rno?rno+'R':''),venue:venue||'',date:date||'',rno:rno||null,rid:id,central:!!jra,horses:hs},{});
-  S.msg=hs.length+'頭を取り込んだよ🧸';render();if(!quiet)resultDialog('🧸 '+hs.length+'頭を取り込んだよ！<br>過去走は入ってないから、指数は簡易表示だよ。');
+  S.msg=hs.length+'頭を取り込んだよ🧸';render();if(!quiet)resultDialog('🧸 '+hs.length+'頭を取り込んだよ！<br>過去走は入ってないから、指数は簡易表示だよ。');return true
  }catch(e){S.msg='取り込めなかったよ。少し待ってもう一回ためしてね。';render()}
 }
 

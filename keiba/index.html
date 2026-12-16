@@ -83,7 +83,7 @@ section.card.judge{border-left:5px solid var(--line)}section.card.judge.aim{bord
 .det p{margin:6px 0;font-size:14px}
 .bar{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.4em;gap:6px;align-items:center;font-size:13px}.bar i{position:relative;height:10px;background:var(--line);border-radius:5px}.bar i::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--mut)}.bar em{position:absolute;top:0;bottom:0;border-radius:5px}.bar em.pos{background:var(--pos)}.bar em.neg{background:var(--neg)}.bar b{text-align:right}
 .nums{display:flex;gap:14px;font-size:14px;margin-top:6px}.nums b{font-size:17px}
-.padbar{position:sticky;top:90px;z-index:3;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+.padbar{position:sticky;top:90px;z-index:3;background:var(--bg);box-shadow:0 6px 12px -6px #0006;padding:8px 0;border-bottom:1px solid var(--line)}
 .pchips{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:44px}.pc{min-height:40px;padding:2px 8px;border-radius:99px;font-weight:700;font-size:14px}.pnm{display:inline-block;max-width:5.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;font-size:12px;font-weight:600;margin-left:2px}.pc.st{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}.ar{color:var(--mut)}
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
 .pbtn{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:24px 4px 8px;min-height:84px;background:var(--wb);color:var(--wt);border:2px solid #0002;border-radius:14px}
@@ -1874,7 +1874,7 @@ function dataRoom(){
     return `<div class="drr"><div class="drb"><span><span class="bd ${r.central?'cj':'ch'}">${r.central?'中央':'地方'}</span> <b>${esc((r.venue||'')+(r.rno?r.rno+'R':''))}</b> <small class="mut">${esc(r.name||'')}</small></span><span>${pl}${o.x&&o.x.man?' <small class="mut">実額</small>':''}</span></div>
      <div class="drb">${st}</div>
      <div class="drb"><small>結果 ${o.fin?esc(o.fin):'—'}・パドック ${pad.length?pad.join('→'):'なし'}</small><button class="drop" data-act="pick" data-v="${esc(r.id)}">開く</button></div>
-     ${(()=>{const hs=(o.x&&o.x.hid)||(hidHas(r)?hidSnap(r):null);if(!hs)return '';const fin=r.result&&r.result.fin;return `<div class="drj"><small class="mut">隠れ好走 ${hs.length?hs.map(z=>hn(r,z.no)+''+(fin?(fin.includes(z.no)?'→3着内':'→着外'):'')).join(' '):'なし'}</small></div>`})()}<div class="drj"><small class="mut">指数 ${o.top.length?o.top.map(h=>h.no+(h.pop?'('+h.pop+'人気)':'')).join(' '):'—'}</small>${J?` <span class="bd">${esc(J.label)}</span>`:''}</div>${fx}</div>`};
+     ${(()=>{const hs=(o.x&&o.x.hid)||(hidHas(r)?hidSnap(r):null);if(!hs)return '';const fin=r.result&&r.result.fin;return `<div class="drj"><small class="mut">隠れ好走 ${hs.length?hs.map(z=>hn(r,z.no)+''+(fin?(fin.includes(z.no)?'→3着内':'→着外'):'')).join(' '):'なし'}</small></div>`})()}<div class="drj"><small class="mut">指数 ${o.top.length?o.top.map(h=>h.no+(h.pop?'('+h.pop+'人気)':'')).join(' '):'—'}</small>${J?` <span class="bd jd ${J.lv}">${esc(J.label)}</span>`:''}</div>${fx}</div>`};
   const days=[];V.forEach(o=>{const d=o.r.date||'';let g=days.find(x=>x.d===d);if(!g){g={d,a:[]};days.push(g)}g.a.push(o)});
   const dayHead=g=>{const b=sum(g.a.filter(o=>o.bs==='bought'&&o.x)),k=g.a.filter(o=>o.bs==='skip').length;
     return `<div class="drd"><b>${esc(dateJa(g.d)||'日付なし')}</b><span>${b.n?`買った${b.n}レース <b class="${b.pl>=0?'pos':'neg'}">${pm(b.pl)}</b> <small class="mut">${yen(b.t)}/${yen(b.i)}</small>`:'<small class="mut">買ったレースなし</small>'}${k?` <small class="mut">・見送り${k}</small>`:''}</span></div>`};
@@ -1953,7 +1953,7 @@ async function askClaude(txt,meta){
 function act(el,ev){
   const a=el.dataset.act,v=el.dataset.v;const r=cur();
   switch(a){
-    case 'tab':S.tab=v;S.open=null;break;
+    case 'tab':S.tab=v;S.open=null;setTimeout(()=>window.scrollTo(0,0),0);break;
     case 'drv':S.drV=v;break;case 'drf':S.drF=v;break;case 'resall':resAll();return;case 'pick':S.cur=v;S.edit=false;break;
     case 'new':S.edit=true;break;
     case 'cancel':S.edit=false;break;

@@ -1992,7 +1992,7 @@ function importDialog(){
  document.body.appendChild(ov);
  const dv=ov.querySelector('#dv'),dr=ov.querySelector('#dr'),dj=ov.querySelector('#dj');
  function chips(el,items,sel,fn){el.innerHTML='';items.forEach(it=>{const b=document.createElement('button');b.textContent=it;b.style.cssText='padding:10px 14px;border-radius:999px;font-size:15px'+((Array.isArray(sel)?sel.includes(it):String(it)===String(sel))?';background:var(--acc,#e91e63);color:#fff':'');b.onclick=()=>fn(it);el.appendChild(b)})}
- function draw(){chips(dv,venues,selV,v=>{selV=v;draw()});chips(dj,Object.keys(JRA),selV,v=>{selV=v;draw()});ov.querySelector('#dk').style.display=JRA[selV]?'':'none';chips(ov.querySelector('#dkai'),[1,2,3,4,5,6],selKai,v=>{selKai=v;draw()});chips(ov.querySelector('#dnichi'),[1,2,3,4,5,6,7,8],selNichi,v=>{selNichi=v;draw()});chips(dr,[1,2,3,4,5,6,7,8,9,10,11,12,'まとめて'],selR,v=>{if(v==='まとめて')selR=[1,2,3,4,5,6,7,8,9,10,11,12];else{const i=selR.indexOf(v);if(i>=0)selR.splice(i,1);else selR.push(v)}draw()})}
+ function draw(){chips(dv,venues,selV,v=>{selV=v;draw()});chips(dj,Object.keys(JRA),selV,v=>{selV=v;draw()});ov.querySelector('#dk').style.display='none';chips(ov.querySelector('#dkai'),[1,2,3,4,5,6],selKai,v=>{selKai=v;draw()});chips(ov.querySelector('#dnichi'),[1,2,3,4,5,6,7,8],selNichi,v=>{selNichi=v;draw()});chips(dr,[1,2,3,4,5,6,7,8,9,10,11,12,'まとめて'],selR,v=>{if(v==='まとめて')selR=[1,2,3,4,5,6,7,8,9,10,11,12];else{const i=selR.indexOf(v);if(i>=0)selR.splice(i,1);else selR.push(v)}draw()})}
  draw();
  ov.querySelector('#dcancel').onclick=()=>ov.remove();
  ov.querySelector('#dok').onclick=()=>{if(!selV){alert('競馬場を選んでね');return}
@@ -2000,11 +2000,32 @@ function importDialog(){
   const jra=!!JRA[selV];
   if(!selR.length){alert('レース番号を選んでね🧸');return}
   const rs=selR.slice().sort((a,b)=>a-b);const z=x=>('0'+x).slice(-2);
-  const list=rs.map(n=>({id:jra?p[0]+JRA[selV]+z(selKai)+z(selNichi)+z(n):p[0]+NAR_CODE[selV]+p[1]+p[2]+z(n),rno:n}));
-  ov.remove();importSelected(list,jra,selV,dt)};
+  const code=jra?JRA[selV]:NAR_CODE[selV];
+  ov.remove();importSelected(rs,jra,selV,dt,code)};
 }
-async function importSelected(list,jra,venue,date){
+// 中央: 日付と競馬場から回・日目をnetkeibaの開催一覧で引く（シート経由）
+async function jraKaiNichi(date,code){
+ const m=await gsMcp();if(!m)return null;const d=date.replace(/-/g,'');
+ const f='=IMPORTXML("https://race.netkeiba.com/top/race_list_sub.html?kaisai_date='+d+'","//a[contains(@href,\'race_id='+d.slice(0,4)+code+'\')]/@href")';
+ const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=[f];
+ let kn=null;
+ try{
+  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:rows},{cache:false});
+  for(let t=0;t<6&&!kn;t++){if(t)await new Promise(ok=>setTimeout(ok,2500));
+   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240'},{cache:false});
+   for(const r of gsVals(rd&&rd.payload)){const mm=String(r&&r[0]||'').match(new RegExp('race_id='+d.slice(0,4)+code+'(\\d{4})\\d{2}'));if(mm){kn=mm[1];break}}}
+ }catch(e){}
+ try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:cl},{cache:false})}catch(e){}
+ return kn;
+}
+async function importSelected(rs,jra,venue,date,code){
  if(RSG.busy){S.msg='いま結果を取り込み中だよ。終わってからもう一回押してね🧸';render();return}
+ if(!(await gsMcp())){S.msg='設定でGASのURLとあいことばを入れてね。';render();return}
+ const p=date.split('-'),z=x=>('0'+x).slice(-2);let pre;
+ if(jra){S.msg=venue+'の開催を探してるよ…🧸';render();const kn=await jraKaiNichi(date,code);
+  if(!kn){S.msg=date+'の'+venue+'は開催が見つからなかったよ。日付を見てみてね🧸';render();resultDialog('🧸 '+date+'の'+venue+'は開催が見つからなかったよ。<br>日付があってるか見てみてね。');return}
+  pre=p[0]+code+kn}else pre=p[0]+code+p[1]+p[2];
+ const list=rs.map(n=>({id:pre+z(n),rno:n}));
  const many=list.length>1;let ok=0;
  for(const it of list){S.msg='レース情報を取りに行ってるよ…('+(ok+1)+'/'+list.length+')🧸';render();if(await importRaceById(it.id,jra,venue,date,it.rno,many))ok++}
  if(many)resultDialog('🧸 '+list.length+'レース中 '+ok+'レースを取り込んだよ！<br>過去走は入ってないから、指数は簡易表示だよ。');

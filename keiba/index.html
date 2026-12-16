@@ -615,7 +615,7 @@ function segNkPast(sg){
   if(si>=0){const sm=L[si].match(SEXAGE);h.sex=sm[1];h.age=+sm[2];
     const rest=L.slice(si+1).filter(Boolean);if(rest[0]&&!/^\d/.test(rest[0]))h.jockey=rest[0];
     const k=rest.find(x=>/^\d{2}(\.\d)?$/.test(x));if(k)h.kin=+k}
-  if((m=flat.match(/(\S+)[・･](\S+)\s*\n\s*(逃|先|差|追|自在|-)?/)))h.belong=m[1];
+  if((m=flat.match(/(美浦|栗東|北海道|岩手|浦和|船橋|大井|川崎|金沢|笠松|名古屋|園田|姫路|高知|佐賀|帯広|門別|愛知|兵庫|石川|岐阜|東京|海外)[・･\s]+(\S+)\s*\n/))){h.belong=m[1];h.trainer=m[2]}
   const st=L.find(x=>/^(逃|先|差|追|自在)$/.test(x));if(st)h.style=st;
   for(let i=0;i<L.length;i++){
     const dm=L[i].match(/^(20\d\d)[.\/](\d{2})[.\/](\d{2})\s+(\S+)/);if(!dm)continue;
@@ -638,7 +638,7 @@ function segNkShutuba(sg){
   const sm=tk[si].match(SEXAGE);h.sex=sm[1];h.age=+sm[2];
   let j=si+1;if(/^\d{2}(\.\d)?$/.test(tk[j]||'')){h.kin=+tk[j];j++}
   if(tk[j]&&!/^\d/.test(tk[j])){h.jockey=tk[j];j++}
-  if(tk[j]&&/^\S+\s\S+$/.test(tk[j])&&!/^\d/.test(tk[j])){h.belong=tk[j].split(' ')[0];j++}
+  if(tk[j]&&/^\S+[\s・･]\S+$/.test(tk[j])&&!/^\d/.test(tk[j])){const p=tk[j].split(/[\s・･]+/);h.belong=p[0];h.trainer=p[1];j++}
   for(;j<tk.length;j++){
     const t=tk[j];let m;
     if((m=t.match(/^(\d{3})\s*\(([+-]?\d+|前計不|計不)\)$/))){h.weight=+m[1];if(/^[+-]?\d+$/.test(m[2]))h.wdiff=+m[2];continue}

@@ -815,12 +815,12 @@ async function shutubaGet(r){
   const jra=+r.rid.slice(4,6)<=10;
   const u='https://'+(jra?'race':'nar')+'.netkeiba.com/race/shutuba.html?race_id='+r.rid;
   const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=['=IMPORTHTML("'+u+'","table",1)'];
-  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:A40',values:rows},{cache:false});
+  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:rows},{cache:false});
   let vals=null;
   for(let t=0;t<5;t++){if(t)await new Promise(ok=>setTimeout(ok,2500));
-   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:L40'},{cache:false});
+   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:L240'},{cache:false});
    vals=gsVals(rd&&rd.payload);if(vals&&vals.length>3)break;}
-  try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:A40',values:cl},{cache:false})}catch(e){}
+  try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:cl},{cache:false})}catch(e){}
   let n=0;
   (vals||[]).forEach(row=>{const no=parseInt(row[1]);if(!no)return;
    const h=(r.horses||[]).find(x=>x.no===no);if(!h)return;
@@ -1965,12 +1965,12 @@ async function importRaceByUrl(){
  try{
   const url='https://'+(u.jra?'race':'nar')+'.netkeiba.com/race/shutuba.html?race_id='+u.id;
   const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=['=IMPORTHTML("'+url+'","table",1)'];
-  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:A40',values:rows},{cache:false});
+  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:rows},{cache:false});
   let vals=null;
   for(let t=0;t<6;t++){if(t)await new Promise(ok=>setTimeout(ok,2500));
-   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:L40'},{cache:false});
+   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:L240'},{cache:false});
    vals=gsVals(rd&&rd.payload);if(vals&&vals.length>5)break;}
-  try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:A40',values:cl},{cache:false})}catch(e){}
+  try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:cl},{cache:false})}catch(e){}
   const hs=[];
   (vals||[]).forEach(row=>{const no=parseInt(row[1]);if(!no||!row[3])return;
    hs.push({no,waku:parseInt(row[0])||null,name:String(row[3]).trim(),jockey:String(row[6]||'').trim(),odds:parseFloat(row[9])||null,weight:parseInt(row[8])||null,past:[]});});
@@ -1999,26 +1999,55 @@ function importDialog(){
   const dt=ov.querySelector('#dd').value||today;const p=dt.split('-');
   const jra=!!JRA[selV];
   if(!selR.length){alert('レース番号を選んでね🧸');return}
-  ov.remove();importSelected(selV,dt,jra,selR.slice().sort((a,b)=>a-b))};
+  const rs=selR.slice().sort((a,b)=>a-b);const z=x=>('0'+x).slice(-2);
+  const code=jra?JRA[selV]:NAR_CODE[selV];
+  ov.remove();importSelected(rs,jra,selV,dt,code)};
 }
-async function importRaceById(id,jra,venue,date,rno){
+// 中央: 日付と競馬場から回・日目をnetkeibaの開催一覧で引く（シート経由）
+async function jraKaiNichi(date,code){
+ const m=await gsMcp();if(!m)return null;const d=date.replace(/-/g,'');
+ const f='=IMPORTXML("https://race.netkeiba.com/top/race_list_sub.html?kaisai_date='+d+'","//a[contains(@href,\'race_id='+d.slice(0,4)+code+'\')]/@href")';
+ const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=[f];
+ let kn=null;
+ try{
+  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:rows},{cache:false});
+  for(let t=0;t<6&&!kn;t++){if(t)await new Promise(ok=>setTimeout(ok,2500));
+   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240'},{cache:false});
+   for(const r of gsVals(rd&&rd.payload)){const mm=String(r&&r[0]||'').match(new RegExp('race_id='+d.slice(0,4)+code+'(\\d{4})\\d{2}'));if(mm){kn=mm[1];break}}}
+ }catch(e){}
+ try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:cl},{cache:false})}catch(e){}
+ return kn;
+}
+async function importSelected(rs,jra,venue,date,code){
+ if(RSG.busy){S.msg='いま結果を取り込み中だよ。終わってからもう一回押してね🧸';render();return}
+ if(!(await gsMcp())){S.msg='設定でGASのURLとあいことばを入れてね。';render();return}
+ const p=date.split('-'),z=x=>('0'+x).slice(-2);let pre;
+ if(jra){S.msg=venue+'の開催を探してるよ…🧸';render();const kn=await jraKaiNichi(date,code);
+  if(!kn){S.msg=date+'の'+venue+'は開催が見つからなかったよ。日付を見てみてね🧸';render();resultDialog('🧸 '+date+'の'+venue+'は開催が見つからなかったよ。<br>日付があってるか見てみてね。');return}
+  pre=p[0]+code+kn}else pre=p[0]+code+p[1]+p[2];
+ const list=rs.map(n=>({id:pre+z(n),rno:n}));
+ const many=list.length>1;let ok=0;
+ for(const it of list){S.msg='レース情報を取りに行ってるよ…('+(ok+1)+'/'+list.length+')🧸';render();if(await importRaceById(it.id,jra,venue,date,it.rno,many))ok++}
+ if(many)resultDialog('🧸 '+list.length+'レース中 '+ok+'レースを取り込んだよ！<br>過去走は入ってないから、指数は簡易表示だよ。');
+}
+async function importRaceById(id,jra,venue,date,rno,quiet){
  const m=await gsMcp();if(!m){S.msg='設定でGASのURLとあいことばを入れてね。';render();return}
  S.msg='レース情報を取りに行ってるよ…ちょっと待ってね🧸';render();
  try{
   const url='https://'+(jra?'race':'nar')+'.netkeiba.com/race/shutuba.html?race_id='+id;
   const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=['=IMPORTHTML("'+url+'","table",1)'];
-  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:A40',values:rows},{cache:false});
+  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:rows},{cache:false});
   let vals=null;
   for(let t=0;t<6;t++){if(t)await new Promise(ok=>setTimeout(ok,2500));
-   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:L40'},{cache:false});
+   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:L240'},{cache:false});
    vals=gsVals(rd&&rd.payload);if(vals&&vals.length>5)break;}
-  try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:A40',values:cl},{cache:false})}catch(e){}
+  try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:cl},{cache:false})}catch(e){}
   const hs=[];
   (vals||[]).forEach(row=>{const no=parseInt(row[1]);if(!no||!row[3])return;
    hs.push({no,waku:parseInt(row[0])||null,name:String(row[3]).trim(),jockey:String(row[6]||'').trim(),odds:parseFloat(row[9])||null,weight:parseInt(row[8])||null,past:[]});});
   if(hs.length<2){S.msg='レース情報が読めなかったよ。開催日か見てみてね。';render();return}
   addRace({name:(venue||'')+(rno?rno+'R':''),venue:venue||'',date:date||'',rno:rno||null,rid:id,central:!!jra,horses:hs},{});
-  S.msg=hs.length+'頭を取り込んだよ🧸';render();if(!quiet)resultDialog('🧸 '+hs.length+'頭を取り込んだよ！<br>過去走は入ってないから、指数は簡易表示だよ。');
+  S.msg=hs.length+'頭を取り込んだよ🧸';render();if(!quiet)resultDialog('🧸 '+hs.length+'頭を取り込んだよ！<br>過去走は入ってないから、指数は簡易表示だよ。');return true
  }catch(e){S.msg='取り込めなかったよ。少し待ってもう一回ためしてね。';render()}
 }
 

@@ -815,12 +815,12 @@ async function shutubaGet(r){
   const jra=+r.rid.slice(4,6)<=10;
   const u='https://'+(jra?'race':'nar')+'.netkeiba.com/race/shutuba.html?race_id='+r.rid;
   const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=['=IMPORTHTML("'+u+'","table",1)'];
-  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:rows},{cache:false});
+  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:A40',values:rows},{cache:false});
   let vals=null;
   for(let t=0;t<5;t++){if(t)await new Promise(ok=>setTimeout(ok,2500));
-   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:L240'},{cache:false});
+   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:L40'},{cache:false});
    vals=gsVals(rd&&rd.payload);if(vals&&vals.length>3)break;}
-  try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:cl},{cache:false})}catch(e){}
+  try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:A40',values:cl},{cache:false})}catch(e){}
   let n=0;
   (vals||[]).forEach(row=>{const no=parseInt(row[1]);if(!no)return;
    const h=(r.horses||[]).find(x=>x.no===no);if(!h)return;
@@ -1348,7 +1348,7 @@ const bmRenew=big=>`<section class="card hint bmnew"><b>${big?'父・母父を�
  <div class="btns"><button class="pri" data-act="cpbm">ブックマーク用の文をコピー</button>${big?'<button data-act="tab" data-v="set">設定で詳しく見る</button>':''}</div></section>`;
 function raceTab(){
   const r=cur();const ids=Object.keys(S.races).sort((a,b)=>S.races[b].updated-S.races[a].updated);
-  let h='<section class="card"><button class="pri big" data-act="impurl" style="width:100%;font-size:18px;padding:16px">レース情報を取り込むよ</button><p class="note">競馬場とレース番号を選ぶだけだよ🧸</p><button class="big" data-act="bulkdel" style="width:100%;margin-top:8px">レースをまとめて消す</button></section>'+pasteBox(ids);if(needPed(r)&&!S.edit)h+=bmRenew(true);
+  let h='<section class="card" style="text-align:center"><img src="icon.png" alt="ファーちゃん" style="width:72px;height:72px;border-radius:50%"><button class="pri big" data-act="impurl" style="width:100%;font-size:18px;padding:16px">レース情報を取り込むよ</button><p class="note">競馬場とレース番号を選ぶだけだよ🧸</p><button class="big" data-act="bulkdel" style="width:100%;margin-top:8px">レースをまとめて消す</button></section>'+pasteBox(ids);if(needPed(r)&&!S.edit)h+=bmRenew(true);
   if(ids.length){
     // 中央・地方と日付で絞り込み。日付の新しい順→場→レース番号順
     const rf=S.rf||(S.rf={k:'all',d:'all'});const kOf=x=>x.central?'c':'n';
@@ -1965,12 +1965,12 @@ async function importRaceByUrl(){
  try{
   const url='https://'+(u.jra?'race':'nar')+'.netkeiba.com/race/shutuba.html?race_id='+u.id;
   const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=['=IMPORTHTML("'+url+'","table",1)'];
-  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:rows},{cache:false});
+  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:A40',values:rows},{cache:false});
   let vals=null;
   for(let t=0;t<6;t++){if(t)await new Promise(ok=>setTimeout(ok,2500));
-   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:L240'},{cache:false});
+   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:L40'},{cache:false});
    vals=gsVals(rd&&rd.payload);if(vals&&vals.length>5)break;}
-  try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:cl},{cache:false})}catch(e){}
+  try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:A40',values:cl},{cache:false})}catch(e){}
   const hs=[];
   (vals||[]).forEach(row=>{const no=parseInt(row[1]);if(!no||!row[3])return;
    hs.push({no,waku:parseInt(row[0])||null,name:String(row[3]).trim(),jockey:String(row[6]||'').trim(),odds:parseFloat(row[9])||null,weight:parseInt(row[8])||null,past:[]});});
@@ -1999,55 +1999,26 @@ function importDialog(){
   const dt=ov.querySelector('#dd').value||today;const p=dt.split('-');
   const jra=!!JRA[selV];
   if(!selR.length){alert('レース番号を選んでね🧸');return}
-  const rs=selR.slice().sort((a,b)=>a-b);const z=x=>('0'+x).slice(-2);
-  const code=jra?JRA[selV]:NAR_CODE[selV];
-  ov.remove();importSelected(rs,jra,selV,dt,code)};
+  ov.remove();importSelected(selV,dt,jra,selR.slice().sort((a,b)=>a-b))};
 }
-// 中央: 日付と競馬場から回・日目をnetkeibaの開催一覧で引く（シート経由）
-async function jraKaiNichi(date,code){
- const m=await gsMcp();if(!m)return null;const d=date.replace(/-/g,'');
- const f='=IMPORTXML("https://race.netkeiba.com/top/race_list_sub.html?kaisai_date='+d+'","//a[contains(@href,\'race_id='+d.slice(0,4)+code+'\')]/@href")';
- const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=[f];
- let kn=null;
- try{
-  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:rows},{cache:false});
-  for(let t=0;t<6&&!kn;t++){if(t)await new Promise(ok=>setTimeout(ok,2500));
-   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240'},{cache:false});
-   for(const r of gsVals(rd&&rd.payload)){const mm=String(r&&r[0]||'').match(new RegExp('race_id='+d.slice(0,4)+code+'(\\d{4})\\d{2}'));if(mm){kn=mm[1];break}}}
- }catch(e){}
- try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:cl},{cache:false})}catch(e){}
- return kn;
-}
-async function importSelected(rs,jra,venue,date,code){
- if(RSG.busy){S.msg='いま結果を取り込み中だよ。終わってからもう一回押してね🧸';render();return}
- if(!(await gsMcp())){S.msg='設定でGASのURLとあいことばを入れてね。';render();return}
- const p=date.split('-'),z=x=>('0'+x).slice(-2);let pre;
- if(jra){S.msg=venue+'の開催を探してるよ…🧸';render();const kn=await jraKaiNichi(date,code);
-  if(!kn){S.msg=date+'の'+venue+'は開催が見つからなかったよ。日付を見てみてね🧸';render();resultDialog('🧸 '+date+'の'+venue+'は開催が見つからなかったよ。<br>日付があってるか見てみてね。');return}
-  pre=p[0]+code+kn}else pre=p[0]+code+p[1]+p[2];
- const list=rs.map(n=>({id:pre+z(n),rno:n}));
- const many=list.length>1;let ok=0;
- for(const it of list){S.msg='レース情報を取りに行ってるよ…('+(ok+1)+'/'+list.length+')🧸';render();if(await importRaceById(it.id,jra,venue,date,it.rno,many))ok++}
- if(many)resultDialog('🧸 '+list.length+'レース中 '+ok+'レースを取り込んだよ！<br>過去走は入ってないから、指数は簡易表示だよ。');
-}
-async function importRaceById(id,jra,venue,date,rno,quiet){
+async function importRaceById(id,jra,venue,date,rno){
  const m=await gsMcp();if(!m){S.msg='設定でGASのURLとあいことばを入れてね。';render();return}
  S.msg='レース情報を取りに行ってるよ…ちょっと待ってね🧸';render();
  try{
   const url='https://'+(jra?'race':'nar')+'.netkeiba.com/race/shutuba.html?race_id='+id;
   const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=['=IMPORTHTML("'+url+'","table",1)'];
-  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:rows},{cache:false});
+  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:A40',values:rows},{cache:false});
   let vals=null;
   for(let t=0;t<6;t++){if(t)await new Promise(ok=>setTimeout(ok,2500));
-   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:L240'},{cache:false});
+   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:L40'},{cache:false});
    vals=gsVals(rd&&rd.payload);if(vals&&vals.length>5)break;}
-  try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:cl},{cache:false})}catch(e){}
+  try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:A40',values:cl},{cache:false})}catch(e){}
   const hs=[];
   (vals||[]).forEach(row=>{const no=parseInt(row[1]);if(!no||!row[3])return;
    hs.push({no,waku:parseInt(row[0])||null,name:String(row[3]).trim(),jockey:String(row[6]||'').trim(),odds:parseFloat(row[9])||null,weight:parseInt(row[8])||null,past:[]});});
   if(hs.length<2){S.msg='レース情報が読めなかったよ。開催日か見てみてね。';render();return}
   addRace({name:(venue||'')+(rno?rno+'R':''),venue:venue||'',date:date||'',rno:rno||null,rid:id,central:!!jra,horses:hs},{});
-  S.msg=hs.length+'頭を取り込んだよ🧸';render();if(!quiet)resultDialog('🧸 '+hs.length+'頭を取り込んだよ！<br>過去走は入ってないから、指数は簡易表示だよ。');return true
+  S.msg=hs.length+'頭を取り込んだよ🧸';render();if(!quiet)resultDialog('🧸 '+hs.length+'頭を取り込んだよ！<br>過去走は入ってないから、指数は簡易表示だよ。');
  }catch(e){S.msg='取り込めなかったよ。少し待ってもう一回ためしてね。';render()}
 }
 
@@ -2088,7 +2059,7 @@ function addRace(o,meta){
 }
 function formMeta(){const g=id=>{const e=$(id);return e?e.value.trim():''};return {name:g('#f_name'),venue:g('#f_venue'),dist:g('#f_dist'),surface:g('#f_surf')||'ダ',central:!!$('#f_cen .on')&&$('#f_cen .on').dataset.v==='1'}}
 function pasteBox(ids){
-  return `<section class="card pbox"><h2>レースを入れる・更新する</h2>
+  return `<details class="card pbox"><summary><h2 style="display:inline">ブックマークで入れる（使わない人は閉じたままでOK🧸）</h2></summary>
    <div class="pbx"><i class="bear bear-guide" aria-hidden="true"></i><p class="big">netkeibaでブックマーク<b>「Claude競馬に送る」</b>→<b>「コピーする」</b>のあと、下の枠に貼る（スマホは<b>長押し→「ペースト」</b>、パソコンは<b>Ctrl+V</b>）。貼ると自動で読み込むよ</p></div>
    ${S.urlHint?`<div class="hint"><p>URLだけでは、このページからnetkeibaの中身を取得できないの（claude.aiのページは外部サイトに接続できない仕様なの）。下のボタンでレースを開き、ブックマーク「Claude競馬に送る」を押してね。</p><a class="btn pri" href="${esc(S.urlHint.url)}" target="_blank" rel="noopener noreferrer">netkeibaでこのレースを開く</a></div>`:''}
    <textarea id="f_odds_h" hidden></textarea><textarea id="f_paste" rows="3" placeholder="ここを長押し→「ペースト」"></textarea>
@@ -2098,7 +2069,7 @@ function pasteBox(ids){
     <div class="btns"><button class="pri" data-act="cpbm">ブックマーク用の文をコピー</button></div>
     <p class="note"><b>新しくする時</b>：上のボタンでコピー→Safariのブックマーク一覧→<b>編集</b>→「Claude競馬に送る」を開いて、<b>アドレスを全部消して貼り付け</b>→完了</p>
     <p class="note"><b>はじめて作る時</b>：上のボタンでコピー→Safariでどのページでもいいからブックマークに追加して、名前を「Claude競馬に送る」に→ブックマーク一覧→編集→いま作ったのを開いて、アドレスを全部消して貼り付け→完了</p>
-    <p class="note">使う時は、netkeibaのレースのページでアドレス欄に「Claude競馬」と入れると出てくるよ</p></details></section>`;
+    <p class="note">使う時は、netkeibaのレースのページでアドレス欄に「Claude競馬」と入れると出てくるよ</p></details></details>`;
 }
 function isOddsLines(t){const L=t.replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).split(/\n/).map(x=>x.trim()).filter(Boolean);return L.length>0&&L.every(l=>/^\d{1,2}[\s,，、:]+\d+(?:\.\d+)?$/.test(l))}
 const PROMPT=`下の出馬表を競馬予想アプリ用のJSONにして、JSONだけ返して。形：{"name":"レース名","venue":"場所","dist":"距離","surface":"芝かダ","cond":"良","central":true/false,"horses":[{"no":馬番,"waku":枠,"name":"馬名","jockey":"騎手","prev":"前走の短い要約(例 南部駒賞2着)","odds":単勝(なければnull),"pop":人気(なければnull),"weight":馬体重,"wdiff":増減,"sc":{"zen":前走0-22,"jitsu":実績・格0-18,"ketsu":血統0-10,"kyori":距離・コース適性0-12,"kishu":騎手0-10,"kan":間隔0-6,"waku":枠の有利不利0-6,"cho":調子・状態0-8},"why":"強み/弱みの一文(元データ入り)"}]}。書いてないことは作らず、判断できない項目は満点の半分にして。人気・オッズは点数に入れないで。`;

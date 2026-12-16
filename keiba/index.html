@@ -318,7 +318,7 @@ const HELP2=[
  ['標準/配点変更','項目の重みが標準のままか、設定で変えたか'],
  ['1番目軸','設定で「パドック推奨の軸」を1番目に書いた馬にしている時に出るよ'],
  ['おすすめ','ファーちゃんのおすすめ馬券。複勝とワイドの的中優先で、試した中でいちばん回収が良かった買い方'],
- ['もし買うなら','馬連・馬単・3連複・3連単を買いたい日用のボタン。中央1万レースの試算で、どれもおすすめより回収は下（楽しむ用）'],
+ ['買うなら','馬連・馬単・3連複・3連単を買いたい日用のボタン。中央1万レースの試算で、どれもおすすめより回収は下（楽しむ用）'],
 ];
 function helpOf(t){t=(t||'').trim();const h=HELP.find(([k])=>t===k)||HELP.find(([k])=>t.startsWith(k));return h?h[1]:''}
 function helpList(){return HELP.concat(HELP2).map(([k,v])=>`<div class="hl"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}
@@ -1063,7 +1063,7 @@ function shotBets(r,A,budget){
   const T=[{id:'s1',bet:'3連単',kind:'フォーメーション',sel:{f1:cols(0),f2:cols(1),f3:cols(2)},combos:all,pts:all.length,each,role:'一発狙い：1着は評価上位2頭、2着は上位4頭、3着は上位5頭'+(ana!=null?'＋穴馬候補'+hn(r,ana):'')+(cut?'（予算に合わせて'+cut.to+'点に絞ってるよ）':'')}];
   return styleOut('shot',top,T,A,{ana,shotCut:cut,favStrong:!!(fav&&fav.odds>0&&fav.odds<=2.0),favNo:fav?fav.no:null});
 }
-// ---- 券種ボタン「◯◯をもし買うなら」（12/16 ファーちゃん依頼、Museと相談して決定）----
+// ---- 券種ボタン「◯◯を買うなら」（12/16 ファーちゃん依頼、Museと相談して決定）----
 // 中央1万R（2023/11〜2026/3、人気順で代用、1点100円、レースIDの奇数/偶数）の試算。標準のおすすめ（複勝84〜87%・ワイド81%）より下
 const KEN={umaren:{nm:'馬連',mk:'馬連'},umatan:{nm:'馬単',mk:'馬単'},sanfuku:{nm:'3連複',mk:'3連複'},santan:{nm:'3連単',mk:'3連単'}};
 function kenForm(a1,a2,a3,ord){const o=[],seen=new Set();a1.forEach(a=>a2.forEach(b=>{if(b===a)return;a3.forEach(c=>{if(c===a||c===b)return;const k=ord?a+'>'+b+'>'+c:key3(a,b,c);if(!seen.has(k)){seen.add(k);o.push(k)}})}));return o}
@@ -1179,7 +1179,7 @@ function gsRow(id){
   return [id,r.date||'',r.central?'中央':'地方',r.venue||'',r.rno||'',r.name||'',(r.surface||'')+(r.dist||''),r.cond||'',r.horses.length,((r.paddock&&r.paddock.order)||[]).join('-'),r.budget||'',st,fin,inv,ret,x&&st==='買った'?ret-inv:'',new Date(gsTs(id)||Date.now()).toLocaleString('ja-JP'),padInfo(r),oddsLog(r),(r.paddock&&r.paddock.at)?new Date(r.paddock.at).toLocaleString('ja-JP'):'',modeLabel(r),hidTxt(r)].map(v=>v==null?'':v);
 }
 function modeLabel(r){try{const A=analyze(r,effSet(r));const J=raceJudge(r,A);const B=betsNow(r,A,r.budget||1000,J);
-  const m={small:B.full?'固い・予算どおり':'固い・少額',fuku:'複勝だけ',hit:'おすすめ（的中優先）',shot:'一発狙い',umaren:'馬連をもし買うなら',umatan:'馬単をもし買うなら',sanfuku:'3連複をもし買うなら',santan:'3連単をもし買うなら',pad:B.padOld?'パドック推奨（前の形）':'パドック推奨',padsmall:'パドック推奨（ワイド流し）',axis:'◎軸',fav:'1番人気軸'};return m[B.mode]||'通常'}catch(e){return ''}}
+  const m={small:B.full?'固い・予算どおり':'固い・少額',fuku:'複勝だけ',hit:'おすすめ（的中優先）',shot:'一発狙い',umaren:'馬連を買うなら',umatan:'馬単を買うなら',sanfuku:'3連複を買うなら',santan:'3連単を買うなら',pad:B.padOld?'パドック推奨（前の形）':'パドック推奨',padsmall:'パドック推奨（ワイド流し）',axis:'◎軸',fav:'1番人気軸'};return m[B.mode]||'通常'}catch(e){return ''}}
 function oddsLog(r){try{const L=r.oddsHist||[];if(!L.length)return '';const tm=x=>new Date(x.at).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+(x.k?'('+x.k+')':'');const a=L[0],b=L[L.length-1];
   const nos=[...((r.paddock&&r.paddock.order)||[])];const fav=Object.entries(a.o).sort((x,y)=>x[1]-y[1])[0];if(fav&&!nos.includes(+fav[0]))nos.push(+fav[0]);
   return L.length+'回 '+tm(a)+(L.length>1?'→'+tm(b):'')+(nos.length?' '+nos.map(n=>n+'番 '+(a.o[n]??'-')+(L.length>1?'→'+(b.o[n]??'-'):'')).join(' '):'')}catch(e){return ''}}
@@ -1556,10 +1556,10 @@ function styleHtml(r,A,B){const st=styOf(r);const C=r.central;
  let w='';if(st==='shot'){if(B.favStrong)w+=`<p class="warn">1番人気（${esc(hn(r,B.favNo))}）が2.0倍以下だよ。本命が強いレースの3連単は配当が安くなりやすいから、見送りも考えてみてね</p>`;
   const day=r.date?Object.values(S.records).filter(x=>x.date===r.date):[];if(day.length){const inv=day.reduce((a,x)=>a+(x.inv||0),0),ret=day.reduce((a,x)=>a+(x.ret||0),0);w+=`<p class="note">この日の記録：${day.length}レース・投資${yen(inv)}・払戻${yen(ret)}（${ret-inv<0?'−':'+'}${yen(Math.abs(ret-inv)).slice(1)}）</p>`}}
  if(!C&&st==='shot')w+='<p class="note">一発狙いの試算は中央のレースが中心だよ。地方33レースでは回収56%だったよ</p>';
- const main=`<div class="row stylesw"><span class="lbl">買い方</span><div class="seg">${L.map(([k,n])=>`<button class="${st===k?'on':''}" data-act="style" data-v="${k}">${n}</button>`).join('')}</div></div><div class="row stylesw kensw"><span class="lbl">もし買うなら</span><div class="seg">${Object.entries(KEN).map(([k,o])=>`<button class="${st===k?'on':''}" data-act="style" data-v="${k}">${o.nm}</button>`).join('')}</div></div>`;
+ const main=`<div class="row stylesw"><span class="lbl">買い方</span><div class="seg">${L.map(([k,n])=>`<button class="${st===k?'on':''}" data-act="style" data-v="${k}">${n}</button>`).join('')}</div></div><div class="row stylesw kensw"><span class="lbl">買うなら</span><div class="seg">${Object.entries(KEN).map(([k,o])=>`<button class="${st===k?'on':''}" data-act="style" data-v="${k}">${o.nm}</button>`).join('')}</div></div>`;
  if(KEN[st]){const k=B.ken;if(!k)return main+`<p class="note">頭数が足りなくて${KEN[st].nm}の形が組めないから、ふだんの買い目を出してるよ</p>${w}`;
   return main+`<div class="gami ken"><i class="bear s bear-icon" aria-hidden="true"></i><p><b>ファーちゃんからひとこと🧸</b><br>${KEN[st].nm}は${esc(k.shape)}で組んでるよ。中央1万レースの試算で、この買い方は回収${k.ret}・当たったレース${k.hit}くらい。おすすめ（複勝84〜87%・ワイド81%）より下がるよ。楽しむ用に、少なめにしておこうね${C?'':'（地方は試算してないから、中央の数字だよ）'}</p></div><p class="note">並びは${B.popOrder?'人気の順（パドック推奨がない時）':pad0(r).length?'パドック推奨の順':'このアプリの評価の順'}。「おすすめ」を押すと、いつもの買い目に戻るよ</p>${w}`}
- if(st==='hit')w=`<p class="note"><b>ファーちゃんのおすすめ馬券</b>（的中優先）だよ。券種を変えたい時は「もし買うなら」から選んでね</p>`+w;
+ if(st==='hit')w=`<p class="note"><b>ファーちゃんのおすすめ馬券</b>（的中優先）だよ。券種を変えたい時は「買うなら」から選んでね</p>`+w;
  if(st==='shot')return main+`<p class="warn">${N.shot}</p>${w}`;
  return main+`<p class="note">${N[st]}</p>${w}`}
 // 地方だけ：1番人気のオッズでメモを出す（買い目は変えない）。地方1,888レースの試算（的中優先）：3倍以上は回収62%、ほかは79%／1.5倍未満は82%
@@ -1578,7 +1578,7 @@ function betTab(r,A){
   const cf=cfNow();const budget=r.budget||1000;
   const J=raceJudge(r,A);const sty=styOf(r);const fukuOn=sty==='bal'&&isFuku(r,A,J);const smallOn=sty==='bal'&&!fukuOn&&isSmall(r,A,J);const B0=betsNow(r,A,budget,J);const EX=r.extra||{};
   const B=applyExtra(r,A,B0,EX);const outAmt=B.total-B.inBudget;const overAmt=Math.max(0,(B.inBudget!=null?B.inBudget:B.total)-budget);
-  const tag=[];const modeTxt=r.central?'中央モード':'地方モード';if(B.mode==='axis')tag.push('パドック未入力のため◎軸（パドック推奨を入れると、推奨中心に切り替わるよ）');else if(B.mode==='fav')tag.push('パドック未入力のため1番人気を軸（パドック推奨を入れると、推奨中心に切り替わるよ）');else if(B.mode==='pad')tag.push(B.padOld?'参考：前の形（3連複1/3＋ワイド）で表示中':'パドック推奨から組んでるよ（軸は'+(padFirst()?'1番目に書いた馬':'推奨の中で指数1位')+'）');else if(B.mode==='padsmall')tag.push('パドック推奨から組んでるよ（地方なので、'+(padFirst()?'1番目に書いた馬':'推奨の中で指数1位')+'からのワイド流しだけ）');else if(B.mode==='small')tag.push(B.full?'予算どおり：固い判定の買い目（評価1位から評価2位・3位へのワイド2点）に予算を全部':'少額モード：評価1位から評価2位・3位へのワイド2点だけ');else if(B.mode==='fuku')tag.push('見送り推奨のレースなので、組み合わせは買わずに妙味馬の複勝だけ');else if(B.mode==='hit')tag.push(B.popOrder?'的中優先：人気上位2頭（1番人気・2番人気）の複勝とワイド1点':'的中優先：評価1位・2位の複勝とワイド1点');else if(B.mode==='shot')tag.push('一発狙い：3連単のフォーメーション');else if(KEN[B.mode])tag.push(KEN[B.mode].nm+'をもし買うなら：'+(B.ken?B.ken.shape:''));else if(!B.fromPad)tag.push('仮：パドックがまだだから、印の上位4頭で組んでるよ');if(!A.odds)tag.push('発売前：人気・払戻はオッズを入れてから');else if(r.oddsKind==='予想')tag.push('netkeibaの予想オッズで計算中だよ（発売後に直前更新してね）');
+  const tag=[];const modeTxt=r.central?'中央モード':'地方モード';if(B.mode==='axis')tag.push('パドック未入力のため◎軸（パドック推奨を入れると、推奨中心に切り替わるよ）');else if(B.mode==='fav')tag.push('パドック未入力のため1番人気を軸（パドック推奨を入れると、推奨中心に切り替わるよ）');else if(B.mode==='pad')tag.push(B.padOld?'参考：前の形（3連複1/3＋ワイド）で表示中':'パドック推奨から組んでるよ（軸は'+(padFirst()?'1番目に書いた馬':'推奨の中で指数1位')+'）');else if(B.mode==='padsmall')tag.push('パドック推奨から組んでるよ（地方なので、'+(padFirst()?'1番目に書いた馬':'推奨の中で指数1位')+'からのワイド流しだけ）');else if(B.mode==='small')tag.push(B.full?'予算どおり：固い判定の買い目（評価1位から評価2位・3位へのワイド2点）に予算を全部':'少額モード：評価1位から評価2位・3位へのワイド2点だけ');else if(B.mode==='fuku')tag.push('見送り推奨のレースなので、組み合わせは買わずに妙味馬の複勝だけ');else if(B.mode==='hit')tag.push(B.popOrder?'的中優先：人気上位2頭（1番人気・2番人気）の複勝とワイド1点':'的中優先：評価1位・2位の複勝とワイド1点');else if(B.mode==='shot')tag.push('一発狙い：3連単のフォーメーション');else if(KEN[B.mode])tag.push(KEN[B.mode].nm+'を買うなら：'+(B.ken?B.ken.shape:''));else if(!B.fromPad)tag.push('仮：パドックがまだだから、印の上位4頭で組んでるよ');if(!A.odds)tag.push('発売前：人気・払戻はオッズを入れてから');else if(r.oddsKind==='予想')tag.push('netkeibaの予想オッズで計算中だよ（発売後に直前更新してね）');
   let h=oddsBar(r)+`<div class="budget"><label>予算（任意）<input id="bud" type="number" inputmode="numeric" step="100" min="100" value="${budget}" data-act="bud"></label>${[1000,2000,3000,5000].map(v=>`<button class="chip${v===budget?' on':''}" data-act="budq" data-v="${v}">${v.toLocaleString()}</button>`).join('')}</div>
   ${J.lv==='skip'?'<div class="skipban"><b>'+esc(J.label)+'</b><span>理由はすぐ下にあるよ。買い目は決める時の参考にそのまま出してるね</span></div>':''}${styleHtml(r,A,B)}
   ${judgeHtml(r,J,smallOn,fukuOn)}
@@ -1623,7 +1623,7 @@ function betTab(r,A){
   why.push(r.central?'10〜12月の中央731レースの試算（パドックなし・予算3,000円）では、当たったレース86%・回収86%。バランスは68%・78%':'10/1〜12/15の地方1,888レースの試算（パドックなし・予算1,000円）では、当たったレース85%・回収77%。バランスは69%・70%');
   why.push('配当は小さめで、当たっても元金を少し割るレースが多くなるよ');
   }else if(KEN[B.mode]&&B.ken){
-  why.push(KEN[B.mode].nm+'をもし買うなら：'+B.ken.shape+'。'+(B.popOrder?'パドック推奨がない時は人気の順で組んでるよ（読み込んだ時点の人気）':'並びはパドック推奨・評価の順だよ'));
+  why.push(KEN[B.mode].nm+'を買うなら：'+B.ken.shape+'。'+(B.popOrder?'パドック推奨がない時は人気の順で組んでるよ（読み込んだ時点の人気）':'並びはパドック推奨・評価の順だよ'));
   why.push('中央1万レース（2023/11〜2026/3）の試算で、回収'+B.ken.ret+'・当たったレース'+B.ken.hit+'。レース番号の奇数と偶数に分けても同じくらいだったよ。どの券種もおすすめ（複勝・ワイド）より回収は下だよ');
   }else if(B.mode==='shot'){
   why.push(`一発狙い：3連単のフォーメーション。1着は${hL(r,B.tickets[0].sel.f1)}、2着は${B.tickets[0].sel.f2.join('·')}、3着は${B.tickets[0].sel.f3.join('·')}`);
@@ -1807,7 +1807,7 @@ function patHtml(r,t){
 }
 const NUM='①②③④⑤⑥⑦⑧⑨';
 function copyText(r,B){
-  const L=[(r.venue?r.venue+' ':'')+(r.name||'')+(B.mode==='hit'?' 【的中優先】':B.mode==='shot'?' 【一発狙い】':B.mode==='small'?(B.full?' 【固い・予算どおり】':' 【少額モード】'):KEN[B.mode]?' 【'+KEN[B.mode].nm+'をもし買うなら】':B.mode==='fuku'?' 【見送り推奨・複勝だけ】':B.padOld?' 【参考：前の形】':'')+' 合計'+yen(B.total)+'（'+B.pts+'点）'+(B.inBudget!=null&&B.inBudget<B.total?' うち予算外'+yen(B.total-B.inBudget):'')];
+  const L=[(r.venue?r.venue+' ':'')+(r.name||'')+(B.mode==='hit'?' 【的中優先】':B.mode==='shot'?' 【一発狙い】':B.mode==='small'?(B.full?' 【固い・予算どおり】':' 【少額モード】'):KEN[B.mode]?' 【'+KEN[B.mode].nm+'を買うなら】':B.mode==='fuku'?' 【見送り推奨・複勝だけ】':B.padOld?' 【参考：前の形】':'')+' 合計'+yen(B.total)+'（'+B.pts+'点）'+(B.inBudget!=null&&B.inBudget<B.total?' うち予算外'+yen(B.total-B.inBudget):'')];
   patPlan(B).forEach((p,i)=>L.push(NUM[i]+(GRPTAG[p.grp]?'［'+GRPTAG[p.grp]+'］':'')+' '+planText(p)));
   L.push('— 組ごと（合算）—');
   const BO=['単勝','複勝','枠連','馬連','ワイド','枠単','馬単','3連複','3連単'],sp=k=>{const i=k.indexOf(' ');return [k.slice(0,i),k.slice(i+1).split(/[^0-9]+/).filter(Boolean).map(Number)]};
@@ -2144,6 +2144,11 @@ document.addEventListener('touchend',e=>{if(y0==null)return;const d=e.changedTou
 /* 使いやすさ追加2 */
 (function(){function enhance(){
 document.querySelectorAll('.card').forEach(c=>{if(/入力1枚|フォーメーション/.test(c.textContent)&&!c.querySelector('.donechk')){const l=document.createElement('label');l.style.cssText='display:block;margin-top:6px;font-size:13px';l.innerHTML='<input type="checkbox" class="donechk"> 入力済み🧸';l.querySelector('input').onchange=e=>{c.style.opacity=e.target.checked?.55:1};c.appendChild(l)}});
+}
+let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(enhance,300)}).observe(document.body,{childList:true,subtree:true});enhance();})();
+/* ブラッシュアップ追加 */
+(function(){function enhance(){
+document.querySelectorAll('p,div,small').forEach(e=>{if(e.children.length===0&&/前回から/.test(e.textContent))e.textContent=e.textContent.replace(/(\d+\.\d+)→(\d+\.\d+)倍/g,(m,a,b)=>m+(parseFloat(b)<parseFloat(a)?' ↓':parseFloat(b)>parseFloat(a)?' ↑':''))});
 }
 let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(enhance,300)}).observe(document.body,{childList:true,subtree:true});enhance();})();
 </script>

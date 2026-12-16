@@ -1243,9 +1243,9 @@ function gsCard(){
   return `<section class="card gs"><h2>スプレッドシートに保存</h2>
   <p class="note">つないでいる間は、レースを読み込んだり推奨・買った/見送り・結果を入れたりすると、数秒後に自動で保存するよ（アプリを開いた時も、まだ保存していない変更があれば保存するよ）。予算やパドックの軸・配点などの設定も「${GS_S}」タブに保存するよ。保存先はGoogleドライブの「Claude競馬予想データ」だよ。</p>
   <p class="${GS.st==='err'?'warn':'note'}">${line}</p>
-  <label class="note">GASのURL<input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(gsConf().url||'')}" style="width:100%"></label>
+  ${(gsConf().url&&gsConf().key&&!S.gasOpen)?'<div class="btns"><button data-act="gasunlock">🔒 URLとあいことば（鍵がかかってるよ）</button></div>':`<label class="note">GASのURL<input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(gsConf().url||'')}" style="width:100%"></label>
   <label class="note">あいことば<input id="gasKey" type="password" value="${esc(gsConf().key||'')}" style="width:100%"></label>
-  <div class="btns"><button data-act="gascfg">URLとあいことばを保存</button></div>
+  <div class="btns"><button data-act="gascfg">URLとあいことばを保存して鍵をかける</button></div>`}
   <div class="btns"><button class="${on?'':'pri'}" data-act="gssync"${GS.st==='run'?' disabled':''}>${on?'今すぐ保存':'つないで保存を始める'}</button>${on?'<button data-act="gsoff">自動保存をやめる</button>':''}</div>
   <details><summary>シートからレースと記録を戻す</summary><p class="note">シートの「${GS_B}」タブから、レースと記録を読み戻して、今のデータに足し合わせるよ（同じレースは新しい方を残すよ。シートには何も書かないよ）。別の端末で開いた時や、引っ越しの時に使ってね。</p>
   <div class="btns"><button data-act="gspull"${GS.st==='run'?' disabled':''}>シートからレースと記録を戻す</button></div></details>
@@ -1991,7 +1991,8 @@ function act(el,ev){
     case 'delrace':if(!el.dataset.sure){el.dataset.sure=1;el.textContent='本当に消しちゃう？もう一回押すと消すよ';return}delete S.races[r.id];del('races',r.id);S.cur=Object.keys(S.races)[0]||null;break;
     case 'view':S.view=v;S.open=null;break;
     case 'sort':S.sort=v;break;
-    case 'gascfg':{const u=(document.getElementById('gasUrl')||{}).value||'',k=(document.getElementById('gasKey')||{}).value||'';try{localStorage.setItem('kc_gas',JSON.stringify({url:u.trim(),key:k}))}catch(e){}GS.mp=null;S.msg='URLとあいことばを保存したよ🧸';render();return;}
+    case 'gasunlock':{S.gasOpen=true;render();return;}
+    case 'gascfg':{S.gasOpen=false;const u=(document.getElementById('gasUrl')||{}).value||'',k=(document.getElementById('gasKey')||{}).value||'';try{localStorage.setItem('kc_gas',JSON.stringify({url:u.trim(),key:k}))}catch(e){}GS.mp=null;S.msg='URLとあいことばを保存したよ🧸';render();return;}
     case 'gssync':gsSync(true);return;
     case 'gsrest':gsSetLoad();return;
     case 'gspull':gsPull();return;

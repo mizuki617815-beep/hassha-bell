@@ -178,7 +178,7 @@ section.card>h2:first-child,details.card>h2:first-child,section.card>.pbx:first-
 .dr table td,.dr table th{padding:4px 6px;border-bottom:1px solid var(--line)}
 button{min-height:44px}
 .bd{line-height:1.6}
-</style></head><body>
+button{min-height:44px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ff8fb3;outline-offset:2px}.chip.today{border:2px solid #ffd166}#topBtn{position:fixed;right:14px;bottom:84px;z-index:50;border-radius:999px;padding:12px 16px}</style></head><body>
 <header id="hd"></header><main id="main"><p>読み込み中…</p></main><div id="toast" hidden role="status"></div>
 <script>
 {
@@ -1358,12 +1358,12 @@ function raceTab(){
     const show=inK.filter(id=>rf.d==='all'||(S.races[id].date||'')===rf.d).sort((a,b)=>{const x=S.races[a],y=S.races[b];const td=new Date().toISOString().slice(0,10);return ((y.date===td)-(x.date===td))||(y.date||'').localeCompare(x.date||'')||(x.venue||'').localeCompare(y.venue||'')||(+x.rno||0)-(+y.rno||0)||y.updated-x.updated});
     const cnt=k=>ids.filter(id=>k==='all'||kOf(S.races[id])===k).length;
     const dl=d=>d?d.slice(5).replace('-','/'):'日付なし';
-    const chip=id=>{const x=S.races[id];return `<button class="chip${id===S.cur?' on':''}" data-act="pick" data-v="${esc(id)}">${esc((x.venue?x.venue+(x.rno?x.rno+'R':'')+' ':'')+(x.name||'無題'))}<small> ${x.horses.length}頭</small></button>`};
+    const chip=id=>{const x=S.races[id];const td=new Date().toISOString().slice(0,10);return `<button class="chip${id===S.cur?' on':''}${x.date===td?' today':''}" data-act="pick" data-v="${esc(id)}">${esc((x.venue?x.venue+(x.rno?x.rno+'R':'')+' ':'')+(x.name||'無題'))}<small> ${x.horses.length}頭</small></button>`};
     let body='';if(rf.d==='all'){let last=null;show.forEach(id=>{const d=S.races[id].date||'';if(d!==last){body+=`<div class="dhd">${esc(dl(d))}</div>`;last=d}body+=chip(id)})}else body=show.map(chip).join('');
     h+=`<section><h2>レースを選んでね🧸</h2>
     <div class="row rflt"><div class="seg">${[['all','すべて'],['c','中央'],['n','地方']].map(([k,l])=>`<button class="${rf.k===k?'on':''}" data-act="rfk" data-v="${k}">${l} ${cnt(k)}</button>`).join('')}</div>
     <select data-act="rfd" aria-label="日付"><option value="all"${rf.d==='all'?' selected':''}>すべての日</option>${dates.map(d=>`<option value="${esc(d)}"${rf.d===d?' selected':''}>${esc(dl(d))}</option>`).join('')}</select></div>
-    <div class="chips">${body||'<p class="note">この条件のレースはないよ</p>'}
+    <input id="rq" type="search" placeholder="レース名・競馬場で探すよ🧸" style="width:100%;font-size:16px;padding:12px;margin:8px 0" oninput="document.querySelectorAll('.chips .chip').forEach(c=>c.style.display=c.textContent.includes(this.value)?'':'none')"><div class="chips">${body||'<p class="note">この条件のレースはないよ</p>'}
     <button class="chip add" data-act="new">＋ 新しいレース</button></div></section>`;if(!S.edit)h+=gsCard();}
   if(ids.length>=2&&!S.edit)h+=todayPicks(ids);
   if(!ids.length||S.edit){
@@ -2326,4 +2326,4 @@ document.querySelectorAll('.card').forEach(c=>{if(/もし買うなら|おすす�
 }
 let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(enhance,300)}).observe(document.body,{childList:true,subtree:true});enhance();})();
 </script>
-</body></html>
+<button id="topBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ 上へ</button></body></html>

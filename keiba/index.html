@@ -1247,11 +1247,29 @@ function gsCard(){
   <label class="note">あいことば<input id="gasKey" type="password" value="${esc(gsConf().key||'')}" style="width:100%"></label>
   <div class="btns"><button data-act="gascfg">URLとあいことばを保存</button></div>
   <div class="btns"><button class="${on?'':'pri'}" data-act="gssync"${GS.st==='run'?' disabled':''}>${on?'今すぐ保存':'つないで保存を始める'}</button>${on?'<button data-act="gsoff">自動保存をやめる</button>':''}</div>
+  <details><summary>シートからレースと記録を戻す</summary><p class="note">シートの「${GS_B}」タブから、レースと記録を読み戻して、今のデータに足し合わせるよ（同じレースは新しい方を残すよ。シートには何も書かないよ）。別の端末で開いた時や、引っ越しの時に使ってね。</p>
+  <div class="btns"><button data-act="gspull"${GS.st==='run'?' disabled':''}>シートからレースと記録を戻す</button></div></details>
   <details><summary>シートに保存した設定に戻す</summary><p class="note">スマホの中の保存が消えた時や、別の端末で開いた時に使ってね。シートの「${GS_S}」タブから、予算・パドックの軸・配点などを読み戻すよ（レースや記録はそのままだよ）。</p>
   <div class="btns"><button data-act="gsrest"${GS.st==='run'?' disabled':''}>シートの設定に戻す</button></div></details>
   ${on?'':'<p class="note">端末ごとに1回、GASのURLとあいことばを入れて保存してね。</p>'}</section>`;
 }
 
+async function gsPull(){
+  const m=await gsMcp();if(!m){S.msg='シートを読めないの。設定でGASのURLとあいことばを入れてね';render();return}
+  GS.st='run';render();
+  try{const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:GS_B+'!A1:J5000'},{cache:false});
+    const vals=gsVals(rd&&rd.payload);let n=0,bad=0;
+    vals.forEach((row,i)=>{if(!i||!row||!row[0])return;const id=String(row[0]);
+      const js=row.slice(2,10).map(c=>String(c==null?'':c).replace(/^~/,'')).join('');if(!js)return;
+      let o=null;try{o=JSON.parse(js)}catch(e){bad++;return}
+      if(o&&o.race&&typeof o.race==='object'){const l=S.races[id];if(!l||(o.race.updated||0)>(l.updated||0)){S.races[id]=o.race;put('races',id,o.race);n++}}
+      if(o&&o.rec&&typeof o.rec==='object'){const k='x'+id,l=S.records[k];if(!l||(o.rec.updated||0)>(l.updated||0)){S.records[k]=o.rec;put('records',k,o.rec)}}
+      GSS.done[id]=gsTs(id)});
+    gsSave();if(!S.cur){const ids=Object.keys(S.races);S.cur=ids[0]||null}
+    GS.st='';S.msg=n+'件のレースをシートから戻したよ🧸'+(bad?'（読めなかった行が'+bad+'つあったよ）':'');
+  }catch(e){GS.st='err';GS.msg=(e&&GS_ERR[e.code])||'シートから戻せなかったよ';S.msg=GS.msg}
+  saveLocal();render();
+}
 function setTouch(){S.settings.updated=Date.now();put('settings','main',S.settings);gsDirty()}
 function effSet(r){
   const s=JSON.parse(JSON.stringify(S.settings));
@@ -1971,6 +1989,7 @@ function act(el,ev){
     case 'gascfg':{const u=(document.getElementById('gasUrl')||{}).value||'',k=(document.getElementById('gasKey')||{}).value||'';try{localStorage.setItem('kc_gas',JSON.stringify({url:u.trim(),key:k}))}catch(e){}GS.mp=null;S.msg='URLとあいことばを保存したよ🧸';render();return;}
     case 'gssync':gsSync(true);return;
     case 'gsrest':gsSetLoad();return;
+    case 'gspull':gsPull();return;
     case 'gsoff':S.settings.gs=false;setTouch();S.msg='スプレッドシートへの自動保存をやめたよ（シートの中身はそのまま）';break;
     case 'rfk':S.rf=Object.assign(S.rf||{d:'all'},{k:v});saveLocal();break;
     case 'open':S.open=S.open===+v?null:+v;break;

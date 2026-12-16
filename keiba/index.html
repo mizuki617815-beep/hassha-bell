@@ -1355,10 +1355,10 @@ function raceTab(){
     const inK=ids.filter(id=>rf.k==='all'||kOf(S.races[id])===rf.k);
     const dates=[...new Set(inK.map(id=>S.races[id].date||''))].sort().reverse();
     if(rf.d!=='all'&&!dates.includes(rf.d))rf.d='all';
-    const show=inK.filter(id=>rf.d==='all'||(S.races[id].date||'')===rf.d).sort((a,b)=>{const x=S.races[a],y=S.races[b];const td=new Date().toISOString().slice(0,10);return ((y.date===td)-(x.date===td))||(y.date||'').localeCompare(x.date||'')||(x.venue||'').localeCompare(y.venue||'')||(+x.rno||0)-(+y.rno||0)||y.updated-x.updated});
+    const show=inK.filter(id=>rf.d==='all'||(S.races[id].date||'')===rf.d).sort((a,b)=>{const x=S.races[a],y=S.races[b];const td=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);return ((y.date===td)-(x.date===td))||(y.date||'').localeCompare(x.date||'')||(x.venue||'').localeCompare(y.venue||'')||(+x.rno||0)-(+y.rno||0)||y.updated-x.updated});
     const cnt=k=>ids.filter(id=>k==='all'||kOf(S.races[id])===k).length;
     const dl=d=>d?d.slice(5).replace('-','/'):'日付なし';
-    const chip=id=>{const x=S.races[id];const td=new Date().toISOString().slice(0,10);return `<button class="chip${id===S.cur?' on':''}${x.date===td?' today':''}" data-act="pick" data-v="${esc(id)}">${esc((x.venue?x.venue+(x.rno?x.rno+'R':'')+' ':'')+(x.name||'無題'))}<small> ${x.horses.length}頭</small></button>`};
+    const chip=id=>{const x=S.races[id];const td=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);return `<button class="chip${id===S.cur?' on':''}${x.date===td?' today':''}" data-act="pick" data-v="${esc(id)}">${esc((x.venue?x.venue+(x.rno?x.rno+'R':'')+' ':'')+(x.name||'無題'))}<small> ${x.horses.length}頭</small></button>`};
     let body='';if(rf.d==='all'){let last=null;show.forEach(id=>{const d=S.races[id].date||'';if(d!==last){body+=`<div class="dhd">${esc(dl(d))}</div>`;last=d}body+=chip(id)})}else body=show.map(chip).join('');
     h+=`<section><h2>レースを選んでね🧸</h2>
     <div class="row rflt"><div class="seg">${[['all','すべて'],['c','中央'],['n','地方']].map(([k,l])=>`<button class="${rf.k===k?'on':''}" data-act="rfk" data-v="${k}">${l} ${cnt(k)}</button>`).join('')}</div>

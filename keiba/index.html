@@ -757,7 +757,7 @@ function applyResult(R,tgt){
   const inv=rec.inv+(rec.tm?rec.tm.inv:0),ret=rec.ret+(rec.tm?rec.tm.ret:0);
   return nm+'の結果を入れて記録したよ（'+f.join('-')+'・'+st+'：'+(rec.buy==='bought'?'投資'+yen(inv)+'→払戻'+yen(ret):'アプリの買い目なら'+(ret>0?'払戻'+yen(ret):'外れ'))+'）';
 }
-// 結果をシート経由でnetkeibaから取り込む（IMPORTHTML）
+// 結果をシート経由でnetkeibaから取り込むよ（IMPORTHTML）
 const RS_T='結果取込';const RSG={busy:false};
 function resUrl(rid){return 'https://'+(+rid.slice(4,6)<=10?'race':'nar')+'.sp.netkeiba.com/?pid=race_result&race_id='+rid+'&t='+Date.now().toString(36)}
 function resParse(vals){
@@ -772,7 +772,7 @@ function resParse(vals){
 const NAR_CODE={'門別':'30','盛岡':'35','水沢':'36','浦和':'42','船橋':'43','大井':'44','川崎':'45','金沢':'46','笠松':'47','名古屋':'48','園田':'50','姫路':'51','高知':'54','佐賀':'55'};
 function ridOf(r){if(r.rid)return r.rid;const c=!r.central&&NAR_CODE[r.venue],m=String(r.date||'').match(/^(\d{4})-(\d{2})-(\d{2})$/),n=+r.rno;
  return c&&m&&n>=1&&n<=12?m[1]+c+m[2]+m[3]+('0'+n).slice(-2):''}
-// 結果がまだのレースをまとめて取り込む（今日まで・自動で取れるレースだけ）
+// 結果がまだのレースをまとめて取り込むよ（今日まで・自動で取れるレースだけ）
 function resTargets(){const td=new Date();const t=td.getFullYear()+'-'+('0'+(td.getMonth()+1)).slice(-2)+'-'+('0'+td.getDate()).slice(-2);
  return Object.values(S.races).filter(r=>!isSmp(r)&&!(r.result&&r.result.fin)&&!S.records['x'+r.id]&&ridOf(r)&&(r.date||'')<=t&&r.date)}
 async function resAll(){if(RSG.busy||RSG.all)return;const L=resTargets();if(!L.length){S.msg='結果がまだのレースはないよ🧸';render();return}
@@ -808,9 +808,9 @@ async function resGet(r){
 
 async function shutubaGet(r){
  if(!r.rid&&ridOf(r))r.rid=ridOf(r);
- if(!r.rid){S.msg='レースIDがありません。ブックマークで取り込んだレースで使えます。';render();return}
- const m=await gsMcp();if(!m){S.msg='設定でGASのURLとあいことばを入れてください。';render();return}
- S.msg='出馬表を取りに行っています…';render();
+ if(!r.rid){S.msg='レースIDがないの。ブックマークで取り込んだレースで使えるよ。';render();return}
+ const m=await gsMcp();if(!m){S.msg='設定でGASのURLとあいことばを入れてね。';render();return}
+ S.msg='出馬表を取りに行ってるよ…ちょっと待ってね🧸';render();
  try{
   const jra=+r.rid.slice(4,6)<=10;
   const u='https://'+(jra?'race':'nar')+'.netkeiba.com/race/shutuba.html?race_id='+r.rid;
@@ -827,8 +827,8 @@ async function shutubaGet(r){
    const od=parseFloat(row[9]);if(od>0){h.odds=od;n++}
    if(row[6])h.jockey=String(row[6]).trim();
    const wt=parseInt(row[8]);if(wt>300)h.weight=wt;});
-  S.msg=n?('オッズを'+n+'頭分更新しました。'):'オッズが読めませんでした。少し待って再試行してください。';
- }catch(e){S.msg='取り込めませんでした。少し待って再試行してください。'}
+  S.msg=n?('オッズを'+n+'頭分更新したよ🧸'):'オッズが読めなかったよ。少し待ってもう一回ためしてね。';
+ }catch(e){S.msg='取り込めなかったよ。少し待ってもう一回ためしてね。'}
  saveLocal();render();
 }
 // a netkeiba race URL pasted on its own
@@ -1348,7 +1348,7 @@ const bmRenew=big=>`<section class="card hint bmnew"><b>${big?'父・母父を�
  <div class="btns"><button class="pri" data-act="cpbm">ブックマーク用の文をコピー</button>${big?'<button data-act="tab" data-v="set">設定で詳しく見る</button>':''}</div></section>`;
 function raceTab(){
   const r=cur();const ids=Object.keys(S.races).sort((a,b)=>S.races[b].updated-S.races[a].updated);
-  let h='<section class="card"><button class="pri big" data-act="impurl" style="width:100%;font-size:18px;padding:16px">レース情報を取り込む</button><p class="note">競馬場とレース番号（例：川崎11）を入れるだけです。</p></section>'+pasteBox(ids);if(needPed(r)&&!S.edit)h+=bmRenew(true);
+  let h='<section class="card"><button class="pri big" data-act="impurl" style="width:100%;font-size:18px;padding:16px">レース情報を取り込むよ</button><p class="note">競馬場とレース番号を選ぶだけだよ🧸</p></section>'+pasteBox(ids);if(needPed(r)&&!S.edit)h+=bmRenew(true);
   if(ids.length){
     // 中央・地方と日付で絞り込み。日付の新しい順→場→レース番号順
     const rf=S.rf||(S.rf={k:'all',d:'all'});const kOf=x=>x.central?'c':'n';
@@ -1360,7 +1360,7 @@ function raceTab(){
     const dl=d=>d?d.slice(5).replace('-','/'):'日付なし';
     const chip=id=>{const x=S.races[id];return `<button class="chip${id===S.cur?' on':''}" data-act="pick" data-v="${esc(id)}">${esc((x.venue?x.venue+(x.rno?x.rno+'R':'')+' ':'')+(x.name||'無題'))}<small> ${x.horses.length}頭</small></button>`};
     let body='';if(rf.d==='all'){let last=null;show.forEach(id=>{const d=S.races[id].date||'';if(d!==last){body+=`<div class="dhd">${esc(dl(d))}</div>`;last=d}body+=chip(id)})}else body=show.map(chip).join('');
-    h+=`<section><h2>レースを選ぶ</h2>
+    h+=`<section><h2>レースを選んでね🧸</h2>
     <div class="row rflt"><div class="seg">${[['all','すべて'],['c','中央'],['n','地方']].map(([k,l])=>`<button class="${rf.k===k?'on':''}" data-act="rfk" data-v="${k}">${l} ${cnt(k)}</button>`).join('')}</div>
     <select data-act="rfd" aria-label="日付"><option value="all"${rf.d==='all'?' selected':''}>すべての日</option>${dates.map(d=>`<option value="${esc(d)}"${rf.d===d?' selected':''}>${esc(dl(d))}</option>`).join('')}</select></div>
     <div class="chips">${body||'<p class="note">この条件のレースはないよ</p>'}
@@ -1915,7 +1915,7 @@ function dataRoom(){
   return `<section class="card dr"><h2>🧸 データ室</h2>
    <div class="drs"><div><small>買ったレース</small><b>${sb.n}レース</b><small>的中${sb.hit}</small></div><div><small>収支</small><b class="${sb.pl>=0?'pos':'neg'}">${pm(sb.pl)}</b><small>買った分の合計</small></div><div><small>払戻／投資</small><b class="drm">${yen(sb.t)}/<wbr>${yen(sb.i)}</b><small>${sb.n}レース・回収率${sb.n?sb.pc+'%':'—'}</small></div></div>
    ${sk.n?`<p class="note">見送ったレース${sk.n}つは、アプリの買い目どおりなら${yen(sk.t)}/${yen(sk.i)}（${pm(sk.pl)}）だったよ</p>`:''}
-   ${(()=>{const n=resTargets().length;return n?`<div class="btns"><button class="pri" data-act="resall"${RSG.busy||RSG.all?' disabled':''}>${RSG.all?'取り込み中…':'🧸 結果をまとめて取り込む（'+n+'レース）'}</button></div><p class="note">結果がまだのレースを、netkeibaから順番に取り込むよ。1レース数秒かかるから、終わるまで待ってね</p>`:''})()}
+   ${(()=>{const n=resTargets().length;return n?`<div class="btns"><button class="pri" data-act="resall"${RSG.busy||RSG.all?' disabled':''}>${RSG.all?'取り込み中…':'🧸 結果をまとめて取り込むよ（'+n+'レース）'}</button></div><p class="note">結果がまだのレースを、netkeibaから順番に取り込むよよ。1レース数秒かかるから、終わるまで待ってね</p>`:''})()}
    <div class="seg drf">${[['all','すべて'],['bought','買った'],['skip','見送り'],['none','未選択']].map(([k,n])=>`<button class="${F===k?'on':''}" data-act="drf" data-v="${k}">${n}</button>`).join('')}</div>
    ${VN.length>1?`<div class="seg drf"><button class="${!FV?'on':''}" data-act="drv" data-v="">全部の場</button>${VN.map(v=>`<button class="${FV===v?'on':''}" data-act="drv" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`:''}
    ${V.length?days.map(g=>dayHead(g)+g.a.map(row).join('')).join(''):'<p class="mut">ここに出るレースはまだないよ</p>'}
@@ -1928,7 +1928,7 @@ function recTab(r,A){
   const cal=calib(recs);
   const opts=v=>`<option value="">—</option>`+r.horses.map(h=>`<option value="${h.no}"${v===h.no?' selected':''}>${h.no} ${esc(h.name)}</option>`).join('');
   let h=gsCard()+`<section class="card"><h2>結果を記録（${esc(r.name||'このレース')}）</h2>
-   ${ridOf(r)?`<div class="resauto"><div class="btns"><button class="pri big" data-act="resget"${RSG.busy?' disabled':''}>${RSG.busy?'取り込み中…':'🧸 netkeibaから結果を自動で取り込む'}</button></div><p class="note">レースが確定して10〜20分くらいたったら押してね。着順と払戻を読んで、そのまま記録するよ。手で入れなくて大丈夫だよ</p></div>`:`<p class="note">このレースは自動の取り込みが使えないの（中央は、ブックマークで読み込んだレースだけ使えるよ）。下で手で入れてね</p>`}
+   ${ridOf(r)?`<div class="resauto"><div class="btns"><button class="pri big" data-act="resget"${RSG.busy?' disabled':''}>${RSG.busy?'取り込み中…':'🧸 netkeibaから結果を自動で取り込むよ'}</button></div><p class="note">レースが確定して10〜20分くらいたったら押してね。着順と払戻を読んで、そのまま記録するよ。手で入れなくて大丈夫だよ</p></div>`:`<p class="note">このレースは自動の取り込みが使えないの（中央は、ブックマークで読み込んだレースだけ使えるよ）。下で手で入れてね</p>`}
    <details class="resman"${ridOf(r)?'':' open'}><summary>自動で取れない時は、手で入れる</summary>
    <div class="grid3"><label>1着<select id="r1">${opts()}</select></label><label>2着<select id="r2">${opts()}</select></label><label>3着<select id="r3">${opts()}</select></label></div>
    ${(()=>{const bt=new Set(((Bn&&Bn.tickets)||[]).map(t=>t.bet));
@@ -1960,8 +1960,8 @@ async function importRaceByUrl(){
   const dm=txt.match(/(\d{4})-(\d{2})-(\d{2})/);const dt=dm?dm[0]:today;const p=dt.split('-');
   if(mm&&NAR_CODE[mm[1]])u={id:p[0]+NAR_CODE[mm[1]]+p[1]+p[2]+('0'+mm[2]).slice(-2),jra:false};}
  if(!u){S.msg='読めませんでした。例：川崎11 の形で入れてください。';render();return}
- const m=await gsMcp();if(!m){S.msg='設定でGASのURLとあいことばを入れてください。';render();return}
- S.msg='レース情報を取りに行っています…';render();
+ const m=await gsMcp();if(!m){S.msg='設定でGASのURLとあいことばを入れてね。';render();return}
+ S.msg='レース情報を取りに行ってるよ…ちょっと待ってね🧸';render();
  try{
   const url='https://'+(u.jra?'race':'nar')+'.netkeiba.com/race/shutuba.html?race_id='+u.id;
   const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=['=IMPORTHTML("'+url+'","table",1)'];
@@ -1977,8 +1977,8 @@ async function importRaceByUrl(){
   if(hs.length<2){S.msg='レース情報が読めませんでした。少し待って再試行してください。';render();return}
   const yr=u.id.slice(0,4),mo=u.id.slice(4,6);
   addRace({name:'取り込みレース',venue:'',date:'',rno:parseInt(u.id.slice(10,12))||null,rid:u.id,central:u.jra,horses:hs},{});
-  S.msg=hs.length+'頭を取り込みました。過去走は入っていないため、指数は簡易表示です。';render();
- }catch(e){S.msg='取り込めませんでした。少し待って再試行してください。';render()}
+  S.msg=hs.length+'頭を取り込んだよ🧸 過去走は入ってないから、指数は簡易表示だよ。';render();
+ }catch(e){S.msg='取り込めなかったよ。少し待ってもう一回ためしてね。';render()}
 }
 
 /* 取り込みダイアログ */
@@ -1988,22 +1988,22 @@ function importDialog(){
  let selV='',selR=11;
  const ov=document.createElement('div');
  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px';
- ov.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;padding:18px;max-width:420px;width:100%"><h3 style="margin:0 0 12px">レースを選ぶ</h3><p style="margin:0 0 6px">競馬場</p><div id="dv" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">中央競馬場</p><div id="dj" style="display:flex;flex-wrap:wrap;gap:6px"></div><div id="dk" style="display:none"><p style="margin:14px 0 6px">回</p><div id="dkai" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">日目</p><div id="dnichi" style="display:flex;flex-wrap:wrap;gap:6px"></div></div><p style="margin:14px 0 6px">レース番号</p><div id="dr" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">日付</p><input id="dd" type="date" value="'+today+'" style="font-size:16px;padding:8px;width:100%"><div style="display:flex;gap:8px;margin-top:18px"><button id="dok" class="pri" style="flex:1;padding:14px;font-size:16px">取り込む</button><button id="dcancel" style="flex:1;padding:14px">やめる</button></div></div>';
+ ov.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;padding:18px;max-width:420px;width:100%"><h3 style="margin:0 0 12px">レースを選んでね🧸</h3><p style="margin:0 0 6px">競馬場</p><div id="dv" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">中央競馬場</p><div id="dj" style="display:flex;flex-wrap:wrap;gap:6px"></div><div id="dk" style="display:none"><p style="margin:14px 0 6px">回</p><div id="dkai" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">日目</p><div id="dnichi" style="display:flex;flex-wrap:wrap;gap:6px"></div></div><p style="margin:14px 0 6px">レース番号</p><div id="dr" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">日付</p><input id="dd" type="date" value="'+today+'" style="font-size:16px;padding:8px;width:100%"><div style="display:flex;gap:8px;margin-top:18px"><button id="dok" class="pri" style="flex:1;padding:14px;font-size:16px">取り込むよ</button><button id="dcancel" style="flex:1;padding:14px">やめる</button></div></div>';
  document.body.appendChild(ov);
  const dv=ov.querySelector('#dv'),dr=ov.querySelector('#dr'),dj=ov.querySelector('#dj');
  function chips(el,items,sel,fn){el.innerHTML='';items.forEach(it=>{const b=document.createElement('button');b.textContent=it;b.style.cssText='padding:10px 14px;border-radius:999px;font-size:15px'+(String(it)===String(sel)?';background:var(--acc,#e91e63);color:#fff':'');b.onclick=()=>fn(it);el.appendChild(b)})}
  function draw(){chips(dv,venues,selV,v=>{selV=v;draw()});chips(dj,Object.keys(JRA),selV,v=>{selV=v;draw()});ov.querySelector('#dk').style.display=JRA[selV]?'block':'none';chips(ov.querySelector('#dkai'),[1,2,3,4,5,6],selKai,v=>{selKai=v;draw()});chips(ov.querySelector('#dnichi'),[1,2,3,4,5,6,7,8],selNichi,v=>{selNichi=v;draw()});chips(dr,[1,2,3,4,5,6,7,8,9,10,11,12],selR,v=>{selR=v;draw()})}
  draw();
  ov.querySelector('#dcancel').onclick=()=>ov.remove();
- ov.querySelector('#dok').onclick=()=>{if(!selV){alert('競馬場を選んでください');return}
+ ov.querySelector('#dok').onclick=()=>{if(!selV){alert('競馬場を選んでね');return}
   const dt=ov.querySelector('#dd').value||today;const p=dt.split('-');
   const jra=!!JRA[selV];
   const id=jra?p[0]+JRA[selV]+('0'+selKai).slice(-2)+('0'+selNichi).slice(-2)+('0'+selR).slice(-2):p[0]+NAR_CODE[selV]+p[1]+p[2]+('0'+selR).slice(-2);
   ov.remove();importRaceById(id,jra,selV,dt,selR);};
 }
 async function importRaceById(id,jra,venue,date,rno){
- const m=await gsMcp();if(!m){S.msg='設定でGASのURLとあいことばを入れてください。';render();return}
- S.msg='レース情報を取りに行っています…';render();
+ const m=await gsMcp();if(!m){S.msg='設定でGASのURLとあいことばを入れてね。';render();return}
+ S.msg='レース情報を取りに行ってるよ…ちょっと待ってね🧸';render();
  try{
   const url='https://'+(jra?'race':'nar')+'.netkeiba.com/race/shutuba.html?race_id='+id;
   const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=['=IMPORTHTML("'+url+'","table",1)'];
@@ -2016,10 +2016,10 @@ async function importRaceById(id,jra,venue,date,rno){
   const hs=[];
   (vals||[]).forEach(row=>{const no=parseInt(row[1]);if(!no||!row[3])return;
    hs.push({no,waku:parseInt(row[0])||null,name:String(row[3]).trim(),jockey:String(row[6]||'').trim(),odds:parseFloat(row[9])||null,weight:parseInt(row[8])||null,past:[]});});
-  if(hs.length<2){S.msg='レース情報が読めませんでした。開催日か確認してください。';render();return}
+  if(hs.length<2){S.msg='レース情報が読めなかったよ。開催日か見てみてね。';render();return}
   addRace({name:(venue||'')+(rno?rno+'R':''),venue:venue||'',date:date||'',rno:rno||null,rid:id,central:!!jra,horses:hs},{});
-  S.msg=hs.length+'頭を取り込みました。過去走は入っていないため、指数は簡易表示です。';render();
- }catch(e){S.msg='取り込めませんでした。少し待って再試行してください。';render()}
+  S.msg=hs.length+'頭を取り込んだよ🧸 過去走は入ってないから、指数は簡易表示だよ。';render();
+ }catch(e){S.msg='取り込めなかったよ。少し待ってもう一回ためしてね。';render()}
 }
 function addRace(o,meta){
   const r=Object.assign(o,{id:newId(),paddock:{order:[],star:null},budget:S.settings.bud0||1000,updated:Date.now()});
@@ -2035,7 +2035,7 @@ function pasteBox(ids){
    <div class="pbx"><i class="bear bear-guide" aria-hidden="true"></i><p class="big">netkeibaでブックマーク<b>「Claude競馬に送る」</b>→<b>「コピーする」</b>のあと、下の枠に貼る（スマホは<b>長押し→「ペースト」</b>、パソコンは<b>Ctrl+V</b>）。貼ると自動で読み込むよ</p></div>
    ${S.urlHint?`<div class="hint"><p>URLだけでは、このページからnetkeibaの中身を取得できないの（claude.aiのページは外部サイトに接続できない仕様なの）。下のボタンでレースを開き、ブックマーク「Claude競馬に送る」を押してね。</p><a class="btn pri" href="${esc(S.urlHint.url)}" target="_blank" rel="noopener noreferrer">netkeibaでこのレースを開く</a></div>`:''}
    <textarea id="f_odds_h" hidden></textarea><textarea id="f_paste" rows="3" placeholder="ここを長押し→「ペースト」"></textarea>
-   <div class="btns"><button class="pri" data-act="impurl">レース情報を取り込む</button><button data-act="read">読み込む</button><button data-act="clip">コピーした文を貼る（PC）</button>${ids.length?'':'<button data-act="demo">サンプルで試す</button>'}</div>
+   <div class="btns"><button class="pri" data-act="impurl">レース情報を取り込むよ</button><button data-act="read">読み込む</button><button data-act="clip">コピーした文を貼る（PC）</button>${ids.length?'':'<button data-act="demo">サンプルで試す</button>'}</div>
    <p class="note">同じレースを貼ると最新のオッズ・人気・馬体重・取消に更新、違うレースなら新しく追加するよ</p>
    <details class="bmin"><summary>🧸 ブックマーク「Claude競馬に送る」を作る・新しくする</summary>
     <div class="btns"><button class="pri" data-act="cpbm">ブックマーク用の文をコピー</button></div>
@@ -2250,7 +2250,7 @@ let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(enhance,300)}).obse
 /* パドック警告 */
 (function(){function enhance(){
 const hasPad=/パドック推奨|推奨\d/.test(document.body.textContent);
-document.querySelectorAll('.card').forEach(c=>{if(/もし買うなら|おすすめ/.test(c.textContent)&&!c.querySelector('.padwarn')){const p=document.createElement('p');p.className='padwarn';p.style.cssText='font-size:13px;color:var(--mut)';p.textContent='パドック推奨を入れると買い目に反映されます。';c.appendChild(p)}});
+document.querySelectorAll('.card').forEach(c=>{if(/もし買うなら|おすすめ/.test(c.textContent)&&!c.querySelector('.padwarn')){const p=document.createElement('p');p.className='padwarn';p.style.cssText='font-size:13px;color:var(--mut)';p.textContent='パドック推奨を入れると買い目に反映されるよ🧸';c.appendChild(p)}});
 }
 let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(enhance,300)}).observe(document.body,{childList:true,subtree:true});enhance();})();
 </script>

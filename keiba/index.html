@@ -1348,7 +1348,7 @@ const bmRenew=big=>`<section class="card hint bmnew"><b>${big?'父・母父を�
  <div class="btns"><button class="pri" data-act="cpbm">ブックマーク用の文をコピー</button>${big?'<button data-act="tab" data-v="set">設定で詳しく見る</button>':''}</div></section>`;
 function raceTab(){
   const r=cur();const ids=Object.keys(S.races).sort((a,b)=>S.races[b].updated-S.races[a].updated);
-  let h='<section class="card"><button class="pri big" data-act="impurl" style="width:100%;font-size:18px;padding:16px">レース情報を取り込むよ</button><p class="note">競馬場とレース番号を選ぶだけだよ🧸</p></section>'+pasteBox(ids);if(needPed(r)&&!S.edit)h+=bmRenew(true);
+  let h='<section class="card"><button class="pri big" data-act="impurl" style="width:100%;font-size:18px;padding:16px">レース情報を取り込むよ</button><p class="note">競馬場とレース番号を選ぶだけだよ🧸</p><button class="big" data-act="bulkdel" style="width:100%;margin-top:8px">レースをまとめて消す</button></section>'+pasteBox(ids);if(needPed(r)&&!S.edit)h+=bmRenew(true);
   if(ids.length){
     // 中央・地方と日付で絞り込み。日付の新しい順→場→レース番号順
     const rf=S.rf||(S.rf={k:'all',d:'all'});const kOf=x=>x.central?'c':'n';
@@ -1977,7 +1977,7 @@ async function importRaceByUrl(){
   if(hs.length<2){S.msg='レース情報が読めませんでした。少し待って再試行してください。';render();return}
   const yr=u.id.slice(0,4),mo=u.id.slice(4,6);
   addRace({name:'取り込みレース',venue:'',date:'',rno:parseInt(u.id.slice(10,12))||null,rid:u.id,central:u.jra,horses:hs},{});
-  S.msg=hs.length+'頭を取り込んだよ🧸';render();resultDialog('🧸 '+hs.length+'頭を取り込んだよ！<br>過去走は入ってないから、指数は簡易表示だよ。');
+  S.msg=hs.length+'頭を取り込んだよ🧸';render();if(!quiet)resultDialog('🧸 '+hs.length+'頭を取り込んだよ！<br>過去走は入ってないから、指数は簡易表示だよ。');
  }catch(e){S.msg='取り込めなかったよ。少し待ってもう一回ためしてね。';render()}
 }
 
@@ -1985,22 +1985,21 @@ async function importRaceByUrl(){
 function importDialog(){
  const venues=Object.keys(NAR_CODE).filter(v=>v!=='金沢');const JRA={'札幌':'01','函館':'02','福島':'03','新潟':'04','東京':'05','中山':'06','中京':'07','京都':'08','阪神':'09','小倉':'10'};let selKai=5,selNichi=6;
  const td=new Date();const today=td.getFullYear()+'-'+('0'+(td.getMonth()+1)).slice(-2)+'-'+('0'+td.getDate()).slice(-2);
- let selV='',selR=11;
+ let selV='',selR=[11];
  const ov=document.createElement('div');
  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px';
  ov.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;padding:18px;max-width:420px;width:100%"><h3 style="margin:0 0 12px">レースを選んでね🧸</h3><p style="margin:0 0 6px">競馬場</p><div id="dv" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">中央競馬場</p><div id="dj" style="display:flex;flex-wrap:wrap;gap:6px"></div><div id="dk" style="display:none"><p style="margin:14px 0 6px">回</p><div id="dkai" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">日目</p><div id="dnichi" style="display:flex;flex-wrap:wrap;gap:6px"></div></div><p style="margin:14px 0 6px">レース番号</p><div id="dr" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">日付</p><input id="dd" type="date" value="'+today+'" style="font-size:16px;padding:8px;width:100%"><div style="display:flex;gap:8px;margin-top:18px"><button id="dok" class="pri" style="flex:1;padding:14px;font-size:16px">取り込むよ</button><button id="dcancel" style="flex:1;padding:14px">やめる</button></div></div>';
  document.body.appendChild(ov);
  const dv=ov.querySelector('#dv'),dr=ov.querySelector('#dr'),dj=ov.querySelector('#dj');
- function chips(el,items,sel,fn){el.innerHTML='';items.forEach(it=>{const b=document.createElement('button');b.textContent=it;b.style.cssText='padding:10px 14px;border-radius:999px;font-size:15px'+(String(it)===String(sel)?';background:var(--acc,#e91e63);color:#fff':'');b.onclick=()=>fn(it);el.appendChild(b)})}
- function draw(){chips(dv,venues,selV,v=>{selV=v;draw()});chips(dj,Object.keys(JRA),selV,v=>{selV=v;draw()});ov.querySelector('#dk').style.display='none';chips(ov.querySelector('#dkai'),[1,2,3,4,5,6],selKai,v=>{selKai=v;draw()});chips(ov.querySelector('#dnichi'),[1,2,3,4,5,6,7,8],selNichi,v=>{selNichi=v;draw()});chips(dr,[1,2,3,4,5,6,7,8,9,10,11,12],selR,v=>{selR=v;draw()})}
+ function chips(el,items,sel,fn){el.innerHTML='';items.forEach(it=>{const b=document.createElement('button');b.textContent=it;b.style.cssText='padding:10px 14px;border-radius:999px;font-size:15px'+((Array.isArray(sel)?sel.includes(it):String(it)===String(sel))?';background:var(--acc,#e91e63);color:#fff':'');b.onclick=()=>fn(it);el.appendChild(b)})}
+ function draw(){chips(dv,venues,selV,v=>{selV=v;draw()});chips(dj,Object.keys(JRA),selV,v=>{selV=v;draw()});ov.querySelector('#dk').style.display='none';chips(ov.querySelector('#dkai'),[1,2,3,4,5,6],selKai,v=>{selKai=v;draw()});chips(ov.querySelector('#dnichi'),[1,2,3,4,5,6,7,8],selNichi,v=>{selNichi=v;draw()});chips(dr,[1,2,3,4,5,6,7,8,9,10,11,12,'まとめて'],selR,v=>{if(v==='まとめて')selR=[1,2,3,4,5,6,7,8,9,10,11,12];else{const i=selR.indexOf(v);if(i>=0)selR.splice(i,1);else selR.push(v)}draw()})}
  draw();
  ov.querySelector('#dcancel').onclick=()=>ov.remove();
  ov.querySelector('#dok').onclick=()=>{if(!selV){alert('競馬場を選んでね');return}
   const dt=ov.querySelector('#dd').value||today;const p=dt.split('-');
   const jra=!!JRA[selV];
-  ov.remove();
-  if(jra){importJra(p[0],JRA[selV],selV,dt,selR)}
-  else{importRaceById(p[0]+NAR_CODE[selV]+p[1]+p[2]+('0'+selR).slice(-2),false,selV,dt,selR)}};
+  if(!selR.length){alert('レース番号を選んでね🧸');return}
+  ov.remove();importSelected(selV,dt,jra,selR.slice().sort((a,b)=>a-b))};
 }
 async function importRaceById(id,jra,venue,date,rno){
  const m=await gsMcp();if(!m){S.msg='設定でGASのURLとあいことばを入れてね。';render();return}
@@ -2019,7 +2018,7 @@ async function importRaceById(id,jra,venue,date,rno){
    hs.push({no,waku:parseInt(row[0])||null,name:String(row[3]).trim(),jockey:String(row[6]||'').trim(),odds:parseFloat(row[9])||null,weight:parseInt(row[8])||null,past:[]});});
   if(hs.length<2){S.msg='レース情報が読めなかったよ。開催日か見てみてね。';render();return}
   addRace({name:(venue||'')+(rno?rno+'R':''),venue:venue||'',date:date||'',rno:rno||null,rid:id,central:!!jra,horses:hs},{});
-  S.msg=hs.length+'頭を取り込んだよ🧸';render();resultDialog('🧸 '+hs.length+'頭を取り込んだよ！<br>過去走は入ってないから、指数は簡易表示だよ。');
+  S.msg=hs.length+'頭を取り込んだよ🧸';render();if(!quiet)resultDialog('🧸 '+hs.length+'頭を取り込んだよ！<br>過去走は入ってないから、指数は簡易表示だよ。');
  }catch(e){S.msg='取り込めなかったよ。少し待ってもう一回ためしてね。';render()}
 }
 
@@ -2029,6 +2028,26 @@ function resultDialog(msg){
  ov.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;padding:22px;max-width:360px;width:100%;text-align:center"><p style="font-size:17px;margin:0 0 18px">'+msg+'</p><button class="pri" style="width:100%;padding:14px;font-size:16px">わかった🧸</button></div>';
  ov.querySelector('button').onclick=()=>ov.remove();
  document.body.appendChild(ov);
+}
+
+function bulkDeleteDialog(){
+ const ids=Object.keys(S.races).sort((a,b)=>(S.races[b].date||'').localeCompare(S.races[a].date||''));
+ const ov=document.createElement('div');
+ ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px';
+ ov.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto"><h3 style="margin:0 0 12px">消すレースを選んでね🧸</h3><div id="dl"></div><div style="display:flex;gap:8px;margin-top:18px"><button id="dok" class="pri" style="flex:1;padding:14px">選んだレースを消す</button><button id="dcancel" style="flex:1;padding:14px">やめる</button></div></div>';
+ document.body.appendChild(ov);
+ const dl=ov.querySelector('#dl');
+ ids.forEach(id=>{const r=S.races[id];const lab=document.createElement('label');
+  lab.style.cssText='display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line,#ddd);font-size:15px';
+  lab.innerHTML='<input type="checkbox" value="'+id+'" style="width:22px;height:22px"><span>'+(r.date||'')+' '+(r.venue||'')+(r.rno?r.rno+'R':'')+' '+(r.name||'')+'</span>';
+  dl.appendChild(lab)});
+ ov.querySelector('#dcancel').onclick=()=>ov.remove();
+ ov.querySelector('#dok').onclick=()=>{const sel=[...dl.querySelectorAll('input:checked')].map(x=>x.value);
+  if(!sel.length){alert('消すレースを選んでね🧸');return}
+  if(!confirm(sel.length+'レースを消しちゃうよ？'))return;
+  sel.forEach(id=>{delete S.races[id];del('races',id)});
+  if(!S.races[S.cur])S.cur=Object.keys(S.races)[0]||null;
+  ov.remove();saveLocal();render();resultDialog('🧸 '+sel.length+'レースを消したよ！');};
 }
 function addRace(o,meta){
   const r=Object.assign(o,{id:newId(),paddock:{order:[],star:null},budget:S.settings.bud0||1000,updated:Date.now()});
@@ -2140,7 +2159,7 @@ function act(el,ev){
     case 'fly':S.fly=S.fly===+v?null:+v;break;
     case 'copy':copy(copyText(r,render.B));return;
     case 'saverec':saveRec(r);break;
-    case 'resget':resGet(r);break;case 'shutget':shutubaGet(r);break;case 'impurl':importDialog();return;
+    case 'resget':resGet(r);break;case 'shutget':shutubaGet(r);break;case 'impurl':importDialog();return;case 'bulkdel':bulkDeleteDialog();return;
     case 'delrec':delete S.records[v];del('records',v);break;
     default:return;
   }

@@ -147,7 +147,7 @@ section.card>h2:first-child,details.card>h2:first-child,section.card>.pbx:first-
 .flash{animation:fl 1.2s 3}@keyframes fl{50%{box-shadow:0 0 0 5px light-dark(#ff9fcf,#ff8fc4)}}
 .pbx{display:flex;gap:10px;align-items:center}.pbx .big{flex:1;margin:0}
 .bear{flex:none;width:64px;height:64px;border-radius:50%;background-size:cover;background-position:center;border:3px solid #fff;box-shadow:0 3px 10px rgba(255,159,207,.4)}
-.bear.s{width:46px;height:46px;border-width:2px}
+.bear.s{width:46px;height:46px;border-width:2px}.bear-icon{background-image:url(icon.png?v=1)}
 .bubble{display:flex;gap:10px;align-items:center;margin:4px 0 10px}.bubble p{flex:1;margin:0;position:relative;background:var(--card2);border-radius:16px;padding:8px 12px;font-size:14px;line-height:1.45}
 #toast{background:light-dark(#fff,#3a2c4e);color:var(--ink);border:2px solid light-dark(#ffc4e0,#7a4a72);box-shadow:0 6px 20px light-dark(rgba(150,110,200,.3),rgba(0,0,0,.5));display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:22px;width:max-content;font-size:15px}
 #toast[hidden]{display:none}
@@ -1545,7 +1545,7 @@ function styleHtml(r,A,B){const st=styOf(r);const C=r.central;
  if(!C&&st==='shot')w+='<p class="note">一発狙いの試算は中央のレースが中心だよ。地方33レースでは回収56%だったよ</p>';
  const main=`<div class="row stylesw"><span class="lbl">買い方</span><div class="seg">${L.map(([k,n])=>`<button class="${st===k?'on':''}" data-act="style" data-v="${k}">${n}</button>`).join('')}</div></div><div class="row stylesw kensw"><span class="lbl">買うなら</span><div class="seg">${Object.entries(KEN).map(([k,o])=>`<button class="${st===k?'on':''}" data-act="style" data-v="${k}">${o.nm}</button>`).join('')}</div></div>`;
  if(KEN[st]){const k=B.ken;if(!k)return main+`<p class="note">頭数が足りなくて${KEN[st].nm}の形が組めないから、ふだんの買い目を出してるよ</p>${w}`;
-  return main+`<div class="gami ken"><i class="bear s" aria-hidden="true"></i><p><b>ファーちゃんからひとこと🧸</b><br>${KEN[st].nm}は${esc(k.shape)}で組んでるよ。中央1万レースの試算で、この買い方は回収${k.ret}・当たったレース${k.hit}くらい。おすすめ（複勝84〜87%・ワイド81%）より下がるよ。楽しむ用に、少なめにしておこうね${C?'':'（地方は試算してないから、中央の数字だよ）'}</p></div><p class="note">並びは${B.popOrder?'人気の順（パドック推奨がない時）':pad0(r).length?'パドック推奨の順':'このアプリの評価の順'}。「おすすめ」を押すと、いつもの買い目に戻るよ</p>${w}`}
+  return main+`<div class="gami ken"><i class="bear s bear-icon" aria-hidden="true"></i><p><b>ファーちゃんからひとこと🧸</b><br>${KEN[st].nm}は${esc(k.shape)}で組んでるよ。中央1万レースの試算で、この買い方は回収${k.ret}・当たったレース${k.hit}くらい。おすすめ（複勝84〜87%・ワイド81%）より下がるよ。楽しむ用に、少なめにしておこうね${C?'':'（地方は試算してないから、中央の数字だよ）'}</p></div><p class="note">並びは${B.popOrder?'人気の順（パドック推奨がない時）':pad0(r).length?'パドック推奨の順':'このアプリの評価の順'}。「おすすめ」を押すと、いつもの買い目に戻るよ</p>${w}`}
  if(st==='hit')w=`<p class="note"><b>ファーちゃんのおすすめ馬券</b>（的中優先）だよ。券種を変えたい時は「買うなら」から選んでね</p>`+w;
  if(st==='shot')return main+`<p class="warn">${N.shot}</p>${w}`;
  return main+`<p class="note">${N[st]}</p>${w}`}

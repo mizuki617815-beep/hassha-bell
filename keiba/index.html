@@ -1348,7 +1348,7 @@ const bmRenew=big=>`<section class="card hint bmnew"><b>${big?'父・母父を�
  <div class="btns"><button class="pri" data-act="cpbm">ブックマーク用の文をコピー</button>${big?'<button data-act="tab" data-v="set">設定で詳しく見る</button>':''}</div></section>`;
 function raceTab(){
   const r=cur();const ids=Object.keys(S.races).sort((a,b)=>S.races[b].updated-S.races[a].updated);
-  let h='<section class="card"><button class="pri big" data-act="impurl" style="width:100%;font-size:18px;padding:16px">レース情報を取り込むよ</button><p class="note">競馬場とレース番号を選ぶだけだよ🧸</p><button class="big" data-act="bulkdel" style="width:100%;margin-top:8px">レースをまとめて消す</button></section>'+pasteBox(ids);if(needPed(r)&&!S.edit)h+=bmRenew(true);
+  let h='<section class="card"><a href="../" style="display:block;text-align:center;padding:12px;font-size:16px">🧸 ゆめいろ手帳にもどる</a></section><section class="card"><button class="pri big" data-act="impurl" style="width:100%;font-size:18px;padding:16px">レース情報を取り込むよ</button><p class="note">競馬場とレース番号を選ぶだけだよ🧸</p><button class="big" data-act="bulkdel" style="width:100%;margin-top:8px">レースをまとめて消す</button></section>'+pasteBox(ids);if(needPed(r)&&!S.edit)h+=bmRenew(true);
   if(ids.length){
     // 中央・地方と日付で絞り込み。日付の新しい順→場→レース番号順
     const rf=S.rf||(S.rf={k:'all',d:'all'});const kOf=x=>x.central?'c':'n';

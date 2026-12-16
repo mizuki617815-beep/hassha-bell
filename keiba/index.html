@@ -1999,11 +1999,13 @@ function importDialog(){
   const f2='=IMPORTXML("https://race.netkeiba.com/top/race_list_sub.html?kaisai_date='+d+'","//a[contains(@href,\'race_id=\')]/@href")';
   const rows=[];for(let i=0;i<80;i++)rows.push(['']);rows[0]=[f1];rows[40]=[f2];
   await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A280',values:rows},{cache:false});
-  await new Promise(r=>setTimeout(r,2500));
-  const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A280'},{cache:false});
-  const txt=JSON.stringify(rd);const live=new Set();
-  Object.entries(NAR_CODE).forEach(([v,c])=>{if(txt.includes('race_id='+d.slice(0,4)+c+d.slice(4)))live.add(v)});
-  Object.entries(JRA).forEach(([v,c])=>{if(new RegExp('race_id='+d.slice(0,4)+c+'\\d{4}').test(txt))live.add(v)});
+  let txt='';const live=new Set();
+  for(let t=0;t<5;t++){await new Promise(r=>setTimeout(r,2500));
+   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A280'},{cache:false});
+   txt=JSON.stringify(rd);live.clear();
+   Object.entries(NAR_CODE).forEach(([v,c])=>{if(txt.includes('race_id='+d.slice(0,4)+c+d.slice(4)))live.add(v)});
+   Object.entries(JRA).forEach(([v,c])=>{if(new RegExp('race_id='+d.slice(0,4)+c+'\\d{4}').test(txt))live.add(v)});
+   if(live.size)break;}
   if(live.size){window.__liveVenues=live;draw()}
  }catch(e){}}
  draw();probeLive();ov.querySelector('#dd').onchange=()=>{window.__liveVenues=null;draw();probeLive()};

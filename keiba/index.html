@@ -1994,7 +1994,7 @@ function importDialog(){
  function chips(el,items,sel,fn){el.innerHTML='';items.forEach(it=>{const b=document.createElement('button');b.textContent=it;b.style.cssText='padding:10px 14px;border-radius:999px;font-size:15px'+((Array.isArray(sel)?sel.includes(it):String(it)===String(sel))?';background:var(--acc,#e91e63);color:#fff':'');b.onclick=()=>fn(it);el.appendChild(b)})}
  function draw(){chips(dv,venues,selV,v=>{selV=v;draw()});chips(dj,Object.keys(JRA),selV,v=>{selV=v;draw()});ov.querySelector('#dk').style.display='none';chips(ov.querySelector('#dkai'),[1,2,3,4,5,6],selKai,v=>{selKai=v;draw()});chips(ov.querySelector('#dnichi'),[1,2,3,4,5,6,7,8],selNichi,v=>{selNichi=v;draw()});chips(dr,[1,2,3,4,5,6,7,8,9,10,11,12,'まとめて'],selR,v=>{if(v==='まとめて')selR=[1,2,3,4,5,6,7,8,9,10,11,12];else{const i=selR.indexOf(v);if(i>=0)selR.splice(i,1);else selR.push(v)}draw()})}
  draw();
- ov.querySelector('#dcancel').onclick=()=>ov.remove();
+ ov.querySelector('#dcancel').onclick=()=>ov.remove();const dx=ov.querySelector('#dx');if(dx)dx.onclick=()=>ov.remove();
  ov.querySelector('#dok').onclick=()=>{if(!selV){alert('競馬場を選んでね');return}
   const dt=ov.querySelector('#dd').value||today;const p=dt.split('-');
   const jra=!!JRA[selV];
@@ -2063,14 +2063,14 @@ function bulkDeleteDialog(){
  const ids=Object.keys(S.races).sort((a,b)=>(S.races[b].date||'').localeCompare(S.races[a].date||''));
  const ov=document.createElement('div');
  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px';
- ov.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto"><h3 style="margin:0 0 12px">消すレースを選んでね🧸</h3><div id="dl"></div><div style="display:flex;gap:8px;margin-top:18px"><button id="dok" class="pri" style="flex:1;padding:14px">選んだレースを消す</button><button id="dcancel" style="flex:1;padding:14px">やめる</button></div></div>';
+ ov.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0 0 12px">消すレースを選んでね🧸</h3><button id="dx" style="font-size:22px;padding:6px 14px">✕ とじる</button></div><div id="dl"></div><div style="display:flex;gap:8px;margin-top:18px"><button id="dok" class="pri" style="flex:1;padding:14px">選んだレースを消す</button><button id="dcancel" style="flex:1;padding:14px">やめる</button></div></div>';
  document.body.appendChild(ov);
  const dl=ov.querySelector('#dl');
  ids.forEach(id=>{const r=S.races[id];const lab=document.createElement('label');
   lab.style.cssText='display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line,#ddd);font-size:15px';
   lab.innerHTML='<input type="checkbox" value="'+id+'" style="width:22px;height:22px"><span>'+(r.date||'')+' '+(r.venue||'')+(r.rno?r.rno+'R':'')+' '+(r.name||'')+'</span>';
   dl.appendChild(lab)});
- ov.querySelector('#dcancel').onclick=()=>ov.remove();
+ ov.querySelector('#dcancel').onclick=()=>ov.remove();const dx=ov.querySelector('#dx');if(dx)dx.onclick=()=>ov.remove();
  ov.querySelector('#dok').onclick=()=>{const sel=[...dl.querySelectorAll('input:checked')].map(x=>x.value);
   if(!sel.length){alert('消すレースを選んでね🧸');return}
   if(!confirm(sel.length+'レースを消しちゃうよ？'))return;

@@ -2048,7 +2048,7 @@ async function importRaceById(id,jra,venue,date,rno,quiet){
  S.msg='レース情報を取りに行ってるよ…ちょっと待ってね🧸';render();
  try{
   const url='https://'+(jra?'race':'nar')+'.netkeiba.com/race/shutuba.html?race_id='+id;
-  const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=['=IMPORTHTML("'+url+'","table",1)'];rows[39]=['=IMPORTXML(\"'+url+'\",\"//h1\")'];
+  const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=['=IMPORTHTML("'+url+'","table",1)'];rows[39]=['=IMPORTXML(\"'+url+'\",\"//*[contains(@class,\'RaceName\')]\")'];
   await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:rows},{cache:false});
   let vals=null;
   for(let t=0;t<6;t++){if(t)await new Promise(ok=>setTimeout(ok,2500));

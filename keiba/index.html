@@ -885,7 +885,7 @@ function autoScore(r,opt){
 function mergeRace(r,o){
   let n=0;
   o.horses.forEach(x=>{const h=r.horses.find(y=>y.no===x.no&&(!x.name||!y.name||y.name===x.name))||r.horses.find(y=>y.name&&y.name===x.name);if(!h)return;n++;
-    ['odds','pop','weight','wdiff','jockey','sire','dam','bms','weeks','belong','style','kin','ped','tr','lg','lr'].forEach(k=>{if(x[k]!=null&&x[k]!=='')h[k]=x[k]});
+    ['odds','pop','weight','wdiff','jockey','sire','dam','bms','weeks','belong','trainer','style','kin','ped','tr','lg','lr'].forEach(k=>{if(x[k]!=null&&x[k]!=='')h[k]=x[k]});
     if(x.past&&x.past.length>=((h.past||[]).length))h.past=x.past;
     if(x.scratch)h.scratch=true;});
   return n;

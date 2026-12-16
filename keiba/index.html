@@ -1954,12 +1954,12 @@ function newId(){return 'r'+Date.now().toString(36)+Math.random().toString(36).s
 
 async function importRaceByUrl(){
  const td=new Date();const today=td.getFullYear()+'-'+('0'+(td.getMonth()+1)).slice(-2)+'-'+('0'+td.getDate()).slice(-2);
- const txt=prompt('競馬場とレース番号を入れてください（例：川崎11）。日付は今日です。別の日は 川崎11 2026-12-20 の形で。URLでも可です。');if(!txt)return;
+ const txt=prompt('競馬場とレース番号を入れてね🧸（例：川崎11）。日付は今日だよ。別の日は 川崎11 2026-12-20 の形でね。URLでもいいよ。');if(!txt)return;
  let u=nkUrl(txt);
  if(!u){const mm=txt.match(/(門別|盛岡|水沢|浦和|船橋|大井|川崎|笠松|名古屋|園田|姫路|高知|佐賀)\s*(\d{1,2})/);
   const dm=txt.match(/(\d{4})-(\d{2})-(\d{2})/);const dt=dm?dm[0]:today;const p=dt.split('-');
   if(mm&&NAR_CODE[mm[1]])u={id:p[0]+NAR_CODE[mm[1]]+p[1]+p[2]+('0'+mm[2]).slice(-2),jra:false};}
- if(!u){S.msg='読めませんでした。例：川崎11 の形で入れてください。';render();return}
+ if(!u){S.msg='読めなかったよ🧸 例：川崎11 の形で入れてね。';render();return}
  const m=await gsMcp();if(!m){S.msg='設定でGASのURLとあいことばを入れてね。';render();return}
  S.msg='レース情報を取りに行ってるよ…ちょっと待ってね🧸';render();
  try{
@@ -1974,7 +1974,7 @@ async function importRaceByUrl(){
   const hs=[];
   (vals||[]).forEach(row=>{const no=parseInt(row[1]);if(!no||!row[3])return;
    hs.push({no,waku:parseInt(row[0])||null,name:String(row[3]).trim(),jockey:String(row[6]||'').trim(),odds:parseFloat(row[9])||null,weight:parseInt(row[8])||null,past:[]});});
-  if(hs.length<2){S.msg='レース情報が読めませんでした。少し待って再試行してください。';render();return}
+  if(hs.length<2){S.msg='レース情報が読めなかったよ🧸 少し待ってもう一度試してね。';render();return}
   const yr=u.id.slice(0,4),mo=u.id.slice(4,6);
   addRace({name:'取り込みレース',venue:'',date:'',rno:parseInt(u.id.slice(10,12))||null,rid:u.id,central:u.jra,horses:hs},{});
   S.msg=hs.length+'頭を取り込んだよ🧸';render();if(!quiet)resultDialog('🧸 '+hs.length+'頭を取り込んだよ！<br>過去走は入ってないから、指数は簡易表示だよ。');

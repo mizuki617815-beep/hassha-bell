@@ -1980,6 +1980,46 @@ async function importRaceByUrl(){
   S.msg=hs.length+'頭を取り込みました。過去走は入っていないため、指数は簡易表示です。';render();
  }catch(e){S.msg='取り込めませんでした。少し待って再試行してください。';render()}
 }
+
+/* 取り込みダイアログ */
+function importDialog(){
+ const venues=Object.keys(NAR_CODE).filter(v=>v!=='金沢');
+ const td=new Date();const today=td.getFullYear()+'-'+('0'+(td.getMonth()+1)).slice(-2)+'-'+('0'+td.getDate()).slice(-2);
+ let selV='',selR=11;
+ const ov=document.createElement('div');
+ ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px';
+ ov.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;padding:18px;max-width:420px;width:100%"><h3 style="margin:0 0 12px">レースを選ぶ</h3><p style="margin:0 0 6px">競馬場</p><div id="dv" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">レース番号</p><div id="dr" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">日付</p><input id="dd" type="date" value="'+today+'" style="font-size:16px;padding:8px;width:100%"><div style="display:flex;gap:8px;margin-top:18px"><button id="dok" class="pri" style="flex:1;padding:14px;font-size:16px">取り込む</button><button id="dcancel" style="flex:1;padding:14px">やめる</button></div></div>';
+ document.body.appendChild(ov);
+ const dv=ov.querySelector('#dv'),dr=ov.querySelector('#dr');
+ function chips(el,items,sel,fn){el.innerHTML='';items.forEach(it=>{const b=document.createElement('button');b.textContent=it;b.style.cssText='padding:10px 14px;border-radius:999px;font-size:15px'+(String(it)===String(sel)?';background:var(--acc,#e91e63);color:#fff':'');b.onclick=()=>fn(it);el.appendChild(b)})}
+ function draw(){chips(dv,venues,selV,v=>{selV=v;draw()});chips(dr,[1,2,3,4,5,6,7,8,9,10,11,12],selR,v=>{selR=v;draw()})}
+ draw();
+ ov.querySelector('#dcancel').onclick=()=>ov.remove();
+ ov.querySelector('#dok').onclick=()=>{if(!selV){alert('競馬場を選んでください');return}
+  const dt=ov.querySelector('#dd').value||today;const p=dt.split('-');
+  const id=p[0]+NAR_CODE[selV]+p[1]+p[2]+('0'+selR).slice(-2);
+  ov.remove();importRaceById(id,false,selV,dt,selR);};
+}
+async function importRaceById(id,jra,venue,date,rno){
+ const m=await gsMcp();if(!m){S.msg='設定でGASのURLとあいことばを入れてください。';render();return}
+ S.msg='レース情報を取りに行っています…';render();
+ try{
+  const url='https://'+(jra?'race':'nar')+'.netkeiba.com/race/shutuba.html?race_id='+id;
+  const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=['=IMPORTHTML("'+url+'","table",1)'];
+  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:A40',values:rows},{cache:false});
+  let vals=null;
+  for(let t=0;t<6;t++){if(t)await new Promise(ok=>setTimeout(ok,2500));
+   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:L40'},{cache:false});
+   vals=gsVals(rd&&rd.payload);if(vals&&vals.length>5)break;}
+  try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A1:A40',values:cl},{cache:false})}catch(e){}
+  const hs=[];
+  (vals||[]).forEach(row=>{const no=parseInt(row[1]);if(!no||!row[3])return;
+   hs.push({no,waku:parseInt(row[0])||null,name:String(row[3]).trim(),jockey:String(row[6]||'').trim(),odds:parseFloat(row[9])||null,weight:parseInt(row[8])||null,past:[]});});
+  if(hs.length<2){S.msg='レース情報が読めませんでした。開催日か確認してください。';render();return}
+  addRace({name:(venue||'')+(rno?rno+'R':''),venue:venue||'',date:date||'',rno:rno||null,rid:id,central:!!jra,horses:hs},{});
+  S.msg=hs.length+'頭を取り込みました。過去走は入っていないため、指数は簡易表示です。';render();
+ }catch(e){S.msg='取り込めませんでした。少し待って再試行してください。';render()}
+}
 function addRace(o,meta){
   const r=Object.assign(o,{id:newId(),paddock:{order:[],star:null},budget:S.settings.bud0||1000,updated:Date.now()});
   ['name','venue','dist'].forEach(k=>{if(!r[k]&&meta[k])r[k]=meta[k]});
@@ -2090,7 +2130,7 @@ function act(el,ev){
     case 'fly':S.fly=S.fly===+v?null:+v;break;
     case 'copy':copy(copyText(r,render.B));return;
     case 'saverec':saveRec(r);break;
-    case 'resget':resGet(r);break;case 'shutget':shutubaGet(r);break;case 'impurl':importRaceByUrl();return;
+    case 'resget':resGet(r);break;case 'shutget':shutubaGet(r);break;case 'impurl':importDialog();return;
     case 'delrec':delete S.records[v];del('records',v);break;
     default:return;
   }

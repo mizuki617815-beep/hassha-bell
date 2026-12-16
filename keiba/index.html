@@ -2151,5 +2151,11 @@ let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(enhance,300)}).obse
 document.querySelectorAll('p,div,small').forEach(e=>{if(e.children.length===0&&/前回から/.test(e.textContent))e.textContent=e.textContent.replace(/(\d+\.\d+)→(\d+\.\d+)倍/g,(m,a,b)=>m+(parseFloat(b)<parseFloat(a)?' ↓':parseFloat(b)>parseFloat(a)?' ↑':''))});
 }
 let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(enhance,300)}).observe(document.body,{childList:true,subtree:true});enhance();})();
+/* パドック警告 */
+(function(){function enhance(){
+const hasPad=/パドック推奨|推奨\d/.test(document.body.textContent);
+document.querySelectorAll('.card').forEach(c=>{if(/もし買うなら|おすすめ/.test(c.textContent)&&!c.querySelector('.padwarn')){const p=document.createElement('p');p.className='padwarn';p.style.cssText='font-size:13px;color:var(--mut)';p.textContent='パドック推奨を入れると買い目に反映されます。';c.appendChild(p)}});
+}
+let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(enhance,300)}).observe(document.body,{childList:true,subtree:true});enhance();})();
 </script>
 </body></html>

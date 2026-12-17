@@ -1327,7 +1327,7 @@ function header(){
   const r=cur();
   const tabs=[['race','レース'],['idx','指数'],['pad','パドック'],['bet','予想'],['rec','記録']];
   const cond=r?(esc(r.cond||'良')+'・補正'+(S.settings.pad?'ON':'OFF')+'・'+(isStd()?'標準':'配点変更')+(padFirst()?'・1番目軸':'')):'';
-  $('#hd').innerHTML=`<div class="top"><i class="av bear-talk" aria-hidden="true"></i><div class="rnw"><div class="rn">${r?esc((r.venue?r.venue+' ':'')+(r.name||'レース')):'ファーちゃんの競馬予想'}</div>${r&&(r.date||r.rno)?`<div class="rd">${esc(dateJa(r.date))}${r.date?' ':''}${esc((r.venue||'')+(r.rno?r.rno+'R':''))}${r.central?' 中央':r.venue?' 地方':''}${courseOf(r)?' ・'+esc(courseOf(r)):''}${isSmp(r)?' ・サンプル（架空）':''}</div>`:''}</div>
+  $('#hd').innerHTML=`<div class="top"><i class="av bear-talk" aria-hidden="true"></i><div class="rnw"><div class="rn">${r?esc((r.venue?r.venue+(r.rno?r.rno+'R':''):'')+((r.name&&r.name!==r.venue+(r.rno?r.rno+'R':''))?' '+r.name:'')):'ファーちゃんの競馬予想'}</div>${r&&(r.date||r.rno)?`<div class="rd">${esc(dateJa(r.date))}${r.date?' ':''}${esc((r.venue||'')+(r.rno?r.rno+'R':''))}${r.central?' 中央':r.venue?' 地方':''}${courseOf(r)?' ・'+esc(courseOf(r)):''}${isSmp(r)?' ・サンプル（架空）':''}</div>`:''}</div>
    <div class="hbtns">${r&&(!isStd()||padFirst()||(r.cond||'良')!=='良')?`<button class="cond${isStd()?'':' chg'}" data-act="tab" data-v="set" title="計算条件">${cond}</button>`:''}<button class="gear${S.tab==='set'?' on':''}" data-act="tab" data-v="set" aria-label="設定"><span aria-hidden="true">⚙</span>設定</button></div></div>
    <nav>${tabs.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-v="${k}">${l}</button>`).join('')}</nav>`;
 }
@@ -1365,7 +1365,7 @@ function raceTab(){
     const show=inK.filter(id=>rf.d==='all'||(S.races[id].date||'')===rf.d).sort((a,b)=>{const x=S.races[a],y=S.races[b];const td=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);return ((y.date===td)-(x.date===td))||(y.date||'').localeCompare(x.date||'')||(x.venue||'').localeCompare(y.venue||'')||(+x.rno||0)-(+y.rno||0)||y.updated-x.updated});
     const cnt=k=>ids.filter(id=>k==='all'||kOf(S.races[id])===k).length;
     const dl=d=>d?d.slice(5).replace('-','/'):'日付なし';
-    const chip=id=>{const x=S.races[id];const td=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);return `<button class="chip${id===S.cur?' on':''}${x.date===td?' today':''}" data-act="pick" data-v="${esc(id)}">${esc((x.venue?x.venue+(x.rno?x.rno+'R':'')+' ':'')+(x.name||'無題'))}<small> ${x.horses.length}頭</small></button>`};
+    const chip=id=>{const x=S.races[id];const td=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);return `<button class="chip${id===S.cur?' on':''}${x.date===td?' today':''}" data-act="pick" data-v="${esc(id)}">${esc((x.venue?x.venue+(x.rno?x.rno+'R':''):'')+((x.name&&x.name!==x.venue+(x.rno?x.rno+'R':''))?' '+x.name:''))}<small> ${x.horses.length}頭</small></button>`};
     let body='';if(rf.d==='all'){let last=null;show.forEach(id=>{const d=S.races[id].date||'';if(d!==last){body+=`<div class="dhd">${esc(dl(d))}</div>`;last=d}body+=chip(id)})}else body=show.map(chip).join('');
     h+=`<section><h2>レースを選んでね🧸</h2>
     <div class="row rflt"><div class="seg">${[['all','すべて'],['c','中央'],['n','地方']].map(([k,l])=>`<button class="${rf.k===k?'on':''}" data-act="rfk" data-v="${k}">${l} ${cnt(k)}</button>`).join('')}</div>
@@ -2057,15 +2057,15 @@ async function importRaceById(id,jra,venue,date,rno,quiet){
  S.msg='レース情報を取りに行ってるよ…ちょっと待ってね🧸';render();
  try{
   const url='https://'+(jra?'race':'nar')+'.netkeiba.com/race/shutuba.html?race_id='+id;
-  const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=['=IMPORTHTML(\"'+url+'\",\"table\",1)'];rows[39]=['=IMPORTXML(\"https://'+(jra?'race':'nar')+'.netkeiba.com/top/race_list_sub.html?kaisai_date='+date.replace(/-/g,'')+'\",\"//a[contains(@href,\'race_id='+id+'\')]\")'];
+  const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=['=IMPORTHTML(\"'+url+'\",\"table\",1)'];rows[39]=['=IMPORTXML(\"https://'+(jra?'race':'nar')+'.netkeiba.com/top/race_list_sub.html?kaisai_id='+id.slice(0,10)+'&kaisai_date='+date.replace(/-/g,'')+'\",\"//a[contains(@href,\'race_id='+id+'\')]\")'];
   await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:rows},{cache:false});
   let vals=null;
-  for(let t=0;t<6;t++){if(t)await new Promise(ok=>setTimeout(ok,2500));
+  for(let t=0;t<10;t++){if(t)await new Promise(ok=>setTimeout(ok,2500));
    const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:L240'},{cache:false});
-   vals=gsVals(rd&&rd.payload);if(vals&&vals.length>5&&(vals[39]&&vals[39][0]||t>=3))break;}
+   vals=gsVals(rd&&rd.payload);if(vals&&vals.length>5&&(vals[39]&&vals[39][0]||t>=8))break;}
   try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:cl},{cache:false})}catch(e){}
   const hs=[];let rname='';
-  (vals||[]).forEach((row,ri)=>{if(ri>=38&&row[0]&&!rname){rname=String(row[0]).trim().split('|')[0].trim().replace(new RegExp('^'+(venue||'')+'\\s*'+(rno||'')+'R\\s*'),'').replace(/^\d{1,2}R\s*/,'').trim();}const no=parseInt(row[1]);if(!no||!row[3])return;
+  (vals||[]).forEach((row,ri)=>{if(ri>=38&&row[0]&&!rname){rname=String(row[0]).trim().split('|')[0].trim().replace(new RegExp('^'+(venue||'')+'\\s*'+(rno||'')+'R\\s*'),'').replace(/^\d{1,2}R\s*/,'').replace(/\s*\d{1,2}:\d{2}.*$/,'').trim();}const no=parseInt(row[1]);if(!no||!row[3])return;
    hs.push({no,waku:parseInt(row[0])||null,name:String(row[3]).trim(),jockey:String(row[6]||'').trim(),odds:parseFloat(row[9])||null,weight:parseInt(row[8])||null,past:[]});});
   if(hs.length<2){S.msg='レース情報が読めなかったよ。開催日か見てみてね。';render();return}
   addRace({name:rname||((venue||'')+(rno?rno+'R':'')),venue:venue||'',date:date||'',rno:rno||null,rid:id,central:!!jra,horses:hs},{});

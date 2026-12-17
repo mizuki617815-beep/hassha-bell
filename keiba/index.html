@@ -241,7 +241,7 @@ function analyze(r,set){
     x.badge=null;
     if(odds){
       if(x.rank<=6&&x.h.pop-x.rank>=4)x.badge='妙味';
-      else if(x.h.pop<=5&&x.rank-x.h.pop>=4)x.badge='危険人気';
+      else if(x.h.pop&&x.h.pop<=5&&x.rank-x.h.pop>=4)x.badge='危険人気';
     }
     x.hid=hidOf(x.h);x.warn=[];
     if(typeof x.h.wdiff==='number'&&Math.abs(x.h.wdiff)>=10)x.warn.push('馬体重'+(x.h.wdiff>0?'+':'')+x.h.wdiff+'kg（大きい増減。機械的には切らないよ）');
@@ -311,7 +311,7 @@ const HELP=[
  ['見送り','記録で「見送り」にしたレース'],
 ];
 const HELP2=[
- ['◎○▲△','指数の順位の印（◎が1位、○2位、▲3位、△4〜6位）'],
+ ['◎○☆△','指数の順位の印（◎が1位、○2位、☆妙味、△相手）'],
  ['☆','推奨の中でいちばん人気薄、または自分で付けた馬（メモ・前の形の買い目用）'],
  ['重・稍重・不良','上の帯の最初は馬場。重・不良は前走の点を0.9倍で計算'],
  ['補正ON/OFF','パドック補正。ONだとパドック推奨の馬に少し点を足すよ'],
@@ -1370,7 +1370,7 @@ function raceTab(){
     h+=`<section><h2>レースを選んでね🧸</h2>
     <div class="row rflt"><div class="seg">${[['all','すべて'],['c','中央'],['n','地方']].map(([k,l])=>`<button class="${rf.k===k?'on':''}" data-act="rfk" data-v="${k}">${l} ${cnt(k)}</button>`).join('')}</div>
     <select data-act="rfd" aria-label="日付"><option value="all"${rf.d==='all'?' selected':''}>すべての日</option>${dates.map(d=>`<option value="${esc(d)}"${rf.d===d?' selected':''}>${esc(dl(d))}</option>`).join('')}</select></div>
-    <input id="rq" type="search" placeholder="レース名・競馬場で探すよ🧸" style="width:100%;font-size:16px;padding:12px;margin:8px 0" oninput="let n=0;document.querySelectorAll('.chips .chip').forEach(c=>{const q=this.value.normalize('NFKC').toLowerCase().replace(/\s+/g,'');const v=c.textContent.normalize('NFKC').toLowerCase().replace(/\s+/g,'').includes(q);c.style.display=v?'':'none';if(v)n++});let e=document.getElementById('rqnone');if(!e){e=document.createElement('p');e.id='rqnone';e.className='note';e.textContent='該当するレースはないよ🧸';this.after(e)}e.style.display=n?'none':''"><div class="chips">${body||'<p class="note">この条件のレースはないよ</p>'}
+    <input id="rq" type="search" placeholder="レース名・競馬場で探すよ🧸" style="width:100%;font-size:16px;padding:12px;margin:8px 0" oninput="let n=0;document.querySelectorAll('.chips .chip').forEach(c=>{const q=this.value.normalize('NFKC').toLowerCase().replace(/\s+/g,'');const v=c.textContent.normalize('NFKC').toLowerCase().replace(/\s+/g,'').includes(q);c.style.display=v?'':'none';if(v)n++});let e=document.getElementById('rqnone');if(!e){e=document.createElement('p');e.id='rqnone';e.className='note';e.textContent='該当するレースはないよ🧸';this.after(e)}e.style.display=n?'none':'';document.querySelectorAll('.dhd').forEach(h=>{let x=h.nextElementSibling,vis=false;while(x&&!x.classList.contains('dhd')){if(x.classList.contains('chip')&&x.style.display!=='none')vis=true;x=x.nextElementSibling}h.style.display=vis?'':'none'})"><div class="chips">${body||'<p class="note">この条件のレースはないよ</p>'}
     <button class="chip add" data-act="new">＋ 新しいレース</button></div></section>`;if(!S.edit)h+=gsCard();}
   if(ids.length>=2&&!S.edit)h+=todayPicks(ids);
   if(!ids.length||S.edit){

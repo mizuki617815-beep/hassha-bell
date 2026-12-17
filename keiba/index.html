@@ -1131,7 +1131,7 @@ if(false)module.exports={hitBets,shotBets,styleTop,sireLine,trOf,STD_T,smallBets
 
 // ==== UI ====
 const $=s=>document.querySelector(s);
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=v=>String(v??'').replace(/#REF!/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const yen=v=>'¥'+Math.round(v).toLocaleString('ja-JP');
 const pct=v=>(v*100).toFixed(v<0.1?1:0)+'%';
 const WAKU=['#fff','#fff','#222','#d7263d','#1f5fbf','#f5c400','#1d8a4e','#f08a00','#f49ac2'];
@@ -2357,5 +2357,6 @@ const hasPad=/パドック推奨|推奨\d/.test(document.body.textContent);
 document.querySelectorAll('.card').forEach(c=>{if(/もし買うなら|おすすめ/.test(c.textContent)&&!c.querySelector('.padwarn')){const p=document.createElement('p');p.className='padwarn';p.style.cssText='font-size:13px;color:var(--mut)';p.textContent='パドック推奨を入れると買い目に反映されるよ🧸';c.appendChild(p)}});
 }
 let t;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(enhance,300)}).observe(document.body,{childList:true,subtree:true});enhance();})();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('dialog[open]').forEach(d=>d.close());const m=document.querySelector('.modal,.dlg');if(m)m.remove()}});
 </script>
 <button id="topBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ 上へ</button></body></html>

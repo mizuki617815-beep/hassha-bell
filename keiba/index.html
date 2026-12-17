@@ -1370,7 +1370,7 @@ function raceTab(){
     h+=`<section><h2>レースを選んでね🧸</h2>
     <div class="row rflt"><div class="seg">${[['all','すべて'],['c','中央'],['n','地方']].map(([k,l])=>`<button class="${rf.k===k?'on':''}" data-act="rfk" data-v="${k}">${l} ${cnt(k)}</button>`).join('')}</div>
     <select data-act="rfd" aria-label="日付"><option value="all"${rf.d==='all'?' selected':''}>すべての日</option>${dates.map(d=>`<option value="${esc(d)}"${rf.d===d?' selected':''}>${esc(dl(d))}</option>`).join('')}</select></div>
-    <input id="rq" type="search" placeholder="レース名・競馬場で探すよ🧸" style="width:100%;font-size:16px;padding:12px;margin:8px 0" oninput="document.querySelectorAll('.chips .chip').forEach(c=>c.style.display=c.textContent.includes(this.value)?'':'none')"><div class="chips">${body||'<p class="note">この条件のレースはないよ</p>'}
+    <input id="rq" type="search" placeholder="レース名・競馬場で探すよ🧸" style="width:100%;font-size:16px;padding:12px;margin:8px 0" oninput="let n=0;document.querySelectorAll('.chips .chip').forEach(c=>{const v=c.textContent.includes(this.value);c.style.display=v?'':'none';if(v)n++});let e=document.getElementById('rqnone');if(!e){e=document.createElement('p');e.id='rqnone';e.className='note';e.textContent='該当するレースはないよ🧸';this.after(e)}e.style.display=n?'none':''"><div class="chips">${body||'<p class="note">この条件のレースはないよ</p>'}
     <button class="chip add" data-act="new">＋ 新しいレース</button></div></section>`;if(!S.edit)h+=gsCard();}
   if(ids.length>=2&&!S.edit)h+=todayPicks(ids);
   if(!ids.length||S.edit){

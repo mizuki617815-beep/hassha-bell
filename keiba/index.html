@@ -1463,7 +1463,7 @@ function betsNow(r,A,budget,J){
 function betsCore(r,A,budget,J){J=J||raceJudge(r,A);if(isSmall(r,A,J)&&!isFuku(r,A,J))return smallBets(r,A,budget,!!r.smallFull);const st=styOf(r);if(KEN[st]){const b=kenBets(r,A,budget,st);if(b)return b}if(st==='hit'){const b=hitBets(r,A,budget);if(b)return b}if(st==='shot'){const b=shotBets(r,A,budget);if(b)return b}J=J||raceJudge(r,A);return isFuku(r,A,J)?fukuBets(r,A,budget,J.fuku):isSmall(r,A,J)?smallBets(r,A,budget,!!r.smallFull):buildBets(r,A,budget,cfNow())}
 // ---- 今日の狙い目：読み込んだレースから、開催ごと3R・全体5Rまで ----
 function todayPicks(ids){
-  const r0=cur();const day=(r0&&r0.date)||ids.map(id=>S.races[id].date||'').sort().pop();
+  const r0=cur();const _t=new Date();const day=_t.getFullYear()+'-'+('0'+(_t.getMonth()+1)).slice(-2)+'-'+('0'+_t.getDate()).slice(-2);
   const L=ids.map(id=>S.races[id]).filter(x=>(x.date||'')===day&&x.horses&&x.horses.length>=4).map(x=>{let A,J;try{A=analyze(x,effSet(x));J=raceJudge(x,A)}catch(e){J={lv:'wait',label:'判定待ち',why:[]}}return {x,J,p:A?A.byP[0].p:0}});
   if(L.length<2)return '';
   const ord={aim:0,norm:1,small:2,skip:3,wait:4};L.sort((a,b)=>ord[a.J.lv]-ord[b.J.lv]||b.p-a.p||(a.x.rno||0)-(b.x.rno||0));
@@ -2162,7 +2162,7 @@ function act(el,ev){
   const a=el.dataset.act,v=el.dataset.v;const r=cur();
   switch(a){
     case 'tab':S.tab=v;S.open=null;setTimeout(()=>window.scrollTo(0,0),0);break;
-    case 'drv':S.drV=v;break;case 'drf':S.drF=v;break;case 'resall':resAll();return;case 'pick':S.cur=v;S.edit=false;break;
+    case 'drv':S.drV=v;break;case 'drf':S.drF=v;break;case 'resall':resAll();return;case 'pick':S.cur=v;S.edit=false;S.tab='idx';window.scrollTo(0,0);break;
     case 'new':S.edit=true;break;
     case 'cancel':S.edit=false;break;
     case 'cen':el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));return;

@@ -2078,6 +2078,14 @@ async function importRaceById(id,jra,venue,date,rno,quiet){
     p.lv=gradeLv(p.race);ps.push(p)}
    if(ps.length)pastMap[no]=ps});
   hs.forEach(h=>{if(pastMap[h.no])h.past=pastMap[h.no]});
+  (vals||[]).forEach((row,ri)=>{if(ri<21||ri>=38)return;const no=parseInt(row[1]);const h=hs.find(x=>x.no===no);if(!h)return;const t=String(row[3]||'');
+   const ix=t.indexOf(h.name);if(ix>0)h.sire=t.slice(0,ix).trim();
+   const rest=ix>=0?t.slice(ix+h.name.length):t;const dm=rest.match(/^(.+?)\((.+?)\)(\S+?)・(\S+?)\s/);if(dm){h.dam=dm[1].trim();h.bms=dm[2].trim();h.belong=dm[3].trim();h.trainer=dm[4].trim()}
+   const sm=t.match(/\n(逃|先|差|追)\n/);if(sm)h.style=sm[1];
+   const wm=t.match(/中(\d+)週/);if(wm)h.weeks=+wm[1];
+   const bw=t.match(/(\d{3})kg\(([+-]?\d+)\)/);if(bw){h.weight=+bw[1];h.wdiff=+bw[2]}
+   const km=String(row[4]||'').match(/(牡|牝|セ|騸)(\d)/);if(km){h.sex=km[1];h.age=+km[2]}
+   const kin=String(row[4]||'').match(/(\d{2}\.\d)\s*$/);if(kin)h.kin=+kin[1]});
   if(hs.length<2){S.msg='レース情報が読めなかったよ。開催日か見てみてね。';render();return}
   addRace({name:rname||((venue||'')+(rno?rno+'R':'')),venue:venue||'',date:date||'',rno:rno||null,rid:id,central:!!jra,horses:hs},{});
   S.msg=hs.length+'頭を取り込んだよ🧸';render();if(!quiet)resultDialog('🧸 '+hs.length+'頭を取り込んだよ！<br>'+(hs.some(h=>h.past&&h.past.length)?'過去走も入ったから、指数は自動採点だよ。':'過去走が読めなかったから、指数は簡易表示だよ。'));return true
@@ -2113,7 +2121,7 @@ function bulkDeleteDialog(){
 }
 function addRace(o,meta){
   const ex=Object.values(S.races).find(x=>(o.rid&&x.rid===o.rid)||(o.date&&o.venue&&o.rno&&x.date===o.date&&x.venue===o.venue&&+x.rno===+o.rno));
-  if(ex){(o.horses||[]).forEach(h=>{const t=(ex.horses||[]).find(y=>y.no===h.no);if(t){['waku','name','jockey','odds','pop','weight','wdiff'].forEach(k=>{if(h[k]!=null&&h[k]!=='')t[k]=h[k]})}else ex.horses.push(h);if(h.past&&h.past.length>=((t&&t.past)||[]).length&&t)t.past=h.past});
+  if(ex){(o.horses||[]).forEach(h=>{const t=(ex.horses||[]).find(y=>y.no===h.no);if(t){['waku','name','jockey','odds','pop','weight','wdiff','sire','dam','bms','belong','trainer','style','weeks','sex','age','kin'].forEach(k=>{if(h[k]!=null&&h[k]!=='')t[k]=h[k]})}else ex.horses.push(h);if(h.past&&h.past.length>=((t&&t.past)||[]).length&&t)t.past=h.past});
    if(o.name&&!/^(取り込みレース|.*\d+R)$/.test(o.name))ex.name=o.name;
    if(o.rid)ex.rid=o.rid;if(o.date)ex.date=o.date;if(o.venue)ex.venue=o.venue;if(o.rno)ex.rno=o.rno;
    if(ex.horses.length&&ex.horses.every(h=>h.odds>0)){fillPopR(ex);ex.oddsAt=Date.now();pushOdds(ex)}S.cur=ex.id;S.edit=false;if(ex.horses.some(h=>h.past&&h.past.length))autoScore(ex);touch(ex);return ex}

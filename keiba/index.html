@@ -1578,7 +1578,7 @@ function padTab(r,A){
     ${favOut.length?`<p class="note"><b>推奨から外した人気馬</b>（外した理由）</p>${favOut.map(h=>tagRow(h.no,WHY_OUT,O,'pout')).join('')}`:''}`:''}</section>`:'';
   return `<div class="padwrap"><div class="padbar"><div class="pchips">${pd.order.length?pd.order.map((no,i)=>`<button class="pc${pd.star===no?' st':''}${i===0?' p1':''}" data-act="star" data-v="${no}" title="★はメモ用"><span class="cno">${i+1}</span>${badgeNo(r,no)}<span class="pnm">${esc((r.horses.find(h=>h.no===no)||{}).name||'')}</span>${pd.star===no?'<span class="memo">★</span>':''}</button>`).join(''):'<span class="mut">推奨の馬をタップしてね。押した順に1、2、3と番号がつくよ（指数に+4点入るよ。地方では買い目の軸と相手にも使うよ）。チップをタップで★（メモ用）</span>'}</div>
     <div class="btns sm"><button data-act="undo">1つ戻す</button><button data-act="clear">全クリア</button></div></div>
-    <p class="note pmnote">推奨は指数に+4点入るよ、買い目に使うよ。右上の番号は押した順＝良く見えた順として残るよ。${padFirst()?'今は設定で「1番目に書いた馬」を軸にしてるよ（1番の馬が軸）。':(r.central?'買い目は、推奨した馬の中で指数がいちばん高い馬を軸にするよ。':'買い目は、推奨の中で指数がいちばん高い馬からのワイド流しだよ。')}1番目に書いた馬を軸にしたい時は、設定の「パドック推奨の軸」で切り替えられるよ。${Object.keys(RK).length?'左上の「指数◯位」はアプリの評価の順位だよ。':''}</p>
+    <p class="note pmnote">推奨は指数に+4点入るよ、買い目に使うよ。右上の番号は押した順＝良く見えた順として残るよ。${padFirst()?'今は設定で「1番目に書いた馬」を軸にしてるよ。':(r.central?'買い目は、推奨した馬の中で指数がいちばん高い馬を軸にするよ。':'買い目は、推奨の中で指数がいちばん高い馬からのワイド流しだよ。')}1番目に書いた馬を軸にしたい時は、設定の「パドック推奨の軸」で切り替えられるよ。${Object.keys(RK).length?'左上の「指数◯位」はアプリの評価の順位だよ。':''}</p>
     <div class="pgrid">${H.map(h=>{const i=pd.order.indexOf(h.no);return `<button class="pbtn${i>=0?' sel':''}" data-act="padd" data-v="${h.no}" style="--wb:${WAKU[h.waku]};--wt:${WTXT[h.waku]}">${mk(h.no)}<span class="pn">${h.no}</span><span class="pm${h.name.length>8?' xl':h.name.length>6?' l':''}">${esc(h.name)}</span>${i>=0?`<span class="pr">${i+1}</span>`:''}</button>`}).join('')}</div></div>
     ${pd.order.length>=3?`<button class="go${pd.order.length>=4?' hot':''}" data-act="tab" data-v="bet">予想を見る（${pd.order.length}頭）</button>`:'<p class="note">4頭くらい選ぶと、その子たちを中心に買い目を組むよ（押した順は、良く見えた順として残るよ）。</p>'}${whyBox}`;
 }
@@ -1590,7 +1590,7 @@ function styleHtml(r,A,B){const st=styOf(r);const C=r.central;
   const day=r.date?Object.values(S.records).filter(x=>x.date===r.date):[];const mon=r.date?Object.values(S.records).filter(x=>x.date&&x.date.slice(0,7)===r.date.slice(0,7)):[];if(mon.length){const mi=mon.reduce((a,x)=>a+(x.inv||0),0),mr=mon.reduce((a,x)=>a+(x.ret||0),0);w+=`<p class="note">今月の記録：${mon.length}レース・投資${yen(mi)}・払戻${yen(mr)}（${mr-mi<0?'−':'+'}${yen(Math.abs(mr-mi)).slice(1)}）</p>`}if(day.length){const inv=day.reduce((a,x)=>a+(x.inv||0),0),ret=day.reduce((a,x)=>a+(x.ret||0),0);w+=`<p class="note">この日の記録：${day.length}レース・投資${yen(inv)}・払戻${yen(ret)}（${ret-inv<0?'−':'+'}${yen(Math.abs(ret-inv)).slice(1)}）</p>`}}
  if(!C&&st==='shot')w+='<p class="note">一発狙いの試算は中央のレースが中心だよ。地方33レースでは回収56%だったよ</p>';
  const main=`<div class="row stylesw"><span class="lbl">買い方</span><div class="seg">${L.map(([k,n])=>`<button class="${st===k?'on':''}" data-act="style" data-v="${k}">${n}</button>`).join('')}</div></div><div class="row stylesw kensw"><span class="lbl">買うなら</span><div class="seg">${Object.entries(KEN).map(([k,o])=>`<button class="${st===k?'on':''}" data-act="style" data-v="${k}">${o.nm}</button>`).join('')}</div></div>`;
- if(KEN[st]){const k=B.ken;if(!k)return main+`<p class="note">頭数が足りなくて${KEN[st].nm}の形が組めないから、ふだんの買い目を出してるよ</p>${w}`;
+ if(KEN[st]){const k=B.ken;if(!k)return main+`<p class="note">${KEN[st].nm}の形が組めないから、ふだんの買い目を出してるよ</p>${w}`;
   return main+`<div class="gami ken"><i class="bear s bear-icon" aria-hidden="true"></i><p><b>ファーちゃんからひとこと🧸</b><br>${KEN[st].nm}は${esc(k.shape)}で組んでるよ。中央1万レースの試算で、この買い方は回収${k.ret}・当たったレース${k.hit}くらい。おすすめ（複勝84〜87%・ワイド81%）より下がるよ。楽しむ用に、少なめにしておこうね${C?'':'（地方は試算してないから、中央の数字だよ）'}</p></div><p class="note">並びは${B.popOrder?'人気の順（パドック推奨がない時）':pad0(r).length?'パドック推奨の順':'このアプリの評価の順'}。「おすすめ」を押すと、いつもの買い目に戻るよ</p>${w}`}
  if(st==='hit')w=`<p class="note"><b>ファーちゃんのおすすめ馬券</b>（的中優先）だよ。券種を変えたい時は「買うなら」から選んでね</p>`+w;
  if(st==='shot')return main+`<p class="warn">${N.shot}</p>${w}`;
@@ -1633,7 +1633,7 @@ function betTab(r,A){
   ${patPlan(B).some(p=>p.each==null)?'<p class="note">金額展開：まとめて組んだあと「展開」して、目ごとに金額を入れてね（SPAT4も即PATも展開できるよ）</p>':''}
   ${tmNote(r,B0)}
   ${buyHtml(r,B)}
-  ${B.inBudget<budget?`<p class="note">予算より${yen(budget-B.inBudget)}少ない（${B.mode==='small'?(B.full?'100円単位にした端数':'少額モードで予算の3分の1にしてるよ'):B.mode==='fuku'?'見送り推奨のレースだから、複勝1頭あたり予算の6分の1にしてるよ':'点数の都合で割り切れない分'}）</p>`:''}
+  ${B.inBudget<budget?`<p class="note">予算より${yen(budget-B.inBudget)}少ない（${B.mode==='small'?(B.full?'100円単位にした端数':'少額モードで予算を絞ってるよ'):B.mode==='fuku'?'見送り推奨のレースだから、複勝1頭あたり予算の6分の1にしてるよ':'点数の都合で割り切れない分'}）</p>`:''}
   ${B.starShare>0.6&&B.star?`<p class="warn">⚠ ☆${B.star}に${pct(B.starShare)}集まってるよ（予算が少ないと偏っちゃうの）</p>`:''}
   </section>`;
   h+=extraHtml(r,A,B0,B,J,EX);

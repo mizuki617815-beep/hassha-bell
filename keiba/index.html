@@ -2113,7 +2113,7 @@ function addRace(o,meta){
   if(meta.surface&&!r.surface)r.surface=meta.surface;
   const vj=JRA_VEN.includes(r.venue),vn=NAR_VEN.includes(r.venue);
   r.central=vj?true:vn?false:(meta.central!==undefined?meta.central:!!r.central);
-  S.races[r.id]=r;S.cur=r.id;S.edit=false;S.tab='idx';touch(r);return r;
+  if(r.horses&&r.horses.length&&r.horses.every(h=>h.odds>0)){fillPopR(r);r.oddsAt=Date.now();pushOdds(r)}S.races[r.id]=r;S.cur=r.id;S.edit=false;S.tab='idx';touch(r);return r;
 }
 function formMeta(){const g=id=>{const e=$(id);return e?e.value.trim():''};return {name:g('#f_name'),venue:g('#f_venue'),dist:g('#f_dist'),surface:g('#f_surf')||'ダ',central:!!$('#f_cen .on')&&$('#f_cen .on').dataset.v==='1'}}
 function pasteBox(ids){

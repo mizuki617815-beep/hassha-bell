@@ -1144,6 +1144,13 @@ let DB=null,UID=null,SAMPLE=null;
 
 // ---- storage: on this device first, synced to your private claude.ai data when available ----
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify({races:S.races,records:S.records,settings:S.settings,cur:S.cur,tab:S.tab,view:S.view,sort:S.sort,rf:S.rf}))}catch(e){}}
+function dedupeRaces(){const seen={};Object.values(S.races).sort((a,b)=>(b.updated||0)-(a.updated||0)).forEach(r=>{const k=r.rid||(r.date&&r.venue&&r.rno?r.date+r.venue+r.rno:null);if(!k)return;const keep=seen[k];if(!keep){seen[k]=r;return}
+ const better=(r.paddock&&r.paddock.order&&r.paddock.order.length&&!(keep.paddock&&keep.paddock.order&&keep.paddock.order.length))||(S.records['x'+r.id]&&!S.records['x'+keep.id]);
+ const drop=better?keep:r,win=better?r:keep;seen[k]=win;
+ (drop.horses||[]).forEach(h=>{const t=(win.horses||[]).find(y=>y.no===h.no);if(t)['odds','pop','weight','jockey'].forEach(f=>{if(t[f]==null&&h[f]!=null)t[f]=h[f]})});
+ if(!win.name||/\d+R$/.test(win.name))win.name=drop.name&&!/\d+R$/.test(drop.name)?drop.name:win.name;
+ if(S.records['x'+drop.id]&&!S.records['x'+win.id]){S.records['x'+win.id]=Object.assign({},S.records['x'+drop.id],{id:'x'+win.id});delete S.records['x'+drop.id]}
+ delete S.races[drop.id];if(S.cur===drop.id)S.cur=win.id;try{del('races',drop.id)}catch(e){}})}
 function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){Object.assign(S,{races:o.races||{},records:o.records||{},cur:o.cur||null,tab:o.tab||'race',view:o.view||'diag',sort:o.sort||'idx',rf:o.rf||{k:'all',d:'all'}});if(o.settings)S.settings=fixSet(o.settings)}}catch(e){}}
 function fixSet(v){const d=JSON.parse(JSON.stringify(DEF_SET));if((v.ver||1)<2&&v.w){v.w=Object.assign({},v.w,{ninki:0,ketsu:0})}if((v.ver||1)<3&&v.w){v.w=Object.assign({},v.w,{ninki:1})}return {pad:v.pad!==false,w:Object.assign(d.w,v.w||{},{ketsu:0}),T:d.T,gam:d.gam,del:d.del,padB:d.padB,bud0:(+v.bud0>=100?Math.round(+v.bud0/100)*100:1000),gs:!!v.gs,padAx:v.padAx==='first'?'first':'idx',updated:v.updated||0,ver:4}}
 const P=()=>'data/users/'+UID+'/lists/';
@@ -2104,7 +2111,7 @@ function addRace(o,meta){
   if(meta.surface&&!r.surface)r.surface=meta.surface;
   const vj=JRA_VEN.includes(r.venue),vn=NAR_VEN.includes(r.venue);
   r.central=vj?true:vn?false:(meta.central!==undefined?meta.central:!!r.central);
-  S.races[r.id]=r;S.cur=r.id;S.edit=false;S.tab='idx';touch(r);
+  S.races[r.id]=r;S.cur=r.id;S.edit=false;S.tab='idx';touch(r);return r;
 }
 function formMeta(){const g=id=>{const e=$(id);return e?e.value.trim():''};return {name:g('#f_name'),venue:g('#f_venue'),dist:g('#f_dist'),surface:g('#f_surf')||'ダ',central:!!$('#f_cen .on')&&$('#f_cen .on').dataset.v==='1'}}
 function pasteBox(ids){
@@ -2304,7 +2311,7 @@ document.addEventListener('change',e=>{const el=e.target;const r=cur();
   if(el.dataset.act==='rfd'){S.rf=Object.assign(S.rf||{k:'all'},{d:el.value});saveLocal();render();return}
   if(el.dataset.act==='bud'&&r){const v=Math.max(100,Math.round((+el.value||0)/100)*100);r.budget=v;touch(r);saveLocal();render()}});
 document.addEventListener('input',e=>{const el=e.target;if(el.id==='f_paste'){clearTimeout(act.pt);act.pt=setTimeout(()=>{const t=el.value;if(t.trim().length>8&&(parseSite(t)||nkUrl(t)||(cur()&&isOddsLines(t))))act({dataset:{act:'read'}})},250);return}if(el.dataset.act==='w'){const b=el.parentNode.querySelector('b');if(b)b.textContent='×'+(+el.value).toFixed(1)}});
-loadLocal();render();
+loadLocal();dedupeRaces();saveLocal();render();
 (async()=>{try{if(typeof claude==='undefined')return;SAMPLE=await claude.use('sample');if(SAMPLE&&S.tab==='race')render()}catch(e){}})();
 sync();
 

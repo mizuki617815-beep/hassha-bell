@@ -199,7 +199,7 @@ const hasOdds=r=>{const hs=r.horses.filter(h=>!h.scratch);return hs.length>0&&hs
 
 function fillPop(r){
   if(!hasOdds(r))return;
-  const s=[...r.horses].sort((a,b)=>a.odds-b.odds);
+  const s=r.horses.filter(h=>h.odds>0).sort((a,b)=>a.odds-b.odds);r.horses.forEach(h=>{if(!(h.odds>0))h.pop=null});
   s.forEach((h,i)=>{if(!h.pop)h.pop=i+1});
 }
 // per-item score, neutral when missing; ninki from popularity
@@ -1346,7 +1346,7 @@ function badgeNo(r,no){const h=r.horses.find(x=>x.no===no);const w=h?h.waku:1;re
 function hn(r,no){const h=r&&r.horses&&r.horses.find(x=>x.no===no);return no+'番'+(h&&h.name?' '+h.name:'')}
 function hL(r,a){return a.map(n=>hn(r,n)).join('・')}
 function hNames(r,a){const u=[...new Set(a)];return u.length?`<ul class="hnl">${u.map(n=>{const h=r.horses.find(x=>x.no===n)||{};return `<li>${badgeNo(r,n)}<span class="hnm">${esc(h.name||'')}</span>${h.pop?`<small>${h.pop}人気</small>`:''}</li>`}).join('')}</ul>`:''}
-function popTxt(A,h,r){const y=r&&r.oddsKind==='予想';return A.odds?`${y?'予想':''}${h.pop}人気<small> ${h.odds}倍</small>`:'<small class="mut">人気は発売後</small>'}
+function popTxt(A,h,r){const y=r&&r.oddsKind==='予想';return A.odds&&h.pop&&h.odds?`${y?'予想':''}${h.pop}人気<small> ${h.odds}倍</small>`:'<small class="mut">人気は発売後</small>'}
 
 // ---- race tab ----
 const needPed=r=>!!(r&&r.src==='nksp'&&r.central&&!(r.horses||[]).some(h=>h.ped));

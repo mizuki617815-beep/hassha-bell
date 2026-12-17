@@ -2102,7 +2102,7 @@ function resultDialog(msg){
 }
 
 function bulkDeleteDialog(){
- const ids=Object.keys(S.races).sort((a,b)=>(S.races[b].date||'').localeCompare(S.races[a].date||''));
+ const ids=Object.keys(S.races).sort((a,b)=>(S.races[b].date||'').localeCompare(S.races[a].date||'')||(S.races[a].venue||'').localeCompare(S.races[b].venue||'')||(S.races[a].rno||0)-(S.races[b].rno||0));
  const ov=document.createElement('div');ov.className='modal';
  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px';
  ov.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0 0 12px">消すレースを選んでね🧸</h3><button id="dx" style="font-size:22px;padding:6px 14px">✕ とじる</button></div><div id="dl"></div><div style="display:flex;gap:8px;margin-top:18px"><button id="dok" class="pri" style="flex:1;padding:14px">選んだレースを消す</button><button id="dcancel" style="flex:1;padding:14px">やめる</button></div></div>';

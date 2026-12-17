@@ -1603,9 +1603,11 @@ function favMemo(r,A){if(r.central||!A.odds)return '';const f=A.byP.map(x=>x.h).
 function oddsBar(r){
   const t=r.oddsAt?new Date(r.oddsAt).toLocaleString('ja-JP',{hour:'2-digit',minute:'2-digit'}):'';const u=r.rid?nkUrl('https://race.netkeiba.com/race/shutuba.html?race_id='+r.rid):null;const mv=oddsMove(r);
   return `<section class="oupd"><p><b>オッズ ${hasOdds(r)?(r.oddsKind==='予想'?'予想 ':'')+esc(t)+' 取り込み':'なし'}</b>${mv?'<br><span>'+esc(mv)+'</span>':''}</p>
-   <div class="btns">${u?`<a class="btn pri" href="${esc(u.url)}" target="_blank" rel="noopener noreferrer">netkeibaでこのレースを開く</a>`:''}</div>
+   <button class="pri big" data-act="oddsupd" style="width:100%;font-size:17px;padding:15px">オッズ・馬体重を取り込むよ🧸</button>
+   <details style="margin-top:10px"><summary>ブックマークで入れる（使わない人は閉じたままでOK🧸）</summary>
+   <div class="btns" style="margin-top:8px">${u?`<a class="btn pri" href="${esc(u.url)}" target="_blank" rel="noopener noreferrer">netkeibaでこのレースを開く</a>`:''}</div>
    <textarea id="f_odds_h" hidden></textarea><textarea id="f_paste" rows="1" placeholder="ブックマークでコピーしたら、ここを長押し→「ペースト」"></textarea>
-   <p class="note">${u?'開いたページでブックマーク「Claude競馬に送る」→「コピーする」→ここに貼ると、このレースのオッズだけ上書きするよ（パドック推奨・予算はそのまま）':'netkeibaのページでブックマーク「Claude競馬に送る」→「コピーする」→ここに貼ると、このレースのオッズだけ上書きするよ'}</p></section>`;
+   <p class="note">${u?'開いたページでブックマーク「Claude競馬に送る」→「コピーする」→ここに貼ると、このレースのオッズだけ上書きするよ（パドック推奨・予算はそのまま）':'netkeibaのページでブックマーク「Claude競馬に送る」→「コピーする」→ここに貼ると、このレースのオッズだけ上書きするよ'}</p></details></section>`;
 }
 function betTab(r,A){
   const cf=cfNow();const budget=r.budget||1000;
@@ -2105,7 +2107,7 @@ function addRace(o,meta){
   if(ex){(o.horses||[]).forEach(h=>{const t=(ex.horses||[]).find(y=>y.no===h.no);if(t){['waku','name','jockey','odds','pop','weight','wdiff'].forEach(k=>{if(h[k]!=null&&h[k]!=='')t[k]=h[k]})}else ex.horses.push(h)});
    if(o.name&&!/^(取り込みレース|.*\d+R)$/.test(o.name))ex.name=o.name;
    if(o.rid)ex.rid=o.rid;if(o.date)ex.date=o.date;if(o.venue)ex.venue=o.venue;if(o.rno)ex.rno=o.rno;
-   S.cur=ex.id;S.edit=false;S.tab='idx';touch(ex);return ex}
+   if(ex.horses.length&&ex.horses.every(h=>h.odds>0)){fillPopR(ex);ex.oddsAt=Date.now();pushOdds(ex)}S.cur=ex.id;S.edit=false;touch(ex);return ex}
   const r=Object.assign(o,{id:newId(),paddock:{order:[],star:null},budget:S.settings.bud0||1000,updated:Date.now()});
   ['name','venue','dist'].forEach(k=>{if(!r[k]&&meta[k])r[k]=meta[k]});
   if(meta.surface&&!r.surface)r.surface=meta.surface;

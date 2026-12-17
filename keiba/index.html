@@ -2121,7 +2121,7 @@ function bulkDeleteDialog(){
 }
 function addRace(o,meta){
   const ex=Object.values(S.races).find(x=>(o.rid&&x.rid===o.rid)||(o.date&&o.venue&&o.rno&&x.date===o.date&&x.venue===o.venue&&+x.rno===+o.rno));
-  if(ex){(o.horses||[]).forEach(h=>{const t=(ex.horses||[]).find(y=>y.no===h.no);if(t){['waku','name','jockey','odds','pop','weight','wdiff','sire','dam','bms','belong','trainer','style','weeks','sex','age','kin'].forEach(k=>{if(h[k]!=null&&h[k]!=='')t[k]=h[k]})}else ex.horses.push(h);if(h.past&&h.past.length>=((t&&t.past)||[]).length&&t)t.past=h.past});
+  if(ex){(o.horses||[]).forEach(h=>{const t=(ex.horses||[]).find(y=>y.no===h.no);if(t){['waku','name','jockey','odds','pop','weight','wdiff','sire','dam','bms','belong','trainer','style','weeks','sex','age','kin'].forEach(k=>{if(h[k]!=null&&h[k]!=='')t[k]=h[k]})}else ex.horses.push(h);if(h.past&&t){const rich=p=>(p||[]).reduce((a,x)=>a+Object.values(x).filter(v=>v!=null&&v!=='').length,0);if(rich(h.past)>=rich(t.past))t.past=h.past}});
    if(o.name&&!/^(取り込みレース|.*\d+R)$/.test(o.name))ex.name=o.name;
    if(o.dist)ex.dist=o.dist;if(o.surface)ex.surface=o.surface;if(o.rid)ex.rid=o.rid;if(o.date)ex.date=o.date;if(o.venue)ex.venue=o.venue;if(o.rno)ex.rno=o.rno;
    if(ex.horses.length&&ex.horses.every(h=>h.odds>0)){fillPopR(ex);ex.oddsAt=Date.now();pushOdds(ex)}S.cur=ex.id;S.edit=false;if(ex.horses.some(h=>h.past&&h.past.length))autoScore(ex);touch(ex);return ex}

@@ -1924,7 +1924,7 @@ function dataRoom(){
   return `<section class="card dr"><h2>🧸 データ室</h2>
    <div class="drs"><div><small>買ったレース</small><b>${sb.n}レース</b><small>的中${sb.hit}</small></div><div><small>収支</small><b class="${sb.pl>=0?'pos':'neg'}">${pm(sb.pl)}</b><small>買った分の合計</small></div><div><small>払戻／投資</small><b class="drm">${yen(sb.t)}/<wbr>${yen(sb.i)}</b><small>${sb.n}レース・回収率${sb.n?sb.pc+'%':'—'}</small></div></div>
    ${sk.n?`<p class="note">見送ったレース${sk.n}つは、アプリの買い目どおりなら${yen(sk.t)}/${yen(sk.i)}（${pm(sk.pl)}）だったよ</p>`:''}
-   ${(()=>{const n=resTargets().length;return n?`<div class="btns"><button class="pri" data-act="resall"${RSG.busy||RSG.all?' disabled':''}>${RSG.all?'取り込み中…':'🧸 結果をまとめて取り込むよ（'+n+'レース）'}</button></div><p class="note">結果がまだのレースを、netkeibaから順番に取り込むよよ。1レース数秒かかるから、終わるまで待ってね</p>`:''})()}
+   ${(()=>{const n=resTargets().length;return n?`<div class="btns"><button class="pri" data-act="resall"${RSG.busy||RSG.all?' disabled':''}>${RSG.all?'取り込み中…':'🧸 結果をまとめて取り込むよ（'+n+'レース）'}</button></div><p class="note">結果がまだのレースを、netkeibaから順番に取り込むよ。1レース数秒かかるから、終わるまで待ってね</p>`:''})()}
    <div class="seg drf">${[['all','すべて'],['bought','買った'],['skip','見送り'],['none','未選択']].map(([k,n])=>`<button class="${F===k?'on':''}" data-act="drf" data-v="${k}">${n}</button>`).join('')}</div>
    ${VN.length>1?`<div class="seg drf"><button class="${!FV?'on':''}" data-act="drv" data-v="">全部の場</button>${VN.map(v=>`<button class="${FV===v?'on':''}" data-act="drv" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`:''}
    ${V.length?days.map(g=>dayHead(g)+g.a.map(row).join('')).join(''):'<p class="mut">ここに出るレースはまだないよ</p>'}

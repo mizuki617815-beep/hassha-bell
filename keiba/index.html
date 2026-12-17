@@ -218,8 +218,8 @@ const activeHorses=r=>{const H=(r.horses||[]).filter(h=>!isOut(r,h));return H.le
 const isFutureRace=r=>!!(r&&r.date&&r.date>todayJst());
 const futureNote=r=>isFutureRace(r)?`<p class="warn"><b>出走馬と馬番はまだ確定してないよ</b>（登録${(r.horses||[]).length}頭・仮の並び）。枠順が決まったら、取り込み直してね🧸</p>`:'';
 // 結果確定後は予想側（パドック・予算・買い方）をロックする。記録の修正はできる
-const isLocked=r=>!!(r&&r.result&&r.result.fin&&r.result.fin.length);
-const lockNote=r=>isLocked(r)?`<p class="warn"><b>結果が確定したレースだよ</b>（${r.result.fin.join('-')}）。パドック・予算・買い方はロックしてるよ🧸（記録は直せるよ）</p>`:'';
+const isLocked=r=>false;/* 結果確定後ロックは本人が頼んでいないため無効（2026-12-18） */
+const lockNote=r=>false?`<p class="warn"><b>結果が確定したレースだよ</b>（${r.result.fin.join('-')}）。パドック・予算・買い方はロックしてるよ🧸（記録は直せるよ）</p>`:'';
 
 function fillPop(r){
   if(!hasOdds(r))return;

@@ -2265,7 +2265,7 @@ function oddsStat(r){
 }
 function pastHtml(h){
   const P=h.past||[];if(!P.length&&!(h.sire||(h.ped&&h.ped.s)||h.bms||(h.ped&&h.ped.b)))return '';
-  return `<div class="past"><div class="pmeta">${esc([(h.sire||(h.ped&&h.ped.s))?'父 '+(h.sire||h.ped.s):'',(h.bms||(h.ped&&h.ped.b))?'母父 '+(h.bms||h.ped.b):'',h.style?'脚質 '+h.style:'',h.weight?'馬体重 '+h.weight+(typeof h.wdiff==='number'?'('+(h.wdiff>0?'+':'')+h.wdiff+')':''):''].filter(Boolean).join('・'))}</div>${(()=>{const t=sireLine(h.sire||(h.ped&&h.ped.s));return t?`<div class="pmeta mut">父の傾向（参考・点数には入れてないよ）：${esc(t)}</div>`:''})()}
+  return `<div class="past"><div class="pmeta">${esc([(h.sire||(h.ped&&h.ped.s))?'父 '+(h.sire||h.ped.s):'',(h.bms||(h.ped&&h.ped.b))?'母父 '+(h.bms||h.ped.b):'',h.sex&&h.age?h.sex+h.age+'歳':'',h.style?'脚質 '+h.style:'',h.weight?'馬体重 '+h.weight+(typeof h.wdiff==='number'?'('+(h.wdiff>0?'+':'')+h.wdiff+')':''):''].filter(Boolean).join('・'))}</div>${(()=>{const t=sireLine(h.sire||(h.ped&&h.ped.s));return t?`<div class="pmeta mut">父の傾向（参考・点数には入れてないよ）：${esc(t)}</div>`:''})()}
    ${P.map(p=>{const g=(z2hAll(p.race||'').match(/(G|Jpn)\s?(I{1,3}|\d)|重賞|OP|オープン|[ABC]\d/)||[''])[0];
      return `<div class="pr1"><span class="pd">${esc((p.date||'').slice(5).replace('-','/'))}</span><span class="pv">${esc((p.venue||'').slice(0,2)+(p.surf||'')+(p.dist||''))}<em class="pn2">${esc(g)}</em></span><b class="pf${p.fin===1?' w':typeof p.fin==='number'&&p.fin<=3?' p':''}">${typeof p.fin==='number'?p.fin+'着':'—'}${p.field?'<small>/'+p.field+'頭</small>':''}</b><span class="pm2">${typeof p.margin==='number'&&p.fin!==1?p.margin+'秒':''}${p.pop?' '+p.pop+'人':''}</span></div>`}).join('')}</div>`;
 }

@@ -1986,7 +1986,7 @@ async function importRaceByUrl(){
   if(hs.length<2){S.msg='レース情報が読めなかったよ🧸 少し待ってもう一度試してね。';render();return}
   const yr=u.id.slice(0,4),mo=u.id.slice(4,6);
   addRace({name:'取り込みレース',venue:'',date:'',rno:parseInt(u.id.slice(10,12))||null,rid:u.id,central:u.jra,horses:hs},{});
-  S.msg=hs.length+'頭を取り込んだよ🧸';render();if(!quiet)resultDialog('🧸 '+hs.length+'頭を取り込んだよ！<br>過去走は入ってないから、指数は簡易表示だよ。');
+  S.msg=hs.length+'頭を取り込んだよ🧸';render();if(!quiet)resultDialog('🧸 '+hs.length+'頭を取り込んだよ！<br>'+(hs.some(h=>h.past&&h.past.length)?'過去走も入ったから、指数は自動採点だよ。':'過去走が読めなかったから、指数は簡易表示だよ。'));
  }catch(e){S.msg='取り込めなかったよ。少し待ってもう一回ためしてね。';render()}
 }
 
@@ -2059,7 +2059,7 @@ async function importRaceById(id,jra,venue,date,rno,quiet){
  S.msg='レース情報を取りに行ってるよ…ちょっと待ってね🧸';render();
  try{
   const url='https://'+(jra?'race':'nar')+'.netkeiba.com/race/shutuba.html?race_id='+id;
-  const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=['=IMPORTHTML(\"'+url+'\",\"table\",1)'];rows[39]=['=IMPORTXML("'+url+'","//title")'];
+  const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=['=IMPORTHTML(\"'+url+'\",\"table\",1)'];rows[20]=['=IMPORTHTML("'+url.replace('shutuba.html','shutuba_past.html')+'","table",1)'];rows[39]=['=IMPORTXML("'+url+'","//title")'];
   await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:rows},{cache:false});
   let vals=null;
   for(let t=0;t<10;t++){if(t)await new Promise(ok=>setTimeout(ok,2500));
@@ -2069,9 +2069,18 @@ async function importRaceById(id,jra,venue,date,rno,quiet){
   const hs=[];let rname='';
   (vals||[]).forEach((row,ri)=>{if(ri>=38&&row[0]&&!rname){rname=String(row[0]).trim().split(' 出馬表')[0].split('|')[0].trim().replace(new RegExp('^'+(venue||'')+'\\s*'+(rno||'')+'R\\s*'),'').replace(/^\d{1,2}R\s*/,'').replace(/\s*\d{1,2}:\d{2}.*$/,'').trim();}const no=parseInt(row[1]);if(!no||!row[3])return;
    hs.push({no,waku:parseInt(row[0])||null,name:String(row[3]).trim(),jockey:String(row[6]||'').trim(),odds:parseFloat(row[9])||null,weight:parseInt(row[8])||null,past:[]});});
+  const pastMap={};
+  (vals||[]).forEach((row,ri)=>{if(ri<20||ri>=38)return;const no=parseInt(row[1]);if(!no)return;const ps=[];
+   for(let c=4;c<=8;c++){const t=String(row[c]||'').replace(/\s+/g,' ').trim();const m=t.match(/(\d{4})\.(\d{2})\.(\d{2})\s+(\S+?)\s+(\d{1,2})\s+(.+?)\s+(芝|ダ|障)(\d{3,4})\s+[\d:.]+\s+\S+\s+(\d{1,2})頭\s+\d+番\s+(\d{1,2})人/);if(!m)continue;
+    const p={date:m[1]+'-'+m[2]+'-'+m[3],venue:m[4],fin:+m[5],race:m[6].slice(0,24),surf:m[7],dist:+m[8],field:+m[9],pop:+m[10]};
+    const cm=t.match(/\s(\d{1,2}(?:-\d{1,2}){1,3})\s*\((\d{2}\.\d)\)/);if(cm){const cs=cm[1].split('-').map(Number);p.c4=cs[cs.length-1];p.l3f=+cm[2]}
+    const mm=t.match(/\((-?\d+\.\d)\)\s*$/);if(mm){p.margin=Math.abs(+mm[1]);if(p.fin===1)p.wm=p.margin}
+    p.lv=gradeLv(p.race);ps.push(p)}
+   if(ps.length)pastMap[no]=ps});
+  hs.forEach(h=>{if(pastMap[h.no])h.past=pastMap[h.no]});
   if(hs.length<2){S.msg='レース情報が読めなかったよ。開催日か見てみてね。';render();return}
   addRace({name:rname||((venue||'')+(rno?rno+'R':'')),venue:venue||'',date:date||'',rno:rno||null,rid:id,central:!!jra,horses:hs},{});
-  S.msg=hs.length+'頭を取り込んだよ🧸';render();if(!quiet)resultDialog('🧸 '+hs.length+'頭を取り込んだよ！<br>過去走は入ってないから、指数は簡易表示だよ。');return true
+  S.msg=hs.length+'頭を取り込んだよ🧸';render();if(!quiet)resultDialog('🧸 '+hs.length+'頭を取り込んだよ！<br>'+(hs.some(h=>h.past&&h.past.length)?'過去走も入ったから、指数は自動採点だよ。':'過去走が読めなかったから、指数は簡易表示だよ。'));return true
  }catch(e){S.msg='取り込めなかったよ。少し待ってもう一回ためしてね。';render()}
 }
 
@@ -2104,16 +2113,16 @@ function bulkDeleteDialog(){
 }
 function addRace(o,meta){
   const ex=Object.values(S.races).find(x=>(o.rid&&x.rid===o.rid)||(o.date&&o.venue&&o.rno&&x.date===o.date&&x.venue===o.venue&&+x.rno===+o.rno));
-  if(ex){(o.horses||[]).forEach(h=>{const t=(ex.horses||[]).find(y=>y.no===h.no);if(t){['waku','name','jockey','odds','pop','weight','wdiff'].forEach(k=>{if(h[k]!=null&&h[k]!=='')t[k]=h[k]})}else ex.horses.push(h)});
+  if(ex){(o.horses||[]).forEach(h=>{const t=(ex.horses||[]).find(y=>y.no===h.no);if(t){['waku','name','jockey','odds','pop','weight','wdiff'].forEach(k=>{if(h[k]!=null&&h[k]!=='')t[k]=h[k]})}else ex.horses.push(h);if(h.past&&h.past.length>=((t&&t.past)||[]).length&&t)t.past=h.past});
    if(o.name&&!/^(取り込みレース|.*\d+R)$/.test(o.name))ex.name=o.name;
    if(o.rid)ex.rid=o.rid;if(o.date)ex.date=o.date;if(o.venue)ex.venue=o.venue;if(o.rno)ex.rno=o.rno;
-   if(ex.horses.length&&ex.horses.every(h=>h.odds>0)){fillPopR(ex);ex.oddsAt=Date.now();pushOdds(ex)}S.cur=ex.id;S.edit=false;touch(ex);return ex}
+   if(ex.horses.length&&ex.horses.every(h=>h.odds>0)){fillPopR(ex);ex.oddsAt=Date.now();pushOdds(ex)}S.cur=ex.id;S.edit=false;if(ex.horses.some(h=>h.past&&h.past.length))autoScore(ex);touch(ex);return ex}
   const r=Object.assign(o,{id:newId(),paddock:{order:[],star:null},budget:S.settings.bud0||1000,updated:Date.now()});
   ['name','venue','dist'].forEach(k=>{if(!r[k]&&meta[k])r[k]=meta[k]});
   if(meta.surface&&!r.surface)r.surface=meta.surface;
   const vj=JRA_VEN.includes(r.venue),vn=NAR_VEN.includes(r.venue);
   r.central=vj?true:vn?false:(meta.central!==undefined?meta.central:!!r.central);
-  if(r.horses&&r.horses.length&&r.horses.every(h=>h.odds>0)){fillPopR(r);r.oddsAt=Date.now();pushOdds(r)}S.races[r.id]=r;S.cur=r.id;S.edit=false;S.tab='idx';touch(r);return r;
+  if(r.horses&&r.horses.length&&r.horses.every(h=>h.odds>0)){fillPopR(r);r.oddsAt=Date.now();pushOdds(r)}S.races[r.id]=r;S.cur=r.id;S.edit=false;S.tab='idx';if(r.horses&&r.horses.some(h=>h.past&&h.past.length))autoScore(r);touch(r);return r;
 }
 function formMeta(){const g=id=>{const e=$(id);return e?e.value.trim():''};return {name:g('#f_name'),venue:g('#f_venue'),dist:g('#f_dist'),surface:g('#f_surf')||'ダ',central:!!$('#f_cen .on')&&$('#f_cen .on').dataset.v==='1'}}
 function pasteBox(ids){

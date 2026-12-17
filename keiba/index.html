@@ -1381,7 +1381,7 @@ function raceTab(){
      ${ids.length?'<div class="btns"><button data-act="cancel">閉じる</button></div>':''}
      <details${BMOPEN()?' open':''}><summary>ブックマーク「Claude競馬に送る」の作り方（最初の1回だけ）</summary>
       <ol class="steps"><li>下の<b>「ブックマーク用の文をコピー」</b>を押す</li>
-      <li>Safariで好きなページを開き、共有ボタン→<b>「ブックマークを追加」</b>。名前を<b>「Claude競馬に送る」</b>にして保存</li>
+      <li>Safari/Chromeで好きなページを開き、共有ボタン→<b>「ブックマークを追加」</b>。名前を<b>「Claude競馬に送る」</b>にして保存</li>
       <li>ブックマーク一覧→<b>編集</b>→今のブックマークを開いて、<b>アドレスを全部消して貼り付け</b>→完了</li>
       <li>使う時は、netkeibaのレースのページでアドレス欄に<b>「Claude競馬」</b>と入力すると出てくるブックマークを押すのが早いよ（ブックマーク一覧からでもOK）</li></ol>
       <div class="btns"><button class="pri" data-act="cpbm">ブックマーク用の文をコピー</button></div>
@@ -1416,7 +1416,7 @@ function setTab(){
    <p class="note">netkeibaの出馬表で押すと、5走・オッズ・馬体重・父と母父をまとめてコピーするよ。アプリを直した時は、このブックマークも新しくすると最新の読み取りになるよ。</p>
    <div class="btns"><button class="pri" data-act="cpbm">ブックマーク用の文をコピー</button></div>
    <p class="lbl2">はじめて作る時</p>
-   <ol class="steps"><li>上のボタンでコピー</li><li>Safariで好きなページを開き、共有ボタン→<b>「ブックマークを追加」</b>。名前を<b>「Claude競馬に送る」</b>にして保存</li><li>ブックマーク一覧→<b>編集</b>→今のブックマークを開いて、<b>アドレスを全部消して貼り付け</b>→完了</li></ol>
+   <ol class="steps"><li>上のボタンでコピー</li><li>Safari/Chromeで好きなページを開き、共有ボタン→<b>「ブックマークを追加」</b>。名前を<b>「Claude競馬に送る」</b>にして保存</li><li>ブックマーク一覧→<b>編集</b>→今のブックマークを開いて、<b>アドレスを全部消して貼り付け</b>→完了</li></ol>
    <p class="lbl2">新しくする時</p>
    <ol class="steps"><li>上のボタンでコピー</li><li>ブックマーク一覧→<b>編集</b>→「Claude競馬に送る」を開いて、<b>アドレスを全部消して貼り付け</b>→完了</li><li>netkeibaの出馬表で押し直す。「血統つき」と出れば新しい方だよ</li></ol>
    <p class="note">使う時は、netkeibaのアドレス欄に「Claude競馬」と入力すると出てくるよ。ページの中を読んで文にするだけで、外部への送信はなく、ログイン情報にも触れないよ。</p></section>
@@ -1539,7 +1539,7 @@ function idxTab(r,A){
   if(S.view==='diag'){
     const gk=vItems().filter(it=>A.rows.every(x=>x.items.find(y=>y.k===it.k).gray)).map(it=>it.k==='ketsu'?'血統はデータがないよ（新しいブックマークで読むと出るよ）':it.k==='ninki'?'人気はオッズが出てから出るよ':it.n+'はデータがないよ');
     const offK=vItems().filter(it=>!(S.settings.w[it.k]>0)&&!A.rows.every(x=>x.items.find(y=>y.k===it.k).gray));
-    h+=`<details class="legend-fold"><summary style="padding:12px 4px;font-size:16px">指数の見方🧸（タップで開くよ）</summary><div class="legend">${vItems().map(it=>`<span><b>${it.a}</b>＝${it.n}（${it.m}点）</span>`).join('')}<span class="lnote">印：◎○☆△は指数の順位と妙味（◎1位、○2位、☆妙味、△相手）。<b class="g">妙味</b>＝指数は上位なのに人気が低い馬、<b class="r">危険人気</b>＝人気なのに指数が低い馬（人気と指数のずれ）。ずれは表示だけで、買う金額は変えないよ。</span><span class="lnote"><b class="hb">隠れ好走</b>＝前走の着順ほど中身が悪くなかった馬（上がり3位以内なのに4着以下／4コーナー後ろの方から5着以内／勝ち馬と0.5秒以内の4着以下）。印は表示と記録だけで、買い目は変えないよ。${hidHas(r)?'':'このレースは前走の中身が読めてないから印は出ないよ（新しいブックマークで読み直すと出るよ）。'}</span><span class="lnote">合計${maxPt()}点満点${S.settings.pad?'（パドック推奨は+4点）':''}。${S.settings.w.ketsu>0?'':'血統は点数に入れず、馬をタップすると父の傾向を参考に出すよ。'}</span>${gk.length?`<span class="lnote">「—」＝${gk.join('。')}。</span>`:''}${offK.length?`<span class="lnote">点線の${offK.map(it=>it.n).join('・')}は参考表示で、点数には入れてないよ（設定で変更できるよ）。</span>`:''}</div></details>`;
+    h+=`<details class="legend-fold"><summary style="padding:12px 4px;font-size:16px">指数の見方🧸（タップで開くよ）</summary><div class="legend">${vItems().map(it=>`<span><b>${it.a}</b>＝${it.n}（${it.m}点）</span>`).join('')}<span class="lnote">印：◎○☆△は指数の順位と妙味（◎1位、○2位、☆妙味、△相手）。<b class="g">妙味</b>＝指数は上位なのに人気が低い馬、<b class="r">危険人気</b>＝人気なのに指数が低い馬（人気と指数のずれ）。ずれは表示だけで、買う金額は変えないよ。</span><span class="lnote"><b class="hb">隠れ好走</b>＝前走の着順ほど中身が悪くなかった馬（上がり3位以内なのに4着以下／4コーナー後ろの方から5着以内／勝ち馬と0.5秒以内の4着以下）。印は表示と記録だけで、買い目は変えないよ。${hidHas(r)?'':'このレースは前走の中身が読めてないから印は出ないよ（新しいブックマークで読み直すと出るよ）。'}</span><span class="lnote">バーは平均との差だよ。合計${maxPt()}点満点${S.settings.pad?'（パドック推奨は+4点）':''}。${S.settings.w.ketsu>0?'':'血統は点数に入れず、馬をタップすると父の傾向を参考に出すよ。'}</span>${gk.length?`<span class="lnote">「—」＝${gk.join('。')}。</span>`:''}${offK.length?`<span class="lnote">点線の${offK.map(it=>it.n).join('・')}は参考表示で、点数には入れてないよ（設定で変更できるよ）。</span>`:''}</div></details>`;
     h+=rows.map(x=>`<div class="hr${S.open===x.h.no?' open':''}" data-act="open" data-v="${x.h.no}">
       <div class="l1"><span class="mk">${x.mark||''}</span>${badgeNo(r,x.h.no)}<div class="nm"><b>${esc(x.h.name)}</b>${x.badge?`<span class="bd ${x.badge==='妙味'?'g':'r'}">${x.badge}</span>`:''}${hidBadge(x)}${(()=>{const ti=r.central&&trInfo(r);return ti&&ti.pick&&ti.pick.no===x.h.no?'<span class="bd o">時計</span>':''})()}${x.warn.length?'<span class="wi">⚠</span>':''}<small>${esc(x.h.jockey)}${trnTxt(x.h)}${x.h.prev?'・'+esc(x.h.prev):''}</small></div>
       <div class="sc"><b>${x.score}</b><small>${popTxt(A,x.h,r)}</small></div></div>

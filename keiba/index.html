@@ -195,7 +195,7 @@ const MARK=['◎','○','▲','△','△','△'];
 const comb=(n,k)=>{let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return Math.round(r)};
 const key3=(a,b,c)=>[a,b,c].sort((x,y)=>x-y).join('-');
 const key2=(a,b)=>[a,b].sort((x,y)=>x-y).join('-');
-const hasOdds=r=>r.horses.length>0&&r.horses.every(h=>h.odds>0);
+const hasOdds=r=>{const hs=r.horses.filter(h=>!h.scratch);return hs.length>0&&hs.filter(h=>h.odds>0).length>=Math.max(2,hs.length-1)};
 
 function fillPop(r){
   if(!hasOdds(r))return;
@@ -229,7 +229,7 @@ function analyze(r,set){
   const p=ex.map(e=>e/se);
   // market win prob
   let q=null;
-  if(odds){const inv=H.map(h=>1/h.odds);const si=inv.reduce((a,b)=>a+b,0);q=inv.map(v=>v/si)}
+  if(odds){const inv=H.map(h=>h.odds>0?1/h.odds:0);const si=inv.reduce((a,b)=>a+b,0);q=inv.map(v=>v/si)}
   const trioP=harville(p,1,1),trioQ=q?harville(q,set.gam,set.del):null;
   const place=placeProb(trioP,H);
   rows.forEach((x,i)=>{x.p=p[i];x.q=q?q[i]:null;x.place=place[x.h.no]||0;x.ev=odds?p[i]*x.h.odds:null});

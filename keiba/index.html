@@ -1346,7 +1346,7 @@ function badgeNo(r,no){const h=r.horses.find(x=>x.no===no);const w=h?h.waku:1;re
 function hn(r,no){const h=r&&r.horses&&r.horses.find(x=>x.no===no);return no+'番'+(h&&h.name?' '+h.name:'')}
 function hL(r,a){return a.map(n=>hn(r,n)).join('・')}
 function hNames(r,a){const u=[...new Set(a)];return u.length?`<ul class="hnl">${u.map(n=>{const h=r.horses.find(x=>x.no===n)||{};return `<li>${badgeNo(r,n)}<span class="hnm">${esc(h.name||'')}</span>${h.pop?`<small>${h.pop}人気</small>`:''}</li>`}).join('')}</ul>`:''}
-function popTxt(A,h,r){const y=r&&r.oddsKind==='予想';return A.odds&&h.pop&&h.odds?`${y?'予想':''}${h.pop}人気<small> ${h.odds}倍</small>`:'<small class="mut">人気は発売後</small>'}
+function popTxt(A,h,r){const y=r&&r.oddsKind==='予想';return A.odds&&h.pop&&h.odds?`${y?'予想':''}${h.pop}人気<small> ${h.odds}倍</small>`:(A.odds?'<small class="mut">オッズなし（取消・除外？）</small>':'<small class="mut">人気は発売後</small>')}
 
 // ---- race tab ----
 const needPed=r=>!!(r&&r.src==='nksp'&&r.central&&!(r.horses||[]).some(h=>h.ped));

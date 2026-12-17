@@ -185,6 +185,12 @@ html{scroll-padding-top:calc(var(--hdh,90px) + 8px)}
 .pr1{white-space:normal}.pr1 .pv{overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 .pbtn .pm{white-space:normal;overflow:visible;overflow-wrap:anywhere}
 .outrow{opacity:.55}button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+/* 2026-12-18 実データ確認の続き：長い馬名の省略を残さない */
+.pnm{max-width:none}
+#hd .ttl,#hd h1{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.hnm{flex:1}
+.chip,.chips.exg .chip{overflow-wrap:anywhere}
+.chip span,.hnl li span{overflow-wrap:anywhere}
 </style></head><body>
 <header id="hd"></header><main id="main"><p>読み込み中…</p></main><div id="toast" hidden role="status"></div>
 <script>

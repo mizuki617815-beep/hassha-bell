@@ -2083,7 +2083,7 @@ async function importRaceById(id,jra,venue,date,rno,quiet){
    const rest=ix>=0?t.slice(ix+h.name.length):t;const dm=rest.match(/^(.+?)\((.+?)\)(\S+?)・(\S+?)\s/);if(dm){h.dam=dm[1].trim();h.bms=dm[2].trim();h.belong=dm[3].trim();h.trainer=dm[4].trim()}
    const sm=t.match(/\n(逃|先|差|追)\n/);if(sm)h.style=sm[1];
    const wm=t.match(/中(\d+)週/);if(wm)h.weeks=+wm[1];
-   const bw=t.match(/(\d{3})kg\(([+-]?\d+)\)/);if(bw){h.weight=+bw[1];h.wdiff=+bw[2]}
+   const bw=t.match(/(\d{3})\s*kg\s*\(\s*([+-]?\d+)\s*\)/)||t.match(/(\d{3})\s*\(\s*([+-]\d+)\s*\)/);if(bw){h.weight=+bw[1];h.wdiff=+bw[2]}
    const km=String(row[4]||'').match(/(牡|牝|セ|騸)(\d)/);if(km){h.sex=km[1];h.age=+km[2]}
    const kin=String(row[4]||'').match(/(\d{2}\.\d)\s*$/);if(kin)h.kin=+kin[1]});
   if(hs.length<2){S.msg='レース情報が読めなかったよ。開催日か見てみてね。';render();return}

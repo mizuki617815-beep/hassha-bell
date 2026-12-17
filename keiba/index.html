@@ -340,7 +340,7 @@ function buildBets(r,A,budget,cf){
   // 川崎・船橋・金沢33Rの試算：◎軸 23/33・62% → 1番人気軸 29/33・90%（場別 93%・79%・99%）。発売前は◎軸
   if(!r.central&&!fromPad&&A.byP.length>=4){
     if(A.odds){
-      const fav=[...r.horses].sort((a,b)=>a.pop-b.pop)[0].no;
+      const fav=[...r.horses].filter(h=>h.pop).sort((a,b)=>a.pop-b.pop)[0].no;
       const opp=A.byP.filter(x=>x.h.no!==fav).map((x,i)=>({no:x.h.no,s:i+x.h.pop,i})).sort((a,b)=>a.s-b.s||a.i-b.i).slice(0,4).map(x=>x.no);
       return buildBetsAxis(r,A,budget,fav,opp,'fav');
     }
@@ -1460,7 +1460,7 @@ function betsNow(r,A,budget,J){
   const per=Object.assign({},Bx.per);const nk=!per['複勝 '+p.no];per['複勝 '+p.no]=(per['複勝 '+p.no]||0)+TM_EACH;
   return Object.assign({},Bx,{tickets:[...Bx.tickets,t],per,total:Bx.total+TM_EACH,inBudget:(Bx.inBudget!=null?Bx.inBudget:Bx.total)+TM_EACH,pts:Bx.pts+(nk?1:0),tmInfo:{no:p.no,pop:p.pop,on:true,inW,amt:TM_EACH}});
 }
-function betsCore(r,A,budget,J){const st=styOf(r);if(KEN[st]){const b=kenBets(r,A,budget,st);if(b)return b}if(st==='hit'){const b=hitBets(r,A,budget);if(b)return b}if(st==='shot'){const b=shotBets(r,A,budget);if(b)return b}J=J||raceJudge(r,A);return isFuku(r,A,J)?fukuBets(r,A,budget,J.fuku):isSmall(r,A,J)?smallBets(r,A,budget,!!r.smallFull):buildBets(r,A,budget,cfNow())}
+function betsCore(r,A,budget,J){J=J||raceJudge(r,A);if(isSmall(r,A,J)&&!isFuku(r,A,J))return smallBets(r,A,budget,!!r.smallFull);const st=styOf(r);if(KEN[st]){const b=kenBets(r,A,budget,st);if(b)return b}if(st==='hit'){const b=hitBets(r,A,budget);if(b)return b}if(st==='shot'){const b=shotBets(r,A,budget);if(b)return b}J=J||raceJudge(r,A);return isFuku(r,A,J)?fukuBets(r,A,budget,J.fuku):isSmall(r,A,J)?smallBets(r,A,budget,!!r.smallFull):buildBets(r,A,budget,cfNow())}
 // ---- 今日の狙い目：読み込んだレースから、開催ごと3R・全体5Rまで ----
 function todayPicks(ids){
   const r0=cur();const day=(r0&&r0.date)||ids.map(id=>S.races[id].date||'').sort().pop();
@@ -1539,7 +1539,7 @@ function idxTab(r,A){
   if(S.view==='diag'){
     const gk=vItems().filter(it=>A.rows.every(x=>x.items.find(y=>y.k===it.k).gray)).map(it=>it.k==='ketsu'?'血統はデータがないよ（新しいブックマークで読むと出るよ）':it.k==='ninki'?'人気はオッズが出てから出るよ':it.n+'はデータがないよ');
     const offK=vItems().filter(it=>!(S.settings.w[it.k]>0)&&!A.rows.every(x=>x.items.find(y=>y.k===it.k).gray));
-    h+=`<details class="legend-fold"><summary style="padding:12px 4px;font-size:16px">指数の見方🧸（タップで開くよ）</summary><div class="legend">${vItems().map(it=>`<span><b>${it.a}</b>＝${it.n}（${it.m}点）</span>`).join('')}<span class="lnote">印：◎○▲△は指数の順位（1位から）。<b class="g">妙味</b>＝指数は上位なのに人気が低い馬、<b class="r">危険人気</b>＝人気なのに指数が低い馬（人気と指数のずれ）。ずれは表示だけで、買う金額は変えないよ。</span><span class="lnote"><b class="hb">隠れ好走</b>＝前走の着順ほど中身が悪くなかった馬（上がり3位以内なのに4着以下／4コーナー後ろの方から5着以内／勝ち馬と0.5秒以内の4着以下）。印は表示と記録だけで、買い目は変えないよ。${hidHas(r)?'':'このレースは前走の中身が読めてないから印は出ないよ（新しいブックマークで読み直すと出るよ）。'}</span><span class="lnote">合計${maxPt()}点満点${S.settings.pad?'（パドック推奨は+4点）':''}。${S.settings.w.ketsu>0?'':'血統は点数に入れず、馬をタップすると父の傾向を参考に出すよ。'}</span>${gk.length?`<span class="lnote">「—」＝${gk.join('。')}。</span>`:''}${offK.length?`<span class="lnote">点線の${offK.map(it=>it.n).join('・')}は参考表示で、点数には入れてないよ（設定で変更できるよ）。</span>`:''}</div></details>`;
+    h+=`<details class="legend-fold"><summary style="padding:12px 4px;font-size:16px">指数の見方🧸（タップで開くよ）</summary><div class="legend">${vItems().map(it=>`<span><b>${it.a}</b>＝${it.n}（${it.m}点）</span>`).join('')}<span class="lnote">印：◎○☆△は指数の順位と妙味（◎1位、○2位、☆妙味、△相手）。<b class="g">妙味</b>＝指数は上位なのに人気が低い馬、<b class="r">危険人気</b>＝人気なのに指数が低い馬（人気と指数のずれ）。ずれは表示だけで、買う金額は変えないよ。</span><span class="lnote"><b class="hb">隠れ好走</b>＝前走の着順ほど中身が悪くなかった馬（上がり3位以内なのに4着以下／4コーナー後ろの方から5着以内／勝ち馬と0.5秒以内の4着以下）。印は表示と記録だけで、買い目は変えないよ。${hidHas(r)?'':'このレースは前走の中身が読めてないから印は出ないよ（新しいブックマークで読み直すと出るよ）。'}</span><span class="lnote">合計${maxPt()}点満点${S.settings.pad?'（パドック推奨は+4点）':''}。${S.settings.w.ketsu>0?'':'血統は点数に入れず、馬をタップすると父の傾向を参考に出すよ。'}</span>${gk.length?`<span class="lnote">「—」＝${gk.join('。')}。</span>`:''}${offK.length?`<span class="lnote">点線の${offK.map(it=>it.n).join('・')}は参考表示で、点数には入れてないよ（設定で変更できるよ）。</span>`:''}</div></details>`;
     h+=rows.map(x=>`<div class="hr${S.open===x.h.no?' open':''}" data-act="open" data-v="${x.h.no}">
       <div class="l1"><span class="mk">${x.mark||''}</span>${badgeNo(r,x.h.no)}<div class="nm"><b>${esc(x.h.name)}</b>${x.badge?`<span class="bd ${x.badge==='妙味'?'g':'r'}">${x.badge}</span>`:''}${hidBadge(x)}${(()=>{const ti=r.central&&trInfo(r);return ti&&ti.pick&&ti.pick.no===x.h.no?'<span class="bd o">時計</span>':''})()}${x.warn.length?'<span class="wi">⚠</span>':''}<small>${esc(x.h.jockey)}${trnTxt(x.h)}${x.h.prev?'・'+esc(x.h.prev):''}</small></div>
       <div class="sc"><b>${x.score}</b><small>${popTxt(A,x.h,r)}</small></div></div>
@@ -1554,7 +1554,7 @@ function idxTab(r,A){
       ${S.open===x.h.no?detail(r,A,x):''}</div>`).join('');
   h+=`<p class="note">勝率・複勝率は、10〜12月の中央732レースで「この数字の馬が実際にどれだけ来たか」に合わせて直した値だよ。人気は直前のオッズで判定するよ。</p>`;
   }else{
-    const top=A.byP.filter(x=>['◎','○','▲','☆'].includes(x.mark));
+    const top=(S.sort==='no'?[...A.byP].sort((a,b)=>a.h.no-b.h.no):A.byP).filter(x=>['◎','○','▲','☆'].includes(x.mark));
     h+=top.map(x=>`<div class="hcard"><div class="l1"><span class="mk big">${x.mark}</span>${badgeNo(r,x.h.no)}<div class="nm"><b>${esc(x.h.name)}</b>${hidBadge(x)}<small>${esc(x.h.jockey)}${trnTxt(x.h)}</small></div><div class="sc"><b>${x.score}</b><small>${popTxt(A,x.h,r)}</small></div></div>
       <div class="nums"><span>勝率 <b>${pct(cP(x))}</b></span><span>複勝率 <b>${pct(cQ(x))}</b></span>${A.odds?`<span>期待値 <b>${cE(x).toFixed(2)}</b></span>`:''}</div>${detail(r,A,x)}</div>`).join('');
   }
@@ -1611,7 +1611,7 @@ function oddsBar(r){
 }
 function betTab(r,A){
   const cf=cfNow();const budget=r.budget||1000;
-  const J=raceJudge(r,A);const sty=styOf(r);const fukuOn=sty==='bal'&&isFuku(r,A,J);const smallOn=sty==='bal'&&!fukuOn&&isSmall(r,A,J);const B0=betsNow(r,A,budget,J);const EX=r.extra||{};
+  const J=raceJudge(r,A);const sty=styOf(r);const fukuOn=sty==='bal'&&isFuku(r,A,J);const smallOn=!fukuOn&&isSmall(r,A,J);const B0=betsNow(r,A,budget,J);const EX=r.extra||{};
   const B=applyExtra(r,A,B0,EX);const outAmt=B.total-B.inBudget;const overAmt=Math.max(0,(B.inBudget!=null?B.inBudget:B.total)-budget);
   const tag=[];const modeTxt=r.central?'中央モード':'地方モード';if(B.mode==='axis')tag.push('パドック未入力のため◎軸（パドック推奨を入れると、推奨中心に切り替わるよ）');else if(B.mode==='fav')tag.push('パドック未入力のため1番人気を軸（パドック推奨を入れると、推奨中心に切り替わるよ）');else if(B.mode==='pad')tag.push(B.padOld?'参考：前の形（3連複1/3＋ワイド）で表示中':'パドック推奨から組んでるよ（軸は'+(padFirst()?'1番目に書いた馬':'推奨の中で指数1位')+'）');else if(B.mode==='padsmall')tag.push('パドック推奨から組んでるよ（地方なので、'+(padFirst()?'1番目に書いた馬':'推奨の中で指数1位')+'からのワイド流しだけ）');else if(B.mode==='small')tag.push(B.full?'予算どおり：固い判定の買い目（評価1位から評価2位・3位へのワイド2点）に予算を全部':'少額モード：評価1位から評価2位・3位へのワイド2点だけ');else if(B.mode==='fuku')tag.push('見送り推奨のレースなので、組み合わせは買わずに妙味馬の複勝だけ');else if(B.mode==='hit')tag.push(B.popOrder?'的中優先：人気上位2頭（1番人気・2番人気）の複勝とワイド1点':'的中優先：評価1位・2位の複勝とワイド1点');else if(B.mode==='shot')tag.push('一発狙い：3連単のフォーメーション');else if(KEN[B.mode])tag.push(KEN[B.mode].nm+'を買うなら：'+(B.ken?B.ken.shape:''));else if(!B.fromPad)tag.push('仮：パドックがまだだから、印の上位4頭で組んでるよ');if(!A.odds)tag.push('発売前：人気・払戻はオッズを入れてから');else if(r.oddsKind==='予想')tag.push('netkeibaの予想オッズで計算中だよ（発売後に直前更新してね）');
   let h=oddsBar(r)+`<div class="budget"><label>予算（任意）<input id="bud" type="number" inputmode="numeric" step="100" min="100" value="${budget}" data-act="bud"></label>${[1000,2000,3000,5000].map(v=>`<button class="chip${v===budget?' on':''}" data-act="budq" data-v="${v}">${v.toLocaleString()}</button>`).join('')}</div>
@@ -1997,7 +1997,7 @@ function importDialog(){
  let selV='',selR=[];
  const ov=document.createElement('div');ov.className='modal';
  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px';
- ov.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;padding:18px;max-width:420px;width:100%"><h3 style="margin:0 0 12px">レースを選んでね🧸</h3><p style="margin:0 0 6px">競馬場</p><div id="dv" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">中央競馬場</p><div id="dj" style="display:flex;flex-wrap:wrap;gap:6px"></div><div id="dk" style="display:none"><p style="margin:14px 0 6px">回</p><div id="dkai" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">日目</p><div id="dnichi" style="display:flex;flex-wrap:wrap;gap:6px"></div></div><p style="margin:14px 0 6px">レース番号</p><div id="dr" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">日付</p><input id="dd" type="date" value="'+today+'" style="font-size:16px;padding:8px;width:100%"><div style="display:flex;gap:8px;margin-top:18px"><button id="dok" class="pri" style="flex:1;padding:14px;font-size:16px">取り込むよ</button><button id="dcancel" style="flex:1;padding:14px">やめる</button></div></div>';
+ ov.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto"><h3 style="margin:0 0 12px">レースを選んでね🧸</h3><p style="margin:0 0 6px">競馬場</p><div id="dv" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">中央競馬場</p><div id="dj" style="display:flex;flex-wrap:wrap;gap:6px"></div><div id="dk" style="display:none"><p style="margin:14px 0 6px">回</p><div id="dkai" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">日目</p><div id="dnichi" style="display:flex;flex-wrap:wrap;gap:6px"></div></div><p style="margin:14px 0 6px">レース番号</p><div id="dr" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">日付</p><input id="dd" type="date" value="'+today+'" style="font-size:16px;padding:8px;width:100%"><div style="display:flex;gap:8px;margin-top:18px"><button id="dok" class="pri" style="flex:1;padding:14px;font-size:16px">取り込むよ</button><button id="dcancel" style="flex:1;padding:14px">やめる</button></div></div>';
  document.body.appendChild(ov);
  const dv=ov.querySelector('#dv'),dr=ov.querySelector('#dr'),dj=ov.querySelector('#dj');
  function chips(el,items,sel,fn){el.innerHTML='';const dt=(ov.querySelector('#dd')||{}).value||today;const live=window.__liveVenues||new Set(Object.values(S.races).filter(r=>r.date===dt).map(r=>r.venue));items.forEach(it=>{const b=document.createElement('button');const isLive=live.has(it);b.textContent=(isLive?'🏇 ':'')+it;b.style.cssText='padding:10px 14px;border-radius:999px;font-size:15px'+(isLive?';border:2px solid #2ecc71;color:#2ecc71;font-weight:700':'')+((Array.isArray(sel)?sel.includes(it):String(it)===String(sel))?';background:var(--acc,#e91e63);color:#fff':'');b.onclick=()=>fn(it);el.appendChild(b)})}
@@ -2110,7 +2110,7 @@ function bulkDeleteDialog(){
  const dl=ov.querySelector('#dl');
  ids.forEach(id=>{const r=S.races[id];const lab=document.createElement('label');
   lab.style.cssText='display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line,#ddd);font-size:15px';
-  lab.innerHTML='<input type="checkbox" value="'+id+'" style="width:22px;height:22px"><span>'+(r.date||'')+' '+(r.venue||'')+(r.rno?r.rno+'R':'')+' '+(r.name||'')+'</span>';
+  lab.innerHTML='<input type="checkbox" value="'+id+'" style="width:22px;height:22px"><span>'+(r.date||'')+' '+(r.venue||'')+(r.rno?r.rno+'R':'')+' '+((r.name||'').replace(/#REF!/g,''))+'</span>';
   dl.appendChild(lab)});
  ov.querySelector('#dcancel').onclick=()=>ov.remove();const dx=ov.querySelector('#dx');if(dx)dx.onclick=()=>ov.remove();
  ov.querySelector('#dok').onclick=()=>{const sel=[...dl.querySelectorAll('input:checked')].map(x=>x.value);

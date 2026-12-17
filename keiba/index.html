@@ -1489,7 +1489,7 @@ function betsNow(r,A,budget,J){
   const per=Object.assign({},Bx.per);const nk=!per['複勝 '+p.no];per['複勝 '+p.no]=(per['複勝 '+p.no]||0)+TM_EACH;
   return Object.assign({},Bx,{tickets:[...Bx.tickets,t],per,total:Bx.total+TM_EACH,inBudget:(Bx.inBudget!=null?Bx.inBudget:Bx.total)+TM_EACH,pts:Bx.pts+(nk?1:0),tmInfo:{no:p.no,pop:p.pop,on:true,inW,amt:TM_EACH}});
 }
-function betsCore(r,A,budget,J){J=J||raceJudge(r,A);if(isSmall(r,A,J)&&!isFuku(r,A,J))return smallBets(r,A,budget,!!r.smallFull);const st=styOf(r);if(KEN[st]){const b=kenBets(r,A,budget,st);if(b)return b}if(st==='hit'){const b=hitBets(r,A,budget);if(b)return b}if(st==='shot'){const b=shotBets(r,A,budget);if(b)return b}J=J||raceJudge(r,A);return isFuku(r,A,J)?fukuBets(r,A,budget,J.fuku):isSmall(r,A,J)?smallBets(r,A,budget,!!r.smallFull):buildBets(r,A,budget,cfNow())}
+function betsCore(r,A,budget,J){const st=styOf(r);if(KEN[st]){const b=kenBets(r,A,budget,st);if(b)return b}if(st==='hit'){const b=hitBets(r,A,budget);if(b)return b}if(st==='shot'){const b=shotBets(r,A,budget);if(b)return b}J=J||raceJudge(r,A);return isFuku(r,A,J)?fukuBets(r,A,budget,J.fuku):isSmall(r,A,J)?smallBets(r,A,budget,!!r.smallFull):buildBets(r,A,budget,cfNow())}
 // ---- 今日の狙い目：読み込んだレースから、開催ごと3R・全体5Rまで ----
 function todayPicks(ids){
   const r0=cur();const _t=new Date();const day=_t.getFullYear()+'-'+('0'+(_t.getMonth()+1)).slice(-2)+'-'+('0'+_t.getDate()).slice(-2);
@@ -1648,7 +1648,7 @@ function oddsBar(r){
 }
 function betTab(r,A){
   ensureCal(A);const cf=cfNow();const budget=r.budget||1000;
-  const J=raceJudge(r,A);const sty=styOf(r);const fukuOn=sty==='bal'&&isFuku(r,A,J);const smallOn=!fukuOn&&isSmall(r,A,J);const B0=betsNow(r,A,budget,J);const EX=r.extra||{};
+  const J=raceJudge(r,A);const sty=styOf(r);const fukuOn=sty==='bal'&&isFuku(r,A,J);const smallOn=sty==='bal'&&!fukuOn&&isSmall(r,A,J);const B0=betsNow(r,A,budget,J);const EX=r.extra||{};
   const B=applyExtra(r,A,B0,EX);const outAmt=B.total-B.inBudget;const overAmt=Math.max(0,(B.inBudget!=null?B.inBudget:B.total)-budget);
   const tag=[];const modeTxt=r.central?'中央モード':'地方モード';if(B.mode==='axis')tag.push('パドック未入力のため◎軸（パドック推奨を入れると、推奨中心に切り替わるよ）');else if(B.mode==='fav')tag.push('パドック未入力のため1番人気を軸（パドック推奨を入れると、推奨中心に切り替わるよ）');else if(B.mode==='pad')tag.push(B.padOld?'参考：前の形（3連複1/3＋ワイド）で表示中':'パドック推奨から組んでるよ（軸は'+(padFirst()?'1番目に書いた馬':'推奨の中で指数1位')+'）');else if(B.mode==='padsmall')tag.push('パドック推奨から組んでるよ（地方なので、'+(padFirst()?'1番目に書いた馬':'推奨の中で指数1位')+'からのワイド流しだけ）');else if(B.mode==='small')tag.push(B.full?'予算どおり：固い判定の買い目（評価1位から評価2位・3位へのワイド2点）に予算を全部':'少額モード：評価1位から評価2位・3位へのワイド2点だけ');else if(B.mode==='fuku')tag.push('見送り推奨のレースなので、組み合わせは買わずに妙味馬の複勝だけ');else if(B.mode==='hit')tag.push(B.popOrder?'的中優先：人気上位2頭（1番人気・2番人気）の複勝とワイド1点':'的中優先：評価1位・2位の複勝とワイド1点');else if(B.mode==='shot')tag.push('一発狙い：3連単のフォーメーション');else if(KEN[B.mode])tag.push(KEN[B.mode].nm+'をもし買うなら：'+(B.ken?B.ken.shape:''));else if(!B.fromPad)tag.push('仮：パドックがまだだから、印の上位4頭で組んでるよ');if(!A.odds)tag.push('発売前：人気・払戻はオッズを入れてから');else if(r.oddsKind==='予想')tag.push('netkeibaの予想オッズで計算中だよ（発売後に直前更新してね）');
   let h=futureNote(r)+lockNote(r)+oddsBar(r)+`<div class="budget"><label>予算（100円単位）<input id="bud" type="number" inputmode="numeric" step="100" min="100" value="${budget}" data-act="bud"${isLocked(r)?' disabled':''}></label>${[1000,2000,3000,5000].map(v=>`<button class="chip${v===budget?' on':''}" data-act="budq" data-v="${v}">${v.toLocaleString()}</button>`).join('')}</div>

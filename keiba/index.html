@@ -2162,13 +2162,13 @@ function addRace(o,meta){
   if(ex){(o.horses||[]).forEach(h=>{const t=(ex.horses||[]).find(y=>y.no===h.no);if(t){['waku','name','jockey','odds','pop','weight','wdiff','sire','dam','bms','belong','trainer','style','weeks','sex','age','kin'].forEach(k=>{if(h[k]!=null&&h[k]!=='')t[k]=h[k]})}else ex.horses.push(h);if(h.past&&t){const rich=p=>(p||[]).reduce((a,x)=>a+Object.values(x).filter(v=>v!=null&&v!=='').length,0);if(rich(h.past)>=rich(t.past))t.past=h.past}});
    if(o.name&&!/^(取り込みレース|.*\d+R)$/.test(o.name))ex.name=o.name;
    if(o.dist)ex.dist=o.dist;if(o.surface)ex.surface=o.surface;if(o.rid)ex.rid=o.rid;if(o.date)ex.date=o.date;if(o.venue)ex.venue=o.venue;if(o.rno)ex.rno=o.rno;
-   if(ex.horses.length&&ex.horses.every(h=>h.odds>0)){fillPopR(ex);ex.oddsAt=Date.now();pushOdds(ex)}S.cur=ex.id;S.edit=false;if(ex.horses.some(h=>h.past&&h.past.length))autoScore(ex);touch(ex);return ex}
+   if(ex.horses.length&&hasOdds(ex)){fillPopR(ex);ex.oddsAt=Date.now();pushOdds(ex)}S.cur=ex.id;S.edit=false;if(ex.horses.some(h=>h.past&&h.past.length))autoScore(ex);touch(ex);return ex}
   const r=Object.assign(o,{id:newId(),paddock:{order:[],star:null},budget:S.settings.bud0||1000,updated:Date.now()});
   ['name','venue','dist'].forEach(k=>{if(!r[k]&&meta[k])r[k]=meta[k]});
   if(meta.surface&&!r.surface)r.surface=meta.surface;
   const vj=JRA_VEN.includes(r.venue),vn=NAR_VEN.includes(r.venue);
   r.central=vj?true:vn?false:(meta.central!==undefined?meta.central:!!r.central);
-  if(r.horses&&r.horses.length&&r.horses.every(h=>h.odds>0)){fillPopR(r);r.oddsAt=Date.now();pushOdds(r)}S.races[r.id]=r;S.cur=r.id;S.edit=false;S.tab='idx';if(r.horses&&r.horses.some(h=>h.past&&h.past.length))autoScore(r);touch(r);return r;
+  if(r.horses&&r.horses.length&&hasOdds(r)){fillPopR(r);r.oddsAt=Date.now();pushOdds(r)}S.races[r.id]=r;S.cur=r.id;S.edit=false;S.tab='idx';if(r.horses&&r.horses.some(h=>h.past&&h.past.length))autoScore(r);touch(r);return r;
 }
 function formMeta(){const g=id=>{const e=$(id);return e?e.value.trim():''};return {name:g('#f_name'),venue:g('#f_venue'),dist:g('#f_dist'),surface:g('#f_surf')||'ダ',central:!!$('#f_cen .on')&&$('#f_cen .on').dataset.v==='1'}}
 function pasteBox(ids){

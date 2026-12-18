@@ -961,8 +961,8 @@ function fromSite(o){
   const r={name:hd.name||'',venue:hd.venue||'',date:hd.date||'',rno:hd.rno||null,dist:hd.dist||'',surface:hd.surface||'ダ',cls:hd.cls||'',cond:hd.cond||'良',central:!!hd.central,
     horses:o.horses.filter(h=>!h.scratch).map(h=>Object.assign({jockey:'',prev:'',why:'',sc:null,odds:null,pop:null,weight:null,wdiff:null},h))};
   r.horses.forEach(h=>{if(!h.waku)h.waku=wakuOf(h.no,o.horses.length)});
-  if(!r.horses.every(h=>h.odds>0))r.horses.forEach(h=>{h.odds=null;h.pop=null});
-  r.src=o.fmt;if(r.horses.every(h=>h.odds>0)){r.oddsAt=Date.now();r.oddsKind=o.oddsKind||'';pushOdds(r)}autoScore(r);
+  if(!hasOdds(r))r.horses.forEach(h=>{h.odds=null;h.pop=null});else fillPop(r);
+  r.src=o.fmt;if(hasOdds(r)){r.oddsAt=Date.now();r.oddsKind=o.oddsKind||'';pushOdds(r)}autoScore(r);
   if(o.fmt==='nkshutuba')r.horses.forEach(h=>{if(!(h.past&&h.past.length))h.why='前走データなし：netkeibaの「馬柱(5走)」も貼ると9項目を自動で採点するよ'});
   return r;
 }
@@ -2292,7 +2292,7 @@ function applySite(r,site){
   if(scr.length){r.horses=r.horses.filter(h=>!h.scratch);if(r.paddock){r.paddock.order=r.paddock.order.filter(x=>!scr.includes(x));if(scr.includes(r.paddock.star))r.paddock.star=null}}
   const hd=site.hd||{};['name','venue','date','rno','dist','surface','cls'].forEach(k=>{if(!r[k]&&hd[k])r[k]=hd[k]});
   if(JRA_VEN.includes(r.venue))r.central=true;else if(NAR_VEN.includes(r.venue))r.central=false;
-  if(r.horses.every(h=>h.odds>0)){r.horses.forEach(h=>{if(!site.horses.some(x=>x.no===h.no&&x.pop))h.pop=null});fillPopR(r);r.oddsAt=Date.now();r.oddsKind=site.oddsKind||'';pushOdds(r)}
+  if(hasOdds(r)){r.horses.forEach(h=>{if(!site.horses.some(x=>x.no===h.no&&x.pop))h.pop=null});fillPopR(r);r.oddsAt=Date.now();r.oddsKind=site.oddsKind||'';pushOdds(r)}
   else r.horses.forEach(h=>{if(!(h.odds>0))h.pop=null});
   if(r.src||site.horses.some(h=>h.past&&h.past.length)){r.src=r.src||site.fmt;autoScore(r)}
   touch(r);return n;

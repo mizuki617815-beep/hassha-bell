@@ -3,6 +3,7 @@
 //  所定(残業の線)=その月の出勤日数×8h。出勤日数=暦日数−公休(月10日、2月のみ9日)。有休の日も出勤日に数える。
 //  シフトの時刻は休憩込みの拘束時間。拘束6時間超は休憩60分(実働=拘束−60)。6時間以下は休憩なし。
 //  月の残業=実働合計−所定。早上がりはない前提で、予定より短い日があっても相殺しない。
+//  ただし遅刻（打刻が予定の開始より遅い日）は実働がその分減る（本人 2026-12-19）。その日は実働そのままで数える。
 //  確定残業=シフトの予定合計−所定、追加残業=延長分+休憩が取れなかった分。
 //  丸めは月合計で1回だけ(30分未満切り捨て・30分以上切り上げ)。時間外手当=丸めた時間×残業単価(S.otRate)。
 //  データは端末内(yumebell_kintai_v1)+自動の控え+Googleスプレッドシート(Apps Script)に保存。
@@ -71,11 +72,14 @@ function dayCalc(d){
   if(!pm&&e&&e.in!=null&&e.out!=null){let span=e.out-e.in;if(span<0)span+=1440;
     const brk=e.brk!=null?e.brk:stdBreak(span);act={start:e.in,end:e.out,span,brk,work:span-brk}}
   const planW=plan?plan.work:0,actW=act?act.work:null;
-  const eff=actW==null?planW:Math.max(actW,planW);
+  /* 遅刻（打刻が予定の開始より遅い日）は実働がその分減る（本人 2026-12-19）。早上がりは今までどおり引かない */
+  let late=0;if(act&&plan&&plan.start!=null){let ls=act.start-plan.start;if(ls<-720)ls+=1440;if(ls>720)ls-=1440;late=Math.max(0,ls)}
+  const eff=actW==null?planW:late>0?actW:Math.max(actW,planW);
   const extra=(actW==null||!plan)?0:Math.max(0,actW-planW); // シフトがない日は内訳(追加残業)を出せない
+  const cut=act&&plan?planW+extra-eff:0; // 遅刻で月の合計から減る分（残業で取り返した分は除く）
   const auto=!act&&!!plan&&d<YMD(NOW()); // 残業した日だけ記録する運用：記録のない過去の日は定時(有休)として自動で記録済み扱い
   const night=act?nightMin(act.start,act.span,act.brk):(plan&&!plan.paid?nightMin(plan.start,plan.span,plan.brk):0);
-  return{sh,e,plan,act,planW,eff,extra,night,fixed:!!(e&&e.fixed),auto};
+  return{sh,e,plan,act,planW,eff,extra,late,cut,night,fixed:!!(e&&e.fixed),auto};
 }
 // 休みの日（公休）に働いた時間：p35＝予定どおりの時間（＋0.35）、p10＝延びた時間・呼ばれて出た時間（＋0.10）
 function holCalc(d){const sh=SH()[d];if(!(sh&&sh.off&&!isPaid(sh)))return null;let a=0,b=0;
@@ -92,9 +96,9 @@ const nenOf=(d,c)=>{if(!NEN_DAY(d))return 0;const w=c.act?c.act.work:(c.plan&&!c
 window.nenYenOf=d=>{try{return nenOf(d,dayCalc(d))}catch(e){return 0}};
 const roundOT=min=>{const h=Math.floor(min/60);return min%60>=30?h+1:h};
 function monthCalc(y,m){
-  const n=daysIn(y,m);let planSum=0,effSum=0,extraSum=0,fixedDays=0,workDays=0,h35=0,h10=0,nightSum=0,otherSum=0,nenYen=0,nenDays=0;
+  const n=daysIn(y,m);let planSum=0,effSum=0,extraSum=0,lateCutSum=0,fixedDays=0,workDays=0,h35=0,h10=0,nightSum=0,otherSum=0,nenYen=0,nenDays=0;
   for(let i=1;i<=n;i++){const c=dayCalc(`${mk(y,m)}-${P(i)}`);
-    planSum+=c.planW;effSum+=c.eff;extraSum+=c.extra;nightSum+=c.night;
+    planSum+=c.planW;effSum+=c.eff;extraSum+=c.extra;lateCutSum+=c.cut;nightSum+=c.night;
     {const ny=nenOf(`${mk(y,m)}-${P(i)}`,c);if(ny){nenYen+=ny;nenDays++}}
     {const h=holCalc(`${mk(y,m)}-${P(i)}`);if(h){h35+=h.a;h10+=h.b}}
     if(c.act&&!c.plan)otherSum+=c.act.work; // シフトなし・休みの日の勤務
@@ -103,8 +107,8 @@ function monthCalc(y,m){
   const pm=(typeof S!=="undefined"&&S.otMonths&&S.otMonths[mk(y,m)])||null;
   const pay=pm&&pm.t==="pay"&&(+pm.h>0||+pm.y>0)?{h:+pm.h||0,y:+pm.y||0}:null;
   const nightH=roundOT(nightSum),nightYen=nightH*NIGHTR(y,m),holYen=Math.round(h35/60*R35(y,m)+h10/60*R10(y,m));
-  return{n,kou,shotei,planSum,effSum,extraSum,kakutei,ot,otH,yen:otH*RATE(y,m),fixedDays,workDays,pay,
-    h35,h10,holYen,nightSum,nightH,nightYen,otherSum,nenYen,nenDays,total:planSum+extraSum+otherSum};
+  return{n,kou,shotei,planSum,effSum,extraSum,lateCutSum,kakutei,ot,otH,yen:otH*RATE(y,m),fixedDays,workDays,pay,
+    h35,h10,holYen,nightSum,nightH,nightYen,otherSum,nenYen,nenDays,total:effSum};
 }
 // 残業カウンター連動用:入力済みの日がある月だけ見込みを返す
 window.ktMonth=key=>{const[y,m]=key.split("-").map(Number);const c=monthCalc(y,m);const hasShift=Object.keys(SH()).some(k=>k.startsWith(key));
@@ -114,7 +118,7 @@ window.ktMonth=key=>{const[y,m]=key.split("-").map(Number);const c=monthCalc(y,m
 window.ktDetail=key=>{const[y,m]=key.split("-").map(Number);const c=monthCalc(y,m),days=[];
   for(let i=1;i<=daysIn(y,m);i++){const d=`${key}-${P(i)}`,x=dayCalc(d);if(!(x.planW>0||x.act))continue;
     const miss=x.act?Math.max(0,stdBreak(x.act.span)-x.act.brk):0;
-    days.push({d,extra:x.extra,miss,auto:x.auto,paid:!!(x.plan&&x.plan.paid),noShift:!x.plan&&!!x.act,hol:holCalc(d),night:x.night})}
+    days.push({d,extra:x.extra,late:x.late,cut:x.cut,miss,auto:x.auto,paid:!!(x.plan&&x.plan.paid),noShift:!x.plan&&!!x.act,hol:holCalc(d),night:x.night})}
   return{ot:c.ot,otH:c.otH,yen:c.yen,fixedDays:c.fixedDays,workDays:c.workDays,days}};
 window.ktTouch=()=>{KT.dirty=true;store();scheduleSync()};window.ktWho=()=>KT.who||""; /* 人ごとの同期（app1.js perWho）用 */
 window.ktEst=key=>{const[y,m]=key.split("-").map(Number);const c=monthCalc(y,m);return c.fixedDays?{h:c.otH,y:c.yen}:null};
@@ -140,10 +144,11 @@ function render(){
     ${R("シフトの予定時間",DUR(c.planSum))}
     ${R("確定残業",DUR(c.kakutei))}
     ${R("追加残業",`<b class="ktAdd">+${DUR(c.extraSum)}</b>`,"入力済み")}
+    ${c.lateCutSum?R("遅刻で減った分",`−${DUR(c.lateCutSum)}`,"入力済み"):""}
     ${c.h35||c.h10?R("休みの日の割増",DUR(c.h35+c.h10),`目安 ＋0.35 ${DUR(c.h35)}・＋0.10 ${DUR(c.h10)}　¥${c.holYen.toLocaleString()}`,"x"):""}
     ${c.nenDays?R("年末年始手当",`¥${c.nenYen.toLocaleString()}`,`見込み・12/30〜1/3 ${c.nenDays}日`,"x"):""}
     ${c.nightSum?R("深夜 22〜5時",DUR(c.nightSum),`＋0.25　${c.nightH}時間 ¥${c.nightYen.toLocaleString()}`,"x"):""}
-    <div class="lgRow tot"><span class="l">全労働時間</span><small>見込み</small><span class="v">${DUR(c.total)}</span><div class="lgFoot">シフト ${DUR(c.planSum)} ＋ 追加残業 ${DUR(c.extraSum)}${c.otherSum?` ＋ シフトなし・休みの日 ${DUR(c.otherSum)}`:""}</div></div>
+    <div class="lgRow tot"><span class="l">全労働時間</span><small>見込み</small><span class="v">${DUR(c.total)}</span><div class="lgFoot">シフト ${DUR(c.planSum)} ＋ 追加残業 ${DUR(c.extraSum)}${c.lateCutSum?` − 遅刻で減った分 ${DUR(c.lateCutSum)}`:""}${c.otherSum?` ＋ シフトなし・休みの日 ${DUR(c.otherSum)}`:""}</div></div>
     <div class="big"><small>✈︎ 残業 見込み（${JDUR(c.ot)}${c.ot%60===0?"":c.ot%60>=30?" → 切り上げ":" → 切り捨て"}）</small><b>${c.otH}時間<em>・</em>¥${c.yen.toLocaleString()}</b>${(()=>{const n=NOW();return y*12+m>=n.getFullYear()*12+n.getMonth()+1})()?otGauge(c.ot,RATE(y,m)):""}${payLine}</div>`}
   $("ktSumNote").innerHTML=`残業を記録してない日は、定時として自動で数えるよ。残業代は翌月25日に支給`;
   let t;
@@ -207,7 +212,7 @@ function renderToday(){
     let st="",cls="",route="",info="",stub="";
     const R=(a,b,w,ex)=>`<div class="psRoute"><div><small>出勤 IN</small><b>${HM(a)}</b></div><div class="psFly"><span>✈︎</span><br>実働 ${DUR(w)}</div><div class="r"><small>退勤 OUT</small><b>${HM(b)}</b></div></div>`;
     const I=(c3,v3,hi)=>`<div class="psInfo"><div><small>DATE</small><b>${M}/${D} ${wd}</b></div><div><small>SHIFT</small><b>${dc.sh?ESC(dc.sh.title):"なし"}</b></div><div><small>${c3}</small><b${hi?' class="ktAdd"':""}>${v3}</b></div></div>`;
-    if(dc.act){route=R(dc.act.start,dc.act.end,dc.act.work);info=dc.extra?I("追加残業","+"+DUR(dc.extra),1):I("BREAK",dc.act.brk+"分");
+    if(dc.act){route=R(dc.act.start,dc.act.end,dc.act.work);info=dc.extra?I("追加残業","+"+DUR(dc.extra),1):dc.late?I("遅刻",JDUR(dc.late)):I("BREAK",dc.act.brk+"分");
       const u=dc.e&&dc.e.u?new Date(dc.e.u):null,ut=u?(YMD(u)===YMD(NOW())?"":`${u.getMonth()+1}/${u.getDate()} `)+`${u.getHours()}:${P(u.getMinutes())}`:"";
       st="記入済み";cls=" ok";
       stub=`<div class="psStub sd"><button class="psBtn sub" type="button" data-edit="${d}">✏️ この日の記録を見る・変える</button><div class="psStamp"><div>記入済み${ut?`<small>${ut}</small>`:""}</div></div></div>`}
@@ -260,7 +265,8 @@ function openDay(d,startMode){
     <div id="kxOutWrap"><label>🏁 何時に終わった？（退勤）</label>
     <div class="ktBigTime"><input type="time" id="kxOut" value="${toTime(pout)}"></div>
     <div class="ktOtLine" id="kxOtLine"></div></div>
-    <div class="ktInRow"><label for="kxIn">出勤</label><input type="time" id="kxIn" value="${toTime(pin)}"><span class="ktNote" style="margin:0">${usePlan?"早出の日だけ直してね":""}</span></div>
+    <div class="ktInRow"><label for="kxIn">出勤</label><input type="time" id="kxIn" value="${toTime(pin)}"><span class="ktNote" id="kxInNote" style="margin:0">${usePlan?"早出の日だけ直してね":""}</span></div>
+    ${usePlan?`<div class="ktBrkLine" style="margin-top:6px"><span id="kxLateTxt"></span><button class="ktBtn" type="button" id="kxLateToggle" style="font-size:11.5px;padding:4px 10px">遅刻した？</button></div>`:""}
     <div class="ktBrkLine"><span id="kxBrkTxt">☕ 休憩 60分（いつもどおり）</span><button class="ktBtn" type="button" id="kxBrkToggle" style="font-size:11.5px;padding:4px 10px">休憩が少なかった？</button></div>
     <div id="kxBrkMore" style="display:none"><div class="ktRow" id="kxBrk" style="margin-top:6px"><button class="ktBtn" type="button" data-b="30">30分だけ</button><button class="ktBtn" type="button" data-b="0">とれなかった</button><input type="number" id="kxBrkN" inputmode="numeric" placeholder="ほか(分)" style="width:96px;font-size:14px"><button class="ktBtn" type="button" data-b="60" style="font-size:11.5px">60分に戻す</button></div></div>
     <label>📝 備考</label><input type="text" id="kxMemo" value="${ESC(e.memo)}" placeholder="例：遅延対応で追加残業">
@@ -268,7 +274,8 @@ function openDay(d,startMode){
     <div class="ktRow" style="justify-content:space-between;margin-top:10px"><span></span><button class="ktBtn" id="kxDel" type="button" style="font-size:11.5px">この日の入力を消す</button></div>
     <div class="ktFixBar"><button class="ktBtn main" id="kxFix" type="button">✔ この内容で記録する</button></div>`;
   let mode=usePlan?(startMode||((pout!=null&&pout!==dc.plan.end)?"zan":"teiji")):"free";
-  const xIn=$("kxIn"),xOut=$("kxOut");let brk=e.brk!=null?e.brk:null;const offDay=!!(dc.sh&&dc.sh.off&&!isPaid(dc.sh));
+  const xIn=$("kxIn"),xOut=$("kxOut");let brk=e.brk!=null?e.brk:null,lateGuide=false;const offDay=!!(dc.sh&&dc.sh.off&&!isPaid(dc.sh));
+  const lateOf=()=>{if(!usePlan)return 0;const a=toMin(xIn.value);if(a==null)return 0;let ls=a-dc.plan.start%1440;if(ls<-720)ls+=1440;if(ls>720)ls-=1440;return Math.max(0,ls)};
   const span=()=>{const a=toMin(xIn.value),b=toMin(xOut.value);if(a==null||b==null)return null;let s=b-a;if(s<0)s+=1440;return s};
   const curBrk=()=>{const s=span();return brk!=null?brk:(s==null?0:stdBreak(s))};
   const ext=()=>{if(!usePlan)return 0;const b=toMin(xOut.value);if(b==null)return 0;let x=b-dc.plan.end%1440;if(x<-720)x+=1440;if(x>720)x-=1440;return x};
@@ -280,17 +287,20 @@ function openDay(d,startMode){
     p.querySelectorAll("#kxBrk button").forEach(x=>x.classList.toggle("on",+x.dataset.b===b&&b!==60));
     {const sp=span(),std=sp==null?60:stdBreak(sp);$("kxBrkTxt").textContent=std===0?"☕ 休憩なし（6時間以下）":b>=std?`☕ 休憩 ${b}分（いつもどおり）`:`☕ 休憩 ${b}分だけ（${std-b}分とれなかった）`;
      if(b<std)$("kxBrkMore").style.display="";}
+    if(usePlan){const lt=lateOf();$("kxLateTxt").textContent=lt?`⏰ 遅刻 ${JDUR(lt)}`:"";$("kxLateToggle").textContent=lt?"遅刻をやめる":"遅刻した？";$("kxInNote").textContent=lt||lateGuide?"打刻した時刻を入れてね":"早出の日だけ直してね"}
     if(usePlan){const x=ext();$("kxOtLine").innerHTML=x>0?`シフトの終わり ${HM(dc.plan.end)} から <b class="ktAdd">＋${JDUR(x)}</b> のびたよ`:x<0?`シフトの終わり ${HM(dc.plan.end)} より早いよ（時刻を確かめてね）`:`シフトの終わり ${HM(dc.plan.end)} どおり`}
     if(s==null){$("kxCalc").textContent="出勤と退勤を入れてね";return}
     const wk=s-b,std=stdBreak(s),miss=Math.max(0,std-b);
-    if(usePlan){const pw=dc.plan.work,ex=Math.max(0,wk-pw),x=Math.max(0,ext()),early=Math.max(0,ex-x-miss);
-      let parts=[];if(x)parts.push(`のびた分 ${JDUR(x)}`);if(miss)parts.push(`休憩がとれなかった分 ${JDUR(miss)}`);if(early)parts.push(`早出など ${JDUR(early)}`);
-      $("kxCalc").innerHTML=`予定 ${DUR(pw)}　→　実働 <b>${DUR(wk)}</b><br>追加残業 <b class="ktAdd">+${DUR(ex)}</b>${parts.length?`（${parts.join("＋")}）`:""}`}
+    if(usePlan){const pw=dc.plan.work,delta=wk-pw,ex=Math.max(0,delta),x=Math.max(0,ext()),lt=lateOf(),early=Math.max(0,delta-x-miss+lt);
+      const parts=[];if(x)parts.push(["＋",`のびた分 ${JDUR(x)}`]);if(miss)parts.push(["＋",`休憩がとれなかった分 ${JDUR(miss)}`]);if(early)parts.push(["＋",`早出など ${JDUR(early)}`]);if(lt)parts.push(["−",`遅刻 ${JDUR(lt)}`]);
+      const inner=parts.map((p,i)=>i||p[0]==="−"?p[0]+" "+p[1]:p[1]).join(" ");
+      $("kxCalc").innerHTML=`予定 ${DUR(pw)}　→　実働 <b>${DUR(wk)}</b><br>追加残業 <b class="ktAdd">+${DUR(ex)}</b>${delta>=0&&parts.length?`（${inner}）`:""}${delta<0&&lt?`<br>⏰ 遅刻${JDUR(lt)}で実働が${JDUR(-delta)}減るよ（月の残業もその分減るよ）`:""}`}
     else $("kxCalc").innerHTML=`拘束 ${DUR(s)} − 休憩 ${b}分 ＝ 実働 <b>${DUR(wk)}</b>`+(miss?`<br>🧸 休憩がとれなかった${miss}分は、労働時間に入るよ`:"")
       +(offDay?`<br>🏢 休みの日の勤務：残業に入って、＋0.10の割増がつく目安（合わせて1.35倍）`:"");
     {const a=toMin(xIn.value);const nt=a==null?0:nightMin(a,s,b);if(nt)$("kxCalc").innerHTML+=`<br>🌙 深夜 22〜5時：<b>${DUR(nt)}</b>（＋0.25${usePlan?"・残業の分は合わせて1.50倍":""}）`}}
   p.querySelectorAll("#kxBrk button").forEach(x=>x.onclick=()=>{brk=+x.dataset.b;$("kxBrkN").value="";if(brk===60)$("kxBrkMore").style.display="none";upd()});
   $("kxBrkToggle").onclick=()=>{const m=$("kxBrkMore");m.style.display=m.style.display==="none"?"":"none"};
+  if(usePlan)$("kxLateToggle").onclick=()=>{if(lateOf()>0){xIn.value=toTime(dc.plan.start);lateGuide=false}else{lateGuide=true;try{xIn.focus()}catch(e){}}upd()};
   $("kxBrkN").oninput=ev=>{const v=ev.target.value;brk=v===""?null:Math.max(0,+v);upd()};
   xIn.oninput=upd;xOut.oninput=upd;
   if(usePlan){$("kxTeiji").onclick=()=>setMode("teiji");$("kxZan").onclick=()=>{setMode("zan");try{xOut.focus()}catch(e){}}}
@@ -325,7 +335,9 @@ function monthRows(y,m){
   const s=monthCalc(y,m),rows=[];
   rows.push(["確認欄",`${y}年${m}月`]);
   rows.push(["今月の所定労働時間",`${DUR(s.shotei)}（出勤${s.n-s.kou}日×8h）`]);
-  rows.push(["シフトの予定時間",DUR(s.planSum)],["確定残業",DUR(s.kakutei)],["追加残業",DUR(s.extraSum)],["全労働時間",DUR(s.total)]);
+  rows.push(["シフトの予定時間",DUR(s.planSum)],["確定残業",DUR(s.kakutei)],["追加残業",DUR(s.extraSum)]);
+  if(s.lateCutSum)rows.push(["遅刻で減った分","−"+DUR(s.lateCutSum)]);
+  rows.push(["全労働時間",DUR(s.total)]);
   if(s.h35||s.h10)rows.push(["休みの日の割増（目安）",`＋0.35 ${DUR(s.h35)}・＋0.10 ${DUR(s.h10)}`,`¥${s.holYen.toLocaleString()}（単価 ＋0.35 ¥${R35(y,m).toLocaleString()}・＋0.10 ¥${R10(y,m).toLocaleString()}）`]);
   if(s.nightSum)rows.push(["深夜 22〜5時（＋0.25）",`${DUR(s.nightSum)} → ${s.nightH}時間`,`¥${s.nightYen.toLocaleString()}（単価 ¥${NIGHTR(y,m).toLocaleString()}）`]);
   if(s.nenDays)rows.push(["年末年始手当（見込み）",`${s.nenDays}日`,`¥${s.nenYen.toLocaleString()}`]);
@@ -369,7 +381,7 @@ function ktPdfShare(s,rows){
   const body=[];for(const r of rows){if(!/^\d{4}-\d{2}-\d{2}$/.test(r[0]||""))continue;const[Y,M,D]=r[0].split("-").map(Number);
     {const dc=dayCalc(r[0]);if(isPaid(dc.sh)||(dc.e&&LEAVE.test(dc.e.memo||""))){r[2]=r[3]=r[4]="";r[8]=r[8]||"有休"}}
     body.push([`${M}/${D}(${WD[new Date(Y,M-1,D).getDay()]})`,...r.slice(1,9).map(v=>String(v??""))])}
-  const foot=[`所定労働時間 ${DUR(s.shotei)}（出勤${s.n-s.kou}日×8h）／シフトの予定時間 ${DUR(s.planSum)}／確定残業 ${DUR(s.kakutei)}／追加残業 ${DUR(s.extraSum)}／全労働時間 ${DUR(s.total)}`,...(s.h35||s.h10||s.nightSum?[[s.h35||s.h10?`休みの日の割増（目安）＋0.35 ${DUR(s.h35)}・＋0.10 ${DUR(s.h10)}（¥${s.holYen.toLocaleString()}）`:"",s.nightSum?`深夜 ${DUR(s.nightSum)}（${s.nightH}時間 ¥${s.nightYen.toLocaleString()}）`:""].filter(Boolean).join("／")]:[]),
+  const foot=[`所定労働時間 ${DUR(s.shotei)}（出勤${s.n-s.kou}日×8h）／シフトの予定時間 ${DUR(s.planSum)}／確定残業 ${DUR(s.kakutei)}／追加残業 ${DUR(s.extraSum)}${s.lateCutSum?`／遅刻で減った分 −${DUR(s.lateCutSum)}`:""}／全労働時間 ${DUR(s.total)}`,...(s.h35||s.h10||s.nightSum?[[s.h35||s.h10?`休みの日の割増（目安）＋0.35 ${DUR(s.h35)}・＋0.10 ${DUR(s.h10)}（¥${s.holYen.toLocaleString()}）`:"",s.nightSum?`深夜 ${DUR(s.nightSum)}（${s.nightH}時間 ¥${s.nightYen.toLocaleString()}）`:""].filter(Boolean).join("／")]:[]),
     `残業 ${DUR(s.ot)} →（30分以上は切り上げ・30分未満は切り捨て）${s.otH}時間　時間外手当 見込み ¥${s.yen.toLocaleString()}（単価 ¥${RATE(cur.y,cur.m).toLocaleString()}）`];
   const CW=[.11,.18,.08,.08,.08,.08,.12,.09,.18].map(x=>x*(W-MG*2)),RH=40,per=Math.floor((H-MG*2-60-RH)/RH);
   const fit=(c,t,w)=>{if(c.measureText(t).width<=w)return t;while(t&&c.measureText(t+"…").width>w)t=t.slice(0,-1);return t+"…"};
@@ -407,7 +419,7 @@ $("ktPdfOut").onclick=()=>{
   for(const r of rows){if(!/^\d{4}-\d{2}-\d{2}$/.test(r[0]||""))continue;const[Y,M,D]=r[0].split("-").map(Number);
     {const dc=dayCalc(r[0]);if(isPaid(dc.sh)||(dc.e&&LEAVE.test(dc.e.memo||""))){r[2]=r[3]=r[4]="";r[8]=r[8]||"有休"}}
     h+=`<tr><td>${M}/${D}(${WD[new Date(Y,M-1,D).getDay()]})</td>${r.slice(1,9).map((v,i)=>`<td${i===7?' class="l"':""}>${ESC(v)}</td>`).join("")}</tr>`}
-  h+=`</table><p style="margin-top:8px">所定労働時間 ${DUR(s.shotei)}（出勤${s.n-s.kou}日×8h）／シフトの予定時間 ${DUR(s.planSum)}／確定残業 ${DUR(s.kakutei)}／追加残業 ${DUR(s.extraSum)}／全労働時間 ${DUR(s.total)}${s.h35||s.h10?`／休みの日の割増（目安）＋0.35 ${DUR(s.h35)}・＋0.10 ${DUR(s.h10)}（¥${s.holYen.toLocaleString()}）`:""}${s.nightSum?`／深夜 ${DUR(s.nightSum)}（${s.nightH}時間 ¥${s.nightYen.toLocaleString()}）`:""}<br>残業 ${DUR(s.ot)} →（30分以上は切り上げ・30分未満は切り捨て）<b>${s.otH}時間</b>　時間外手当 見込み <b>¥${s.yen.toLocaleString()}</b>（単価 ¥${RATE(cur.y,cur.m).toLocaleString()}）</p>`;
+  h+=`</table><p style="margin-top:8px">所定労働時間 ${DUR(s.shotei)}（出勤${s.n-s.kou}日×8h）／シフトの予定時間 ${DUR(s.planSum)}／確定残業 ${DUR(s.kakutei)}／追加残業 ${DUR(s.extraSum)}${s.lateCutSum?`／遅刻で減った分 −${DUR(s.lateCutSum)}`:""}／全労働時間 ${DUR(s.total)}${s.h35||s.h10?`／休みの日の割増（目安）＋0.35 ${DUR(s.h35)}・＋0.10 ${DUR(s.h10)}（¥${s.holYen.toLocaleString()}）`:""}${s.nightSum?`／深夜 ${DUR(s.nightSum)}（${s.nightH}時間 ¥${s.nightYen.toLocaleString()}）`:""}<br>残業 ${DUR(s.ot)} →（30分以上は切り上げ・30分未満は切り捨て）<b>${s.otH}時間</b>　時間外手当 見込み <b>¥${s.yen.toLocaleString()}</b>（単価 ¥${RATE(cur.y,cur.m).toLocaleString()}）</p>`;
   if(navigator.standalone){ktPdfShare(s,rows);return} // ホーム画面アプリはPDFを直接作って名前つきで共有（2026-11-22）
   $("ktPrint").innerHTML=h;document.body.classList.add("ktPrinting");
   const ttl=document.title;document.title=`${cur.y}年${cur.m}月勤務実績`; // 保存するPDFの名前になる（2026-11-22）

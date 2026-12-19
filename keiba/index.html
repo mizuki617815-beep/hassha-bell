@@ -2096,16 +2096,17 @@ async function importRaceById(id,jra,venue,date,rno,quiet){
  S.msg='レース情報を取りに行ってるよ…ちょっと待ってね🧸';render();
  try{
   const url='https://'+(jra?'race':'nar')+'.netkeiba.com/race/shutuba.html?race_id='+id;
-  const rows=[];for(let i=0;i<40;i++)rows.push(['']);rows[0]=['=IMPORTHTML(\"'+url+'\",\"table\",1)'];rows[20]=['=IMPORTHTML("'+url.replace('shutuba.html','shutuba_past.html')+'","table",1)'];rows[38]=['=IMPORTXML("https://'+(jra?'race':'nar')+'.netkeiba.com/top/race_list_sub.html?kaisai_id='+id.slice(0,10)+'&kaisai_date='+date.replace(/-/g,'')+'","//a[contains(@href,\'race_id='+id+'\')]")'];rows[39]=['=IMPORTXML("'+url+'","//title")'];
-  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:rows},{cache:false});
+  const rows=[];for(let i=0;i<60;i++)rows.push(['']);rows[40]=['=IMPORTHTML("https://'+(jra?'race':'nar')+'.netkeiba.com/odds/index.html?race_id='+id+'","table",1)'];rows[0]=['=IMPORTHTML(\"'+url+'\",\"table\",1)'];rows[20]=['=IMPORTHTML("'+url.replace('shutuba.html','shutuba_past.html')+'","table",1)'];rows[38]=['=IMPORTXML("https://'+(jra?'race':'nar')+'.netkeiba.com/top/race_list_sub.html?kaisai_id='+id.slice(0,10)+'&kaisai_date='+date.replace(/-/g,'')+'","//a[contains(@href,\'race_id='+id+'\')]")'];rows[39]=['=IMPORTXML("'+url+'","//title")'];
+  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A260',values:rows},{cache:false});
   let vals=null;
   for(let t=0;t<10;t++){if(t)await new Promise(ok=>setTimeout(ok,2500));
-   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:L240'},{cache:false});
+   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:L260'},{cache:false});
    vals=gsVals(rd&&rd.payload);if(vals&&vals.length>5&&((vals[39]&&vals[39][0]&&vals[24]&&vals[24][4])||t>=8))break;}
-  try{const cl=[];for(let i=0;i<40;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A240',values:cl},{cache:false})}catch(e){}
+  try{const cl=[];for(let i=0;i<60;i++)cl.push(['']);await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A260',values:cl},{cache:false})}catch(e){}
   const hs=[];let rname='';
   (vals||[]).forEach((row,ri)=>{if(ri===39&&row[0]&&!String(row[0]).includes('#REF')&&!rname){rname=String(row[0]).trim().split(' 出馬表')[0].split('|')[0].trim().replace(new RegExp('^'+(venue||'')+'\\s*'+(rno||'')+'R\\s*'),'').replace(/^\d{1,2}R\s*/,'').replace(/\s*\d{1,2}:\d{2}.*$/,'').trim();}const no=parseInt(row[1]);if(ri>=20||!no||!row[3])return;
    const om=row.join(' ').match(/(\d+\.\d+)\s*\(?\s*(\d{1,2})\s*人気/);const od=parseFloat(row[9])||(om?parseFloat(om[1]):null);hs.push({no,waku:parseInt(row[0])||null,name:String(row[3]).trim(),jockey:String(row[6]||'').trim(),odds:od,pop:om?parseInt(om[2]):null,weight:parseInt(row[8])||null,scratch:/取消|除外/.test(row.join(' ')),past:[]});});
+  (vals||[]).forEach((row,ri)=>{if(ri<40)return;const no=parseInt(row[2]);const h=hs.find(x=>x.no===no);if(!h)return;if(/取消|除外/.test(row.join(' ')))h.scratch=true;const od=parseFloat(row[5]);if(od>0)h.odds=od;const pp=parseInt(row[0]);if(pp>0)h.pop=pp});
   const pastMap={};
   (vals||[]).forEach((row,ri)=>{if(ri<20||ri>=38)return;const no=parseInt(row[1]);if(!no)return;const ps=[];
    for(let c=5;c<=9;c++){const t=String(row[c]||'').replace(/\s+/g,' ').trim();const m=t.match(/(\d{4})\.(\d{2})\.(\d{2})\s+(\S+?)(\d{1,2})\s+(.+?)\s+(芝|ダ|障)(\d{3,4})\s+[\d:.]+\s+\S+\s+(\d{1,2})頭\s+\d+番\s+(\d{1,2})人/);if(!m)continue;

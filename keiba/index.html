@@ -1377,31 +1377,39 @@ function anaTab(r,A){
  const isArima=/有馬記念/.test(r.name||'');
  let h='<div class="card"><h2>解析（レーティング）</h2><p class="note">JRA公式レーティングの表示だけだよ。指数の点数には入れてないよ🧸</p>';
  if(!isArima){h+='<p class="note">このレースのレーティング表はまだ入ってないよ。今は有馬記念だけ対応だよ。</p></div>';return h}
+ const rows=(r.horses||[]).map(x=>({x,d:ARIMA_RATING[x.name]})).sort((a,b)=>((b.d&&b.d[0])||0)-((a.d&&a.d[0])||0));
+ const col=v=>v>=122?'#e67e22':v>=119?'#2471a3':v>=117?'#85c1e9':v>=114?'#d6eaf8':'#eaeded';
+ const sec=t=>'<h3 style="margin:16px 0 6px;border-left:4px solid #e67e22;padding-left:8px">'+t+'</h3>';
  h+='<div style="display:flex;gap:6px;margin:8px 0">'
   +'<div style="flex:1;background:#e67e22;color:#fff;border-radius:10px;padding:8px;text-align:center"><b style="font-size:20px">12/15</b><br><small>勝ち馬は117以上</small></div>'
   +'<div style="flex:1;background:#2471a3;color:#fff;border-radius:10px;padding:8px;text-align:center"><b style="font-size:20px">33/45</b><br><small>3着内は117以上</small></div>'
   +'<div style="flex:1;background:#1a365d;color:#fff;border-radius:10px;padding:8px;text-align:center"><b style="font-size:20px">5勝</b><br><small>レーティング2位</small></div></div>';
- h+='<p class="note">2026年の最高レーティング（12/17時点）と、過去15年の同じ区分の成績だよ。</p><p class="note">色：<span style="background:#e67e22;color:#fff;border-radius:4px;padding:1px 6px">122以上</span> <span style="background:#2471a3;color:#fff;border-radius:4px;padding:1px 6px">119〜121</span> <span style="background:#85c1e9;border-radius:4px;padding:1px 6px">117〜118</span> <span style="background:#d6eaf8;border-radius:4px;padding:1px 6px">114〜116</span> <span style="background:#eaeded;border-radius:4px;padding:1px 6px">113以下</span></p>';
- const rows=(r.horses||[]).map(x=>({x,d:ARIMA_RATING[x.name]})).sort((a,b)=>((b.d&&b.d[0])||0)-((a.d&&a.d[0])||0));
- const col=v=>v>=122?'#e67e22':v>=119?'#2471a3':v>=117?'#85c1e9':v>=114?'#d6eaf8':'#eaeded';
+ h+=sec('結論（レーティングだけ見た場合）');
+ h+='<p class="note">軸候補は122以上の4頭（ダノンデサイル・マスカレードボール・メイショウタバル・クロワデュノール）。次点は3歳のロブチェン119・バステール117で、区分の3着内率は53%と一番高い。古馬116以下は3着内率6%なので、人気でも割り引いて考えるのが基本だよ。</p>';
+ h+=sec('出走登録馬レーティング（2026年最高・12/17時点）');
+ h+='<p class="note">色：<span style="background:#e67e22;color:#fff;border-radius:4px;padding:1px 6px">122以上</span> <span style="background:#2471a3;color:#fff;border-radius:4px;padding:1px 6px">119〜121</span> <span style="background:#85c1e9;border-radius:4px;padding:1px 6px">117〜118</span> <span style="background:#d6eaf8;border-radius:4px;padding:1px 6px">114〜116</span> <span style="background:#eaeded;border-radius:4px;padding:1px 6px">113以下</span></p>';
  rows.forEach(({x,d},i)=>{
   h+='<div style="display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid rgba(128,128,128,.25)">'
    +'<span style="width:34px;text-align:center"><b>'+(i+1)+'</b>位</span>'+badgeNo(r,x.no)
    +'<span style="flex:1;min-width:0"><b>'+esc(x.name)+'</b>'+(d&&d[3]?' <small>'+d[3]+'</small>':'')+(x.pop?' <small>'+x.pop+'人気</small>':'')+(d?'<br><small>'+(d[4]?d[4]+'／':'')+d[1]+'・過去15年 3着内率'+d[2]+'%</small>':'<br><small>データなし</small>')+'</span>'
    +(d&&d[0]?'<span style="background:'+col(d[0])+';color:'+(d[0]>=119?'#fff':'#1a365d')+';border-radius:8px;padding:4px 10px;font-weight:bold;font-size:18px">'+d[0]+'</span>':'<span>なし</span>')
    +'</div>'});
- h+='<h3 style="margin:14px 0 6px">レーティング帯の成績（過去15年）</h3>';
- [['122以上','4-2-7-11',54],['120〜121','5-1-3-17',35],['117〜119','3-5-3-41',21],['114〜116','1-4-2-37',16],['113以下','2-3-0-72',6],['なし','0-0-0-13',0]].forEach(b=>{
-  h+='<div style="display:flex;align-items:center;gap:8px;padding:5px 4px"><span style="width:76px">'+b[0]+'</span><span style="width:86px"><small>'+b[1]+'</small></span><span style="flex:1;background:rgba(128,128,128,.2);border-radius:6px;height:14px"><span style="display:block;height:14px;border-radius:6px;background:#2471a3;width:'+b[2]+'%"></span></span><b style="width:44px;text-align:right">'+b[2]+'%</b></div>'});
- h+='<h3 style="margin:14px 0 6px">年齢・性別と組み合わせ</h3>';
- [['古馬120以上','5-3-9-27',39],['古馬117〜119','1-4-2-34',17],['古馬116以下','1-5-1-107',6],['3歳117以上','6-1-2-8',53],['3歳116以下','2-2-1-15',25],['牝馬114以上','3-2-2-10',41],['牝馬113以下','1-1-0-27',7]].forEach(b=>{
-  h+='<div style="display:flex;align-items:center;gap:8px;padding:5px 4px"><span style="width:96px">'+b[0]+'</span><span style="width:86px"><small>'+b[1]+'</small></span><span style="flex:1;background:rgba(128,128,128,.2);border-radius:6px;height:14px"><span style="display:block;height:14px;border-radius:6px;background:#e67e22;width:'+b[2]+'%"></span></span><b style="width:44px;text-align:right">'+b[2]+'%</b></div>'});
- h+='<p class="note">線は117。古馬116以下で勝ったのは2015年ゴールドアクターだけ。117以上は9頭だよ。</p>';
- h+='<h3 style="margin:14px 0 6px">過去の傾向（有馬記念）</h3><p class="note">・レーティング117以上が勝ち馬の8割（12/15）<br>・3歳117以上は3着内率53%と最も高い<br>・牝馬は114以上で3着内率41%、113以下は7%<br>・古馬116以下は3着内率6%と厳しい</p>';
- h+='<h3 style="margin:14px 0 6px">競馬場の傾向（中山芝2500m）</h3><p class="note">内回りでコーナーが多く、直線は310mと短め。早めに動ける先行・好位勢が有利で、後方一気は届きにくい。枠は内〜中枠がやや有利。冬の中山は馬場が荒れやすく、パワーのある馬が残りやすい。</p>';
- h+='<h3 style="margin:14px 0 6px">レース展望</h3><p class="note">117以上が9頭と層が厚く、レーティング上位のダノンデサイル124・マスカレードボール123・メイショウタバル123・クロワデュノール122が軸候補。3歳ロブチェン119・バステール117は区分成績が良く、古馬116以下は割り引き。最終判断は枠順・馬場・パドックでね🧸</p>';
- h+='<h3 style="margin:14px 0 6px">ユーザー目線チェック</h3><p class="note">・危険な人気馬：人気の割にレーティングが低い馬（古馬116以下で上位人気は要注意）<br>・妙味のある馬：人気よりレーティング順位が高い馬<br>・展開予想：中山2500は早めの仕掛けになりやすく、好位から長く脚を使える馬向き<br>・買う前チェック：枠順／馬場／馬体重の増減／パドックの気配</p>';
- h+='<h3 style="margin:14px 0 6px">面白トピック</h3><p class="note">・馬体重が重すぎる馬は連対しにくい、みたいな条件をレースごとに集計して出す欄だよ<br>・例：馬体重◯◯kg以上／前走から◯kg以上の増減／休み明け◯週以上、の3着内率<br>・今は有馬記念のレーティング区分がその役目。条件集計はデータが揃ったら追加するね🧸</p></div>';
+ const danger=rows.filter(({x,d},i)=>x.pop&&x.pop<=6&&d&&(!d[0]||d[0]<=116));
+ const value=rows.filter(({x,d},i)=>x.pop&&x.pop>=7&&d&&d[0]>=117);
+ h+=sec('人気とレーティングのずれ');
+ h+='<p class="note">危険な人気馬（6人気以内なのに116以下）：'+(danger.length?danger.map(({x,d})=>x.no+' '+esc(x.name)+'（'+x.pop+'人気・'+(d[0]||'なし')+'）').join('、'):'該当なし')+'<br>妙味のある馬（7人気以下なのに117以上）：'+(value.length?value.map(({x,d})=>x.no+' '+esc(x.name)+'（'+x.pop+'人気・'+d[0]+'）').join('、'):'該当なし')+'<br><small>人気が入っていない時は発売後に取り込み直してね。</small></p>';
+ const bar=(t,list,c)=>{let o=sec(t);list.forEach(b=>{o+='<div style="display:flex;align-items:center;gap:8px;padding:5px 4px"><span style="width:96px">'+b[0]+'</span><span style="width:86px"><small>'+b[1]+'</small></span><span style="flex:1;background:rgba(128,128,128,.2);border-radius:6px;height:14px"><span style="display:block;height:14px;border-radius:6px;background:'+c+';width:'+b[2]+'%"></span></span><b style="width:44px;text-align:right">'+b[2]+'%</b></div>'});return o};
+ h+=bar('レーティング帯の成績（過去15年・3着内率）',[['122以上','4-2-7-11',54],['120〜121','5-1-3-17',35],['117〜119','3-5-3-41',21],['114〜116','1-4-2-37',16],['113以下','2-3-0-72',6],['なし','0-0-0-13',0]],'#2471a3');
+ h+=bar('年齢・性別と組み合わせ',[['古馬120以上','5-3-9-27',39],['古馬117〜119','1-4-2-34',17],['古馬116以下','1-5-1-107',6],['3歳117以上','6-1-2-8',53],['3歳116以下','2-2-1-15',25],['牝馬114以上','3-2-2-10',41],['牝馬113以下','1-1-0-27',7]],'#e67e22');
+ h+=sec('過去の傾向');
+ h+='<p class="note">・勝ち馬12/15が117以上、117未満の勝ち馬は2015年ゴールドアクター112・2018年ブラストワンピース116・2024年レガレイラ109だけ<br>・3歳117以上は3着内率53%で最強区分<br>・牝馬は114以上で41%、113以下は7%と線がはっきりしている</p>';
+ h+=sec('競馬場の傾向（中山芝2500m）');
+ h+='<p class="note">内回りでコーナーが多く直線310m。早めに動ける先行・好位勢が有利で後方一気は届きにくい。内〜中枠がやや有利。冬の中山は馬場が荒れやすくパワーのある馬が残りやすい。</p>';
+ h+=sec('レース展望');
+ h+='<p class="note">117以上が9頭と層が厚い。軸は122以上4頭、相手は3歳2頭とゴリアット121までが本線。古馬116以下はヒモでも薄く。最終判断は枠順・馬場・パドックでね🧸</p>';
+ h+=sec('買う前チェック');
+ h+='<p class="note">□ 枠順（内〜中枠か）　□ 馬場（荒れ具合）　□ 馬体重の増減　□ パドックの気配　□ 人気とレーティングのずれ</p>';
+ h+='<p class="note"><small>出典：JRA公式レーティング（2026年最高・12/17時点）と過去15年の集計。表示専用で指数には未反映。</small></p></div>';
  return h;
 }
 function badgeNo(r,no){const h=r.horses.find(x=>x.no===no);const w=h?h.waku:1;return `<span class="no" style="background:${WAKU[w]};color:${WTXT[w]}">${no}</span>`}

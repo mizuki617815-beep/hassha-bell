@@ -2107,7 +2107,7 @@ async function importRaceById(id,jra,venue,date,rno,quiet){
   const hs=[];let rname='';
   (vals||[]).forEach((row,ri)=>{if(ri===39&&row[0]&&!String(row[0]).includes('#REF')&&!rname){rname=String(row[0]).trim().split(' 出馬表')[0].split('|')[0].trim().replace(new RegExp('^'+(venue||'')+'\\s*'+(rno||'')+'R\\s*'),'').replace(/^\d{1,2}R\s*/,'').replace(/\s*\d{1,2}:\d{2}.*$/,'').trim();}const no=parseInt(row[1]);if(ri>=20||!no||!row[3])return;
    const om=row.join(' ').match(/(\d+\.\d+)\s*\(?\s*(\d{1,2})\s*人気/);const od=parseFloat(row[9])||(om?parseFloat(om[1]):null);hs.push({no,waku:parseInt(row[0])||null,name:String(row[3]).trim(),jockey:String(row[6]||'').trim(),odds:od,pop:om?parseInt(om[2]):null,weight:parseInt(row[8])||null,scratch:/取消|除外/.test(row.join(' ')),past:[]});});
-  {const tx=(vals||[]).slice(55).map(r=>(r||[]).join(',')).join('');const mm=tx.match(/"1"\s*:\s*\{([\s\S]*?)\}\s*[,}]/);const body=mm?mm[1]:tx;let m2;const re=/"(\d{1,2})"\s*:\s*\[\s*"?([\d.]+)"?\s*,[^\]]*?,\s*"?([\d]+)"?\s*\]/g;while((m2=re.exec(body))){const h=hs.find(x=>x.no===parseInt(m2[1]));if(h&&parseFloat(m2[2])>0){h.odds=parseFloat(m2[2]);h.pop=parseInt(m2[3])||h.pop}}}
+  {const tx=(vals||[]).slice(55).map(r=>(r||[]).join(',')).join('');window.__apiTx=tx;const mm=tx.match(/"1"\s*:\s*\{([\s\S]*?)\}\s*[,}]/);const body=mm?mm[1]:tx;let m2;const re=/"(\d{1,2})"\s*:\s*\[\s*"?([\d.]+)"?\s*,[^\]]*?,\s*"?([\d]+)"?\s*\]/g;while((m2=re.exec(body))){const h=hs.find(x=>x.no===parseInt(m2[1]));if(h&&parseFloat(m2[2])>0){h.odds=parseFloat(m2[2]);h.pop=parseInt(m2[3])||h.pop}}}
   const pastMap={};
   (vals||[]).forEach((row,ri)=>{if(ri<20||ri>=38)return;const no=parseInt(row[1]);if(!no)return;const ps=[];
    for(let c=5;c<=9;c++){const t=String(row[c]||'').replace(/\s+/g,' ').trim();const m=t.match(/(\d{4})\.(\d{2})\.(\d{2})\s+(\S+?)(\d{1,2})\s+(.+?)\s+(芝|ダ|障)(\d{3,4})\s+[\d:.]+\s+\S+\s+(\d{1,2})頭\s+\d+番\s+(\d{1,2})人/);if(!m)continue;
@@ -2129,7 +2129,7 @@ async function importRaceById(id,jra,venue,date,rno,quiet){
   if(hs.some(h=>h.odds)&&!hs.some(h=>h.pop)){[...hs].filter(h=>h.odds).sort((a,b)=>a.odds-b.odds).forEach((h,i)=>h.pop=i+1)}
   if(hs.length<2){S.msg='レース情報が読めなかったよ。開催日か見てみてね。';render();return}
   const dm=String(((vals&&vals[38])||[]).join(' ')).match(/(芝|ダ|障)(\d{3,4})m/);if(!rname||rname.includes('#REF')){const nm=String(((vals&&vals[38])||[])[1]||'').trim().replace(/\s*\d{1,2}:\d{2}.*$/,'').trim();if(nm&&!nm.includes('#REF'))rname=nm}addRace({name:rname||((venue||'')+(rno?rno+'R':'')),venue:venue||'',date:date||'',rno:rno||null,rid:id,central:!!jra,dist:dm?+dm[2]:null,surface:dm?dm[1]:null,horses:hs},{});
-  S.msg=hs.length+'頭を取り込んだよ🧸';render();if(!quiet)resultDialog('🧸 '+hs.length+'頭を取り込んだよ！（オッズ'+hs.filter(h=>h.odds>0).length+'頭分）<br>'+(hs.some(h=>h.past&&h.past.length)?'過去走も入ったから、指数は自動採点だよ。':'過去走が読めなかったから、指数は簡易表示だよ。'));return true
+  S.msg=hs.length+'頭を取り込んだよ🧸';render();if(!quiet)resultDialog('🧸 '+hs.length+'頭を取り込んだよ！（オッズ'+hs.filter(h=>h.odds>0).length+'頭分・API応答'+(window.__apiTx?window.__apiTx.length:0)+'文字）<br>'+(hs.some(h=>h.past&&h.past.length)?'過去走も入ったから、指数は自動採点だよ。':'過去走が読めなかったから、指数は簡易表示だよ。'));return true
  }catch(e){S.msg='取り込めなかったよ。少し待ってもう一回ためしてね。';render()}
 }
 

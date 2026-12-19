@@ -1372,7 +1372,7 @@ function render(){
   if(S.msg){const m=$('#toast');const fc=/読めませんでした|できませんでした|なかったよ|できないの|ないみたい|空っぽ|空です|違|許可/.test(S.msg)?'oops':/読み込みました|更新しました|入れました|コピーしました|変更しました|戻しました|記録しました|読み込んだよ|更新したよ|入れたよ|コピーしたよ|変えたよ|戻したよ|記録したよ|保存したよ/.test(S.msg)?'yay':'talk';m.innerHTML='<i class="bear-'+fc+'"></i><span>'+esc(S.msg)+'</span>';m.hidden=false;clearTimeout(render.t);render.t=setTimeout(()=>{m.hidden=true},S.msg.length>24?4500:2200);S.msg=''}
 }
 
-const ARIMA_RATING={'ダノンデサイル':[124,'古馬120以上',39],'マスカレードボール':[123,'古馬120以上',39],'メイショウタバル':[123,'古馬120以上',39],'クロワデュノール':[122,'古馬120以上',39],'ゴリアット':[121,'古馬120以上',39],'ロブチェン':[119,'3歳117以上',53],'コスモキュランダ':[118,'古馬117〜119',17],'タガノデュード':[117,'古馬117〜119',17],'バステール':[117,'3歳117以上',53],'ヴェルテンベルク':[116,'古馬116以下',6],'アドマイヤテラ':[115,'古馬116以下',6],'レガレイラ':[114,'牝馬114以上',41],'エコロディノス':[114,'古馬116以下',6],'シートゥサミット':[114,'3歳116以下',25],'ヘデントール':[114,'古馬116以下',6],'スティンガーグラス':[113,'古馬116以下',6],'マイネルエンペラー':[113,'古馬116以下',6],'ジュウリョクピエロ':[112,'3歳116以下',25],'アクアヴァーナル':[111,'牝馬113以下',7],'ファミリータイム':[110,'古馬116以下',6],'キングスコール':[null,'古馬116以下',6]};
+const ARIMA_RATING={'ダノンデサイル':[124,'古馬120以上',39,'牡5','天皇賞(秋)1着・JC3着'],'マスカレードボール':[123,'古馬120以上',39,'牡4','ジャパンC4着'],'メイショウタバル':[123,'古馬120以上',39,'牡5','宝塚記念1着'],'クロワデュノール':[122,'古馬120以上',39,'牡4','大阪杯1着・宝塚記念2着・JC5着'],'ゴリアット':[121,'古馬120以上',39,'セ6','ジャパンC6着（外国馬）'],'ロブチェン':[119,'3歳117以上',53,'牡3','皐月賞1着・ダービー1着'],'コスモキュランダ':[118,'古馬117〜119',17,'牡5','宝塚記念4着'],'タガノデュード':[117,'古馬117〜119',17,'牡5','大阪杯4着'],'バステール':[117,'3歳117以上',53,'牡3','ダービー3着・菊花賞2着'],'ヴェルテンベルク':[116,'古馬116以下',6,'牡6','天皇賞(春)2着'],'アドマイヤテラ':[115,'古馬116以下',6,'牡5','阪神大賞典1着・天皇賞(春)3着'],'レガレイラ':[114,'牝馬114以上',41,'牝5','天皇賞(秋)3着'],'エコロディノス':[114,'古馬116以下',6,'牡4','京都大賞典1着'],'シートゥサミット':[114,'3歳116以下',25,'牡3','菊花賞5着'],'ヘデントール':[114,'古馬116以下',6,'牡5','天皇賞(春)5着'],'スティンガーグラス':[113,'古馬116以下',6,'牡5','ダイヤモンドS1着'],'マイネルエンペラー':[113,'古馬116以下',6,'牡6','アルゼンチン共和国杯4着'],'ジュウリョクピエロ':[112,'3歳116以下',25,'牝3','オークス1着'],'アクアヴァーナル':[111,'牝馬113以下',7,'牝5','天皇賞(春)4着・エリザベス女王杯3着'],'ファミリータイム':[110,'古馬116以下',6,'牡5','アルゼンチン共和国杯1着'],'キングスコール':[null,'古馬116以下',6,'牡4','対象レースなし']};
 function anaTab(r,A){
  const isArima=/有馬記念/.test(r.name||'');
  let h='<div class="card"><h2>解析（レーティング）</h2><p class="note">JRA公式レーティングの表示だけだよ。指数の点数には入れてないよ🧸</p>';
@@ -1381,13 +1381,13 @@ function anaTab(r,A){
   +'<div style="flex:1;background:#e67e22;color:#fff;border-radius:10px;padding:8px;text-align:center"><b style="font-size:20px">12/15</b><br><small>勝ち馬は117以上</small></div>'
   +'<div style="flex:1;background:#2471a3;color:#fff;border-radius:10px;padding:8px;text-align:center"><b style="font-size:20px">33/45</b><br><small>3着内は117以上</small></div>'
   +'<div style="flex:1;background:#1a365d;color:#fff;border-radius:10px;padding:8px;text-align:center"><b style="font-size:20px">5勝</b><br><small>レーティング2位</small></div></div>';
- h+='<p class="note">2026年の最高レーティング（12/17時点）と、過去15年の同じ区分の成績だよ。</p>';
+ h+='<p class="note">2026年の最高レーティング（12/17時点）と、過去15年の同じ区分の成績だよ。</p><p class="note">色：<span style="background:#e67e22;color:#fff;border-radius:4px;padding:1px 6px">122以上</span> <span style="background:#2471a3;color:#fff;border-radius:4px;padding:1px 6px">119〜121</span> <span style="background:#85c1e9;border-radius:4px;padding:1px 6px">117〜118</span> <span style="background:#d6eaf8;border-radius:4px;padding:1px 6px">114〜116</span> <span style="background:#eaeded;border-radius:4px;padding:1px 6px">113以下</span></p>';
  const rows=(r.horses||[]).map(x=>({x,d:ARIMA_RATING[x.name]})).sort((a,b)=>((b.d&&b.d[0])||0)-((a.d&&a.d[0])||0));
  const col=v=>v>=122?'#e67e22':v>=119?'#2471a3':v>=117?'#85c1e9':v>=114?'#d6eaf8':'#eaeded';
  rows.forEach(({x,d},i)=>{
   h+='<div style="display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid rgba(128,128,128,.25)">'
    +'<span style="width:34px;text-align:center"><b>'+(i+1)+'</b>位</span>'+badgeNo(r,x.no)
-   +'<span style="flex:1;min-width:0"><b>'+esc(x.name)+'</b>'+(d?'<br><small>'+d[1]+'・過去15年 3着内率'+d[2]+'%</small>':'<br><small>データなし</small>')+'</span>'
+   +'<span style="flex:1;min-width:0"><b>'+esc(x.name)+'</b>'+(d&&d[3]?' <small>'+d[3]+'</small>':'')+(x.pop?' <small>'+x.pop+'人気</small>':'')+(d?'<br><small>'+(d[4]?d[4]+'／':'')+d[1]+'・過去15年 3着内率'+d[2]+'%</small>':'<br><small>データなし</small>')+'</span>'
    +(d&&d[0]?'<span style="background:'+col(d[0])+';color:'+(d[0]>=119?'#fff':'#1a365d')+';border-radius:8px;padding:4px 10px;font-weight:bold;font-size:18px">'+d[0]+'</span>':'<span>なし</span>')
    +'</div>'});
  h+='<h3 style="margin:14px 0 6px">レーティング帯の成績（過去15年）</h3>';

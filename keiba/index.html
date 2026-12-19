@@ -1396,7 +1396,10 @@ function anaTab(r,A){
  h+='<h3 style="margin:14px 0 6px">年齢・性別と組み合わせ</h3>';
  [['古馬120以上','5-3-9-27',39],['古馬117〜119','1-4-2-34',17],['古馬116以下','1-5-1-107',6],['3歳117以上','6-1-2-8',53],['3歳116以下','2-2-1-15',25],['牝馬114以上','3-2-2-10',41],['牝馬113以下','1-1-0-27',7]].forEach(b=>{
   h+='<div style="display:flex;align-items:center;gap:8px;padding:5px 4px"><span style="width:96px">'+b[0]+'</span><span style="width:86px"><small>'+b[1]+'</small></span><span style="flex:1;background:rgba(128,128,128,.2);border-radius:6px;height:14px"><span style="display:block;height:14px;border-radius:6px;background:#e67e22;width:'+b[2]+'%"></span></span><b style="width:44px;text-align:right">'+b[2]+'%</b></div>'});
- h+='<p class="note">線は117。古馬116以下で勝ったのは2015年ゴールドアクターだけ。117以上は9頭だよ。</p></div>';
+ h+='<p class="note">線は117。古馬116以下で勝ったのは2015年ゴールドアクターだけ。117以上は9頭だよ。</p>';
+ h+='<h3 style="margin:14px 0 6px">過去の傾向（有馬記念）</h3><p class="note">・レーティング117以上が勝ち馬の8割（12/15）<br>・3歳117以上は3着内率53%と最も高い<br>・牝馬は114以上で3着内率41%、113以下は7%<br>・古馬116以下は3着内率6%と厳しい</p>';
+ h+='<h3 style="margin:14px 0 6px">競馬場の傾向（中山芝2500m）</h3><p class="note">内回りでコーナーが多く、直線は310mと短め。早めに動ける先行・好位勢が有利で、後方一気は届きにくい。枠は内〜中枠がやや有利。冬の中山は馬場が荒れやすく、パワーのある馬が残りやすい。</p>';
+ h+='<h3 style="margin:14px 0 6px">レース展望</h3><p class="note">117以上が9頭と層が厚く、レーティング上位のダノンデサイル124・マスカレードボール123・メイショウタバル123・クロワデュノール122が軸候補。3歳ロブチェン119・バステール117は区分成績が良く、古馬116以下は割り引き。最終判断は枠順・馬場・パドックでね🧸</p></div>';
  return h;
 }
 function badgeNo(r,no){const h=r.horses.find(x=>x.no===no);const w=h?h.waku:1;return `<span class="no" style="background:${WAKU[w]};color:${WTXT[w]}">${no}</span>`}

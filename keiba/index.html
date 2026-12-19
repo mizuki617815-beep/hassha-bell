@@ -1364,12 +1364,24 @@ function render(){
   if(S.tab==='set')h=setTab();
   else if(S.tab==='race'||!r)h=raceTab();
   else{const A=analyze(r,effSet(r));
-    if(S.tab==='idx')h=idxTab(r,A);else if(S.tab==='pad')h=padTab(r,A);else if(S.tab==='bet')h=betTab(r,A);else h=recTab(r,A);}
+    if(S.tab==='idx')h=idxTab(r,A);else if(S.tab==='pad')h=padTab(r,A);else if(S.tab==='bet')h=betTab(r,A);else if(S.tab==='ana')h=anaTab(r,A);else h=recTab(r,A);}
   $('#main').innerHTML=h;
   {const hd=$('#hd');if(hd)document.documentElement.style.setProperty('--hdh',hd.offsetHeight+'px');
    if(typeof window!=='undefined'&&window.__rq!=null)S.rq=window.__rq;
    const rqEl=$('#rq');if(rqEl&&rqEl.value)rqEl.dispatchEvent(new Event('input',{bubbles:true}))}
   if(S.msg){const m=$('#toast');const fc=/読めませんでした|できませんでした|なかったよ|できないの|ないみたい|空っぽ|空です|違|許可/.test(S.msg)?'oops':/読み込みました|更新しました|入れました|コピーしました|変更しました|戻しました|記録しました|読み込んだよ|更新したよ|入れたよ|コピーしたよ|変えたよ|戻したよ|記録したよ|保存したよ/.test(S.msg)?'yay':'talk';m.innerHTML='<i class="bear-'+fc+'"></i><span>'+esc(S.msg)+'</span>';m.hidden=false;clearTimeout(render.t);render.t=setTimeout(()=>{m.hidden=true},S.msg.length>24?4500:2200);S.msg=''}
+}
+
+const ARIMA_RATING={'ダノンデサイル':[124,'古馬120以上',39],'マスカレードボール':[123,'古馬120以上',39],'メイショウタバル':[123,'古馬120以上',39],'クロワデュノール':[122,'古馬120以上',39],'ゴリアット':[121,'古馬120以上',39],'ロブチェン':[119,'3歳117以上',53],'コスモキュランダ':[118,'古馬117〜119',17],'タガノデュード':[117,'古馬117〜119',17],'バステール':[117,'3歳117以上',53],'ヴェルテンベルク':[116,'古馬116以下',6],'アドマイヤテラ':[115,'古馬116以下',6],'レガレイラ':[114,'牝馬114以上',41],'エコロディノス':[114,'古馬116以下',6],'シートゥサミット':[114,'3歳116以下',25],'ヘデントール':[114,'古馬116以下',6],'スティンガーグラス':[113,'古馬116以下',6],'マイネルエンペラー':[113,'古馬116以下',6],'ジュウリョクピエロ':[112,'3歳116以下',25],'アクアヴァーナル':[111,'牝馬113以下',7],'ファミリータイム':[110,'古馬116以下',6],'キングスコール':[null,'古馬116以下',6]};
+function anaTab(r,A){
+ const isArima=/有馬記念/.test(r.name||'');
+ let h='<div class="card"><h2>解析（レーティング）</h2><p class="note">JRA公式レーティングの表示だけだよ。指数の点数には入れてないよ🧸</p>';
+ if(!isArima){h+='<p class="note">このレースのレーティング表はまだ入ってないよ。今は有馬記念だけ対応だよ。</p></div>';return h}
+ const rows=(r.horses||[]).map(x=>({x,d:ARIMA_RATING[x.name]})).sort((a,b)=>((b.d&&b.d[0])||0)-((a.d&&a.d[0])||0));
+ h+='<p class="note">2026年の最高レーティング（12/17時点）と、過去15年の同じ区分の3着内率だよ。</p>';
+ rows.forEach(({x,d},i)=>{h+='<div class="row"><span>'+(i+1)+'位</span>'+badgeNo(r,x.no)+'<b>'+esc(x.name)+'</b><span>'+(d?(d[0]||'なし')+'・'+d[1]+'・3着内率'+d[2]+'%':'データなし')+'</span></div>'});
+ h+='<p class="note">過去15年：勝ち馬の12/15がレーティング117以上。古馬116以下は3着内率6%、3歳117以上は53%。117以上は9頭だよ。</p></div>';
+ return h;
 }
 function badgeNo(r,no){const h=r.horses.find(x=>x.no===no);const w=h?h.waku:1;return `<span class="no" style="background:${WAKU[w]};color:${WTXT[w]}">${no}</span>`}
 function hn(r,no){const h=r&&r.horses&&r.horses.find(x=>x.no===no);return no+'番'+(h&&h.name?' '+h.name:'')}

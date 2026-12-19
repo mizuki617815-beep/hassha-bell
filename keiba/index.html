@@ -1376,7 +1376,30 @@ const ARIMA_RATING={'ダノンデサイル':[124,'古馬120以上',39,'牡5','�
 function anaTab(r,A){
  const isArima=/有馬記念/.test(r.name||'');
  let h='<div class="card"><h2>解析（レーティング）</h2><p class="note">JRA公式レーティングの表示だけだよ。指数の点数には入れてないよ🧸</p>';
- if(!isArima){h+='<p class="note">このレースのレーティング表はまだ入ってないよ。今は有馬記念だけ対応だよ。</p></div>';return h}
+ if(/朝日杯/.test(r.name||'')){
+  const sec=t=>'<h3 style="margin:16px 0 6px;border-left:4px solid #e67e22;padding-left:8px">'+t+'</h3>';
+  const bar=(t,list,c)=>{let o=sec(t);list.forEach(b=>{o+='<div style="display:flex;align-items:center;gap:8px;padding:5px 4px"><span style="width:110px">'+b[0]+'</span><span style="width:86px"><small>'+b[1]+'</small></span><span style="flex:1;background:rgba(128,128,128,.2);border-radius:6px;height:14px"><span style="display:block;height:14px;border-radius:6px;background:'+c+';width:'+b[2]+'%"></span></span><b style="width:44px;text-align:right">'+b[2]+'%</b></div>'});return o};
+  h+='<div style="display:flex;gap:6px;margin:8px 0"><div style="flex:1;background:#e67e22;color:#fff;border-radius:10px;padding:8px;text-align:center"><b style="font-size:20px">80%</b><br><small>1番人気3着内率</small></div><div style="flex:1;background:#2471a3;color:#fff;border-radius:10px;padding:8px;text-align:center"><b style="font-size:20px">25/30</b><br><small>3着内は前走1着</small></div><div style="flex:1;background:#1a365d;color:#fff;border-radius:10px;padding:8px;text-align:center"><b style="font-size:20px">6勝</b><br><small>デイリー杯・サウジRC組</small></div></div>';
+  h+=sec('結論（データだけ見た場合）');
+  h+='<p class="note">軸は上位人気から。過去10年で3着以内30頭中23頭が5番人気以内。前走は芝1600m重賞（デイリー杯2歳S・サウジアラビアRC）組が各3勝で、京王杯2歳S組は優勝例なし。今年の該当はブラッドバローズ（デイリー杯1着・6枠11番）、シェフザーデ（デイリー杯2着・7枠13番）、サトノハクマイ（サウジRC2着・2枠4番）。ブルージェイは京王杯組だが1枠2番、レッチュベルクは新潟2歳S1着だが8枠17番。</p>';
+  h+=bar('人気別 3着内率（過去10年）',[['1番人気','4-1-3-2',80],['2番人気','2-4-1-3',70],['3〜5番人気','3-2-4-21',30],['6番人気以下','1-3-2-74',8]],'#2471a3');
+  h+=bar('前走別 3着内率（過去10年）',[['サウジアラビアRC','3-2-1-8',43],['デイリー杯2歳S','3-2-3-17',32],['京王杯2歳S','0-3-1-21',16]],'#1a7f64');
+  h+='<p class="note">前走着順：3着以内30頭中25頭が前走1着、残り5頭中4頭が前走2着。前走3着以下は割り引き。出典：JRAデータ分析（2026年朝日杯FS）。</p>';
+  h+=bar('枠番別 3着内率（阪神開催9回）',[['1枠','3-2-0-10',33],['2〜5枠','5-6-8-53',26],['6〜8枠','1-2-2-53',9],['8枠','1-0-0-20',5]],'#7d3c98');
+  h+=sec('脚質・血統・騎手');
+  h+='<p class="note">脚質は先行馬が7勝、逃げ0-1-1-8。血統はキングマンボ系が目立つ。騎手過去10年：坂井瑠星1-0-1-4、ルメール0-1-2-7、松山弘平0-0-2-7。出典：各集計。</p>';
+  h+=sec('競馬場の傾向（阪神芝1600m外回り）');
+  h+='<p class="note">外回りで直線は長く、内枠から好位を取れる馬が有利。6枠から外は3着以内が少なく、8枠は3着内率4.8%。</p>';
+  h+=sec('レース展望');
+  h+='<p class="note">無敗の重賞勝ち馬3頭（ブラッドバローズ・ブルージェイ・レッチュベルク）が中心。データ条件はブラッドバローズが最も合う。最終判断は馬場・パドック・人気でね🧸</p>';
+  h+=sec('買う前チェック');
+  h+='<p class="note">□ 人気（5番人気以内か）　□ 前走（1600m重賞か・着順）　□ 枠（1〜5枠か）　□ 馬場　□ パドックの気配</p>';
+  h+=sec('この解析の読み方（事実と推測の区別）');
+  h+='<p class="note">数字は過去10年の集計事実だけだよ。未来の結果を保証するものではない。当たる馬券には①実力②条件適性③人気とのずれ④当日の状態の4つを重ねることだよ🧸</p>';
+  h+='<p class="note"><small>出典：JRAデータ分析（2026年朝日杯FS）ほか各集計。表示専用で指数には未反映。</small></p></div>';
+  return h;
+ }
+ if(!isArima){h+='<p class="note">このレースのレーティング表はまだ入ってないよ。今は有馬記念と朝日杯FSだけ対応だよ。</p></div>';return h}
  const rows=(r.horses||[]).map(x=>({x,d:ARIMA_RATING[x.name]})).sort((a,b)=>((b.d&&b.d[0])||0)-((a.d&&a.d[0])||0));
  const col=v=>v>=122?'#e67e22':v>=119?'#2471a3':v>=117?'#85c1e9':v>=114?'#d6eaf8':'#eaeded';
  const sec=t=>'<h3 style="margin:16px 0 6px;border-left:4px solid #e67e22;padding-left:8px">'+t+'</h3>';

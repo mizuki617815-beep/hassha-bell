@@ -1351,7 +1351,7 @@ function dateJa(d){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');if(!m)return 
 function isSmp(r){return !!(r&&r.name==='サンプル2歳ステークス'&&r.venue==='川崎')}
 function header(){
   const r=cur();
-  const tabs=[['race','レース'],['idx','指数'],['pad','パドック'],['bet','予想'],['rec','記録']];
+  const tabs=[['race','レース'],['idx','指数'],['pad','パドック'],['bet','予想'],['ana','解析'],['rec','記録']];
   const cond=r?(esc(r.cond||'良')+'・補正'+(S.settings.pad?'ON':'OFF')+'・'+(isStd()?'標準':'配点変更')+(padFirst()?'・1番目軸':'')):'';
   $('#hd').innerHTML=`<div class="top"><i class="av bear-talk" aria-hidden="true"></i><div class="rnw"><div class="rn">${r?esc((r.venue?r.venue+(r.rno?r.rno+'R':''):'')+((r.name&&r.name!==r.venue+(r.rno?r.rno+'R':''))?' '+r.name:'')):'ファーちゃんの競馬予想'}</div>${r&&(r.date||r.rno)?`<div class="rd">${esc(dateJa(r.date))}${r.date?' ':''}${esc((r.venue||'')+(r.rno?r.rno+'R':''))}${r.central?' 中央':r.venue?' 地方':''}${courseOf(r)?' ・'+esc(courseOf(r)):''}${isSmp(r)?' ・サンプル（架空）':''}${isFutureRace(r)?' ・馬番未確定':''}</div>`:''}</div>
    <div class="hbtns">${r&&(!isStd()||padFirst()||(r.cond||'良')!=='良')?`<button class="cond${isStd()?'':' chg'}" data-act="tab" data-v="set" title="計算条件">${cond}</button>`:''}<button class="gear${S.tab==='set'?' on':''}" data-act="tab" data-v="set" aria-label="設定"><span aria-hidden="true">⚙</span>設定</button></div></div>

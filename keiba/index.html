@@ -1377,10 +1377,26 @@ function anaTab(r,A){
  const isArima=/有馬記念/.test(r.name||'');
  let h='<div class="card"><h2>解析（レーティング）</h2><p class="note">JRA公式レーティングの表示だけだよ。指数の点数には入れてないよ🧸</p>';
  if(!isArima){h+='<p class="note">このレースのレーティング表はまだ入ってないよ。今は有馬記念だけ対応だよ。</p></div>';return h}
+ h+='<div style="display:flex;gap:6px;margin:8px 0">'
+  +'<div style="flex:1;background:#e67e22;color:#fff;border-radius:10px;padding:8px;text-align:center"><b style="font-size:20px">12/15</b><br><small>勝ち馬は117以上</small></div>'
+  +'<div style="flex:1;background:#2471a3;color:#fff;border-radius:10px;padding:8px;text-align:center"><b style="font-size:20px">33/45</b><br><small>3着内は117以上</small></div>'
+  +'<div style="flex:1;background:#1a365d;color:#fff;border-radius:10px;padding:8px;text-align:center"><b style="font-size:20px">5勝</b><br><small>レーティング2位</small></div></div>';
+ h+='<p class="note">2026年の最高レーティング（12/17時点）と、過去15年の同じ区分の成績だよ。</p>';
  const rows=(r.horses||[]).map(x=>({x,d:ARIMA_RATING[x.name]})).sort((a,b)=>((b.d&&b.d[0])||0)-((a.d&&a.d[0])||0));
- h+='<p class="note">2026年の最高レーティング（12/17時点）と、過去15年の同じ区分の3着内率だよ。</p>';
- rows.forEach(({x,d},i)=>{h+='<div class="row"><span>'+(i+1)+'位</span>'+badgeNo(r,x.no)+'<b>'+esc(x.name)+'</b><span>'+(d?(d[0]||'なし')+'・'+d[1]+'・3着内率'+d[2]+'%':'データなし')+'</span></div>'});
- h+='<p class="note">過去15年：勝ち馬の12/15がレーティング117以上。古馬116以下は3着内率6%、3歳117以上は53%。117以上は9頭だよ。</p></div>';
+ const col=v=>v>=122?'#e67e22':v>=119?'#2471a3':v>=117?'#85c1e9':v>=114?'#d6eaf8':'#eaeded';
+ rows.forEach(({x,d},i)=>{
+  h+='<div style="display:flex;align-items:center;gap:8px;padding:7px 4px;border-bottom:1px solid rgba(128,128,128,.25)">'
+   +'<span style="width:34px;text-align:center"><b>'+(i+1)+'</b>位</span>'+badgeNo(r,x.no)
+   +'<span style="flex:1;min-width:0"><b>'+esc(x.name)+'</b>'+(d?'<br><small>'+d[1]+'・過去15年 3着内率'+d[2]+'%</small>':'<br><small>データなし</small>')+'</span>'
+   +(d&&d[0]?'<span style="background:'+col(d[0])+';color:'+(d[0]>=119?'#fff':'#1a365d')+';border-radius:8px;padding:4px 10px;font-weight:bold;font-size:18px">'+d[0]+'</span>':'<span>なし</span>')
+   +'</div>'});
+ h+='<h3 style="margin:14px 0 6px">レーティング帯の成績（過去15年）</h3>';
+ [['122以上','4-2-7-11',54],['120〜121','5-1-3-17',35],['117〜119','3-5-3-41',21],['114〜116','1-4-2-37',16],['113以下','2-3-0-72',6],['なし','0-0-0-13',0]].forEach(b=>{
+  h+='<div style="display:flex;align-items:center;gap:8px;padding:5px 4px"><span style="width:76px">'+b[0]+'</span><span style="width:86px"><small>'+b[1]+'</small></span><span style="flex:1;background:rgba(128,128,128,.2);border-radius:6px;height:14px"><span style="display:block;height:14px;border-radius:6px;background:#2471a3;width:'+b[2]+'%"></span></span><b style="width:44px;text-align:right">'+b[2]+'%</b></div>'});
+ h+='<h3 style="margin:14px 0 6px">年齢・性別と組み合わせ</h3>';
+ [['古馬120以上','5-3-9-27',39],['古馬117〜119','1-4-2-34',17],['古馬116以下','1-5-1-107',6],['3歳117以上','6-1-2-8',53],['3歳116以下','2-2-1-15',25],['牝馬114以上','3-2-2-10',41],['牝馬113以下','1-1-0-27',7]].forEach(b=>{
+  h+='<div style="display:flex;align-items:center;gap:8px;padding:5px 4px"><span style="width:96px">'+b[0]+'</span><span style="width:86px"><small>'+b[1]+'</small></span><span style="flex:1;background:rgba(128,128,128,.2);border-radius:6px;height:14px"><span style="display:block;height:14px;border-radius:6px;background:#e67e22;width:'+b[2]+'%"></span></span><b style="width:44px;text-align:right">'+b[2]+'%</b></div>'});
+ h+='<p class="note">線は117。古馬116以下で勝ったのは2015年ゴールドアクターだけ。117以上は9頭だよ。</p></div>';
  return h;
 }
 function badgeNo(r,no){const h=r.horses.find(x=>x.no===no);const w=h?h.waku:1;return `<span class="no" style="background:${WAKU[w]};color:${WTXT[w]}">${no}</span>`}

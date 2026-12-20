@@ -216,7 +216,8 @@ const isOut=(r,h)=>!!(h&&(h.scratch||(hasOdds(r)&&!(h.odds>0))));
 const activeHorses=r=>{const H=(r.horses||[]).filter(h=>!isOut(r,h));return H.length?H:(r.horses||[])};
 // 未来レース：出走馬・馬番は未確定（登録段階の仮の並び）
 const isFutureRace=r=>!!(r&&r.date&&r.date>todayJst());
-const futureNote=r=>isFutureRace(r)?`<p class="warn"><b>出走馬と馬番はまだ確定してないよ</b>（登録${(r.horses||[]).length}頭・仮の並び）。枠順が決まったら、取り込み直してね🧸</p>`:'';
+const isPre=r=>{if(!r||r.pre===false)return false;if(r.pre)return true;const H=(r.horses||[]).slice().sort((a,b)=>a.no-b.no);if(!r.central||r.src!=='nksp'||H.length<8)return false;if(H.length>18)return true;for(let i=1;i<H.length;i++)if(!(String(H[i-1].name)<String(H[i].name)))return false;return true};
+const futureNote=r=>(!isFutureRace(r)&&isPre(r))?`<p class="warn"><b>馬番がまだ仮の並びだよ</b>（登録${(r.horses||[]).length}頭・枠順が出る前の並び）。レースタブの「オッズ・馬体重を更新するよ」を押すと、正しい馬番に直すよ🧸</p>`:isFutureRace(r)?`<p class="warn"><b>出走馬と馬番はまだ確定してないよ</b>（登録${(r.horses||[]).length}頭・仮の並び）。枠順が決まったら、取り込み直してね🧸</p>`:'';
 // 結果確定後は予想側（パドック・予算・買い方）をロックする。記録の修正はできる
 const isLocked=r=>false;/* 結果確定後ロックは本人が頼んでいないため無効（2026-12-18） */
 const lockNote=r=>false?`<p class="warn"><b>結果が確定したレースだよ</b>（${r.result.fin.join('-')}）。パドック・予算・買い方はロックしてるよ🧸（記録は直せるよ）</p>`:'';
@@ -944,6 +945,18 @@ function autoScore(r,opt){
     h.why=bits.join('・');
   });
 }
+// 枠順が出たあとのデータで、馬名で照らし合わせて馬番・枠を直す（仮の並び→確定）
+function reNumber(r,list){
+  const L=(list||[]).filter(x=>x&&x.name&&+x.no>0);if(L.length<2)return null;
+  const nm=x=>String(x||'').replace(/\s+/g,'').replace(/B$/,'');const by={};L.forEach(x=>by[nm(x.name)]=x);
+  const hit=(r.horses||[]).filter(h=>by[nm(h.name)]).length;if(hit<Math.min(L.length,(r.horses||[]).length)*0.6)return null;
+  const map={},gone=[];let moved=0;
+  r.horses=(r.horses||[]).filter(h=>{const x=by[nm(h.name)];if(!x){gone.push(h.name);return false}map[h.no]=+x.no;if(h.no!==+x.no)moved++;h.no=+x.no;if(x.waku)h.waku=+x.waku;return true});
+  L.forEach(x=>{if(!r.horses.some(h=>nm(h.name)===nm(x.name)))r.horses.push({no:+x.no,waku:x.waku?+x.waku:null,name:x.name,jockey:x.jockey||'',odds:null,pop:null,weight:null,wdiff:null,sc:null,why:'',prev:'',past:x.past||[]})});
+  r.horses.sort((a,b)=>a.no-b.no);
+  if(r.paddock){const pd=r.paddock;if(moved||gone.length){pd.order=(pd.order||[]).map(n=>map[n]).filter(Boolean);if(pd.star!=null)pd.star=map[pd.star]||null}}
+  r.pre=false;return {moved,gone};
+}
 // merge a site paste into an existing race (odds/weights refresh or adding past runs)
 function mergeRace(r,o){
   let n=0;
@@ -963,7 +976,7 @@ function fromSite(o){
   const hd=o.hd||{};
   const r={name:hd.name||'',venue:hd.venue||'',date:hd.date||'',rno:hd.rno||null,dist:hd.dist||'',surface:hd.surface||'ダ',cls:hd.cls||'',cond:hd.cond||'良',central:!!hd.central,
     horses:o.horses.filter(h=>!h.scratch).map(h=>Object.assign({jockey:'',prev:'',why:'',sc:null,odds:null,pop:null,weight:null,wdiff:null},h))};
-  r.horses.forEach(h=>{if(!h.waku)h.waku=wakuOf(h.no,o.horses.length)});
+  r.pre=!!o.pre;r.horses.forEach(h=>{if(!h.waku)h.waku=wakuOf(h.no,o.horses.length)});
   if(!hasOdds(r))r.horses.forEach(h=>{h.odds=null;h.pop=null});else fillPop(r);
   r.src=o.fmt;if(hasOdds(r)){r.oddsAt=Date.now();r.oddsKind=o.oddsKind||'';pushOdds(r)}autoScore(r);
   if(o.fmt==='nkshutuba')r.horses.forEach(h=>{if(!(h.past&&h.past.length))h.why='前走データなし：netkeibaの「馬柱(5走)」も貼ると9項目を自動で採点するよ'});
@@ -2240,12 +2253,22 @@ async function importSelected(rs,jra,venue,date,code){
  for(const it of list){S.msg='レース情報を取りに行ってるよ…('+(ok+1)+'/'+list.length+')🧸';render();if(await importRaceById(it.id,jra,venue,date,it.rno,many))ok++}
  if(many)resultDialog('🧸 '+list.length+'レース中 '+ok+'レースを取り込んだよ！<br>過去走は入ってないから、指数は簡易表示だよ。');
 }
+const JRA_CD={'札幌':'01','函館':'02','福島':'03','新潟':'04','東京':'05','中山':'06','中京':'07','京都':'08','阪神':'09','小倉':'10'};
+// 更新ボタン：レースIDがないレース（ブックマークで入れた古いレースなど）にも自動でIDを付けて取り直す
+async function oddsUpd(r){
+ if(!r.rid&&!r.central&&ridOf(r))r.rid=ridOf(r);
+ if(!r.rid&&r.central&&JRA_CD[r.venue]&&/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')&&+r.rno>=1){S.msg='レースを探してるよ…🧸';render();const kn=await jraKaiNichi(r.date,JRA_CD[r.venue]);if(kn)r.rid=r.date.slice(0,4)+JRA_CD[r.venue]+kn+String(r.rno).padStart(2,'0')}
+ if(!r.rid){S.msg='このレースは自動で探せなかったよ。ブックマークでもう一回送ってね🧸';render();return}
+ const ok=await importRaceById(r.rid,r.central,r.venue,r.date,r.rno,true);
+ if(ok){const x=S.races[r.id]||r;const rn=x._rn;delete x._rn;const od=(x.horses||[]).filter(h=>h.odds>0).length;
+  resultDialog('🧸 '+(rn&&(rn.moved||rn.gone.length)?'馬番を枠順どおりに直したよ！'+(rn.gone.length?'<br>出ない馬（'+esc(rn.gone.join('・'))+'）は外したよ。':'')+((x.paddock&&x.paddock.order||[]).length?'<br>パドック推奨も新しい馬番に付け替えたよ。':'')+'<br>':'')+'オッズを'+od+'頭分更新したよ'+(x.cond?'（馬場：'+esc(x.cond)+'）':''));saveLocal();render()}
+}
 async function importRaceById(id,jra,venue,date,rno,quiet){
  const m=await gsMcp();if(!m){S.msg='設定でGASのURLとあいことばを入れてね。';render();return}
  S.msg='レース情報を取りに行ってるよ…ちょっと待ってね🧸';render();
  try{
   const url='https://'+(jra?'race':'nar')+'.netkeiba.com/race/shutuba.html?race_id='+id;
-  const rows=[];for(let i=0;i<110;i++)rows.push(['']);if(jra){const bu='https://www.baken.co.jp/race/'+date.replace(/-/g,'')+id.slice(4,6)+String(rno).padStart(2,'0')+'/umabashira.html';rows[55]=['=IMPORTXML("'+bu+'","//table//tr")'];rows[85]=['=IMPORTXML("'+bu+'","//li[contains(.,\'人気\')]")']}else rows[55]=['=IMPORTDATA("https://nar.sp.netkeiba.com/?pid=api_get_nar_odds&race_id='+id+'&type=1&action=init&compress=0")'];rows[0]=['=IMPORTHTML(\"'+url+'\",\"table\",1)'];rows[20]=['=IMPORTHTML("'+url.replace('shutuba.html','shutuba_past.html')+'","table",1)'];rows[38]=['=IMPORTXML("https://'+(jra?'race':'nar')+'.netkeiba.com/top/race_list_sub.html?kaisai_id='+id.slice(0,10)+'&kaisai_date='+date.replace(/-/g,'')+'","//a[contains(@href,\'race_id='+id+'\')]")'];rows[39]=['=IMPORTXML("'+url+'","//title")'];
+  const rows=[];for(let i=0;i<110;i++)rows.push(['']);if(jra){const bu='https://www.baken.co.jp/race/'+date.replace(/-/g,'')+id.slice(4,6)+String(rno).padStart(2,'0')+'/umabashira.html';rows[55]=['=IMPORTXML("'+bu+'","//table//tr")'];rows[85]=['=IMPORTXML("'+bu+'","//li[contains(.,\'人気\')]")']}else rows[55]=['=IMPORTDATA("https://nar.sp.netkeiba.com/?pid=api_get_nar_odds&race_id='+id+'&type=1&action=init&compress=0")'];rows[0]=['=IMPORTHTML(\"'+url+'\",\"table\",1)'];rows[20]=['=IMPORTHTML("'+url.replace('shutuba.html','shutuba_past.html')+'","table",1)'];rows[38]=['=IMPORTXML("https://'+(jra?'race':'nar')+'.netkeiba.com/top/race_list_sub.html?kaisai_id='+id.slice(0,10)+'&kaisai_date='+date.replace(/-/g,'')+'","//a[contains(@href,\'race_id='+id+'\')]")'];rows[39]=['=IMPORTXML("'+url+'","//title")'];rows[45]=['=IMPORTXML("'+url+'","//div[contains(@class,\'RaceData01\')]")'];
   await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A310',values:rows},{cache:false});
   let vals=null;
   for(let t=0;t<10;t++){if(t)await new Promise(ok=>setTimeout(ok,2500));
@@ -2278,7 +2301,7 @@ async function importRaceById(id,jra,venue,date,rno,quiet){
   if(hs.filter(h=>h.odds>0).length<hs.length-1){const O=await gasOdds(m,id,jra);if(O)hs.forEach(h=>{const v=O[String(h.no)];if(v&&v[0]>0){h.odds=v[0];if(v[1])h.pop=v[1]}})}
   if(hs.some(h=>h.odds)&&!hs.some(h=>h.pop)){[...hs].filter(h=>h.odds).sort((a,b)=>a.odds-b.odds).forEach((h,i)=>h.pop=i+1)}
   if(hs.length<2){S.msg='レース情報が読めなかったよ。開催日か見てみてね。';render();return}
-  const dm=String(((vals&&vals[38])||[]).join(' ')).match(/(芝|ダ|障)(\d{3,4})m/);if(!rname||rname.includes('#REF')){const nm=String(((vals&&vals[38])||[])[1]||'').trim().replace(/\s*\d{1,2}:\d{2}.*$/,'').trim();if(nm&&!nm.includes('#REF'))rname=nm}addRace({name:rname||((venue||'')+(rno?rno+'R':'')),venue:venue||'',date:date||'',rno:rno||null,rid:id,central:!!jra,dist:dm?+dm[2]:null,surface:dm?dm[1]:null,horses:hs},{});
+  const dm=String(((vals&&vals[38])||[]).join(' ')).match(/(芝|ダ|障)(\d{3,4})m/);if(!rname||rname.includes('#REF')){const nm=String(((vals&&vals[38])||[])[1]||'').trim().replace(/\s*\d{1,2}:\d{2}.*$/,'').trim();if(nm&&!nm.includes('#REF'))rname=nm}const cdc=((vals&&vals[45])||[]).map(x=>String(x||'').trim()).find(x=>/^(良|稍重?|重|不良?)$/.test(x));const cond=cdc?({稍:'稍重',不:'不良'}[cdc]||cdc):null;addRace({name:rname||((venue||'')+(rno?rno+'R':'')),venue:venue||'',date:date||'',rno:rno||null,rid:id,central:!!jra,cond:cond||undefined,dist:dm?+dm[2]:null,surface:dm?dm[1]:null,horses:hs},{});
   S.msg=hs.length+'頭を取り込んだよ🧸';render();if(!quiet)resultDialog('🧸 '+hs.length+'頭を取り込んだよ！（オッズ'+hs.filter(h=>h.odds>0).length+'頭分）<br>'+(hs.some(h=>h.past&&h.past.length)?'過去走も入ったから、指数は自動採点だよ。':'過去走が読めなかったから、指数は簡易表示だよ。'));return true
  }catch(e){S.msg='取り込めなかったよ。少し待ってもう一回ためしてね。';render()}
 }
@@ -2312,7 +2335,7 @@ function bulkDeleteDialog(){
 }
 function addRace(o,meta){
   const ex=Object.values(S.races).find(x=>(o.rid&&x.rid===o.rid)||(o.date&&o.venue&&o.rno&&x.date===o.date&&x.venue===o.venue&&+x.rno===+o.rno));
-  if(ex){(o.horses||[]).forEach(h=>{const t=(ex.horses||[]).find(y=>y.no===h.no);if(t){if(h.scratch)t.scratch=true;['waku','name','jockey','odds','pop','weight','wdiff','sire','dam','bms','belong','trainer','style','weeks','sex','age','kin'].forEach(k=>{if(h[k]!=null&&h[k]!=='')t[k]=h[k]})}else ex.horses.push(h);if(h.past&&t){const rich=p=>(p||[]).reduce((a,x)=>a+Object.values(x).filter(v=>v!=null&&v!=='').length,0);if(rich(h.past)>=rich(t.past))t.past=h.past}});
+  if(ex){if((o.horses||[]).length>1&&o.horses.every(h=>h.waku))ex._rn=reNumber(ex,o.horses);if(o.cond)ex.cond=o.cond;(o.horses||[]).forEach(h=>{const t=(ex.horses||[]).find(y=>y.no===h.no);if(t){if(h.scratch)t.scratch=true;['waku','name','jockey','odds','pop','weight','wdiff','sire','dam','bms','belong','trainer','style','weeks','sex','age','kin'].forEach(k=>{if(h[k]!=null&&h[k]!=='')t[k]=h[k]})}else ex.horses.push(h);if(h.past&&t){const rich=p=>(p||[]).reduce((a,x)=>a+Object.values(x).filter(v=>v!=null&&v!=='').length,0);if(rich(h.past)>=rich(t.past))t.past=h.past}});
    if(o.name&&!/^(取り込みレース|.*\d+R)$/.test(o.name))ex.name=o.name;
    if(o.dist)ex.dist=o.dist;if(o.surface)ex.surface=o.surface;if(o.rid)ex.rid=o.rid;if(o.date)ex.date=o.date;if(o.venue)ex.venue=o.venue;if(o.rno)ex.rno=o.rno;
    if(ex.horses.length&&hasOdds(ex)){fillPopR(ex);ex.oddsAt=Date.now();pushOdds(ex)}S.cur=ex.id;S.edit=false;if(ex.horses.some(h=>h.past&&h.past.length))autoScore(ex);touch(ex);return ex}
@@ -2428,7 +2451,7 @@ function act(el,ev){
     case 'fly':S.fly=S.fly===+v?null:+v;break;
     case 'copy':copy(copyText(r,render.B));return;
     case 'saverec':saveRec(r);break;
-    case 'resget':resGet(r);break;case 'shutget':shutubaGet(r);break;case 'impurl':importDialog();return;case 'oddsupd':{const rr=cur();if(rr&&rr.rid)importRaceById(rr.rid,rr.central,rr.venue,rr.date,rr.rno,false);else{S.msg='先にレースを選んでね🧸';render()}return;}case 'bulkdel':bulkDeleteDialog();return;
+    case 'resget':resGet(r);break;case 'shutget':shutubaGet(r);break;case 'impurl':importDialog();return;case 'oddsupd':{const rr=cur();if(!rr){S.msg='先にレースを選んでね🧸';render();return}oddsUpd(rr);return;}case 'bulkdel':bulkDeleteDialog();return;
     case 'delrec':delete S.records[v];del('records',v);break;
     default:return;
   }
@@ -2441,6 +2464,7 @@ function sameRace(site){
   return bs>=0.6?best:null;
 }
 function applySite(r,site){
+  const rn=(!site.pre&&site.horses.every(h=>h.waku))?reNumber(r,site.horses):null;r._rn=rn;
   const n=mergeRace(r,site);
   const scr=r.horses.filter(h=>h.scratch).map(h=>h.no);
   if(scr.length){r.horses=r.horses.filter(h=>!h.scratch);if(r.paddock){r.paddock.order=r.paddock.order.filter(x=>!scr.includes(x));if(scr.includes(r.paddock.star))r.paddock.star=null}}

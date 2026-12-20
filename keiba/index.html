@@ -502,6 +502,10 @@ function estPay(r,A,bet,k,cf){
 function modelProb(r,A,bet,k){const nos=k.split('-').map(Number);return bet==='3連複'?trioProbOf(r,A.trioP,nos):wideProbOf(r,A.trioP,nos[0],nos[1])}
 
 // finishing scenarios: top trios by model prob among relevant horses
+// 単勝オッズから着順つきの確率（ハーヴィル）。3連単・馬単・馬連の払戻の推定に使う（決着シナリオの表示だけ）
+function winQ(r){const hs=activeHorses(r).filter(h=>h.odds>0);const s=hs.reduce((a,h)=>a+1/h.odds,0);const q={};hs.forEach(h=>q[h.no]=1/h.odds/s);return q}
+function hv2(q,a,b){const qa=q[a]||0,qb=q[b]||0;return qa>0&&qa<1?qa*qb/(1-qa):0}
+function hv3(q,a,b,c){const qa=q[a]||0,qb=q[b]||0,qc=q[c]||0;return qa>0&&qa+qb<1?qa*qb/(1-qa)*qc/(1-qa-qb):0}
 function scenarios(r,A,B,cf,limit){
   const pool=new Set([...B.R,...B.H,...A.byP.slice(0,8).map(x=>x.h.no)]);
   const arr=[...pool];const out=[];
@@ -514,7 +518,14 @@ function scenarios(r,A,B,cf,limit){
     {const pm=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].filter(o=>B.per['3連単 '+o.map(i=>nos[i]).join('-')]).length;if(pm){hits.push('T'+pm);unknown=true}}
     {const u=pairs(nos).some(([a,b])=>B.per['馬連 '+key2(a,b)]||B.per['馬単 '+a+'-'+b]||B.per['馬単 '+b+'-'+a]);if(u){hits.push('U');unknown=true}}
     pairs(nos).forEach(([a,b])=>{const kk=key2(a,b);const w=B.per['ワイド '+kk];if(w){const e=estPay(r,A,'ワイド',kk,cf);hits.push('W'+kk+' '+w);if(e){ret+=e.mid*w/100;lo+=e.lo*w/100;hi+=e.hi*w/100}else unknown=true}});
-    out.push({k,P:trioProbOf(r,A.trioP,nos),hits,ret:Math.round(ret),lo:Math.round(lo),hi:Math.round(hi),unknown,hit:hits.length>0});
+    let oMin=null,oMax=null;if(unknown&&A.odds){const q=winQ(r);const tk=r.central?{t3:.275,ut:.25,ur:.225}:{t3:.25,ut:.25,ur:.25};const pv=(take,P)=>P>0?Math.round((1-take)/P*100*(cf||1)/10)*10:null;let ok=true;const vals=[];
+      [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].forEach(o=>{const [a,b,c]=o.map(i=>nos[i]);let v=ret;
+        const t=B.per['3連単 '+a+'-'+b+'-'+c];if(t){const x=pv(tk.t3,hv3(q,a,b,c));if(x==null)ok=false;else v+=x*t/100}
+        const ut=B.per['馬単 '+a+'-'+b];if(ut){const x=pv(tk.ut,hv2(q,a,b));if(x==null)ok=false;else v+=x*ut/100}
+        const ur=B.per['馬連 '+key2(a,b)];if(ur){const x=pv(tk.ur,hv2(q,a,b)+hv2(q,b,a));if(x==null)ok=false;else v+=x*ur/100}
+        vals.push(v)});
+      if(ok){oMin=Math.round(Math.min(...vals));oMax=Math.round(Math.max(...vals))}}
+    out.push({k,P:trioProbOf(r,A.trioP,nos),hits,ret:Math.round(ret),lo:Math.round(lo),hi:Math.round(hi),unknown,oMin,oMax,hit:hits.length>0});
   }
   out.sort((a,b)=>b.P-a.P);
   const L=limit||10;const hit=out.filter(x=>x.hit).slice(0,L-3);const miss=out.filter(x=>!x.hit).slice(0,L-hit.length);
@@ -1935,10 +1946,10 @@ function betTab(r,A){
    <p class="note">${r.central?'条件：6〜9番人気で、このアプリの評価5位以内。10〜12月の中央732レースでは3着内率19%・複勝回収率72%（6〜9番人気全体は16%・76%）。今のところ、ここに出た馬を買うだけで得をする形にはなってないよ':'条件：6〜7番人気で、このアプリの評価6位以内。地方35レースでは3着内率22%（6番人気以下全体は9%）'}。評価の高い順に最大3頭まで。厚くするかは自分で判断してね。</p>   ${(()=>{const ti=r.central&&trInfo(r);if(!ti)return '';const b=ti.pick;return `<h3 class="sub">時計妙味</h3>${b?`<div class="arow">${badgeNo(r,b.no)}<div class="anm"><b>${esc(b.name)}</b><small>前走の補正タイムがこの中で1位・${b.pop}番人気</small></div><span class="bd g">買い目に入れる</span></div>`:'<p class="note">前走の補正タイム1位の馬が1〜3番人気か10番人気以下なので、今回は対象なし</p>'}<p class="note">条件：前走の補正タイム（馬場差を補正）がこの中で1位で、4〜9番人気。10〜12月の中央214レースで複勝回収率117%（11/9まで115%・11/14から118%、大きな配当3本を除くと91%）。前走の時計が取れない馬（新馬・前走が地方や海外・前走の日のデータが足りない）は比べてないよ。人気は直前のオッズで判定するよ。予算が2,000円以上なら、予算の10%（100円単位・上限300円）を回して複勝を買い目に入れるよ（同じ馬の複勝がすでにある時は重ねないよ）。</p>`})()}</section>`}
   // scenarios
   const sc=scenarios(r,A,B,cf,10);
-  h+=`<section><h2>決着シナリオ（3着内の組み合わせ）</h2><p class="note">レース前の「もしこの3頭が来たら」の見込みだよ（結果じゃないよ）。左の3頭は着順じゃなく、3着以内に入る組み合わせだよ。%はその組み合わせになる確率で、可能性の高い順に上位だけ出してるから、全部足しても100%にはならないよ（この表の合計は約${Math.round(sc.reduce((a,x)=>a+x.P,0)*100)}%）。</p><div class="sct">${sc.map(s=>{const net=s.ret-B.total;const cls=!s.hit?'miss':(s.unknown&&!s.ret)?'':(!A.odds?'':(s.ret<B.total?'red':(s.ret<B.total*1.5?'yel':'grn')));
+  h+=`<section><h2>決着シナリオ（3着内の組み合わせ）</h2><p class="note">レース前の「もしこの3頭が来たら」の見込みだよ（結果じゃないよ）。左の3頭は着順じゃなく、3着以内に入る組み合わせだよ。%はその組み合わせになる確率で、可能性の高い順に上位だけ出してるから、全部足しても100%にはならないよ（この表の合計は約${Math.round(sc.reduce((a,x)=>a+x.P,0)*100)}%）。</p><div class="sct">${sc.map(s=>{const net=s.ret-B.total;const cls=!s.hit?'miss':(s.unknown&&s.oMax==null&&!s.ret)?'':(s.oMax!=null)?(s.oMax<B.total?'red':''):(!A.odds?'':(s.ret<B.total?'red':(s.ret<B.total*1.5?'yel':'grn')));
      return `<div class="sr ${cls}"><span class="k">${s.k.split('-').map(n=>badgeNo(r,+n)).join('')}</span><span class="p">${pct(s.P)}</span>
-     <span class="h">${s.hit?esc(hitSum(s.hits)):'外れ'}</span><span class="r">${!s.hit?'<b>−'+yen(B.total).slice(1)+'</b>':(s.unknown&&!s.ret)?'<small>着順しだい</small>':A.odds?`<b>${yen(s.ret)}</b><small>${yen(s.lo)}〜${yen(s.hi)}</small><small class="${net<0?'neg':'pos'}">${net<0?'−':'+'}${yen(Math.abs(net)).slice(1)}</small>`:'<small>払戻は発売後</small>'}</span></div>`}).join('')}</div>
-     <p class="note">確率はこのアプリの指数から。${A.odds?'払戻は単勝オッズからの推定（赤＝トリガミ、黄＝元金の1.5倍未満）'+(sc.some(s=>s.unknown&&!s.ret)?'。「着順しだい」は、3頭とも3着内でも1着〜3着の順番で当たり外れが変わる組み合わせ（「4/6通り」は6通りの着順のうち4通りが当たり）':'')+(cf!==1?`、記録で×${cf.toFixed(2)}補正中`:''):''}</p></section>`;
+     <span class="h">${s.hit?esc(hitSum(s.hits)):'外れ'}</span><span class="r">${!s.hit?'<b>−'+yen(B.total).slice(1)+'</b>':s.oMax!=null?`<b>${s.oMin===s.oMax?yen(s.oMax):(s.oMin>0?yen(s.oMin):'外れ')+'〜'+yen(s.oMax)}</b><small>着順ごとの推定</small><small class="${s.oMax-B.total<0?'neg':'pos'}">${s.oMin-B.total<0?'−'+yen(B.total-s.oMin).slice(1):'+'+yen(s.oMin-B.total).slice(1)}${s.oMin===s.oMax?'':'〜'+(s.oMax-B.total<0?'−':'+')+yen(Math.abs(s.oMax-B.total)).slice(1)}</small>`:(s.unknown&&!s.ret)?'<small>払戻は発売後</small>':A.odds?`<b>${yen(s.ret)}</b><small>${yen(s.lo)}〜${yen(s.hi)}</small><small class="${net<0?'neg':'pos'}">${net<0?'−':'+'}${yen(Math.abs(net)).slice(1)}</small>`:'<small>払戻は発売後</small>'}</span></div>`}).join('')}</div>
+     <p class="note">確率はこのアプリの指数から。${A.odds?'払戻は単勝オッズからの推定（赤＝トリガミ、黄＝元金の1.5倍未満）'+(sc.some(s=>s.oMax!=null)?'。3連単・馬単・馬連は着順で払戻が変わるから、6通りの着順の推定の安い方〜高い方を出してるよ（「4/6通り」は6通りの着順のうち4通りが当たり）':'')+(cf!==1?`、記録で×${cf.toFixed(2)}補正中`:''):''}</p></section>`;
   // fly toggle
   const flyCands=[...new Set([...B.R,...A.byP.filter(x=>x.mark==='◎'||x.mark==='○').map(x=>x.h.no)])];
   const fly=S.fly&&flyCands.includes(S.fly)?S.fly:null;

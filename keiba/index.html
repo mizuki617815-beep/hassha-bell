@@ -1564,7 +1564,8 @@ function raceTab(){
     <button class="chip add" data-act="new">＋ 新しいレース</button></div></section>`;if(!S.edit)h+=gsCard();}
   if(ids.length>=2&&!S.edit)h+=todayPicks(ids);
   if(!ids.length||S.edit){
-    h+=`<section class="card imp"><h2>${ids.length?'新しいレースを入れる':'まずはレースを入れましょう'}</h2>
+    h+=`<section class="card imp"><h2>${ids.length?'新しいレースを入れる':'まずはレースを入れようね🧸'}</h2>
+     <p class="note">いちばん簡単なのは、上の<b>「レース情報を取り込むよ」</b>で競馬場とレース番号を選ぶだけだよ。ブックマークで入れる時はこうしてね👇</p>
      <ol class="steps"><li><b>netkeiba</b>でレースの<b>出馬表</b>を開く（スマホ版のままでOK）</li>
       <li>ブックマーク<b>「Claude競馬に送る」</b>を押して、出てきた<b>「コピーする」</b>を押す</li>
       <li>ここに戻って、一番上の枠に貼る（スマホは<b>長押し→「ペースト」</b>、パソコンは<b>Ctrl+V</b>）。5走・オッズ・馬体重（中央は父・母父も）まで入り、9項目を自動で採点するよ</li></ol>
@@ -2356,7 +2357,7 @@ function pasteBox(ids){
    <div class="pbx"><i class="bear bear-guide" aria-hidden="true"></i><p class="big">netkeibaでブックマーク<b>「Claude競馬に送る」</b>→<b>「コピーする」</b>のあと、下の枠に貼る（スマホは<b>長押し→「ペースト」</b>、パソコンは<b>Ctrl+V</b>）。貼ると自動で読み込むよ</p></div>
    ${S.urlHint?`<div class="hint"><p>URLだけでは、このページからnetkeibaの中身を取得できないの（claude.aiのページは外部サイトに接続できない仕様なの）。下のボタンでレースを開き、ブックマーク「Claude競馬に送る」を押してね。</p><a class="btn pri" href="${esc(S.urlHint.url)}" target="_blank" rel="noopener noreferrer">netkeibaでこのレースを開く</a></div>`:''}
    <textarea id="f_odds_h" hidden></textarea><textarea id="f_paste" rows="3" placeholder="ここを長押し→「ペースト」"></textarea>
-   <div class="btns"><button class="pri" data-act="impurl">レース情報を取り込むよ</button><button data-act="read">読み込む</button><button data-act="clip">コピーした文を貼る（PC）</button>${ids.length?'':'<button data-act="demo">サンプルで試す</button>'}</div>
+   <div class="btns"><button class="pri" data-act="read">読み込む</button><button data-act="clip">コピーした文を貼る（PC）</button>${ids.length?'':'<button data-act="demo">サンプルで試す</button>'}</div>
    <p class="note">同じレースを貼ると最新のオッズ・人気・馬体重・取消に更新、違うレースなら新しく追加するよ</p>
    <details class="bmin"><summary>🧸 ブックマーク「Claude競馬に送る」を作る・新しくする</summary>
     <div class="btns"><button class="pri" data-act="cpbm">ブックマーク用の文をコピー</button></div>

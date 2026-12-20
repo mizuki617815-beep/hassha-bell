@@ -9,7 +9,7 @@
  *  4. 出てきたURL（…/exec）とあいことばを、アプリの設定に貼る（端末ごとに1回）
  *  コードを直したら「デプロイを管理」→ 編集 →「新バージョン」（URLはそのまま）
  *
- * アプリからは get_values / update_values / fetch_odds の形で呼ぶ。
+ * アプリからは get_values / update_values / fetch_odds / fetch_ratings の形で呼ぶ。
  * 使うシート：アプリのレース／アプリの控え／アプリの設定／結果取込（なければ作る）
  * 2026-12-20 Claude：fetch_odds を追加（取り込んだレースのオッズ・人気をnetkeibaから読む）
  */
@@ -88,6 +88,9 @@ function doPost(e) {
       } finally { lock.releaseLock(); }
       return out_({ ok: true });
     }
+    if (q.tool === 'fetch_ratings') {
+      return out_(fetchRatings_(q.names, q.year));
+    }
     if (q.tool === 'fetch_odds') {
       return out_(fetchOdds_(String(q.race_id || ''), !!q.jra));
     }
@@ -95,4 +98,56 @@ function doPost(e) {
   } catch (err) {
     return out_({ error: String(err && err.message || err) });
   }
+}
+
+// 2026-12-20 Claude：JRA公式「重賞競走等レーティング」（月ごとの一覧表）から、馬ごとの最高レーティングを引く
+// G1は全出走馬、G2・G3・リステッド・オープン特別は1〜4着馬だけが載る（JRAの公表範囲）
+function ratingYear_(year) {
+  const cache = CacheService.getScriptCache();
+  const ck = 'rate' + year;
+  const hit = cache.get(ck);
+  if (hit) return JSON.parse(hit);
+  const best = {};
+  for (let mo = 1; mo <= 12; mo++) {
+    const url = 'https://www.jra.go.jp/datafile/ranking/jyusyo/' + year + '/' + ('0' + mo).slice(-2) + '.html';
+    let tx = '';
+    try {
+      const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+      if (res.getResponseCode() !== 200) continue;
+      tx = res.getContentText('Shift_JIS');
+      if (tx.indexOf('レーティング') < 0) tx = res.getContentText('UTF-8');
+    } catch (e) { continue; }
+    const rows = tx.match(/<tr[\s\S]*?<\/tr>/g) || [];
+    rows.forEach(tr => {
+      const cells = (tr.match(/<t[dh][^>]*>[\s\S]*?<\/t[dh]>/g) || []).map(c => c.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&#(\d+);/g, (x, n) => String.fromCharCode(+n)).replace(/\s+/g, ' ').trim());
+      if (cells.length < 7) return;
+      const race = cells[2], date = cells[0];
+      for (let i = 3; i < cells.length; i++) {
+        const m = cells[i].match(/^(.+?)\s*(\d{2,3})$/);
+        if (!m) continue;
+        const name = m[1].replace(/[（(][^）)]*[）)]/g, '').trim(), rt = +m[2];
+        if (!best[name] || rt > best[name][0]) best[name] = [rt, race, date, i - 2];
+      }
+    });
+  }
+  try { cache.put(ck, JSON.stringify(best), 21600); } catch (e) {}
+  return best;
+}
+
+function fetchRatings_(names, year) {
+  year = +year || new Date().getFullYear();
+  const now = ratingYear_(year), prev = ratingYear_(year - 1);
+  const out = {};
+  const dec = t => String(t).replace(/&#(\d+);/g, (x, n) => String.fromCharCode(+n));
+  (names || []).slice(0, 30).forEach(n => {
+    const k = String(n || '').trim();
+    if (now[k]) out[k] = [now[k][0], dec(now[k][1]), year + '年' + now[k][2], now[k][3]];
+    else if (prev[k]) out[k] = [prev[k][0], dec(prev[k][1]), (year - 1) + '年' + prev[k][2], prev[k][3]];
+  });
+  return { ratings: out, count: Object.keys(now).length + '/' + Object.keys(prev).length };
+}
+
+// エディタの「実行」で試す用（シートは変えない）
+function testRatings() {
+  Logger.log(JSON.stringify(fetchRatings_(['ダノンデサイル', 'レガレイラ', 'ブラッドバローズ'], 2026)));
 }

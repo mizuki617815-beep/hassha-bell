@@ -1223,7 +1223,7 @@ function gsMcp(){
     callTool:async(_sv,tool,args)=>{
       const res=await fetch(c.url,{method:'POST',
         headers:{'Content-Type':'text/plain;charset=utf-8'},
-        body:JSON.stringify({key:c.key,tool,range:args.range,values:args.values,race_id:args.race_id,jra:args.jra})});
+        body:JSON.stringify({key:c.key,tool,range:args.range,values:args.values,race_id:args.race_id,jra:args.jra,names:args.names,year:args.year})});
       const j=await res.json();
       if(j.error)throw {code:j.error};
       return {payload:j};
@@ -1376,6 +1376,23 @@ function render(){
 }
 
 const ARIMA_RATING={'ダノンデサイル':[124,'古馬120以上',39,'牡5','天皇賞(秋)1着・JC3着'],'マスカレードボール':[123,'古馬120以上',39,'牡4','ジャパンC4着'],'メイショウタバル':[123,'古馬120以上',39,'牡5','宝塚記念1着'],'クロワデュノール':[122,'古馬120以上',39,'牡4','大阪杯1着・宝塚記念2着・JC5着'],'ゴリアット':[121,'古馬120以上',39,'セ6','ジャパンC6着（外国馬）'],'ロブチェン':[119,'3歳117以上',53,'牡3','皐月賞1着・ダービー1着'],'コスモキュランダ':[118,'古馬117〜119',17,'牡5','宝塚記念4着'],'タガノデュード':[117,'古馬117〜119',17,'牡5','大阪杯4着'],'バステール':[117,'3歳117以上',53,'牡3','ダービー3着・菊花賞2着'],'ヴェルテンベルク':[116,'古馬116以下',6,'牡6','天皇賞(春)2着'],'アドマイヤテラ':[115,'古馬116以下',6,'牡5','阪神大賞典1着・天皇賞(春)3着'],'レガレイラ':[114,'牝馬114以上',41,'牝5','天皇賞(秋)3着'],'エコロディノス':[114,'古馬116以下',6,'牡4','京都大賞典1着'],'シートゥサミット':[114,'3歳116以下',25,'牡3','菊花賞5着'],'ヘデントール':[114,'古馬116以下',6,'牡5','天皇賞(春)5着'],'スティンガーグラス':[113,'古馬116以下',6,'牡5','ダイヤモンドS1着'],'マイネルエンペラー':[113,'古馬116以下',6,'牡6','アルゼンチン共和国杯4着'],'ジュウリョクピエロ':[112,'3歳116以下',25,'牝3','オークス1着'],'アクアヴァーナル':[111,'牝馬113以下',7,'牝5','天皇賞(春)4着・エリザベス女王杯3着'],'ファミリータイム':[110,'古馬116以下',6,'牡5','アルゼンチン共和国杯1着'],'キングスコール':[null,'古馬116以下',6,'牡4','対象レースなし']};
+// JRA公式「重賞競走等レーティング」から各馬の最高レーティングを読む（GAS経由、表示だけ。指数には入れない）
+async function anaRate(r){const m=await gsMcp();if(!m){S.msg='設定でGASのURLとあいことばを入れてね。';render();return}
+ S.rateBusy=r.id;render();
+ try{const y=+(String(r.date||'').slice(0,4))||new Date().getFullYear();
+  const fo=await m.callTool(GS_SV,'fetch_ratings',{names:activeHorses(r).map(h=>h.name),year:y},{cache:false});
+  const R=fo&&fo.payload&&fo.payload.ratings;if(R){r.ratings={at:Date.now(),data:R};touch(r)}else S.msg='レーティングが読めなかったよ。少し待ってもう一回押してね🧸'}
+ catch(e){S.msg=e&&e.code==='bad_tool'?'GASが古いままみたい。新しいバージョンで公開してね🧸':'レーティングが読めなかったよ。少し待ってもう一回押してね🧸'}
+ S.rateBusy=null;saveLocal();render()}
+function rateBlock(r){
+ const R=r.ratings&&r.ratings.data;
+ if(!R&&!S.rateBusy&&!(S.rateTried||(S.rateTried={}))[r.id]){S.rateTried[r.id]=1;setTimeout(()=>anaRate(r),0)}
+ let h='<div class="card"><h2>JRA公式レーティング</h2><p class="note">JRAの「重賞競走等レーティング」から、今年（無ければ去年）の一番高い値だよ。G1は全頭、G2・G3・オープンは4着までの馬しか載らないから、空欄の馬は「重賞で4着以内がない」って意味だよ🧸 指数には入れてないよ。</p>';
+ if(S.rateBusy===r.id)return h+'<p class="note">JRAのページを読んでるよ…ちょっと待ってね🧸</p></div>';
+ if(R){const rows=activeHorses(r).map(x=>({h:x,v:R[x.name]})).sort((a,b)=>(b.v?b.v[0]:0)-(a.v?a.v[0]:0));
+  h+='<table class="tb"><tr><th>馬</th><th>値</th><th>そのレース</th></tr>'+rows.map(o=>`<tr><td>${badgeNo(r,o.h.no)} ${esc(o.h.name)}</td><td><b>${o.v?o.v[0]:'－'}</b></td><td><small>${o.v?esc(o.v[1])+' '+o.v[3]+'着（'+esc(o.v[2])+'）':''}</small></td></tr>`).join('')+'</table>';
+  h+='<p class="note">出典：JRA レーティング＆ランキング（'+new Date(r.ratings.at).toLocaleDateString('ja-JP')+'に読んだ値）</p>'}
+ return h+'<div class="btns"><button data-act="anarate">'+(R?'もう一回読む':'JRAのレーティングを読む')+'</button></div></div>'}
 function anaTab(r,A){
  const isArima=/有馬記念/.test(r.name||'');
  let h='<div class="card"><h2>解析（レーティング）</h2><p class="note">JRA公式レーティングの表示だけだよ。指数の点数には入れてないよ🧸</p>';
@@ -1404,9 +1421,9 @@ function anaTab(r,A){
   h+=sec('この解析の読み方（事実と推測の区別）');
   h+='<p class="note">数字は過去10年の集計事実だけだよ。未来の結果を保証するものではない。当たる馬券には①実力②条件適性③人気とのずれ④当日の状態の4つを重ねることだよ🧸</p>';
   h+='<p class="note"><small>出典：JRAデータ分析（2026年朝日杯FS）ほか各集計。表示専用で指数には未反映。</small></p></div>';
-  return h;
+  return h+rateBlock(r);
  }
- if(!isArima){h+='<p class="note">このレースのレーティング表はまだ入ってないよ。今は有馬記念と朝日杯FSだけ対応だよ。</p></div>';return h}
+ if(!isArima){h+='<p class="note">このレースのくわしい解析ページはまだないよ。下のJRA公式レーティングを見てね🧸</p></div>';return h+rateBlock(r)}
  const rows=(r.horses||[]).map(x=>({x,d:ARIMA_RATING[x.name]})).sort((a,b)=>((b.d&&b.d[0])||0)-((a.d&&a.d[0])||0));
  const col=v=>v>=122?'#e67e22':v>=119?'#2471a3':v>=117?'#85c1e9':v>=114?'#d6eaf8':'#eaeded';
  const sec=t=>'<h3 style="margin:16px 0 6px;border-left:4px solid #e67e22;padding-left:8px">'+t+'</h3>';
@@ -1456,7 +1473,7 @@ function anaTab(r,A){
  h+=sec('この解析の読み方（事実と推測の区別）');
  h+='<p class="note">ここに書いた数字は過去10年・過去15年の集計事実だけだよ。未来の結果を保証するものではない。頭数が少ない区分（JC3着馬4頭など）は1頭で率が大きく動くので、参考値として読んでね。当たる馬券に必要なのは、①実力（レーティング）②条件適性（前走・年齢・枠・脚質）③人気とのずれ（期待値）④当日の状態（馬体重・パドック）の4つを重ねることだよ🧸</p>';
  h+='<p class="note"><small>出典：JRA公式レーティング（2026年最高・12/17時点）と過去15年の集計。表示専用で指数には未反映。</small></p></div>';
- return h;
+ return h+rateBlock(r);
 }
 function badgeNo(r,no){const h=r.horses.find(x=>x.no===no);const w=h?h.waku:1;return `<span class="no" style="background:${WAKU[w]};color:${WTXT[w]}">${no}</span>`}
 function hn(r,no){const h=r&&r.horses&&r.horses.find(x=>x.no===no);return no+'番'+(h&&h.name?' '+h.name:'')}
@@ -2292,6 +2309,7 @@ function act(el,ev){
   if(r&&isLocked(r)&&['padd','star','undo','clear','pwhy','pout','budq','style','padold','exn','exm','t3','t3go','exclr','small','smallfull','fuku','cond'].includes(a)){
     S.msg='結果が確定したレースだよ。パドック・予算・買い方はロックしてるよ🧸（記録は直せるよ）';render();return}
   switch(a){
+    case 'anarate':anaRate(r);return;
     case 'tab':S.tab=v;S.open=null;setTimeout(()=>window.scrollTo(0,0),0);break;
     case 'drv':S.drV=v;break;case 'drf':S.drF=v;break;case 'resall':resAll();return;case 'pick':S.cur=v;S.edit=false;S.tab='idx';window.scrollTo(0,0);break;
     case 'new':S.edit=true;break;

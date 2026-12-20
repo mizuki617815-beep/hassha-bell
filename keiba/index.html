@@ -719,7 +719,7 @@ function detectFmt(T){
   if(/^\s*[1-8]\t\d{1,2}\t/m.test(T)&&/(牡|牝|セ|騸)\d/.test(T))return 'nkshutuba';
   return null;
 }
-// JSON sent by the "Claude競馬に送る" bookmark (netkeiba smartphone pages)
+// JSON sent by the "ファーちゃんの競馬予想へ送る" bookmark (netkeiba smartphone pages)
 // 前走の補正タイム（無料の結果ページの走破時計から自前で計算。netkeibaの有料指数は使わない）
 // 基準＝10〜12月の中央の勝ち時計の平均（場・芝ダ・距離別）、クラス差は1段階0.27秒/1000m。その日の同じ馬場の他レースの中央値を引いて馬場差を消す
 const STD_T={"b":-0.2687,"k":{"福島芝1800":[60.157,2.92,33],"福島芝2600":[61.951,3.43,15],"福島ダ1700":[62.023,3.05,60],"新潟ダ1800":[63.271,2.98,77],"東京芝1800":[59.401,3.64,71],"東京芝2400":[60.335,5,34],"東京ダ1600":[60.867,3.27,135],"東京ダ2100":[62.587,3.81,36],"東京芝1600":[58.867,3.57,81],"中山芝2000":[60.715,3.58,54],"中山芝1600":[58.962,3.47,58],"中山ダ1200":[59.345,3.21,96],"中京芝2000":[59.963,3.19,42],"京都ダ1800":[62.51,3.2,114],"京都ダ1900":[62.603,4.33,24],"京都芝1600":[58.57,3.58,63],"京都芝2200":[60.242,4.73,15],"小倉芝2000":[60.292,3.38,24],"札幌ダ1700":[62.208,2.83,54],"札幌芝1200":[57.686,3.31,26],"札幌芝2600":[62.131,3.92,12],"札幌芝1800":[60.73,3.17,27],"札幌ダ1000":[59.039,2.78,18],"札幌芝2000":[60.674,3.24,23],"札幌芝1500":[59.412,2.77,22],"函館ダ1700":[61.67,3.13,41],"函館芝2000":[60.021,3.29,14],"函館芝1200":[57.498,3.07,42],"函館芝2600":[62.038,3.21,7],"福島芝1200":[57.684,3.04,57],"福島ダ1150":[59.374,3.33,35],"福島芝2000":[60.24,3.07,35],"福島障2750":[66.195,2,8],"福島障2770":[66.417,1.5,4],"福島障3380":[66.726,5.5,3],"新潟ダ1200":[59.923,2.88,50],"新潟芝1400":[58.235,3.2,27],"新潟芝2000":[60.636,3.16,29],"新潟芝1600":[58.942,2.98,27],"新潟芝1800":[59.543,2.97,32],"新潟芝2400":[61.267,2.3,5],"新潟芝1000":[55.483,3.93,23],"新潟芝2200":[60.545,3.4,10],"新潟芝1200":[58.006,2.86,14],"東京芝1400":[58.242,3.37,60],"東京芝2000":[60.222,3.41,54],"東京芝2500":[60.38,8.5,4],"東京障3000":[67.933,1.5,10],"東京障3110":[65.82,5.5,5],"東京ダ1400":[60.526,3.2,97],"中山芝1200":[56.988,4.28,34],"中山ダ1800":[63.063,3.1,104],"中山芝1800":[60.251,3.78,29],"中山芝2500":[61.345,5.73,11],"中山障2880":[68.452,1.5,14],"中山芝2200":[60.766,4.57,14],"中山ダ2400":[64.579,4.06,9],"中京芝1600":[58.609,3.1,40],"中京芝2200":[60.188,3.63,16],"中京ダ1400":[60.342,3.32,39],"中京ダ1800":[63.388,3.09,58],"中京芝1200":[56.778,3.87,15],"中京芝1400":[57.433,3.32,34],"中京ダ1200":[60.145,2.98,23],"中京ダ1900":[63.249,3.59,11],"京都ダ1400":[60.266,3.07,79],"京都ダ1200":[59.779,3.61,46],"京都芝1800":[59.241,3.22,39],"京都芝1200":[56.604,4.21,24],"京都芝2400":[60.363,4.5,17],"京都芝1400":[57.58,3.94,41],"京都芝2000":[60.149,3.22,47],"京都芝3000":[61.65,7.75,4],"阪神ダ1200":[59.837,3.62,43],"阪神芝1400":[57.776,3.89,28],"阪神芝1800":[59.123,3.43,41],"阪神ダ1800":[63.012,3.12,95],"阪神芝3000":[61.356,7.5,3],"阪神芝2000":[60.208,3.59,44],"阪神ダ1400":[60.324,3.24,68],"阪神芝1200":[56.949,3.76,23],"阪神芝1600":[58.615,3.98,61],"阪神芝2200":[60.133,4.71,14],"阪神ダ2000":[62.85,4.67,12],"阪神障2970":[68.868,1.5,8],"小倉障3390":[66.765,5.5,6],"小倉芝1200":[57.2,3.1,48],"小倉ダ1000":[58.178,3.06,18],"小倉ダ1700":[61.966,3.4,41],"函館ダ1000":[58.605,2.35,20],"函館芝1800":[60.079,2.88,21],"函館ダ2400":[64.139,2.17,3],"新潟障2890":[66.221,2.39,9],"新潟障2850":[65.06,2.3,5],"東京ダ1300":[60.571,2.76,19],"中山障3200":[68.234,5.5,4],"中京障3000":[66.027,2.3,5],"京都障3170":[67.839,5.5,6],"京都障2910":[69.21,1.5,8],"阪神芝2400":[61.134,3.71,14],"小倉芝1800":[60.151,2.55,21],"小倉芝2600":[61.763,3.5,6],"小倉障2860":[67.85,2.3,10]}};
@@ -1542,7 +1542,7 @@ function popTxt(A,h,r){const y=r&&r.oddsKind==='予想';return A.odds&&h.pop&&h.
 // ---- race tab ----
 const needPed=r=>!!(r&&r.src==='nksp'&&r.central&&!(r.horses||[]).some(h=>h.ped));
 const bmRenew=big=>`<section class="card hint bmnew"><b>${big?'父・母父を入れるなら、ブックマークを新しくしてね（1回だけ）':'ブックマークを新しくする時'}</b>
- <ol class="steps"><li>下の<b>「ブックマーク用の文をコピー」</b>を押す</li><li>Safariのブックマーク一覧→<b>編集</b>→「Claude競馬に送る」を開いて、<b>アドレスを全部消して貼り付け</b>→完了</li><li>netkeibaの出馬表で、もう一度ブックマークを押して読み直す</li></ol>
+ <ol class="steps"><li>下の<b>「ブックマーク用の文をコピー」</b>を押す</li><li>Safariのブックマーク一覧→<b>編集</b>→「ファーちゃんの競馬予想へ送る」を開いて、<b>アドレスを全部消して貼り付け</b>→完了</li><li>netkeibaの出馬表で、もう一度ブックマークを押して読み直す</li></ol>
  <div class="btns"><button class="pri" data-act="cpbm">ブックマーク用の文をコピー</button>${big?'<button data-act="tab" data-v="set">設定で詳しく見る</button>':''}</div></section>`;
 function raceTab(){
   const r=cur();const ids=Object.keys(S.races).sort((a,b)=>S.races[b].updated-S.races[a].updated);
@@ -1568,14 +1568,14 @@ function raceTab(){
     h+=`<section class="card imp"><h2>${ids.length?'新しいレースを入れる':'まずはレースを入れようね🧸'}</h2>
      <p class="note">いちばん簡単なのは、上の<b>「レース情報を取り込むよ」</b>で競馬場とレース番号を選ぶだけだよ。ブックマークで入れる時はこうしてね👇</p>
      <ol class="steps"><li><b>netkeiba</b>でレースの<b>出馬表</b>を開く（スマホ版のままでOK）</li>
-      <li>ブックマーク<b>「Claude競馬に送る」</b>を押して、出てきた<b>「コピーする」</b>を押す</li>
+      <li>ブックマーク<b>「ファーちゃんの競馬予想へ送る」</b>を押して、出てきた<b>「コピーする」</b>を押す</li>
       <li>ここに戻って、一番上の枠に貼る（スマホは<b>長押し→「ペースト」</b>、パソコンは<b>Ctrl+V</b>）。5走・オッズ・馬体重（中央は父・母父も）まで入り、9項目を自動で採点するよ</li></ol>
      ${ids.length?'<div class="btns"><button data-act="cancel">閉じる</button></div>':''}
-     <details${BMOPEN()?' open':''}><summary>ブックマーク「Claude競馬に送る」の作り方（最初の1回だけ）</summary>
+     <details${BMOPEN()?' open':''}><summary>ブックマーク「ファーちゃんの競馬予想へ送る」の作り方（最初の1回だけ）</summary>
       <ol class="steps"><li>下の<b>「ブックマーク用の文をコピー」</b>を押す</li>
-      <li>Safari/Chromeで好きなページを開き、共有ボタン→<b>「ブックマークを追加」</b>。名前を<b>「Claude競馬に送る」</b>にして保存</li>
+      <li>Safari/Chromeで好きなページを開き、共有ボタン→<b>「ブックマークを追加」</b>。名前を<b>「ファーちゃんの競馬予想へ送る」</b>にして保存</li>
       <li>ブックマーク一覧→<b>編集</b>→今のブックマークを開いて、<b>アドレスを全部消して貼り付け</b>→完了</li>
-      <li>使う時は、netkeibaのレースのページでアドレス欄に<b>「Claude競馬」</b>と入力すると出てくるブックマークを押すのが早いよ（ブックマーク一覧からでもOK）</li></ol>
+      <li>使う時は、netkeibaのレースのページでアドレス欄に<b>「ファーちゃんの競馬」</b>と入力すると出てくるブックマークを押すのが早いよ（ブックマーク一覧からでもOK）</li></ol>
       <div class="btns"><button class="pri" data-act="cpbm">ブックマーク用の文をコピー</button></div>
       <p class="note">netkeibaのページの中で、出馬表・「5走」・血統のページを読んで文にするだけ。外部への送信はなく、ログイン情報にも触れないよ。PC版のnetkeibaで押すと馬柱(5走)のページに移るので、もう一回押してね。</p></details>
      <details><summary>PCでページ丸ごとコピーする時</summary>
@@ -1603,15 +1603,15 @@ function raceTab(){
 // ---- settings ----
 function setTab(){
   const r=cur();const nR=Object.keys(S.races).length,nC=Object.keys(S.records).length;const old=needPed(r);
-  let h=gsCard()+`<section class="card"><h2>ブックマーク「Claude競馬に送る」</h2>
+  let h=gsCard()+`<section class="card"><h2>ブックマーク「ファーちゃんの競馬予想へ送る」</h2>
    ${old?'<p class="hint">今のレースは古いブックマークで読んだため、父・母父が入ってないよ。下の手順で新しくしてね。</p>':''}
    <p class="note">netkeibaの出馬表で押すと、5走・オッズ・馬体重・父と母父をまとめてコピーするよ。アプリを直した時は、このブックマークも新しくすると最新の読み取りになるよ。</p>
    <div class="btns"><button class="pri" data-act="cpbm">ブックマーク用の文をコピー</button></div>
    <p class="lbl2">はじめて作る時</p>
-   <ol class="steps"><li>上のボタンでコピー</li><li>Safari/Chromeで好きなページを開き、共有ボタン→<b>「ブックマークを追加」</b>。名前を<b>「Claude競馬に送る」</b>にして保存</li><li>ブックマーク一覧→<b>編集</b>→今のブックマークを開いて、<b>アドレスを全部消して貼り付け</b>→完了</li></ol>
+   <ol class="steps"><li>上のボタンでコピー</li><li>Safari/Chromeで好きなページを開き、共有ボタン→<b>「ブックマークを追加」</b>。名前を<b>「ファーちゃんの競馬予想へ送る」</b>にして保存</li><li>ブックマーク一覧→<b>編集</b>→今のブックマークを開いて、<b>アドレスを全部消して貼り付け</b>→完了</li></ol>
    <p class="lbl2">新しくする時</p>
-   <ol class="steps"><li>上のボタンでコピー</li><li>ブックマーク一覧→<b>編集</b>→「Claude競馬に送る」を開いて、<b>アドレスを全部消して貼り付け</b>→完了</li><li>netkeibaの出馬表で押し直す。「血統つき」と出れば新しい方だよ</li></ol>
-   <p class="note">使う時は、netkeibaのアドレス欄に「Claude競馬」と入力すると出てくるよ。ページの中を読んで文にするだけで、外部への送信はなく、ログイン情報にも触れないよ。</p><p class="lbl2">パソコン（Windows）の時</p><ol class="steps"><li>Chromeで好きなページを開いて<b>Ctrl+D</b>でブックマークを追加、名前を「Claude競馬に送る」にする</li><li>ブックマークバーのそのブックマークを右クリック→<b>編集</b>→URLを全部消して、コピーした文を<b>Ctrl+V</b>で貼り付け→保存</li><li>netkeibaの出馬表でブックマークを押して「コピーする」、このアプリの枠に<b>Ctrl+V</b>で貼る</li></ol></section>
+   <ol class="steps"><li>上のボタンでコピー</li><li>ブックマーク一覧→<b>編集</b>→「ファーちゃんの競馬予想へ送る」を開いて、<b>アドレスを全部消して貼り付け</b>→完了</li><li>netkeibaの出馬表で押し直す。「血統つき」と出れば新しい方だよ</li></ol>
+   <p class="note">使う時は、netkeibaのアドレス欄に「ファーちゃんの競馬」と入力すると出てくるよ。ページの中を読んで文にするだけで、外部への送信はなく、ログイン情報にも触れないよ。</p><p class="lbl2">パソコン（Windows）の時</p><ol class="steps"><li>Chromeで好きなページを開いて<b>Ctrl+D</b>でブックマークを追加、名前を「ファーちゃんの競馬予想へ送る」にする</li><li>ブックマークバーのそのブックマークを右クリック→<b>編集</b>→URLを全部消して、コピーした文を<b>Ctrl+V</b>で貼り付け→保存</li><li>netkeibaの出馬表でブックマークを押して「コピーする」、このアプリの枠に<b>Ctrl+V</b>で貼る</li></ol></section>
   <section class="card"><h2>予算</h2>
    <div class="row"><span class="lbl">新しいレースの予算</span><div class="seg">${[1000,2000,3000,5000].map(v=>`<button class="${(S.settings.bud0||1000)===v?'on':''}" data-act="bud0" data-v="${v}">${v.toLocaleString()}円</button>`).join('')}</div></div>
    <p class="note">レースごとの予算は「予想」タブでいつでも変えられるよ。</p></section>
@@ -1726,7 +1726,7 @@ function detail(r,A,x){
 function trnTxt(h){const b=h.belong?((h.belong==='美浦'||h.belong==='栗東')?'JRA・':'')+h.belong:'';return h.trainer?'・'+esc(h.trainer)+(b?'（'+esc(b)+'）':''):b?'・'+esc(b)+'所属':''}
 function narPedHint(r){if(!r||r.central||!/^\d{12}$/.test(r.rid||''))return '';const H=r.horses||[];const n=H.filter(h=>!(h.sire||(h.ped&&h.ped.s))).length;if(!n)return '';
   return `<section class="card hint"><b>父・母父と厩舎は、PC版の5走ページから入れてね（${n}頭まだ）</b><p class="note">地方はスマホ版のnetkeibaに父・母父が載ってないの（無料で見られるのは3頭だけ）。PC版の5走ページなら全頭そろってるよ。</p>
-  <ol class="steps"><li>下のボタンで開く（スマホ版に変わっちゃったら、Safariの「ぁあ」→「デスクトップ用Webサイトを表示」）</li><li>ブックマーク「Claude競馬に送る」→「コピーする」</li><li>ここに戻って、レースタブの一番上の枠に貼る（同じレースに足し合わせるよ）</li></ol>
+  <ol class="steps"><li>下のボタンで開く（スマホ版に変わっちゃったら、Safariの「ぁあ」→「デスクトップ用Webサイトを表示」）</li><li>ブックマーク「ファーちゃんの競馬予想へ送る」→「コピーする」</li><li>ここに戻って、レースタブの一番上の枠に貼る（同じレースに足し合わせるよ）</li></ol>
   <div class="btns"><a class="btn pri" href="https://nar.netkeiba.com/race/shutuba_past.html?race_id=${esc(r.rid)}" target="_blank" rel="noopener noreferrer">PC版の5走ページを開く</a></div></section>`}
 function idxTab(r,A){
   ensureCal(A);const rows=sortRows(A);
@@ -1807,7 +1807,7 @@ function oddsBar(r){
    <details style="margin-top:10px"><summary>ブックマークで入れる（使わない人は閉じたままでOK🧸）</summary>
    <div class="btns" style="margin-top:8px">${u?`<a class="btn pri" href="${esc(u.url)}" target="_blank" rel="noopener noreferrer">netkeibaでこのレースを開く</a>`:''}</div>
    <textarea id="f_odds_h" hidden></textarea><textarea id="f_paste" rows="1" placeholder="ブックマークでコピーしたら、ここを長押し→「ペースト」"></textarea>
-   <p class="note">${u?'開いたページでブックマーク「Claude競馬に送る」→「コピーする」→ここに貼ると、このレースのオッズだけ上書きするよ（パドック推奨・予算はそのまま）':'netkeibaのページでブックマーク「Claude競馬に送る」→「コピーする」→ここに貼ると、このレースのオッズだけ上書きするよ'}</p></details></section>`;
+   <p class="note">${u?'開いたページでブックマーク「ファーちゃんの競馬予想へ送る」→「コピーする」→ここに貼ると、このレースのオッズだけ上書きするよ（パドック推奨・予算はそのまま）':'netkeibaのページでブックマーク「ファーちゃんの競馬予想へ送る」→「コピーする」→ここに貼ると、このレースのオッズだけ上書きするよ'}</p></details></section>`;
 }
 function betTab(r,A){
   ensureCal(A);const cf=cfNow();const budget=r.budget||1000;
@@ -2355,16 +2355,16 @@ function addRace(o,meta){
 function formMeta(){const g=id=>{const e=$(id);return e?e.value.trim():''};return {name:g('#f_name'),venue:g('#f_venue'),dist:g('#f_dist'),surface:g('#f_surf')||'ダ',central:!!$('#f_cen .on')&&$('#f_cen .on').dataset.v==='1'}}
 function pasteBox(ids){
   return `<details class="card pbox"><summary><h2 style="display:inline">ブックマークで入れる（使わない人は閉じたままでOK🧸）</h2></summary>
-   <div class="pbx"><i class="bear bear-guide" aria-hidden="true"></i><p class="big">netkeibaでブックマーク<b>「Claude競馬に送る」</b>→<b>「コピーする」</b>のあと、下の枠に貼る（スマホは<b>長押し→「ペースト」</b>、パソコンは<b>Ctrl+V</b>）。貼ると自動で読み込むよ</p></div>
-   ${S.urlHint?`<div class="hint"><p>URLだけでは、このページからnetkeibaの中身を取得できないの（claude.aiのページは外部サイトに接続できない仕様なの）。下のボタンでレースを開き、ブックマーク「Claude競馬に送る」を押してね。</p><a class="btn pri" href="${esc(S.urlHint.url)}" target="_blank" rel="noopener noreferrer">netkeibaでこのレースを開く</a></div>`:''}
+   <div class="pbx"><i class="bear bear-guide" aria-hidden="true"></i><p class="big">netkeibaでブックマーク<b>「ファーちゃんの競馬予想へ送る」</b>→<b>「コピーする」</b>のあと、下の枠に貼る（スマホは<b>長押し→「ペースト」</b>、パソコンは<b>Ctrl+V</b>）。貼ると自動で読み込むよ</p></div>
+   ${S.urlHint?`<div class="hint"><p>URLだけでは、このページからnetkeibaの中身を取得できないの（claude.aiのページは外部サイトに接続できない仕様なの）。下のボタンでレースを開き、ブックマーク「ファーちゃんの競馬予想へ送る」を押してね。</p><a class="btn pri" href="${esc(S.urlHint.url)}" target="_blank" rel="noopener noreferrer">netkeibaでこのレースを開く</a></div>`:''}
    <textarea id="f_odds_h" hidden></textarea><textarea id="f_paste" rows="3" placeholder="ここを長押し→「ペースト」"></textarea>
    <div class="btns"><button class="pri" data-act="read">読み込む</button><button data-act="clip">コピーした文を貼る（PC）</button>${ids.length?'':'<button data-act="demo">サンプルで試す</button>'}</div>
    <p class="note">同じレースを貼ると最新のオッズ・人気・馬体重・取消に更新、違うレースなら新しく追加するよ</p>
-   <details class="bmin"><summary>🧸 ブックマーク「Claude競馬に送る」を作る・新しくする</summary>
+   <details class="bmin"><summary>🧸 ブックマーク「ファーちゃんの競馬予想へ送る」を作る・新しくする</summary>
     <div class="btns"><button class="pri" data-act="cpbm">ブックマーク用の文をコピー</button></div>
-    <p class="note"><b>新しくする時</b>：上のボタンでコピー→Safariのブックマーク一覧→<b>編集</b>→「Claude競馬に送る」を開いて、<b>アドレスを全部消して貼り付け</b>→完了</p>
-    <p class="note"><b>はじめて作る時</b>：上のボタンでコピー→Safariでどのページでもいいからブックマークに追加して、名前を「Claude競馬に送る」に→ブックマーク一覧→編集→いま作ったのを開いて、アドレスを全部消して貼り付け→完了</p>
-    <p class="note">使う時は、netkeibaのレースのページでアドレス欄に「Claude競馬」と入れると出てくるよ</p></details></details>`;
+    <p class="note"><b>新しくする時</b>：上のボタンでコピー→Safariのブックマーク一覧→<b>編集</b>→「ファーちゃんの競馬予想へ送る」を開いて、<b>アドレスを全部消して貼り付け</b>→完了</p>
+    <p class="note"><b>はじめて作る時</b>：上のボタンでコピー→Safariでどのページでもいいからブックマークに追加して、名前を「ファーちゃんの競馬予想へ送る」に→ブックマーク一覧→編集→いま作ったのを開いて、アドレスを全部消して貼り付け→完了</p>
+    <p class="note">使う時は、netkeibaのレースのページでアドレス欄に「ファーちゃんの競馬」と入れると出てくるよ</p></details></details>`;
 }
 function isOddsLines(t){const L=t.replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).split(/\n/).map(x=>x.trim()).filter(Boolean);return L.length>0&&L.every(l=>/^\d{1,2}[\s,，、:]+\d+(?:\.\d+)?$/.test(l))}
 const PROMPT=`下の出馬表を競馬予想アプリ用のJSONにして、JSONだけ返して。形：{"name":"レース名","venue":"場所","dist":"距離","surface":"芝かダ","cond":"良","central":true/false,"horses":[{"no":馬番,"waku":枠,"name":"馬名","jockey":"騎手","prev":"前走の短い要約(例 南部駒賞2着)","odds":単勝(なければnull),"pop":人気(なければnull),"weight":馬体重,"wdiff":増減,"sc":{"zen":前走0-22,"jitsu":実績・格0-18,"ketsu":血統0-10,"kyori":距離・コース適性0-12,"kishu":騎手0-10,"kan":間隔0-6,"waku":枠の有利不利0-6,"cho":調子・状態0-8},"why":"強み/弱みの一文(元データ入り)"}]}。書いてないことは作らず、判断できない項目は満点の半分にして。人気・オッズは点数に入れないで。`;
@@ -2393,7 +2393,7 @@ function act(el,ev){
       if(site){const tgt=sameRace(site);if(tgt){const b0=buySig(tgt);const n=applySite(tgt,site);if(site.rid&&!tgt.rid)tgt.rid=site.rid;const b1=buySig(tgt);S.cur=tgt.id;S.edit=false;S.tab=b1?'bet':'idx';S.msg=(tgt.venue||'')+(tgt.rno?tgt.rno+'R':'')+'を'+n+'頭分を更新したよ（パドック推奨と予算はそのまま）'+(tgt._rn&&(tgt._rn.moved||tgt._rn.gone.length)?'。馬番を枠順どおりに直したよ':'')+(site.fmt==='nksp'&&site.bmv<2?'。馬場を正しく読むには、ブックマークを新しくしてね🧸':'')+(b0&&b1?(b0===b1?'。買い目は変わってないよ':'。オッズが動いて買い目が変わったよ。下で見てみてね'):'');delete tgt._rn;if(site.res){S.msg=applyResult(site.res,tgt);S.tab='rec'}break}}
       const p=site?fromSite(site):parsePaste(txt);if(!p){S.msg='馬が読めなかったよ。下の「うまく読めない時」を見てね';break}
       if(site&&site.rid)p.rid=site.rid;
-      addRace(p,m);S.msg=p.horses.length+'頭を読み込んだよ'+(site&&site.fmt==='nksp'&&site.bmv<2&&!(site.hd&&site.hd.central&&!site.horses.some(h=>h.ped))?'（馬場を正しく読むには、ブックマークを新しくしてね🧸）':'')+(site&&site.fmt==='nksp'&&site.hd&&site.hd.central&&!site.horses.some(h=>h.ped)?'（父・母父も入れるには、ブックマークを新しくしてね。「ブックマーク「Claude競馬に送る」の作り方」の1と3だけでOK）':'')+(site&&site.res?'（結果も出てるよ。もう一回ブックマークを押すと結果を記録するね）':'')+(site&&site.pre?'（枠順が出る前の登録馬だよ。枠順が出たらもう一回送ってね）':p.src&&!p.horses.some(h=>h.past&&h.past.length)?'（5走も入れると自動採点）':'');break}
+      addRace(p,m);S.msg=p.horses.length+'頭を読み込んだよ'+(site&&site.fmt==='nksp'&&site.bmv<2&&!(site.hd&&site.hd.central&&!site.horses.some(h=>h.ped))?'（馬場を正しく読むには、ブックマークを新しくしてね🧸）':'')+(site&&site.fmt==='nksp'&&site.hd&&site.hd.central&&!site.horses.some(h=>h.ped)?'（父・母父も入れるには、ブックマークを新しくしてね。「ブックマーク「ファーちゃんの競馬予想へ送る」の作り方」の1と3だけでOK）':'')+(site&&site.res?'（結果も出てるよ。もう一回ブックマークを押すと結果を記録するね）':'')+(site&&site.pre?'（枠順が出る前の登録馬だよ。枠順が出たらもう一回送ってね）':p.src&&!p.horses.some(h=>h.past&&h.past.length)?'（5走も入れると自動採点）':'');break}
     case 'clip':{const fail=()=>{S.msg='ここだとボタンで読み込めないの。上の枠を長押し→「ペースト」で貼ってね';render();const ta=$('#f_paste');if(ta){ta.classList.add('flash');if(ta.scrollIntoView)ta.scrollIntoView({block:'center'})}};
       try{navigator.clipboard.readText().then(t=>{if(!t||!t.trim()){fail();return}const ta=$('#f_paste');if(ta)ta.value=t;act({dataset:{act:'read'}})},fail)}catch(e){fail()}return}
     case 'ai':{const t=$('#f_paste').value.trim();if(!t){S.msg='先に出馬表を貼ってね';break}askClaude(t,formMeta());return}

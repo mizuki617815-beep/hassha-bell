@@ -1325,7 +1325,7 @@ function gsCard(){
   const on=!!(S.settings&&S.settings.gs);const t=GSS.last?new Date(GSS.last).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
   const line=GS.st==='run'?'保存してるよ…':GS.st==='err'?esc(GS.msg):on?(t?'自動保存オン・最後に保存：'+esc(t)+(GS.msg?'（'+esc(GS.msg)+'）':''):'自動保存オン（つながってるよ）'):'まだつないでないよ';
   return `<section class="card gs"><h2>スプレッドシートに保存</h2>
-  <p class="note">つないでいる間は、レースを読み込んだり推奨・買った/見送り・結果を入れたりすると、数秒後に自動で保存するよ（アプリを開いた時も、まだ保存していない変更があれば保存するよ）。予算やパドックの軸・配点などの設定も「${GS_S}」タブに保存するよ。保存先はGoogleドライブの「Claude競馬予想データ」だよ。</p>
+  <p class="note">つないでいる間は、レースを読み込んだり推奨・買った/見送り・結果を入れたりすると、数秒後に自動で保存するよ（アプリを開いた時も、まだ保存していない変更があれば保存するよ）。予算やパドックの軸・配点などの設定も「${GS_S}」タブに保存するよ。保存先はGoogleドライブの「競馬予想データ」のスプレッドシートだよ。</p>
   <p class="${GS.st==='err'?'warn':'note'}">${line}</p>
   ${(gsConf().url&&gsConf().key&&!S.gasOpen)?'<div class="btns"><button data-act="gasunlock">🔒 URLとあいことば（鍵がかかってるよ）</button></div>':`<label class="note">GASのURL<input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(gsConf().url||'')}" style="width:100%"></label>
   <label class="note">あいことば<input id="gasKey" type="password" value="${esc(gsConf().key||'')}" style="width:100%"></label>
@@ -1631,8 +1631,8 @@ function raceTab(){
      <div class="grid2"><label>レース名<input id="f_name" placeholder="自動で入る"></label><label>場所<input id="f_venue" placeholder="例 川崎"></label>
      <label>距離<input id="f_dist" placeholder="例 1600"></label><label>芝/ダート<select id="f_surf"><option>ダ</option><option>芝</option></select></label></div>
      <div class="seg" id="f_cen"><button class="on" data-act="cen" data-v="0">地方</button><button data-act="cen" data-v="1">中央（JRA）</button></div>
-     <p class="note">ほかのサイトの表は1行1頭「枠 馬番 馬名 性齢 斤量 騎手 … 単勝 人気」なら読める。形が違う時は${SAMPLE?'「Claudeに整理してもらう」（Claudeの使用量を少し使う）か、':''}頼む文をコピーしてチャットのClaudeに作ってもらったJSONを貼ってね。</p>
-     <div class="btns">${SAMPLE?'<button data-act="ai">Claudeに整理してもらう</button>':''}<button data-act="cpprompt">Claudeに頼む文をコピー</button></div></details>
+     <p class="note">ほかのサイトの表は1行1頭「枠 馬番 馬名 性齢 斤量 騎手 … 単勝 人気」なら読める。形が違う時は${SAMPLE?'「AIに整理してもらう」（AIの使用量を少し使う）か、':''}頼む文をコピーしてチャットのAIに作ってもらったJSONを貼ってね。</p>
+     <div class="btns">${SAMPLE?'<button data-act="ai">AIに整理してもらう</button>':''}<button data-act="cpprompt">AIに頼む文をコピー</button></div></details>
      <div id="aiout" class="note"></div></section>`;
   }
   if(r&&!S.edit){
@@ -2425,13 +2425,13 @@ function pasteBox(ids){
 function isOddsLines(t){const L=t.replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).split(/\n/).map(x=>x.trim()).filter(Boolean);return L.length>0&&L.every(l=>/^\d{1,2}[\s,，、:]+\d+(?:\.\d+)?$/.test(l))}
 const PROMPT=`下の出馬表を競馬予想アプリ用のJSONにして、JSONだけ返して。形：{"name":"レース名","venue":"場所","dist":"距離","surface":"芝かダ","cond":"良","central":true/false,"horses":[{"no":馬番,"waku":枠,"name":"馬名","jockey":"騎手","prev":"前走の短い要約(例 南部駒賞2着)","odds":単勝(なければnull),"pop":人気(なければnull),"weight":馬体重,"wdiff":増減,"sc":{"zen":前走0-22,"jitsu":実績・格0-18,"ketsu":血統0-10,"kyori":距離・コース適性0-12,"kishu":騎手0-10,"kan":間隔0-6,"waku":枠の有利不利0-6,"cho":調子・状態0-8},"why":"強み/弱みの一文(元データ入り)"}]}。書いてないことは作らず、判断できない項目は満点の半分にして。人気・オッズは点数に入れないで。`;
 async function askClaude(txt,meta){
-  const out=$('#aiout');out.textContent='Claudeが整理中…';
+  const out=$('#aiout');out.textContent='AIが整理中…';
   try{
-    const res=await SAMPLE(PROMPT+'\n\n---出馬表---\n'+txt.slice(0,12000),{modelTier:'default',onText:({text})=>{out.textContent='Claudeが整理中…（'+text.length+'文字）'}});
+    const res=await SAMPLE(PROMPT+'\n\n---出馬表---\n'+txt.slice(0,12000),{modelTier:'default',onText:({text})=>{out.textContent='AIが整理中…（'+text.length+'文字）'}});
     const r=parsePaste(res.text||'');
-    if(!r||!r.horses.length){out.textContent='うまく読めなかったよ。「読み込む」を押すか、Claudeに頼む文をコピーしてチャットで作ってもらって、貼ってね';return}
+    if(!r||!r.horses.length){out.textContent='うまく読めなかったよ。「読み込む」を押すか、AIに頼む文をコピーしてチャットで作ってもらって、貼ってね';return}
     addRace(r,meta);S.msg=r.horses.length+'頭を読み込んだよ';render();
-  }catch(e){out.textContent=e&&e.code==='not_granted'?'Claudeに聞くのが許可されてないみたい。「読み込む」を使ってね':'Claudeに頼めなかったよ。少し待ってもう一回ためすか、「読み込む」を使ってね'}
+  }catch(e){out.textContent=e&&e.code==='not_granted'?'AIに聞くのが許可されてないみたい。「読み込む」を使ってね':'AIに頼めなかったよ。少し待ってもう一回ためすか、「読み込む」を使ってね'}
 }
 function act(el,ev){
   const a=el.dataset.act,v=el.dataset.v;const r=cur();

@@ -191,7 +191,7 @@ html{scroll-padding-top:calc(var(--hdh,90px) + 8px)}
 .hnm{flex:1}
 .chip,.chips.exg .chip{overflow-wrap:anywhere}
 .chip span,.hnl li span{overflow-wrap:anywhere}
-</style></head><body>
+.cred{margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.cred>summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;list-style:none}.cred>summary::-webkit-details-marker{display:none}.cred>summary span{font-size:14px;color:var(--mut)}.cred>summary span b{color:var(--acc);font-size:16px}.cred>summary:after{content:"▼";font-size:11px;color:var(--mut);margin-left:auto}.cred[open]>summary:after{content:"▲"}.ct{width:100%;margin:8px 0}.ct td{padding:5px 4px}.ct tr.pop td{color:var(--mut)}.cb{display:inline-block;width:56px;height:8px;border-radius:4px;background:var(--line);margin-right:6px;vertical-align:middle;overflow:hidden}.cb i{display:block;height:100%;background:var(--acc)}.ct tr.pop .cb i{background:var(--mut)}.cl{margin:6px 0;font-size:14px;line-height:1.6}.anasum h2{margin-bottom:6px}.anasum .ar{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.anasum .ar:first-of-type{border-top:0}.pill{flex:none;min-width:52px;text-align:center;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;color:#fff}.p1{background:var(--acc)}.p2{background:#d68910}.p3{background:#2e86c1}.p4{background:#8e7cc3}.anasum .ah{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:2px 0}.anasum .ah small{width:100%;color:var(--mut);padding-left:30px}.anasum .aw{font-size:14px;line-height:1.6;padding:1px 0}.anasum .sm{margin-top:6px;padding:6px 12px;font-size:13px}.anaf{margin:10px 0;border:1px solid var(--line);border-radius:14px;background:var(--card)}.anaf>summary{cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;list-style:none}.anaf>summary::-webkit-details-marker{display:none}.anaf>summary small{color:var(--mut)}.anaf>summary:after{content:"▼";font-size:11px;color:var(--mut);margin-left:auto}.anaf[open]>summary:after{content:"▲"}.anaf>.card{margin:0 8px 8px;box-shadow:none}</style></head><body>
 <header id="hd"></header><main id="main"><p>読み込み中…</p></main><div id="toast" hidden role="status"></div>
 <script>
 {
@@ -1446,14 +1446,61 @@ function anaAuto(r,A){
  if(A&&A.byP)h+=sec('アプリの評価順（指数）')+'<p class="note">'+A.byP.filter(x=>x.mark).map(x=>esc(x.mark)+esc(x.h.name)).join('　')+'</p>';
  h+=sec('買う前チェック')+'<p class="note">□ 人気（'+esc(bestN(C.pop))+'がよく来る）　□ 枠（'+esc(bp?bp[0]:'－')+'）　□ 脚質（'+esc(bs?bs[0]:'－')+'）　□ 前走（'+esc(bf?bf[0]:'－')+'）　□ 馬場　□ パドックの気配</p>';
  h+='<p class="note">出典：keiba-aiで集めたnetkeibaの中央レース結果（数えたのはアプリ）。事実の数字だけで、推測は入れてないよ。</p></div>';
- // Museの展望
+ return h}
+function anaTenbou(r){
+ const sec=t=>'<h3 style="margin:16px 0 6px;border-left:4px solid #e67e22;padding-left:8px">'+t+'</h3>';let h='';
  const T=S.tb&&(S.tb[r.rid]||Object.values(S.tb).find(t=>t&&t['レース名']&&r.name&&String(r.name).includes(t['レース名'])&&(!t['日付']||t['日付']===r.date)));
  if(T&&typeof T==='object')h+='<div class="card"><h2>展望（Muse）</h2>'+(T['展望']?'<p>'+esc(T['展望'])+'</p>':'')+(T['まとめ']?sec('まとめ')+'<p>'+esc(T['まとめ'])+'</p>':'')+'<p class="note">'+(T['出典']?'出典：'+esc(T['出典'])+'　':'')+(T['書いた日']?esc(T['書いた日'])+'に書いたよ':'')+'</p></div>';
  return h}
 function bestN(list){const b=list.filter(b=>b[1]>=8).sort((a,b)=>b[2]/b[1]-a[2]/a[1])[0];return b?b[0]:'－'}
+// 解析タブ：いちばん上に結論、根拠は下にたたむ
+function anaData(r){
+ const surf=String(r.surface||'').startsWith('ダ')?'ダ':String(r.surface||'').startsWith('障')?'障':'芝';
+ const key=(r.venue||'')+surf+(r.dist||'');const C=S.cs&&S.cs[key];if(!C)return {surf,key};
+ const rate=a=>a[1]?a[2]/a[1]:0;const avg=C.pop.reduce((a,b)=>a+b[2],0)/Math.max(1,C.pop.reduce((a,b)=>a+b[1],0));
+ const stOf=x=>{const s=String(x.style||'');return s.startsWith('逃')?'逃げ':s.startsWith('先')?'先行':s.startsWith('差')?'差し':s.startsWith('追')?'追込':null};
+ const pbOf=p=>!p?null:p===1?'1番人気':p===2?'2番人気':p===3?'3番人気':p<=5?'4〜5番人気':p<=9?'6〜9番人気':'10番人気以下';
+ const fbOf=x=>{const f=x.past&&x.past[0]&&x.past[0].fin;return !f?null:f===1?'前走1着':f<=3?'前走2〜3着':f<=5?'前走4〜5着':'前走6着以下'};
+ const look=(list,k)=>{const b=list.find(b=>b[0]===k);return b&&b[1]>=8?rate(b):null};
+ const fit={};activeHorses(r).forEach(x=>{const g=[];const w=look(C.waku,x.waku?x.waku+'枠':''),st=stOf(x),sv=st?look(C.style,st):null,f=fbOf(x),fr=f?look(C.prev,f):null,pp=pbOf(x.pop),pr=pp?look(C.pop,pp):null;
+  if(pr!=null&&pr>avg*1.2)g.push(pp);if(w!=null&&w>avg*1.15)g.push(x.waku+'枠');if(sv!=null&&sv>avg*1.15)g.push(st);if(fr!=null&&fr>avg*1.15)g.push(f);fit[x.no]=g});
+ const bad=C.waku.filter(b=>b[1]>=20&&rate(b)<avg*0.6).sort((a,b)=>rate(a)-rate(b))[0];
+ return {surf,key,C,avg,fit,rate,bad}}
+function anaSummary(r,A){
+ const D=anaData(r);const H=activeHorses(r);const R=r.ratings&&r.ratings.data;const pc=v=>Math.round(v*100)+'%';
+ const rk={};if(R)H.filter(x=>R[x.name]).sort((a,b)=>R[b.name][0]-R[a.name][0]).forEach((x,i)=>rk[x.no]=i+1);
+ const mk={};((A&&A.byP)||[]).forEach(o=>{if(o.mark)mk[o.h.no]=o.mark});const MW={'◎':3,'○':2,'▲':1.5,'☆':1,'△':0.5};
+ const cand=H.map(x=>{const g=(D.fit&&D.fit[x.no])||[];const why=[];let sc=0;
+  if(mk[x.no]){sc+=MW[mk[x.no]]||0;why.push('指数'+mk[x.no])}
+  if(g.length>=2){sc+=g.length;why.push('過去データ'+g.length+'つ')}
+  if(rk[x.no]&&rk[x.no]<=3){sc+=4-rk[x.no];why.push('レーティング'+rk[x.no]+'位')}
+  return {x,sc,why}}).filter(o=>o.sc>=2).sort((a,b)=>b.sc-a.sc).slice(0,3);
+ const warn=[];
+ if(D.surf==='芝'&&['稍重','重','不良'].includes(r.cond))warn.push('芝の'+esc(r.cond)+'：1番人気がちょっと来にくい日だよ');
+ if(D.bad){const w=parseInt(D.bad[0]);const who=H.filter(x=>x.waku===w&&(mk[x.no]||cand.some(o=>o.x.no===x.no)));warn.push(esc(D.bad[0])+'は3着以内'+pc(D.rate(D.bad))+'（平均'+pc(D.avg)+'）'+(who.length?'。'+who.map(x=>esc(x.name)).join('・')+'がいるよ':''))}
+ let J=null;try{J=raceJudge(r,A)}catch(e){}
+ if(J&&/混戦/.test(J.label||''))warn.push('混戦：人気上位が3着に来にくいレースだよ');
+ if(!warn.length)warn.push(D.C?'このコースの1番人気は3着以内'+pc(D.rate(D.C.pop[0]))+'。大きな注意点はないよ':'大きな注意点は見つからなかったよ（このコースは過去データが少ないよ）');
+ const T=S.tb&&(S.tb[r.rid]||Object.values(S.tb).find(t=>t&&t['レース名']&&r.name&&String(r.name).includes(t['レース名'])&&(!t['日付']||t['日付']===r.date)));
+ let h='<div class="card anasum"><h2>結論🧸</h2>';
+ h+='<div class="ar"><span class="pill p1">狙い</span><div>'+(cand.length?cand.map(o=>'<div class="ah">'+badgeNo(r,o.x.no)+' <b>'+esc(o.x.name)+'</b><small>'+o.why.map(esc).join('・')+'</small></div>').join(''):'<small>指数・過去データ・レーティングがそろう馬はいないよ</small>')+'</div></div>';
+ h+='<div class="ar"><span class="pill p2">注意</span><div>'+warn.slice(0,3).map(t=>'<div class="aw">'+t+'</div>').join('')+'</div></div>';
+ h+='<div class="ar"><span class="pill p3">買い方</span><div>'+(J?'<div class="aw"><b>'+esc(J.label)+'</b>'+(J.why&&J.why[0]?'：'+esc(J.why[0]):'')+'</div>':'<div class="aw">オッズが入ったら判定するよ</div>')+'<button class="sm" data-act="tab" data-v="bet">予想タブで買い目を見る</button></div></div>';
+ if(T&&T['まとめ'])h+='<div class="ar"><span class="pill p4">Muse</span><div class="aw">'+esc(T['まとめ'])+'</div></div>';
+ h+='<p class="note">狙いは「指数の印・このコースの過去データ・JRAのレーティング」が重なる馬だよ。どれも指数の点数には入れてないよ。</p></div>';
+ return h}
 function anaTab(r,A){
+ anaLoad();const muse=anaOld(r,A),tb=anaTenbou(r);
+ const fold=(t,sub,body)=>'<details class="anaf"><summary><b>'+t+'</b><small>'+sub+'</small></summary>'+body+'</details>';
+ let h=anaSummary(r,A);
+ h+=fold('コースの過去データ','人気・枠・脚質・前走・馬場・騎手',anaAuto(r,A));
+ h+=fold('JRA公式レーティング','重賞の実績の数字',rateBlock(r));
+ if(tb)h+=fold('展望（Muse）','文章でのまとめ',tb);
+ if(muse)h+=fold('Museの解析ページ','過去10年のこのレースの傾向',muse);
+ return h}
+function anaOld(r,A){
  const isArima=/有馬記念/.test(r.name||'');
- let h='<div class="card"><h2>解析</h2><p class="note">ここの数字は見るためのもので、指数の点数には入れてないよ🧸</p>';
+ let h='<div class="card">';
  if(/朝日杯/.test(r.name||'')){
   const sec=t=>'<h3 style="margin:16px 0 6px;border-left:4px solid #e67e22;padding-left:8px">'+t+'</h3>';
   const bar=(t,list,c)=>{let o=sec(t);list.forEach(b=>{o+='<div style="display:flex;align-items:center;gap:8px;padding:5px 4px"><span style="width:110px">'+b[0]+'</span><span style="width:86px"><small>'+b[1]+'</small></span><span style="flex:1;background:rgba(128,128,128,.2);border-radius:6px;height:14px"><span style="display:block;height:14px;border-radius:6px;background:'+c+';width:'+b[2]+'%"></span></span><b style="width:44px;text-align:right">'+b[2]+'%</b></div>'});return o};
@@ -1479,9 +1526,9 @@ function anaTab(r,A){
   h+=sec('この解析の読み方（事実と推測の区別）');
   h+='<p class="note">数字は過去10年の集計事実だけだよ。未来の結果を保証するものではない。当たる馬券には①実力②条件適性③人気とのずれ④当日の状態の4つを重ねることだよ🧸</p>';
   h+='<p class="note"><small>出典：JRAデータ分析（2026年朝日杯FS）ほか各集計。表示専用で指数には未反映。</small></p></div>';
-  return h+rateBlock(r);
+  return h;
  }
- if(!isArima){h+='</div>';return h+anaAuto(r,A)+rateBlock(r)}
+ if(!isArima)return '';
  const rows=(r.horses||[]).map(x=>({x,d:ARIMA_RATING[x.name]})).sort((a,b)=>((b.d&&b.d[0])||0)-((a.d&&a.d[0])||0));
  const col=v=>v>=122?'#e67e22':v>=119?'#2471a3':v>=117?'#85c1e9':v>=114?'#d6eaf8':'#eaeded';
  const sec=t=>'<h3 style="margin:16px 0 6px;border-left:4px solid #e67e22;padding-left:8px">'+t+'</h3>';
@@ -1531,7 +1578,7 @@ function anaTab(r,A){
  h+=sec('この解析の読み方（事実と推測の区別）');
  h+='<p class="note">ここに書いた数字は過去10年・過去15年の集計事実だけだよ。未来の結果を保証するものではない。頭数が少ない区分（JC3着馬4頭など）は1頭で率が大きく動くので、参考値として読んでね。当たる馬券に必要なのは、①実力（レーティング）②条件適性（前走・年齢・枠・脚質）③人気とのずれ（期待値）④当日の状態（馬体重・パドック）の4つを重ねることだよ🧸</p>';
  h+='<p class="note"><small>出典：JRA公式レーティング（2026年最高・12/17時点）と過去15年の集計。表示専用で指数には未反映。</small></p></div>';
- return h+rateBlock(r);
+ return h;
 }
 function badgeNo(r,no){const h=r.horses.find(x=>x.no===no);const w=h?h.waku:1;return `<span class="no" style="background:${WAKU[w]};color:${WTXT[w]}">${no}</span>`}
 function hn(r,no){const h=r&&r.horses&&r.horses.find(x=>x.no===no);return no+'番'+(h&&h.name?' '+h.name:'')}
@@ -1698,6 +1745,15 @@ function ensureCal(A){if(!A||A._cal)return A;const t=CAL[S.settings.w.ninki>0?'p
 const cP=x=>x.cp!=null?x.cp:calv(x.p,CAL[S.settings.w.ninki>0?'pp':'np'].w),cQ=x=>x.cq!=null?x.cq:calv(x.place,CAL[S.settings.w.ninki>0?'pp':'np'].q),cE=x=>x.h.odds?cP(x)*x.h.odds:x.ev;
 // コース傾向（参考）：10〜12月の中央732レースで、4コーナー3番手以内にいた馬の3着内率。点数には入れない
 const CRS={ダ:{福島:54,新潟:43,東京:35,中山:56,中京:41,京都:46,阪神:49},芝:{福島:43,新潟:43,東京:31,中京:31,京都:37,阪神:37}};
+// 指数の実力：アプリの今の指数を過去のレース（keiba-ai、締切オッズ）に当てはめて数えた実績。レースIDの奇数・偶数に分けても同じ傾向だった数字だけ出す
+const CRED={c:{n:732,span:'10/3〜12/13',rows:[['指数1位',62,86],['指数2位',48,79],['指数3位',38,75],['1番人気',70,90]],half:[62,62],cut:4},
+ n:{n:1903,span:'10/1〜12/14',rows:[['指数1位',67,83],['指数2位',52,76],['指数3位',40,70],['1番人気',76,89]],half:[68,66],cut:4,fav:[80,69]}};
+function credCard(r){const C=CRED[r&&r.central===false?'n':'c'];const z=C.rows[0],p=C.rows[3];
+ return `<details class="cred"><summary><b>この指数の実力</b><span>指数1位の3着以内 <b>${z[1]}%</b>（1番人気は${p[1]}%）</span></summary>
+  <table class="tb ct"><tr><th></th><th>3着以内</th><th>複勝の回収</th></tr>${C.rows.map(x=>`<tr${x[0]==='1番人気'?' class="pop"':''}><td>${x[0]}</td><td><span class="cb"><i style="width:${x[1]}%"></i></span><b>${x[1]}%</b></td><td>${x[2]}%</td></tr>`).join('')}</table>
+  <p class="cl">正直に言うと、指数1位は1番人気より当たりにくいよ。指数だけで買うのはやめておこうね🧸</p>
+  <p class="cl"><b>使いどころ</b>：10番人気以下で指数6位以下の馬は3着以内${C.cut}%。相手から外す目安になるよ${C.fav?`。1番人気でも指数4位以下だと3着以内${C.fav[1]}%（指数1位なら${C.fav[0]}%）で、少し疑っていいよ`:''}</p>
+  <p class="note">${r&&r.central===false?'地方':'中央'}${C.n}レース（${C.span}、締切のオッズ）に今の指数を当てはめて数えたよ。レース番号の奇数・偶数に分けても指数1位は${C.half[0]}%・${C.half[1]}%で同じくらいだった。パドック推奨の+4点は入ってないよ。</p></details>`}
 function courseNote(r){if(!r||!r.central||!r.surface)return '';const sf=r.surface==='芝'?'芝':'ダ';const v=(CRS[sf]||{})[r.venue];
  const base=sf==='ダ'?'ダートは前に行く馬が残りやすい':'芝は前に行く馬の有利が小さめ';
  return `<p class="note crs">コース傾向（参考）：${base}。${v?`${esc(r.venue)}${sf==='ダ'?'ダート':'芝'}で4コーナー3番手以内の馬の3着内率は${v}%（10〜12月）。`:''}枠の有利不利ははっきりしないよ。点数には入れてないよ。</p>`}
@@ -1730,7 +1786,7 @@ function narPedHint(r){if(!r||r.central||!/^\d{12}$/.test(r.rid||''))return '';c
   <div class="btns"><a class="btn pri" href="https://nar.netkeiba.com/race/shutuba_past.html?race_id=${esc(r.rid)}" target="_blank" rel="noopener noreferrer">PC版の5走ページを開く</a></div></section>`}
 function idxTab(r,A){
   ensureCal(A);const rows=sortRows(A);
-  let h=futureNote(r)+lockNote(r)+(needPed(r)?bmRenew(true):'')+narPedHint(r)+(isSmp(r)?'<p class="warn"><b>これはサンプル（架空のレース）だよ</b>。オッズがないから人気の欄は空っぽで、日付も入れた日のままなの。本物は「レース」タブから入れてね</p>':'')+`<div class="sum">${summary(A)}</div>${courseNote(r)}
+  let h=futureNote(r)+lockNote(r)+(needPed(r)?bmRenew(true):'')+narPedHint(r)+(isSmp(r)?'<p class="warn"><b>これはサンプル（架空のレース）だよ</b>。オッズがないから人気の欄は空っぽで、日付も入れた日のままなの。本物は「レース」タブから入れてね</p>':'')+`<div class="sum">${summary(A)}</div>${credCard(r)}${courseNote(r)}
    <div class="bar2"><div class="seg">${[['diag','全頭診断'],['prob','印と確率'],['card','カード']].map(([k,l])=>`<button class="${S.view===k?'on':''}" data-act="view" data-v="${k}">${l}</button>`).join('')}</div>
    <div class="seg">${[['idx','指数順'],['no','馬番順']].map(([k,l])=>`<button class="${S.sort===k?'on':''}" data-act="sort" data-v="${k}">${l}</button>`).join('')}</div></div>`;
   if(S.view==='diag'){

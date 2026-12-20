@@ -1510,7 +1510,7 @@ function raceTab(){
      <div id="aiout" class="note"></div></section>`;
   }
   if(r&&!S.edit){
-    h+=`<section class="card"><h2>${esc(r.name||'レース')} <small class="mut">${esc([r.date?r.date.slice(5).replace('-','/'):'',r.venue+(r.rno?r.rno+'R':''),r.surface+(r.dist||''),r.central?'中央':'地方'].filter(Boolean).join('・'))}・${isFutureRace(r)?'登録'+r.horses.length+'頭・馬番未確定':r.horses.length+'頭'}</small></h2>${futureNote(r)}
+    h+=`<section class="card"><h2>${esc(r.name||'レース')} <small class="mut">${esc([r.date?r.date.slice(5).replace('-','/'):'',r.venue+(r.rno?r.rno+'R':''),(r.surface||'')+(r.dist||''),r.central?'中央':'地方'].filter(Boolean).join('・'))}・${isFutureRace(r)?'登録'+r.horses.length+'頭・馬番未確定':r.horses.length+'頭'}</small></h2>${futureNote(r)}
      ${r.src?`<p class="note">${r.horses.some(h=>h.past&&h.past.length)?'5走のデータから9項目を自動採点済み（騎手・血統は主な名前だけの簡易評価）。馬をタップすると5走を表示':'出馬表だけ読んだ状態。馬柱(5走)も貼ると自動採点するよ'}</p>`:''}
      <div class="row"><span class="lbl">馬場</span><div class="seg">${['良','稍重','重','不良'].map(c=>`<button class="${(r.cond||'良')===c?'on':''}" data-act="cond" data-v="${c}">${c}</button>`).join('')}</div></div>
      <p class="ostat ${hasOdds(r)?'on':''}">${oddsStat(r)}</p>

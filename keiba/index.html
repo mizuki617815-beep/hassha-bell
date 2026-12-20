@@ -1574,7 +1574,7 @@ function simRun(r,A){const m=simMake(r,A);const svg=document.getElementById('sim
  if(BT){BT.disabled=true;BT.textContent='走ってるよ…'}
  const dur=Math.min(26000,Math.max(14000,m.D*8)),t0=performance.now();let last=-1;
  const fmt=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
- const step=now=>{if(!document.body.contains(svg)){S.simRaf=null;return}const t=Math.min(1,(now-t0)/dur);
+ const step=now=>{if(!document.body.contains(svg)){S.simRaf=null;return}const t=Math.max(0,Math.min(1,(now-t0)/dur));
   const pos=m.R.map(o=>({o,d:t*m.D-simGap(o,t)}));
   pos.forEach(p=>{const u=-(m.D-t*m.D)*pxm-simGap(p.o,t)*2.2;const [x,y]=simPt(u,simLane(p.o,t),m.geo.left);els[p.o.h.no].setAttribute('transform','translate('+x.toFixed(1)+','+y.toFixed(1)+')')});
   if(SV){const lead=Math.max(...pos.map(p=>p.d)),off=(lead*PXS)%20,off2=(lead*PXS)%80;SR.setAttribute('transform','translate('+(-off).toFixed(1)+',0)');SS.setAttribute('transform','translate('+(-off2).toFixed(1)+',0)');

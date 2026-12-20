@@ -1413,6 +1413,12 @@ function anaAuto(r,A){
  const bp=best(C.waku),bs=best(C.style),bf=best(C.prev);
  h+='<div style="display:flex;gap:6px;margin:8px 0">'+[['1番人気',C.pop[0]],['よく来る枠',bp],['よく来る脚質',bs]].map(([t,b])=>b?'<div style="flex:1;background:#e67e22;color:#fff;border-radius:10px;padding:8px;text-align:center"><b style="font-size:18px">'+Math.round(rate(b)*100)+'%</b><br><small>'+esc(t==='1番人気'?'1番人気の3着内率':t+'：'+b[0])+'</small></div>':'').join('')+'</div>';
  h+=bar('人気別',C.pop,'#2471a3')+bar('枠番別',C.waku,'#7d3c98')+bar('脚質別（最後のコーナーの位置）',C.style,'#1a7f64')+bar('前走の着順別',C.prev,'#c0392b');
+ {const wet=['稍重','重','不良'].includes(r.cond);
+  h+=sec('馬場で変わること');
+  if(surf==='芝')h+=(wet?'<div style="background:#2471a3;color:#fff;border-radius:10px;padding:8px;margin:6px 0"><b>今日は芝の'+esc(r.cond)+'</b><br><small>1番人気がちょっと来にくい日だよ🧸</small></div>':'')+'<p class="note">芝の稍重〜不良では、1番人気の3着内率が66%→61%に下がって、6番人気以下が9%→10%に少し上がるよ。ちょっと荒れやすくなる程度。枠と脚質は馬場で大きな差はなし。</p>';
+  else if(surf==='ダ')h+='<p class="note">ダートは、馬場で人気・枠・脚質の結果に大きな差はなし'+(r.cond?'（今日は'+esc(r.cond)+'）':'')+'。</p>';
+  else h+='<p class="note">障害は件数が少ないから、馬場の比べ方は出してないよ。</p>';
+  h+='<p class="note">中央約14万頭（2023年11月〜2026年11月）で、良と稍重〜不良を比べたよ。コースごとに分けると差は偶然の範囲だったから、コース別には出してないよ。</p>'}
  if(C.jockey.length)h+=sec('このコースで3着以内が多い騎手（8回以上乗った人）')+'<p class="note">'+C.jockey.map(j=>esc(j[0])+' '+j[2]+'/'+j[1]).join('、')+'</p>';
  // 当てはまる馬
  const H=activeHorses(r);const stOf=x=>{const s=String(x.style||'');return s.startsWith('逃')?'逃げ':s.startsWith('先')?'先行':s.startsWith('差')?'差し':s.startsWith('追')?'追込':null};

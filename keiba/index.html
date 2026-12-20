@@ -1393,9 +1393,47 @@ function rateBlock(r){
   h+='<table class="tb"><tr><th>馬</th><th>値</th><th>そのレース</th></tr>'+rows.map(o=>`<tr><td>${badgeNo(r,o.h.no)} ${esc(o.h.name)}</td><td><b>${o.v?o.v[0]:'－'}</b></td><td><small>${o.v?esc(o.v[1])+' '+o.v[3]+'着（'+esc(o.v[2])+'）':''}</small></td></tr>`).join('')+'</table>';
   h+='<p class="note">出典：JRA レーティング＆ランキング（'+new Date(r.ratings.at).toLocaleDateString('ja-JP')+'に読んだ値）</p>'}
  return h+'<div class="btns"><button data-act="anarate">'+(R?'もう一回読む':'JRAのレーティングを読む')+'</button></div></div>'}
+// 解析タブの自動ページ：コース別の過去データ（course-stats.json、keiba-aiの中央約1万レースから1回だけ集計）と、Museが書く展望（tenbou.json）
+function anaLoad(){if(S.anaL)return;S.anaL=1;
+ fetch('course-stats.json',{cache:'no-cache'}).then(x=>x.json()).then(j=>{S.cs=j;render()}).catch(()=>{S.cs={}});
+ fetch('tenbou.json',{cache:'no-cache'}).then(x=>x.json()).then(j=>{S.tb=j;render()}).catch(()=>{S.tb={}})}
+function anaAuto(r,A){
+ anaLoad();
+ const surf=String(r.surface||'').startsWith('ダ')?'ダ':String(r.surface||'').startsWith('障')?'障':'芝';
+ const key=(r.venue||'')+surf+(r.dist||'');const C=S.cs&&S.cs[key];
+ const sec=t=>'<h3 style="margin:16px 0 6px;border-left:4px solid #e67e22;padding-left:8px">'+t+'</h3>';
+ const rate=a=>a[1]?a[2]/a[1]:0;
+ const bar=(t,list,c)=>{let o=sec(t);list.forEach(b=>{const v=rate(b);o+='<div style="display:flex;align-items:center;gap:8px;padding:4px 2px"><span style="width:96px">'+esc(b[0])+'</span><span style="width:64px"><small>'+b[2]+'/'+b[1]+'</small></span><span style="flex:1;background:rgba(127,127,127,.18);border-radius:6px;height:14px;overflow:hidden"><i style="display:block;height:100%;width:'+Math.round(v*100)+'%;background:'+c+'"></i></span><b style="width:44px;text-align:right">'+Math.round(v*100)+'%</b></div>'});return o};
+ let h='<div class="card"><h2>コースの過去データ</h2>';
+ if(!S.cs)return h+'<p class="note">データを読んでるよ…🧸</p></div>';
+ if(!C)return h+'<p class="note">'+esc(key||'このレース')+'は、手元のデータにレース数が少ないから出せないよ🧸</p></div>';
+ const avg=C.pop.reduce((a,b)=>a+b[2],0)/Math.max(1,C.pop.reduce((a,b)=>a+b[1],0));
+ h+='<p class="note">'+esc(key)+'m・'+esc(C.lv)+'の'+C.races+'レース（'+esc(C.from)+'〜'+esc(C.to)+'）の3着以内の割合だよ。全体の平均は'+Math.round(avg*100)+'%。レース数が少ない区分は参考程度にしてね🧸</p>';
+ const best=list=>list.filter(b=>b[1]>=8).sort((a,b)=>rate(b)-rate(a))[0];
+ const bp=best(C.waku),bs=best(C.style),bf=best(C.prev);
+ h+='<div style="display:flex;gap:6px;margin:8px 0">'+[['1番人気',C.pop[0]],['よく来る枠',bp],['よく来る脚質',bs]].map(([t,b])=>b?'<div style="flex:1;background:#e67e22;color:#fff;border-radius:10px;padding:8px;text-align:center"><b style="font-size:18px">'+Math.round(rate(b)*100)+'%</b><br><small>'+esc(t==='1番人気'?'1番人気の3着内率':t+'：'+b[0])+'</small></div>':'').join('')+'</div>';
+ h+=bar('人気別',C.pop,'#2471a3')+bar('枠番別',C.waku,'#7d3c98')+bar('脚質別（最後のコーナーの位置）',C.style,'#1a7f64')+bar('前走の着順別',C.prev,'#c0392b');
+ if(C.jockey.length)h+=sec('このコースで3着以内が多い騎手（8回以上乗った人）')+'<p class="note">'+C.jockey.map(j=>esc(j[0])+' '+j[2]+'/'+j[1]).join('、')+'</p>';
+ // 当てはまる馬
+ const H=activeHorses(r);const stOf=x=>{const s=String(x.style||'');return s.startsWith('逃')?'逃げ':s.startsWith('先')?'先行':s.startsWith('差')?'差し':s.startsWith('追')?'追込':null};
+ const pbOf=p=>!p?null:p===1?'1番人気':p===2?'2番人気':p===3?'3番人気':p<=5?'4〜5番人気':p<=9?'6〜9番人気':'10番人気以下';
+ const fbOf=x=>{const f=x.past&&x.past[0]&&x.past[0].fin;return !f?null:f===1?'前走1着':f<=3?'前走2〜3着':f<=5?'前走4〜5着':'前走6着以下'};
+ const look=(list,k)=>{const b=list.find(b=>b[0]===k);return b&&b[1]>=8?rate(b):null};
+ const fit=H.map(x=>{const g=[];const w=look(C.waku,x.waku?x.waku+'枠':''),st=stOf(x),s=st?look(C.style,st):null,f=fbOf(x),fr=f?look(C.prev,f):null,pp=pbOf(x.pop),pr=pp?look(C.pop,pp):null;
+  if(pr!=null&&pr>avg*1.2)g.push(pp);if(w!=null&&w>avg*1.15)g.push(x.waku+'枠');if(s!=null&&s>avg*1.15)g.push(st);if(fr!=null&&fr>avg*1.15)g.push(f);return {x,g}}).filter(o=>o.g.length>=2).sort((a,b)=>b.g.length-a.g.length);
+ h+=sec('データに当てはまる馬');
+ h+=fit.length?'<p class="note">平均より3着内率が高い区分に2つ以上当てはまる馬だよ。</p>'+fit.slice(0,8).map(o=>'<div style="padding:3px 0">'+badgeNo(r,o.x.no)+' '+esc(o.x.name)+' <small>'+o.g.map(esc).join('・')+'</small></div>').join(''):'<p class="note">2つ以上当てはまる馬はいないよ（人気・脚質・前走が入ってないと判定できないよ）。</p>';
+ if(A&&A.byP)h+=sec('アプリの評価順（指数）')+'<p class="note">'+A.byP.filter(x=>x.mark).map(x=>esc(x.mark)+esc(x.h.name)).join('　')+'</p>';
+ h+=sec('買う前チェック')+'<p class="note">□ 人気（'+esc(bestN(C.pop))+'がよく来る）　□ 枠（'+esc(bp?bp[0]:'－')+'）　□ 脚質（'+esc(bs?bs[0]:'－')+'）　□ 前走（'+esc(bf?bf[0]:'－')+'）　□ 馬場　□ パドックの気配</p>';
+ h+='<p class="note">出典：keiba-aiで集めたnetkeibaの中央レース結果（数えたのはアプリ）。事実の数字だけで、推測は入れてないよ。</p></div>';
+ // Museの展望
+ const T=S.tb&&(S.tb[r.rid]||Object.values(S.tb).find(t=>t&&t['レース名']&&r.name&&String(r.name).includes(t['レース名'])&&(!t['日付']||t['日付']===r.date)));
+ if(T&&typeof T==='object')h+='<div class="card"><h2>展望（Muse）</h2>'+(T['展望']?'<p>'+esc(T['展望'])+'</p>':'')+(T['まとめ']?sec('まとめ')+'<p>'+esc(T['まとめ'])+'</p>':'')+'<p class="note">'+(T['出典']?'出典：'+esc(T['出典'])+'　':'')+(T['書いた日']?esc(T['書いた日'])+'に書いたよ':'')+'</p></div>';
+ return h}
+function bestN(list){const b=list.filter(b=>b[1]>=8).sort((a,b)=>b[2]/b[1]-a[2]/a[1])[0];return b?b[0]:'－'}
 function anaTab(r,A){
  const isArima=/有馬記念/.test(r.name||'');
- let h='<div class="card"><h2>解析（レーティング）</h2><p class="note">JRA公式レーティングの表示だけだよ。指数の点数には入れてないよ🧸</p>';
+ let h='<div class="card"><h2>解析</h2><p class="note">ここの数字は見るためのもので、指数の点数には入れてないよ🧸</p>';
  if(/朝日杯/.test(r.name||'')){
   const sec=t=>'<h3 style="margin:16px 0 6px;border-left:4px solid #e67e22;padding-left:8px">'+t+'</h3>';
   const bar=(t,list,c)=>{let o=sec(t);list.forEach(b=>{o+='<div style="display:flex;align-items:center;gap:8px;padding:5px 4px"><span style="width:110px">'+b[0]+'</span><span style="width:86px"><small>'+b[1]+'</small></span><span style="flex:1;background:rgba(128,128,128,.2);border-radius:6px;height:14px"><span style="display:block;height:14px;border-radius:6px;background:'+c+';width:'+b[2]+'%"></span></span><b style="width:44px;text-align:right">'+b[2]+'%</b></div>'});return o};
@@ -1423,7 +1461,7 @@ function anaTab(r,A){
   h+='<p class="note"><small>出典：JRAデータ分析（2026年朝日杯FS）ほか各集計。表示専用で指数には未反映。</small></p></div>';
   return h+rateBlock(r);
  }
- if(!isArima){h+='<p class="note">このレースのくわしい解析ページはまだないよ。下のJRA公式レーティングを見てね🧸</p></div>';return h+rateBlock(r)}
+ if(!isArima){h+='</div>';return h+anaAuto(r,A)+rateBlock(r)}
  const rows=(r.horses||[]).map(x=>({x,d:ARIMA_RATING[x.name]})).sort((a,b)=>((b.d&&b.d[0])||0)-((a.d&&a.d[0])||0));
  const col=v=>v>=122?'#e67e22':v>=119?'#2471a3':v>=117?'#85c1e9':v>=114?'#d6eaf8':'#eaeded';
  const sec=t=>'<h3 style="margin:16px 0 6px;border-left:4px solid #e67e22;padding-left:8px">'+t+'</h3>';

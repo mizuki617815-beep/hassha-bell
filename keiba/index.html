@@ -781,7 +781,7 @@ function applyResult(R,tgt){
   r.result={fin:f,pay:R.pay,at:Date.now()};touch(r);
   const rec=scoreRec(r,f,P);if(!rec)return nm+'の結果は読めたけど、記録できなかったよ（'+S.msg+'）';
   const st=rec.buy==='bought'?'買った':rec.buy==='skip'?'見送り':'未選択';
-  const inv=rec.inv+(rec.tm?rec.tm.inv:0),ret=rec.ret+(rec.tm?rec.tm.ret:0);
+  const inv=rec.inv+sideI(rec),ret=rec.ret+sideR(rec);
   return nm+'の結果を入れて記録したよ（'+f.join('-')+'・'+st+'：'+(rec.buy==='bought'?'投資'+yen(inv)+'→払戻'+yen(ret):'アプリの買い目なら'+(ret>0?'払戻'+yen(ret):'外れ'))+'）';
 }
 // 結果をシート経由でnetkeibaから取り込むよ（IMPORTHTML）
@@ -1090,8 +1090,24 @@ function tan3Judge(r,A,J){
 }
 // ---- 買い目の型（予想タブで選ぶ・標準は的中優先＝人気順）----
 // 中央732レース（パドックなし・予算3000円・最終オッズ）の試算：バランス 回収74%・当たり67%／的中優先 79%・82%／一発狙い 56%・16%
-function styleTop(r,A,pop){const pd=pad0(r).filter(no=>A.byP.some(x=>x.h.no===no));
+function styleTop(r,A,pop){if(r._ord)return r._ord.slice();const pd=pad0(r).filter(no=>A.byP.some(x=>x.h.no===no));
  if(pop&&!pd.length){const po=A.byP.map(x=>x.h).filter(h=>h.odds>0).sort((a,b)=>a.odds-b.odds||a.no-b.no).map(h=>h.no);return po.concat(A.byP.map(x=>x.h.no).filter(n=>!po.includes(n)))}const pi=padFirst()?pd.slice():A.byP.filter(x=>pd.includes(x.h.no)).map(x=>x.h.no);return pi.concat(A.byP.map(x=>x.h.no).filter(n=>!pi.includes(n)))}
+// 展望で買うなら（12/20 ファーちゃん依頼、Museと相談して決定）：展望の印の順（◎→○→▲→△、△は書いた順）。パドック推奨に入った印の馬は1つ上げる（下げるのはなし）。
+// 推奨1番手で印が無い馬は△の最後に足す。印が足りない時は指数の順で埋める（埋めた馬は記録で分かるように）。組み方は「おすすめ」と同じ（上2頭の複勝＋ワイド）で、並びだけ入れ替えて指数の買い目と比べる
+function tbMarks(r){const T=tbOf(r);const M=T&&T['印'];if(!M||typeof M!=='object')return null;const H=activeHorses(r);const out=[],seen=new Set();
+  ['◎','○','▲','△'].forEach(k=>{[].concat(M[k]||[]).forEach(nm=>{const x=H.find(h=>h.name===String(nm).trim());if(x&&!seen.has(x.no)){seen.add(x.no);out.push({no:x.no,mk:k})}})});return out.length?out:null}
+function tbOrder(r,A){const L=tbMarks(r);if(!L)return null;const pd=pad0(r).filter(no=>A.byP.some(x=>x.h.no===no));
+  let o=L.map((x,i)=>({no:x.no,mk:x.mk,s:i-(pd.includes(x.no)?1.5:0),fill:false})).sort((a,b)=>a.s-b.s);
+  if(pd.length&&!o.some(x=>x.no===pd[0]))o.push({no:pd[0],mk:'△',pad:true,fill:false});
+  A.byP.forEach(x=>{if(!o.some(y=>y.no===x.h.no))o.push({no:x.h.no,mk:'',fill:true})});return o}
+function tenbouBets(r,A,budget){const o=tbOrder(r,A);if(!o||o.length<3)return null;const top=o.map(x=>x.no);const a=top[0],b=top[1];
+  const tk=KEN[r.tbk]?r.tbk:'';if(tk){const B=kenBets(Object.assign({},r,{_ord:top}),A,budget,tk);if(!B)return null;const n={umaren:4,umatan:3,sanfuku:7,santan:6}[tk];
+    B.tickets.forEach(t=>t.role='展望で買うなら：'+t.role);return Object.assign(B,{mode:'tenbou',tbKen:tk,popOrder:false,tbOrd:o.slice(0,2),tbUse:o.slice(0,n),tbFill:o.slice(0,n).filter(x=>x.fill).length})}
+  const each=Math.max(100,Math.floor((budget||1000)/3/100)*100);const rest=Math.max(0,Math.floor(((budget||1000)-each*3)/100)*100);const lb=x=>x.fill?'指数で埋めた馬':(x.mk||'印')+(x.pad?'（パドック1番手）':'');
+  const T=[{id:'t1',bet:'複勝',kind:'通常',sel:{axis:a,opp:[]},combos:[String(a)],pts:1,each:each+rest,role:'展望で買うなら：'+lb(o[0])+'の複勝'+(rest?'（予算の余り'+rest+'円もここに回してるよ）':'')},
+   {id:'t2',bet:'複勝',kind:'通常',sel:{axis:b,opp:[]},combos:[String(b)],pts:1,each,role:'展望で買うなら：'+lb(o[1])+'の複勝'},
+   {id:'t3',bet:'ワイド',kind:'通常',sel:{axis:Math.min(a,b),opp:[Math.max(a,b)]},combos:[key2(a,b)],pts:1,each,role:'展望で買うなら：上2頭のワイド'}];
+  return styleOut('tenbou',top,T,A,{tbOrd:o.slice(0,2),tbUse:o.slice(0,2),tbFill:o.slice(0,2).filter(x=>x.fill).length})}
 function styleOut(mode,top,T,A,extra){const per={};T.forEach(t=>t.combos.forEach(k=>{const kk=t.bet+' '+k.replace(/>/g,'-');per[kk]=(per[kk]||0)+t.each}));const tot=T.reduce((s,t)=>s+t.each*t.pts,0);
  return Object.assign({mode,axis:top[0],R:top.slice(0,mode==='hit'?2:5),star:null,starWhy:'',fromPad:false,H:[],tickets:T,per,total:tot,pts:Object.keys(per).length,starShare:0,temp:!A.odds,skip:false},extra||{})}
 // 標準の買い方：中央も地方も的中優先（中央731レース・3,000円の試算：的中優先 当たり86%・回収86%／バランス 68%・78%。前半と後半に分けても両方で上。地方1,888レースは的中優先が上）
@@ -1250,7 +1266,7 @@ function gsDirty(){try{if(!S.settings||!S.settings.gs)return;clearTimeout(GS.tm)
 function gsTxt(v){if(v==null)return '';const t=String(v);return /^\d{1,2}([-\/.]\d{1,2})+$/.test(t)?"'"+t:v}
 function gsRow(id){
   const r=S.races[id],x=S.records['x'+id];const bs=(r.buy&&r.buy.st)||(x&&x.buy)||'';const st=bs==='bought'?'買った':bs==='skip'?'見送り':'';
-  const inv=x?x.inv+(x.tm?x.tm.inv:0):'',ret=x?x.ret+(x.tm?x.tm.ret:0):'';
+  const inv=x?x.inv+sideI(x):'',ret=x?x.ret+sideR(x):'';
   const fin=r.result&&r.result.fin?r.result.fin.join('-'):(x?x.k:'');
   return [id,r.date||'',r.central?'中央':'地方',r.venue||'',r.rno||'',r.name||'',(r.surface||'')+(r.dist||''),r.cond||'',r.horses.length,((r.paddock&&r.paddock.order)||[]).join('-'),r.budget||'',st,fin,inv,ret,x&&st==='買った'?ret-inv:'',new Date(gsTs(id)||Date.now()).toLocaleString('ja-JP'),padInfo(r),oddsLog(r),(r.paddock&&r.paddock.at)?new Date(r.paddock.at).toLocaleString('ja-JP'):'',modeLabel(r),hidTxt(r)].map(v=>v==null?'':v);
 }
@@ -1375,6 +1391,7 @@ function header(){
    <nav>${tabs.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-v="${k}">${l}</button>`).join('')}</nav>`;
 }
 function render(){
+  try{anaLoad()}catch(e){}
   header();
   const r=cur();let h='';
   if(r&&r.venue){if(JRA_VEN.includes(r.venue))r.central=true;else if(NAR_VEN.includes(r.venue))r.central=false}
@@ -1450,7 +1467,7 @@ function anaAuto(r,A){
 function anaTenbou(r){
  const sec=t=>'<h3 style="margin:16px 0 6px;border-left:4px solid #e67e22;padding-left:8px">'+t+'</h3>';let h='';
  const T=S.tb&&(S.tb[r.rid]||Object.values(S.tb).find(t=>t&&t['レース名']&&r.name&&String(r.name).includes(t['レース名'])&&(!t['日付']||t['日付']===r.date)));
- if(T&&typeof T==='object')h+='<div class="card"><h2>展望</h2>'+(T['展望']?'<p>'+esc(T['展望'])+'</p>':'')+(T['まとめ']?sec('まとめ')+'<p>'+esc(T['まとめ'])+'</p>':'')+'<p class="note">'+(T['出典']?'出典：'+esc(T['出典'])+'　':'')+(T['書いた日']?esc(T['書いた日'])+'に書いたよ':'')+'</p></div>';
+ if(T&&typeof T==='object')h+='<div class="card"><h2>展望</h2>'+(T['展望']?'<p>'+esc(T['展望'])+'</p>':'')+(T['推す馬']&&T['推す馬']['馬名']?sec('展望の推し')+'<p><b>'+esc(T['推す馬']['馬名'])+'</b>'+(T['推す馬']['理由']?'：'+esc(T['推す馬']['理由']):'')+'</p><p class="note">指数の買い目に入ってない馬なら、予想タブで予算の1割の複勝を別枠で試すよ</p>':'')+(T['まとめ']?sec('まとめ')+'<p>'+esc(T['まとめ'])+'</p>':'')+'<p class="note">'+(T['出典']?'出典：'+esc(T['出典'])+'　':'')+(T['書いた日']?esc(T['書いた日'])+'に書いたよ':'')+'</p></div>';
  return h}
 function bestN(list){const b=list.filter(b=>b[1]>=8).sort((a,b)=>b[2]/b[1]-a[2]/a[1])[0];return b?b[0]:'－'}
 // 解析タブ：いちばん上に結論、根拠は下にたたむ
@@ -1486,6 +1503,7 @@ function anaSummary(r,A){
  h+='<div class="ar"><span class="pill p1">狙い</span><div>'+(cand.length?cand.map(o=>'<div class="ah">'+badgeNo(r,o.x.no)+' <b>'+esc(o.x.name)+'</b><small>'+o.why.map(esc).join('・')+'</small></div>').join(''):'<small>指数・過去データ・レーティングがそろう馬はいないよ</small>')+'</div></div>';
  h+='<div class="ar"><span class="pill p2">注意</span><div>'+warn.slice(0,3).map(t=>'<div class="aw">'+t+'</div>').join('')+'</div></div>';
  h+='<div class="ar"><span class="pill p3">買い方</span><div>'+(J?'<div class="aw"><b>'+esc(J.label)+'</b>'+(J.why&&J.why[0]?'：'+esc(J.why[0]):'')+'</div>':'<div class="aw">オッズが入ったら判定するよ</div>')+'<button class="sm" data-act="tab" data-v="bet">予想タブで買い目を見る</button></div></div>';
+ if(T&&T['推す馬']&&T['推す馬']['馬名'])h+='<div class="ar"><span class="pill p4">展望の推し</span><div class="aw"><b>'+esc(T['推す馬']['馬名'])+'</b>'+(T['推す馬']['理由']?'：'+esc(T['推す馬']['理由']):'')+'<br><small>当たるかはまだ数えてる途中。買い目は指数が基本だよ</small></div></div>';
  if(T&&T['まとめ'])h+='<div class="ar"><span class="pill p4">まとめ</span><div class="aw">'+esc(T['まとめ'])+'</div></div>';
  h+='<p class="note">狙いは「指数の印・このコースの過去データ・JRAのレーティング」が重なる馬だよ。どれも指数の点数には入れてないよ。</p></div>';
  return h}
@@ -1688,7 +1706,7 @@ function isSmall(r,A,J){if(!A.odds||A.byP.length<3)return false;J=J||raceJudge(r
 function isFuku(r,A,J){J=J||raceJudge(r,A);return !!(J.fuku&&J.fuku.length&&(r.central?r.fuku===true:r.fuku!==false))}
 // 時計の複勝：中央で前走の補正タイム1位・4〜9番人気の馬の複勝（予算の10%・100円単位・上限300円）を、レース予算の中から回す（予算2,000円未満・同じ馬の複勝が買い目にある時は出さない）
 const TM_MAX=300,TM_MIN=2000;const tmAmt=b=>Math.min(TM_MAX,Math.floor(b*0.1/100)*100);
-function betsNow(r,A,budget,J){
+function betsNowTm(r,A,budget,J){
   const p=r.central?(trInfo(r)||{}).pick:null;
   if(!p)return betsCore(r,A,budget,J);
   if(budget<TM_MIN)return Object.assign({},betsCore(r,A,budget,J),{tmInfo:{no:p.no,pop:p.pop,on:false,why:'low'}});
@@ -1699,7 +1717,23 @@ function betsNow(r,A,budget,J){
   const per=Object.assign({},Bx.per);const nk=!per['複勝 '+p.no];per['複勝 '+p.no]=(per['複勝 '+p.no]||0)+TM_EACH;
   return Object.assign({},Bx,{tickets:[...Bx.tickets,t],per,total:Bx.total+TM_EACH,inBudget:(Bx.inBudget!=null?Bx.inBudget:Bx.total)+TM_EACH,pts:Bx.pts+(nk?1:0),tmInfo:{no:p.no,pop:p.pop,on:true,inW,amt:TM_EACH}});
 }
-function betsCore(r,A,budget,J){const st=styOf(r);if(KEN[st]){const b=kenBets(r,A,budget,st);if(b)return b}if(st==='hit'){const b=hitBets(r,A,budget);if(b)return b}if(st==='shot'){const b=shotBets(r,A,budget);if(b)return b}J=J||raceJudge(r,A);return isFuku(r,A,J)?fukuBets(r,A,budget,J.fuku):isSmall(r,A,J)?smallBets(r,A,budget,!!r.smallFull):buildBets(r,A,budget,cfNow())}
+// 展望の推し：展望に書いた「指数の買い目に入ってない推す馬」1頭の複勝を、予算の1割（100円単位・上限300円）でレース予算の中から回す。成績は別に集計（12/20〜、50レースで3着内率、100レースで回収率を見て混ぜるか決める）
+const TB_MAX=300;const tbAmt=b=>Math.min(TB_MAX,Math.floor(b*0.1/100)*100);
+const TBX={1:.50,2:.38,3:.28,4:.16,5:.08};const tbBand=k=>k==1?1:k<=3?2:k<=6?3:k<=9?4:5;
+function tbOf(r){const T=S.tb;if(!T||!r)return null;return T[r.rid]||Object.values(T).find(t=>t&&t['レース名']&&r.name&&String(r.name).includes(t['レース名'])&&(!t['日付']||t['日付']===r.date))||null}
+function tbPick(r){const T=tbOf(r);const P=T&&T['推す馬'];if(!P||typeof P!=='object')return null;const H=activeHorses(r);
+  const nm=String(P['馬名']||'').trim();const x=(nm&&H.find(h=>h.name===nm))||(!nm&&H.find(h=>h.no===+P['馬番']));return x?{no:x.no,why:String(P['理由']||'')}:null}
+const sideI=x=>(x&&x.tm?x.tm.inv:0)+(x&&x.tb?x.tb.inv:0),sideR=x=>(x&&x.tm?x.tm.ret:0)+(x&&x.tb?x.tb.ret:0);
+function betsNow(r,A,budget,J){
+  const q=tbPick(r);if(!q)return betsNowTm(r,A,budget,J);
+  const B0=betsNowTm(r,A,budget,J);const inB=B=>Object.keys(B.per||{}).some(k=>(k.split(' ')[1]||'').split('-').includes(String(q.no)));
+  if(inB(B0))return Object.assign({},B0,{tbInfo:{no:q.no,why:q.why,on:false,whyOff:'in'}});
+  const am=tbAmt(budget);if(am<100)return Object.assign({},B0,{tbInfo:{no:q.no,why:q.why,on:false,whyOff:'low'}});
+  const Bx=betsNowTm(r,A,budget-am,J);const rk=((A&&A.byP)||[]).findIndex(o=>o.h.no===q.no)+1;
+  const t={id:'tb',bet:'複勝',kind:'通常',sel:{axis:q.no,opp:[]},combos:[String(q.no)],pts:1,each:am,role:'展望の推し：'+hn(r,q.no),tbx:true};
+  const per=Object.assign({},Bx.per);const nk=!per['複勝 '+q.no];per['複勝 '+q.no]=(per['複勝 '+q.no]||0)+am;
+  return Object.assign({},Bx,{tickets:[...Bx.tickets,t],per,total:Bx.total+am,inBudget:(Bx.inBudget!=null?Bx.inBudget:Bx.total)+am,pts:Bx.pts+(nk?1:0),tbInfo:{no:q.no,why:q.why,on:true,amt:am,rk}})}
+function betsCore(r,A,budget,J){const st=styOf(r);if(st==='tenbou'){const b=tenbouBets(r,A,budget);if(b)return b}if(KEN[st]){const b=kenBets(r,A,budget,st);if(b)return b}if(st==='hit'){const b=hitBets(r,A,budget);if(b)return b}if(st==='shot'){const b=shotBets(r,A,budget);if(b)return b}J=J||raceJudge(r,A);return isFuku(r,A,J)?fukuBets(r,A,budget,J.fuku):isSmall(r,A,J)?smallBets(r,A,budget,!!r.smallFull):buildBets(r,A,budget,cfNow())}
 // ---- 今日の狙い目：読み込んだレースから、開催ごと3R・全体5Rまで ----
 function todayPicks(ids){
   const r0=cur();const _t=new Date();const day=_t.getFullYear()+'-'+('0'+(_t.getMonth()+1)).slice(-2)+'-'+('0'+_t.getDate()).slice(-2);
@@ -1845,9 +1879,11 @@ function styleHtml(r,A,B){const st=styOf(r);const C=r.central;
  let w='';if(st==='shot'){if(B.favStrong)w+=`<p class="warn">1番人気（${esc(hn(r,B.favNo))}）が2.0倍以下だよ。本命が強いレースの3連単は配当が安くなりやすいから、見送りも考えてみてね</p>`;
   const day=r.date?Object.values(S.records).filter(x=>x.date===r.date):[];const mon=r.date?Object.values(S.records).filter(x=>x.date&&x.date.slice(0,7)===r.date.slice(0,7)):[];if(mon.length){const mi=mon.reduce((a,x)=>a+(x.inv||0),0),mr=mon.reduce((a,x)=>a+(x.ret||0),0);w+=`<p class="note">今月の記録：${mon.length}レース・投資${yen(mi)}・払戻${yen(mr)}（${mr-mi<0?'−':'+'}${yen(Math.abs(mr-mi)).slice(1)}）</p>`}if(day.length){const inv=day.reduce((a,x)=>a+(x.inv||0),0),ret=day.reduce((a,x)=>a+(x.ret||0),0);w+=`<p class="note">この日の記録：${day.length}レース・投資${yen(inv)}・払戻${yen(ret)}（${ret-inv<0?'−':'+'}${yen(Math.abs(ret-inv)).slice(1)}）</p>`}}
  if(!C&&st==='shot')w+='<p class="note">一発狙いの試算は中央のレースが中心だよ。地方33レースでは回収56%だったよ</p>';
- const main=`<div class="row stylesw"><span class="lbl">買い方</span><div class="seg">${L.map(([k,n])=>`<button class="${st===k?'on':''}" data-act="style" data-v="${k}">${n}</button>`).join('')}</div></div><div class="row stylesw kensw"><span class="lbl">もし買うなら</span><div class="seg">${Object.entries(KEN).map(([k,o])=>`<button class="${st===k?'on':''}" data-act="style" data-v="${k}">${o.nm}</button>`).join('')}</div></div>`;
+ const main=`<div class="row stylesw"><span class="lbl">買い方</span><div class="seg">${L.map(([k,n])=>`<button class="${st===k?'on':''}" data-act="style" data-v="${k}">${n}</button>`).join('')}</div></div><div class="row stylesw kensw"><span class="lbl">もし買うなら</span><div class="seg">${Object.entries(KEN).map(([k,o])=>`<button class="${st===k?'on':''}" data-act="style" data-v="${k}">${o.nm}</button>`).join('')}</div></div>${tbMarks(r)?`<div class="row stylesw kensw"><span class="lbl">展望を信じるなら</span><div class="seg"><button class="${st==='tenbou'?'on':''}" data-act="style" data-v="tenbou">展望で買う</button></div></div>${st==='tenbou'?`<div class="row stylesw kensw"><span class="lbl">展望の券種</span><div class="seg">${[['','複勝ワイド']].concat(Object.entries(KEN).map(([k,o])=>[k,o.nm])).map(([k,n])=>`<button class="${(KEN[r.tbk]?r.tbk:'')===k?'on':''}" data-act="tbk" data-v="${k}">${n}</button>`).join('')}</div></div>`:''}`:''}`;
  if(KEN[st]){const k=B.ken;if(!k)return main+`<p class="note">${KEN[st].nm}の形が組めないから、ふだんの買い目を出してるよ</p>${w}`;
   return main+`<div class="gami ken"><i class="bear s bear-icon" aria-hidden="true"></i><p><b>ファーちゃんからひとこと🧸</b><br>${KEN[st].nm}は${esc(k.shape)}で組んでるよ。中央1万レースの試算で、この買い方は回収${k.ret}・当たったレース${k.hit}くらい。おすすめ（複勝84〜87%・ワイド81%）より下がるよ。楽しむ用に、少なめにしておこうね${C?'':'（地方は試算してないから、中央の数字だよ）'}</p></div><p class="note">並びは${B.popOrder?'人気の順（パドック推奨がない時）':pad0(r).length?'パドック推奨の順':'このアプリの評価の順'}。「おすすめ」を押すと、いつもの買い目に戻るよ</p>${w}`}
+ if(st==='tenbou'){if(!B||B.mode!=='tenbou')return main+`<p class="note">展望の印が足りなくて組めないから、ふだんの買い目を出してるよ</p>${w}`;
+  return main+`<p class="note"><b>展望を信じて買うなら</b>の買い目だよ。展望の印の順（パドックの推奨に入った馬は1つ上げる）で、${B.tbKen?'「もし買うなら」の'+KEN[B.tbKen].nm+'と同じ形':'おすすめと同じ形（上2頭の複勝＋ワイド）'}に組んでるよ。${B.tbFill?'印が足りない分は指数の順で埋めてるよ。':''}当たるかはまだ数えてる途中だから、記録タブで指数の買い目と回収率を比べてね</p>${w}`}
  if(st==='hit')w=`<p class="note"><b>ファーちゃんのおすすめ馬券</b>（的中優先）だよ。券種を変えたい時は「もし買うなら」から選んでね</p>`+w;
  if(st==='shot')return main+`<p class="warn">${N.shot}</p>${w}`;
  return main+`<p class="note">${N[st]}</p>${w}`}
@@ -1869,7 +1905,7 @@ function betTab(r,A){
   ensureCal(A);const cf=cfNow();const budget=r.budget||1000;
   const J=raceJudge(r,A);const sty=styOf(r);const fukuOn=sty==='bal'&&isFuku(r,A,J);const smallOn=sty==='bal'&&!fukuOn&&isSmall(r,A,J);const B0=betsNow(r,A,budget,J);const EX=r.extra||{};
   const B=applyExtra(r,A,B0,EX);const outAmt=B.total-B.inBudget;const overAmt=Math.max(0,(B.inBudget!=null?B.inBudget:B.total)-budget);
-  const tag=[];const modeTxt=r.central?'中央モード':'地方モード';if(B.mode==='axis')tag.push('パドック未入力のため◎軸（パドック推奨を入れると、推奨中心に切り替わるよ）');else if(B.mode==='fav')tag.push('パドック未入力のため1番人気を軸（パドック推奨を入れると、推奨中心に切り替わるよ）');else if(B.mode==='pad')tag.push(B.padOld?'参考：前の形（3連複1/3＋ワイド）で表示中':'パドック推奨から組んでるよ（軸は'+(padFirst()?'1番目に書いた馬':'推奨の中で指数1位')+'）');else if(B.mode==='padsmall')tag.push('パドック推奨から組んでるよ（地方なので、'+(padFirst()?'1番目に書いた馬':'推奨の中で指数1位')+'からのワイド流しだけ）');else if(B.mode==='small')tag.push(B.full?'予算どおり：固い判定の買い目（評価1位から評価2位・3位へのワイド2点）に予算を全部':'少額モード：評価1位から評価2位・3位へのワイド2点だけ');else if(B.mode==='fuku')tag.push('見送り推奨のレースなので、組み合わせは買わずに妙味馬の複勝だけ');else if(B.mode==='hit')tag.push(B.popOrder?'的中優先：人気上位2頭（1番人気・2番人気）の複勝とワイド1点':'的中優先：評価1位・2位の複勝とワイド1点');else if(B.mode==='shot')tag.push('一発狙い：3連単のフォーメーション');else if(KEN[B.mode])tag.push(KEN[B.mode].nm+'をもし買うなら：'+(B.ken?B.ken.shape:''));else if(!B.fromPad)tag.push('仮：パドックがまだだから、印の上位4頭で組んでるよ');if(!A.odds)tag.push('発売前：人気・払戻はオッズを入れてから');else if(r.oddsKind==='予想')tag.push('netkeibaの予想オッズで計算中だよ（発売後に直前更新してね）');
+  const tag=[];const modeTxt=r.central?'中央モード':'地方モード';if(B.mode==='axis')tag.push('パドック未入力のため◎軸（パドック推奨を入れると、推奨中心に切り替わるよ）');else if(B.mode==='fav')tag.push('パドック未入力のため1番人気を軸（パドック推奨を入れると、推奨中心に切り替わるよ）');else if(B.mode==='pad')tag.push(B.padOld?'参考：前の形（3連複1/3＋ワイド）で表示中':'パドック推奨から組んでるよ（軸は'+(padFirst()?'1番目に書いた馬':'推奨の中で指数1位')+'）');else if(B.mode==='padsmall')tag.push('パドック推奨から組んでるよ（地方なので、'+(padFirst()?'1番目に書いた馬':'推奨の中で指数1位')+'からのワイド流しだけ）');else if(B.mode==='small')tag.push(B.full?'予算どおり：固い判定の買い目（評価1位から評価2位・3位へのワイド2点）に予算を全部':'少額モード：評価1位から評価2位・3位へのワイド2点だけ');else if(B.mode==='fuku')tag.push('見送り推奨のレースなので、組み合わせは買わずに妙味馬の複勝だけ');else if(B.mode==='hit')tag.push(B.popOrder?'的中優先：人気上位2頭（1番人気・2番人気）の複勝とワイド1点':'的中優先：評価1位・2位の複勝とワイド1点');else if(B.mode==='shot')tag.push('一発狙い：3連単のフォーメーション');else if(B.mode==='tenbou')tag.push('展望で買うなら：'+(B.tbKen?KEN[B.tbKen].nm+'の'+B.ken.shape:'展望の印の上2頭の複勝とワイド1点'));else if(KEN[B.mode])tag.push(KEN[B.mode].nm+'をもし買うなら：'+(B.ken?B.ken.shape:''));else if(!B.fromPad)tag.push('仮：パドックがまだだから、印の上位4頭で組んでるよ');if(!A.odds)tag.push('発売前：人気・払戻はオッズを入れてから');else if(r.oddsKind==='予想')tag.push('netkeibaの予想オッズで計算中だよ（発売後に直前更新してね）');
   let h=futureNote(r)+lockNote(r)+oddsBar(r)+`<div class="budget"><label>予算（100円単位）<input id="bud" type="number" inputmode="numeric" step="100" min="100" value="${budget}" data-act="bud"${isLocked(r)?' disabled':''}></label>${[1000,2000,3000,5000].map(v=>`<button class="chip${v===budget?' on':''}" data-act="budq" data-v="${v}">${v.toLocaleString()}</button>`).join('')}</div>
   ${J.lv==='skip'?'<div class="skipban"><b>'+esc(J.label)+'</b><span>理由はすぐ下にあるよ。買い目は決める時の参考にそのまま出してるね</span></div>':''}${styleHtml(r,A,B)}
   ${judgeHtml(r,J,smallOn,fukuOn)}
@@ -1877,7 +1913,7 @@ function betTab(r,A){
   <div class="bmode"><span class="bd ${r.central?'c':'n'}">${modeTxt}</span><span class="bd jd ${J.lv}">${J.label}</span>${J.kon!=null?'<span class="bd kn">混戦</span>':''}${smallOn?`<span class="bd jd small">${B.full?'予算どおり':'少額モード'}</span>`:''}${fukuOn?'<span class="bd jd small">複勝だけ</span>':''}${outAmt>0?`<span class="bd o">予算外 ${yen(outAmt)}</span>`:''}${overAmt>0?`<span class="bd ov">オーバー +${yen(overAmt)}</span>`:''}</div>
   ${tag.length?`<p class="tmp">${tag.join('／')}</p>`:''}
   ${B.mode==='small'&&B.full?gamiWarn(r,A,B,cf):''}
-  ${B.mode==='pad'?`<div class="row smallsw"><button class="chip${B.padOld?' on':''}" data-act="padold">${B.padOld?'今の形（ワイド中心）に戻す':'前の形（3連複＋ワイド）を見る'}</button><span class="note">${B.padOld?'25レースの試算で前の形は回収110%、今の形は117%':'見比べ用だよ。軸と相手は同じ'}</span></div>${(()=>{const alt=buildBets(Object.assign({},r,{padOld:!r.padOld}),A,budget-(B0.tmInfo&&B0.tmInfo.on?B0.tmInfo.amt:0),cfNow());return `<p class="note alt"><b>${B.padOld?'今の形':'前の形'}</b>：${patPlan(alt).map(p=>esc(planText(p))).join('／')}（計${yen(alt.total)}）</p>`})()}`:''}
+  ${B.mode==='pad'?`<div class="row smallsw"><button class="chip${B.padOld?' on':''}" data-act="padold">${B.padOld?'今の形（ワイド中心）に戻す':'前の形（3連複＋ワイド）を見る'}</button><span class="note">${B.padOld?'25レースの試算で前の形は回収110%、今の形は117%':'見比べ用だよ。軸と相手は同じ'}</span></div>${(()=>{const alt=buildBets(Object.assign({},r,{padOld:!r.padOld}),A,budget-(B0.tmInfo&&B0.tmInfo.on?B0.tmInfo.amt:0)-(B0.tbInfo&&B0.tbInfo.on?B0.tbInfo.amt:0),cfNow());return `<p class="note alt"><b>${B.padOld?'今の形':'前の形'}</b>：${patPlan(alt).map(p=>esc(planText(p))).join('／')}（計${yen(alt.total)}）</p>`})()}`:''}
   ${B.mode==='axis'&&!A.odds?`<p class="warn">オッズが出たら、軸が1番人気に変わることがあるよ。直前に更新してから買ってね</p>`:''}
   ${favMemo(r,A)}
   ${B.shotCut?`<p class="note cutnote">🧸 予算に合わせて、当たりにくい並びを${B.shotCut.from-B.shotCut.to}点はずしたよ（${B.shotCut.from}点→${B.shotCut.to}点）。${B.shotCut.how==='odds'?'馬はアプリの評価で選んだままで、並びだけオッズから見て当たりやすい順に残してるよ':'オッズがまだないから、穴馬・3着・2着の順に列を小さくしてるよ'}</p>`:''}
@@ -1887,7 +1923,7 @@ function betTab(r,A){
   ${patPlan(B).map((p,i)=>`<div class="tk${p.grp!=='main'?' xt':''}"><span class="ti">${NUM[i]}</span><div><div class="tt"><b>${p.bet} ${p.kind}</b>${p.each==null?'<span class="bd jd aim">金額展開</span>':''}${GRPTAG[p.grp]?`<span class="bd o">${GRPTAG[p.grp]}</span>`:''}</div>
      <div class="tsel">${planHtml(r,p)}</div>${hNames(r,planNos(p))}${p.each!=null?`<div class="tm">各<b>${p.each}</b>円 × ${p.pts}点 ＝ <b>${yen(p.total)}</b></div>`:`<div class="tm">展開して、上から順に金額を入れてね<ul class="spl">${splitRows(p).map(([k,a])=>`<li><span>${esc(k)}</span><b>${a.toLocaleString()}円</b></li>`).join('')}</ul>${p.pts}点 ＝ <b>${yen(p.total)}</b></div>`}</div></div>`).join('')}
   ${patPlan(B).some(p=>p.each==null)?'<p class="note">金額展開：まとめて組んだあと「展開」して、目ごとに金額を入れてね（SPAT4も即PATも展開できるよ）</p>':''}
-  ${tmNote(r,B0)}
+  ${tmNote(r,B0)}${tbNote(r,B0)}
   ${buyHtml(r,B)}
   ${B.inBudget<budget?`<p class="note">予算より${yen(budget-B.inBudget)}少ない（${B.mode==='small'?(B.full?'100円単位にした端数':'少額モードで予算を絞ってるよ'):B.mode==='fuku'?'見送り推奨のレースだから、複勝1頭あたり予算の6分の1にしてるよ':'点数の都合で割り切れない分'}）</p>`:''}
   ${B.starShare>0.6&&B.star?`<p class="warn">⚠ ☆${B.star}に${pct(B.starShare)}集まってるよ（予算が少ないと偏っちゃうの）</p>`:''}
@@ -1913,6 +1949,11 @@ function betTab(r,A){
   why.push(B.popOrder?`的中優先：1番人気の${hn(r,B.R[0])}と2番人気の${hn(r,B.R[1])}の複勝、その2頭のワイドに予算を3等分。パドック推奨がない時は、過去のレースで指数の上位より人気の上位の方が当たっていたので人気順にしてるよ（読み込んだ時点の人気）`:(B.R.length>=2&&padFirst()&&pad0(r).includes(B.R[0])?`的中優先：パドック推奨の1番目の${hn(r,B.R[0])}と2番目の${hn(r,B.R[1])}の複勝、その2頭のワイドに予算を3等分`:`的中優先：評価1位の${hn(r,B.R[0])}と2位の${hn(r,B.R[1])}の複勝、その2頭のワイドに予算を3等分`));
   why.push(r.central?'10〜12月の中央731レースの試算（パドックなし・予算3,000円）では、当たったレース86%・回収86%。バランスは68%・78%':'10/1〜12/15の地方1,888レースの試算（パドックなし・予算1,000円）では、当たったレース85%・回収77%。バランスは69%・70%');
   why.push('配当は小さめで、当たっても元金を少し割るレースが多くなるよ');
+  }else if(B.mode==='tenbou'){
+  if(B.tbKen){why.push('展望で買うなら：'+KEN[B.tbKen].nm+'の'+B.ken.shape+'。使う馬は展望の並びで '+B.tbUse.map(x=>(x.fill?'(指数)':x.mk||'')+x.no).join('・')+'。パドック推奨に入った印の馬は1つ上げてるよ');
+   why.push('組み方は「もし買うなら」の'+KEN[B.tbKen].nm+'と同じで、並びだけ展望にしてるよ。記録タブで指数の'+KEN[B.tbKen].nm+'と比べられるよ');}
+  else{why.push('展望で買うなら：'+B.tbOrd.map(x=>(x.fill?'指数で埋めた':x.mk||'印')+hn(r,x.no)).join('と')+'の複勝、その2頭のワイドに予算を3等分。並びは展望の印の順で、パドック推奨に入った印の馬は1つ上げてるよ');
+  why.push('おすすめと同じ形で並びだけ変えてるから、指数の買い目との差は記録タブで比べられるよ。展望の印はまだ当たり外れを数えてる途中だよ');}
   }else if(KEN[B.mode]&&B.ken){
   why.push(KEN[B.mode].nm+'をもし買うなら：'+B.ken.shape+'。'+(B.popOrder?'パドック推奨がない時は人気の順で組んでるよ（読み込んだ時点の人気）':'並びはパドック推奨・評価の順だよ'));
   why.push('中央1万レース（2023/11〜2026/3）の試算で、回収'+B.ken.ret+'・当たったレース'+B.ken.hit+'。レース番号の奇数と偶数に分けても同じくらいだったよ。どの券種もおすすめ（複勝・ワイド）より回収は下だよ');
@@ -1999,6 +2040,16 @@ function extraHtml(r,A,B0,B,J,EX){
     ${EX.t3go?'<p class="note">'+(r.central?'評価1位':'1番人気')+'を1着に固定、2着は評価の上位3頭、3着は上位5頭。3連単の払戻は決着シナリオに入ってないよ。</p>':''}`}
   return h+'</section>';
 }
+function tbCmpNote(recs){const A0=recs.filter(x=>x.cmp);if(!A0.length)return '';const G={};A0.forEach(x=>{const k=x.cmp.kind||'';(G[k]=G[k]||[]).push(x)});return Object.keys(G).map(kd=>tbCmpOne(G[kd],kd)).join('')}
+function tbCmpOne(C,kd){const g=k=>{const i=C.reduce((s,x)=>s+x.cmp[k].inv,0),r=C.reduce((s,x)=>s+x.cmp[k].ret,0);return '回収率'+(i?Math.round(r/i*100):0)+'%・的中'+C.filter(x=>x.cmp[k].ret>0).length};const fl=C.filter(x=>x.cmp.fill).length;
+  return `<p class="note">展望で買うなら vs 指数の買い目${kd?'【'+KEN[kd].nm+'】':'【複勝ワイド】'}（展望の印があった同じ${C.length}レースで、両方買ってたら）：展望 ${g('tb')}／指数 ${g('idx')}${fl?'（印が足りず指数で埋めたレース'+fl+'）':''}</p>`}
+function tbRecNote(recs){const T=recs.filter(x=>x.tb);if(!T.length)return '';const i=T.reduce((s,x)=>s+x.tb.inv,0),rr=T.reduce((s,x)=>s+x.tb.ret,0),h=T.filter(x=>x.tb.ret>0||x.tb.in3).length;
+  const K=T.filter(x=>x.tb.rk);const ex=K.length?K.reduce((s,x)=>s+TBX[tbBand(x.tb.rk)],0)/K.length:null;const n=T.length;
+  const step=n<50?'50レースで3着内率を見るよ（あと'+(50-n)+'レース）':n<100?'3着内率'+(ex!=null&&h/n<ex?'が目安より低いから、やめどきだよ':'は目安以上。100レースで回収率を見るよ（あと'+(100-n)+'レース）'):'100レースたまったよ。回収率がアプリの買い目より良ければ、買い目に混ぜるか決めよう';
+  return `<p class="note">展望の推し（別に集計・上の成績には入れてないよ）：${n}レース・3着内${h}（${Math.round(h/n*100)}%${ex!=null?'、同じ指数順位の目安'+Math.round(ex*100)+'%':''}）・回収率${i?Math.round(rr/i*100):0}%（投資${yen(i)}・払戻${yen(rr)}）。${step}</p>`}
+function tbNote(r,B){const m=B.tbInfo;if(!m)return '';
+  if(m.on)return `<p class="note tmn">${badgeNo(r,m.no)}の複勝${m.amt}円は「展望の推し」だよ。${m.why?esc(m.why)+'。':''}指数の買い目には入ってない馬を、予算の1割（上限300円）で試してるよ。ほかの買い目はその分小さくなってるよ。成績は記録タブで別に集計するよ</p>`;
+  return `<p class="note">展望の推しは${badgeNo(r,m.no)}だけど、${m.whyOff==='low'?'予算が1,000円より少ないから出してないよ':'この子はもう買い目に入ってるから、重ねてないよ'}。</p>`}
 function tmNote(r,B){const m=B.tmInfo;if(!m)return '';
   if(m.on)return `<p class="note tmn">${badgeNo(r,m.no)}の複勝${m.amt}円は「時計の複勝」だよ（前走の補正タイムが1位で${m.pop}番人気）。予算の10%（上限300円）を回しているので、ほかの買い目はその分小さくなってるよ。成績は記録タブで別に集計するよ。${m.inW?'この馬は上のワイドにも入ってるよ。':''}</p>`;
   return `<p class="note">時計の複勝の対象は${badgeNo(r,m.no)}だけど、${m.why==='low'?'予算が2,000円より少ないから出してないよ':'この子の複勝はもう買い目に入ってるから、重ねてないよ'}。</p>`}
@@ -2006,7 +2057,7 @@ function hitSum(h){if(h.includes('U')&&h.length===1)return '馬連・馬単（1�
 // PAT入力の形を決める（表示だけ。買う目と金額は変えない）
 function patPlan(B){
   const ORD={'3連単':1,'馬単':1},K={'3連単':3,'3連複':3,'馬単':2,'馬連':2,'ワイド':2,'枠連':2,'単勝':1,'複勝':1};
-  const grpOf=t=>t.tm?'tm':t.outside?'out':'main';
+  const grpOf=t=>t.tm?'tm':t.tbx?'tb':t.outside?'out':'main';
   const G={};
   (B.tickets||[]).forEach(t=>{const g=grpOf(t)+'|'+t.bet;const m=G[g]=G[g]||{grp:grpOf(t),bet:t.bet,amt:{},ord:[]};
     (t.combos||[]).forEach(c=>{const k=String(c).split(/[^0-9]+/).filter(Boolean).join('-');if(!(k in m.amt)){m.amt[k]=0;m.ord.push(k)}m.amt[k]+=t.each})});
@@ -2076,13 +2127,13 @@ function planHtml(r,p){const s=p.sel,L=a=>a.map(n=>badgeNo(r,n)).join('');
   if(p.kind==='軸1頭流し')return `<span class="lb">軸</span>${L([s.axis])}<span class="lb">相手</span>${L(s.opp)}`;
   if(p.kind==='通常')return p.pts===1&&s.nos.length>1?L(s.nos):L(s.nos);
   return s.cols.map((c,i)=>`<span class="lb">${i+1}列目</span>${L(c)}`).join('')}
-const GRPTAG={tm:'時計の複勝',out:'予算外'};
+const GRPTAG={tm:'時計の複勝',tb:'展望の推し',out:'予算外'};
 function setBuy(rr,v,B){const x=S.records['x'+rr.id];const cur=(rr.buy&&rr.buy.st)||(x&&x.buy)||'';
   if(cur===v){rr.buy=null}else{if(!B){try{const A=analyze(rr,effSet(rr));B=betsNow(rr,A,rr.budget||1000,raceJudge(rr,A))}catch(e){}}
    rr.buy=B?buySnap(rr,B,v):{st:v,at:Date.now(),per:{},total:0,tm:null,lines:[],sty:styOf(rr)}}
-  if(x){x.buy=rr.buy?rr.buy.st:null;if(x.buy!=='bought'&&x.man0){x.inv=x.man0.inv;x.ret=x.man0.ret;x.tm=x.man0.tm;delete x.man0;delete x.man}x.updated=Date.now();put('records',x.id,x)}
+  if(x){x.buy=rr.buy?rr.buy.st:null;if(x.buy!=='bought'&&x.man0){x.inv=x.man0.inv;x.ret=x.man0.ret;x.tm=x.man0.tm;x.tb=x.man0.tb||null;delete x.man0;delete x.man}x.updated=Date.now();put('records',x.id,x)}
   touch(rr);return rr.buy?rr.buy.st:null}
-function buySnap(r,B,st){return {st,at:Date.now(),per:Object.assign({},B.per),total:B.total,tm:B.tmInfo&&B.tmInfo.on?{no:B.tmInfo.no,amt:B.tmInfo.amt}:null,lines:patPlan(B).map(p=>(GRPTAG[p.grp]?'［'+GRPTAG[p.grp]+'］':'')+planText(p)),sty:styOf(r)}}
+function buySnap(r,B,st){return {st,at:Date.now(),per:Object.assign({},B.per),total:B.total,tm:B.tmInfo&&B.tmInfo.on?{no:B.tmInfo.no,amt:B.tmInfo.amt}:null,tb:B.tbInfo&&B.tbInfo.on?{no:B.tbInfo.no,amt:B.tbInfo.amt,rk:B.tbInfo.rk}:null,lines:patPlan(B).map(p=>(GRPTAG[p.grp]?'［'+GRPTAG[p.grp]+'］':'')+planText(p)),sty:styOf(r)}}
 function buyHtml(r,B){const b=r.buy;const st=b&&b.st;const tm=t=>new Date(t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});
   const diff=st==='bought'&&JSON.stringify(Object.entries(b.per).sort())!==JSON.stringify(Object.entries(B.per).sort());
   return `<div class="btns buyrow"><button class="chip${st==='bought'?' on':''}" data-act="buy" data-v="bought">${st==='bought'?'✓ 買った':'買った'}</button><button class="chip${st==='skip'?' on':''}" data-act="buy" data-v="skip">${st==='skip'?'✓ 見送り':'見送り'}</button></div>
@@ -2098,7 +2149,7 @@ function patHtml(r,t){
 }
 const NUM='①②③④⑤⑥⑦⑧⑨';
 function copyText(r,B){
-  const L=[(r.venue?r.venue+' ':'')+(r.name||'')+(B.mode==='hit'?' 【的中優先】':B.mode==='shot'?' 【一発狙い】':B.mode==='small'?(B.full?' 【固い・予算どおり】':' 【少額モード】'):KEN[B.mode]?' 【'+KEN[B.mode].nm+'をもし買うなら】':B.mode==='fuku'?' 【見送り推奨・複勝だけ】':B.padOld?' 【参考：前の形】':'')+' 合計'+yen(B.total)+'（'+B.pts+'点）'+(B.inBudget!=null&&B.inBudget<B.total?' うち予算外'+yen(B.total-B.inBudget):'')];
+  const L=[(r.venue?r.venue+' ':'')+(r.name||'')+(B.mode==='hit'?' 【的中優先】':B.mode==='tenbou'?' 【展望で買うなら'+(B.tbKen?'・'+KEN[B.tbKen].nm:'')+'】':B.mode==='shot'?' 【一発狙い】':B.mode==='small'?(B.full?' 【固い・予算どおり】':' 【少額モード】'):KEN[B.mode]?' 【'+KEN[B.mode].nm+'をもし買うなら】':B.mode==='fuku'?' 【見送り推奨・複勝だけ】':B.padOld?' 【参考：前の形】':'')+' 合計'+yen(B.total)+'（'+B.pts+'点）'+(B.inBudget!=null&&B.inBudget<B.total?' うち予算外'+yen(B.total-B.inBudget):'')];
   patPlan(B).forEach((p,i)=>L.push(NUM[i]+(GRPTAG[p.grp]?'［'+GRPTAG[p.grp]+'］':'')+' '+planText(p)));
   L.push('— 組ごと（合算）—');
   const BO=['単勝','複勝','枠連','馬連','ワイド','枠単','馬単','3連複','3連単'],sp=k=>{const i=k.indexOf(' ');return [k.slice(0,i),k.slice(i+1).split(/[^0-9]+/).filter(Boolean).map(Number)]};
@@ -2128,11 +2179,12 @@ function statsHtml(recs){
   const inv=recs.reduce((s,x)=>s+(x.inv||0),0),ret=recs.reduce((s,x)=>s+(x.ret||0),0),hit=recs.filter(x=>x.ret>0).length;
   const hr=recs.filter(x=>x.honIn!=null);const sg=weightSug();const nI=recs.filter(x=>x.idiff).length;
   const RB=recs.filter(x=>x.buy==='bought'),RS=recs.filter(x=>x.buy==='skip');
-  const real=(RB.length||RS.length)?(()=>{const i=RB.reduce((s,x)=>s+(x.inv||0),0)+RB.reduce((s,x)=>s+(x.tm?x.tm.inv:0),0),rr=RB.reduce((s,x)=>s+(x.ret||0),0)+RB.reduce((s,x)=>s+(x.tm?x.tm.ret:0),0);return `<section class="card"><h2>実際の収支 <small class="mut">「買った」を押したレースだけ</small></h2><div class="stats"><div><small>買った</small><b>${RB.length}</b></div><div><small>的中</small><b>${RB.filter(x=>x.ret>0||(x.tm&&x.tm.ret>0)).length}</b></div><div><small>回収率</small><b class="${rr>=i?'pos':'neg'}">${i?Math.round(rr/i*100):0}%</b></div><div><small>収支</small><b class="${rr>=i?'pos':'neg'}">${rr-i>=0?'+':'−'}${yen(Math.abs(rr-i)).slice(1)}</b></div></div><p class="note">投資${yen(i)}・払戻${yen(rr)}（時計の複勝も含む）。見送り${RS.length}レース${RS.length?`：アプリの買い目どおりなら${RS.filter(x=>x.ret>0).length}レース当たっていた`:''}</p></section>`})():'';
+  const real=(RB.length||RS.length)?(()=>{const i=RB.reduce((s,x)=>s+(x.inv||0),0)+RB.reduce((s,x)=>s+sideI(x),0),rr=RB.reduce((s,x)=>s+(x.ret||0),0)+RB.reduce((s,x)=>s+sideR(x),0);return `<section class="card"><h2>実際の収支 <small class="mut">「買った」を押したレースだけ</small></h2><div class="stats"><div><small>買った</small><b>${RB.length}</b></div><div><small>的中</small><b>${RB.filter(x=>x.ret>0||sideR(x)>0).length}</b></div><div><small>回収率</small><b class="${rr>=i?'pos':'neg'}">${i?Math.round(rr/i*100):0}%</b></div><div><small>収支</small><b class="${rr>=i?'pos':'neg'}">${rr-i>=0?'+':'−'}${yen(Math.abs(rr-i)).slice(1)}</b></div></div><p class="note">投資${yen(i)}・払戻${yen(rr)}（時計の複勝・展望の推しも含む）。見送り${RS.length}レース${RS.length?`：アプリの買い目どおりなら${RS.filter(x=>x.ret>0).length}レース当たっていた`:''}</p></section>`})():'';
   return real+`<section class="card"><h2>成績 <small class="mut">アプリの買い目どおりに買った場合</small></h2><div class="stats"><div><small>レース</small><b>${recs.length}</b></div><div><small>的中</small><b>${hit}</b></div><div><small>回収率</small><b class="${ret>=inv?'pos':'neg'}">${inv?Math.round(ret/inv*100):0}%</b></div><div><small>◎複勝率</small><b>${hr.length?Math.round(hr.filter(x=>x.honIn).length/hr.length*100)+'%':'—'}</b></div></div>
    ${(()=>{const g=a=>{const i=a.reduce((s,x)=>s+(x.inv||0),0),r=a.reduce((s,x)=>s+(x.ret||0),0);return a.length+'レース・回収率'+(i?Math.round(r/i*100):0)+'%'};const A=recs.filter(x=>x.np===1),B=recs.filter(x=>x.np!==1);return A.length?`<p class="note">人気を指数に入れない計算（12/15から）：${g(A)}／それより前・入れる計算：${B.length?g(B):'なし'}</p>`:''})()}
-   ${(()=>{const NM={bal:'バランス',hit:'おすすめ',shot:'一発狙い',umaren:'馬連',umatan:'馬単',sanfuku:'3連複',santan:'3連単'};const G={};recs.forEach(x=>{const k=x.sty||'bal';(G[k]=G[k]||[]).push(x)});const ks=Object.keys(G);if(ks.length<2&&ks[0]==='bal')return '';return `<p class="note">買い方別：${['hit','bal','shot','umaren','umatan','sanfuku','santan'].filter(k=>G[k]).map(k=>{const a=G[k];const i=a.reduce((s,x)=>s+(x.inv||0),0),rr=a.reduce((s,x)=>s+(x.ret||0),0);return NM[k]+' '+a.length+'レース・的中'+a.filter(x=>x.ret>0).length+'・回収率'+(i?Math.round(rr/i*100):0)+'%'}).join('／')}</p>`})()}
+   ${(()=>{const NM={tenbou:'展望で買う',tenbou_umaren:'展望・馬連',tenbou_umatan:'展望・馬単',tenbou_sanfuku:'展望・3連複',tenbou_santan:'展望・3連単',bal:'バランス',hit:'おすすめ',shot:'一発狙い',umaren:'馬連',umatan:'馬単',sanfuku:'3連複',santan:'3連単'};const G={};recs.forEach(x=>{const k=x.sty||'bal';(G[k]=G[k]||[]).push(x)});Object.keys(KEN).forEach(k=>{const a=(G.tenbou||[]).filter(x=>x.cmp&&x.cmp.kind===k);if(a.length){G['tenbou_'+k]=a;G.tenbou=G.tenbou.filter(x=>!a.includes(x))}});if(G.tenbou&&!G.tenbou.length)delete G.tenbou;const ks=Object.keys(G);if(ks.length<2&&ks[0]==='bal')return '';return `<p class="note">買い方別：${['hit','bal','shot','tenbou',...Object.keys(KEN).map(k=>'tenbou_'+k),'umaren','umatan','sanfuku','santan'].filter(k=>G[k]).map(k=>{const a=G[k];const i=a.reduce((s,x)=>s+(x.inv||0),0),rr=a.reduce((s,x)=>s+(x.ret||0),0);return NM[k]+' '+a.length+'レース・的中'+a.filter(x=>x.ret>0).length+'・回収率'+(i?Math.round(rr/i*100):0)+'%'}).join('／')}</p>`})()}
    ${(()=>{const T=recs.filter(x=>x.tm);if(!T.length)return '';const i=T.reduce((s,x)=>s+x.tm.inv,0),rr=T.reduce((s,x)=>s+x.tm.ret,0);return `<p class="note">時計の複勝（別に集計・上の成績には入れてないよ）：${T.length}レース・的中${T.filter(x=>x.tm.ret>0).length}・回収率${i?Math.round(rr/i*100):0}%（投資${yen(i)}・払戻${yen(rr)}）</p>`})()}
+   ${tbRecNote(recs)}${tbCmpNote(recs)}
    <p class="note">収支 ${ret-inv>=0?'+':'−'}${yen(Math.abs(ret-inv)).slice(1)}（投資${yen(inv)}・払戻${yen(ret)}）</p>
    ${nI>=10?(sg.length?`<p>配点の提案（${nI}レースの1〜3着馬の点から）：${sg.map(s=>esc(s.n)+' ×'+S.settings.w[s.k]+'→×'+s.to).join('、')}</p><div class="btns"><button data-act="applysug">提案を反映</button></div>`:'<p class="mut">配点はこのままで大丈夫そうだよ</p>'):`<p class="mut">配点の自己チェックは10レースたまってから（今${nI}）</p>`}</section>`;
 }
@@ -2157,7 +2209,7 @@ function dataRoom(){
   const F=S.drF||'all';
   const L=Object.values(S.races).filter(r=>!isSmp(r)).map(r=>{const x=S.records['x'+r.id];const bs=(r.buy&&r.buy.st)||(x&&x.buy)||'';
     let top=[];try{top=analyze(r,effSet(r)).byP.slice(0,3).map(y=>y.h)}catch(e){}
-    const inv=x?x.inv+(x.tm?x.tm.inv:0):0,ret=x?x.ret+(x.tm?x.tm.ret:0):0;
+    const inv=x?x.inv+sideI(x):0,ret=x?x.ret+sideR(x):0;
     return {r,x,bs,top,inv,ret,fin:r.result&&r.result.fin?r.result.fin.join('-'):(x?x.k:'')}})
    .sort((a,b)=>(b.r.date||'').localeCompare(a.r.date||'')||(+b.r.rno||0)-(+a.r.rno||0));
   const B=L.filter(o=>o.bs==='bought'&&o.x),K=L.filter(o=>o.bs==='skip'&&o.x);
@@ -2189,7 +2241,7 @@ function dataRoom(){
    <p class="note">「買った」「見送り」はここで押して切り替えられるよ。もう一回押すと未選択に戻るよ。アプリの買い目と違う買い方をした時は、行の下の欄に実際の投資と払戻を入れてね。判定のバッジ（狙い目など）はタップすると意味が出るよ。結果は自動で取り込んだ分も、手で入れた分も入るよ。スプレッドシートの「アプリのレース」タブにも同じ中身を保存してるよ</p></section>`;
 }
 function recTab(r,A){
-  const recs=Object.values(S.records).sort((a,b)=>b.updated-a.updated);const Bn=(()=>{try{return betsNow(r,A,r.budget||1000)}catch(e){return null}})();const hasT3=!!Bn&&Bn.tickets.some(t=>t.bet==='3連単');const tmOn=!!(Bn&&Bn.tmInfo&&Bn.tmInfo.on);
+  const recs=Object.values(S.records).sort((a,b)=>b.updated-a.updated);const Bn=(()=>{try{return betsNow(r,A,r.budget||1000)}catch(e){return null}})();const hasT3=!!Bn&&Bn.tickets.some(t=>t.bet==='3連単');const tmOn=!!(Bn&&Bn.tmInfo&&Bn.tmInfo.on);const tbOn=!!(Bn&&Bn.tbInfo&&Bn.tbInfo.on);
   const cal=calib(recs);
   const opts=v=>`<option value="">—</option>`+r.horses.map(h=>`<option value="${h.no}"${v===h.no?' selected':''}>${h.no} ${esc(h.name)}</option>`).join('');
   let h=gsCard()+`<section class="card"><h2>結果を記録（${esc(r.name||'このレース')}）</h2>
@@ -2198,7 +2250,7 @@ function recTab(r,A){
    <div class="grid3"><label>1着<select id="r1">${opts()}</select></label><label>2着<select id="r2">${opts()}</select></label><label>3着<select id="r3">${opts()}</select></label></div>
    ${(()=>{const bt=new Set(((Bn&&Bn.tickets)||[]).map(t=>t.bet));
     const W=`<details${bt.has('ワイド')?' open':''}><summary>ワイドの払戻（100円あたり）</summary><div class="grid3"><label>1-2着<input id="w12" type="number" inputmode="numeric"></label><label>1-3着<input id="w13" type="number" inputmode="numeric"></label><label>2-3着<input id="w23" type="number" inputmode="numeric"></label></div></details>`;
-    const F=(tmOn?`<p class="note">時計の複勝（${esc(hn(r,Bn.tmInfo.no))}）が3着以内に入ったら、その馬の複勝の払戻も入れてね。時計の複勝は別に集計するよ</p>`:'')+`<details${bt.has('複勝')||tmOn?' open':''}><summary>複勝の払戻（100円あたり）</summary><div class="grid3"><label>1着馬<input id="f1" type="number" inputmode="numeric"></label><label>2着馬<input id="f2" type="number" inputmode="numeric"></label><label>3着馬<input id="f3" type="number" inputmode="numeric"></label></div></details>`;
+    const F=(tmOn?`<p class="note">時計の複勝（${esc(hn(r,Bn.tmInfo.no))}）が3着以内に入ったら、その馬の複勝の払戻も入れてね。時計の複勝は別に集計するよ</p>`:'')+(tbOn?`<p class="note">展望の推し（${esc(hn(r,Bn.tbInfo.no))}）が3着以内に入ったら、その馬の複勝の払戻も入れてね。別に集計するよ</p>`:'')+`<details${bt.has('複勝')||tmOn||tbOn?' open':''}><summary>複勝の払戻（100円あたり）</summary><div class="grid3"><label>1着馬<input id="f1" type="number" inputmode="numeric"></label><label>2着馬<input id="f2" type="number" inputmode="numeric"></label><label>3着馬<input id="f3" type="number" inputmode="numeric"></label></div></details>`;
     const P3=`<details${bt.has('3連複')?' open':''}><summary>3連複の払戻（100円あたり）</summary><label>3連複<input id="rp" type="number" inputmode="numeric" placeholder="例 2480"></label></details>`;
     const T3=hasT3?`<details open><summary>3連単の払戻（100円あたり・一発狙いの分）</summary><label>3連単<input id="rt" type="number" inputmode="numeric" placeholder="例 18500"></label></details>`:'';
     const L=[[bt.has('ワイド'),W],[bt.has('複勝')||tmOn,F],[bt.has('3連複'),P3]];
@@ -2493,15 +2545,16 @@ function act(el,ev){
     case 'clear':r.paddock={order:[],star:null};touch(r);break;
     case 'budq':r.budget=+v;touch(r);break;
     case 'style':r.style=v===defSty(r)?undefined:v;touch(r);break;
+    case 'tbk':r.tbk=v||undefined;touch(r);break;
     case 'padold':{r.padOld=!r.padOld;touch(r);break}
     case 'buy':{const s2=setBuy(r,v,render.B);S.msg=s2?(v==='bought'?'「買った」を残したよ':'見送りにしたよ'):'取り消したよ';break}
     case 'drbuy':{const rr=S.races[el.dataset.id];if(!rr)break;const s2=setBuy(rr,v);const x=S.records['x'+rr.id];
       S.msg=!s2?'未選択に戻したよ🧸':s2==='bought'?('「買った」にしたよ🧸'+(x?' 買った金額がアプリと違ったら、行の下の欄で直してね':'')):'見送りにしたよ';break}
     case 'drfix':{const x=S.records['x'+v];if(!x)break;const i=+(($('#dri_'+v)||{}).value),t=+(($('#drr_'+v)||{}).value);
       if(!(i>0)||!(t>=0)||isNaN(t)){S.msg='投資と払戻を数字で入れてね🧸';break}
-      if(!x.man0)x.man0={inv:x.inv,ret:x.ret,tm:x.tm||null};x.inv=Math.round(i);x.ret=Math.round(t);x.tm=null;x.man={at:Date.now()};x.updated=Date.now();put('records',x.id,x);
+      if(!x.man0)x.man0={inv:x.inv,ret:x.ret,tm:x.tm||null,tb:x.tb||null};x.inv=Math.round(i);x.ret=Math.round(t);x.tm=null;x.tb=null;x.man={at:Date.now()};x.updated=Date.now();put('records',x.id,x);
       const rr=S.races[v];if(rr)touch(rr);S.msg='実際の金額で記録したよ🧸（'+yen(x.inv)+'→'+yen(x.ret)+'）';break}
-    case 'drfix0':{const x=S.records['x'+v];if(!x||!x.man0)break;x.inv=x.man0.inv;x.ret=x.man0.ret;x.tm=x.man0.tm;delete x.man0;delete x.man;x.updated=Date.now();put('records',x.id,x);const rr=S.races[v];if(rr)touch(rr);S.msg='アプリの買い目の金額に戻したよ';break}
+    case 'drfix0':{const x=S.records['x'+v];if(!x||!x.man0)break;x.inv=x.man0.inv;x.ret=x.man0.ret;x.tm=x.man0.tm;x.tb=x.man0.tb||null;delete x.man0;delete x.man;x.updated=Date.now();put('records',x.id,x);const rr=S.races[v];if(rr)touch(rr);S.msg='アプリの買い目の金額に戻したよ';break}
     case 'fuku':{const A=analyze(r,effSet(r));const J=raceJudge(r,A);r.fuku=isFuku(r,A,J)?false:(r.central?true:null);touch(r);break}
     case 'smallfull':{r.smallFull=!r.smallFull;touch(r);break}
     case 'small':{const A=analyze(r,effSet(r));const J=raceJudge(r,A);const on=r.small!=null?!!r.small:!!J.small;r.small=!on;touch(r);break}
@@ -2568,9 +2621,14 @@ function saveRec(r){
   {const el=$('#rt');const tv=el?+el.value:0;if(tv>0)P.pt=tv}
   const rec=scoreRec(r,f,P);if(rec)S.msg='記録したよ';
 }
+function payOf(B,f,P){const pay=P.p3||0;const k=[...f].sort((a,b)=>a-b).join('-');let ret=(B.per['3連複 '+k]||0)*pay/100;
+  Object.keys(P.w||{}).forEach(kk=>{ret+=(B.per['ワイド '+kk]||0)*P.w[kk]/100});Object.keys(P.fu||{}).forEach(n=>{ret+=(B.per['複勝 '+n]||0)*P.fu[n]/100});
+  if(P.pt>0)ret+=(B.per['3連単 '+f.join('-')]||0)*P.pt/100;if(P.ur>0)ret+=(B.per['馬連 '+key2(f[0],f[1])]||0)*P.ur/100;if(P.ut>0)ret+=(B.per['馬単 '+f[0]+'-'+f[1]]||0)*P.ut/100;return Math.round(ret)}
+function tbCmp(r,A,f,P){try{if(!tbMarks(r))return null;const bud=r.budget||1000;const st=styOf(r);const tk=KEN[r.tbk]?r.tbk:'';const BI=tk?kenBets(r,A,bud,tk):betsCore(Object.assign({},r,{style:st==='tenbou'?undefined:r.style}),A,bud);const BT=tenbouBets(r,A,bud);if(!BT||!BI)return null;
+  return {kind:tk,idx:{inv:BI.total,ret:payOf(BI,f,P),sty:BI.mode},tb:{inv:BT.total,ret:payOf(BT,f,P)},fill:BT.tbFill||0}}catch(e){return null}}
 function scoreRec(r,f,P){
   const pay=P.p3||0;
-  const A=analyze(r,effSet(r));const B0r=betsNow(r,A,r.budget||1000);const bought=r.buy&&r.buy.st==='bought';const B=bought?Object.assign({},B0r,{per:r.buy.per,total:r.buy.total,tmInfo:r.buy.tm?{on:true,no:r.buy.tm.no,amt:r.buy.tm.amt}:null}):B0r;
+  const A=analyze(r,effSet(r));const B0r=betsNow(r,A,r.budget||1000);const bought=r.buy&&r.buy.st==='bought';const B=bought?Object.assign({},B0r,{per:r.buy.per,total:r.buy.total,tmInfo:r.buy.tm?{on:true,no:r.buy.tm.no,amt:r.buy.tm.amt}:null,tbInfo:r.buy.tb?{on:true,no:r.buy.tb.no,amt:r.buy.tb.amt,rk:r.buy.tb.rk}:null}):B0r;
   const k=[...f].sort((a,b)=>a-b).join('-');
   const e=estPay(r,A,'3連複',k,1);
   let ret=(B.per['3連複 '+k]||0)*pay/100;
@@ -2582,11 +2640,14 @@ function scoreRec(r,f,P){
   let tm=null;if(B.tmInfo&&B.tmInfo.on){const no=B.tmInfo.no;const i=f.indexOf(no);const fv=i>=0?+(P.fu||{})[no]||0:0;
     if(i>=0&&!(fv>0)){S.msg='時計の複勝（'+hn(r,no)+'）が3着以内だよ。複勝の払戻も入れてね';return null}
     const am=B.tmInfo.amt;const tr=i>=0?Math.round(am*fv/100):0;tm={no,inv:am,ret:tr};ret-=tr}
+  let tb=null;if(B.tbInfo&&B.tbInfo.on){const no=B.tbInfo.no;const i=f.indexOf(no);const fv=i>=0?+(P.fu||{})[no]||0:0;
+    if(i>=0&&!(fv>0)){S.msg='展望の推し（'+hn(r,no)+'）が3着以内だよ。複勝の払戻も入れてね';return null}
+    const am=B.tbInfo.amt;const tr=i>=0?Math.round(am*fv/100):0;tb={no,inv:am,ret:tr,rk:B.tbInfo.rk||null,in3:i>=0};ret-=tr}
   const id='x'+r.id;
   const idiff={};ITEMS.forEach(it=>{const v=x=>{const o=x.items.find(y=>y.k===it.k);return o.v===null?it.m/2:o.v};const top=A.rows.filter(x=>f.includes(x.h.no));const all=A.rows;
     idiff[it.k]=Math.round(((top.reduce((s,x)=>s+v(x),0)/top.length)-(all.reduce((s,x)=>s+v(x),0)/all.length))/it.m*1000)/1000});
   const hon=A.byP[0]?A.byP[0].h.no:null;
-  S.records[id]={id,sty:styOf(r),name:(r.venue?r.venue+(r.rno?r.rno+'R':'')+' ':'')+(r.name||''),date:r.date||new Date().toLocaleDateString('ja-JP'),k,est:e?e.mid:null,actual:pay>0?pay:null,inv:B.total-(tm?tm.inv:0),ret:Math.round(ret),tm,hon,honIn:hon?f.includes(hon):null,idiff,pad:(r.paddock&&r.paddock.order.length)?{order:[...r.paddock.order],why:JSON.parse(JSON.stringify(r.paddock.why||{})),out:JSON.parse(JSON.stringify(r.paddock.out||{})),pops:Object.fromEntries(r.horses.filter(h=>h.pop).map(h=>[h.no,h.pop])),fin:f}:null,np:S.settings.w.ninki>0?0:1,hid:hidHas(r)?hidSnap(r):null,buy:r.buy?r.buy.st:null,lines:bought?r.buy.lines:null,updated:Date.now()};
+  S.records[id]={id,sty:styOf(r),name:(r.venue?r.venue+(r.rno?r.rno+'R':'')+' ':'')+(r.name||''),date:r.date||new Date().toLocaleDateString('ja-JP'),k,est:e?e.mid:null,actual:pay>0?pay:null,inv:B.total-(tm?tm.inv:0)-(tb?tb.inv:0),ret:Math.round(ret),tm,tb,cmp:tbCmp(r,A,f,P),hon,honIn:hon?f.includes(hon):null,idiff,pad:(r.paddock&&r.paddock.order.length)?{order:[...r.paddock.order],why:JSON.parse(JSON.stringify(r.paddock.why||{})),out:JSON.parse(JSON.stringify(r.paddock.out||{})),pops:Object.fromEntries(r.horses.filter(h=>h.pop).map(h=>[h.no,h.pop])),fin:f}:null,np:S.settings.w.ninki>0?0:1,hid:hidHas(r)?hidSnap(r):null,buy:r.buy?r.buy.st:null,lines:bought?r.buy.lines:null,updated:Date.now()};
   put('records',id,S.records[id]);return S.records[id];
 }
 function copy(t){

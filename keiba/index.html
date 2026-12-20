@@ -1450,7 +1450,7 @@ function anaAuto(r,A){
 function anaTenbou(r){
  const sec=t=>'<h3 style="margin:16px 0 6px;border-left:4px solid #e67e22;padding-left:8px">'+t+'</h3>';let h='';
  const T=S.tb&&(S.tb[r.rid]||Object.values(S.tb).find(t=>t&&t['レース名']&&r.name&&String(r.name).includes(t['レース名'])&&(!t['日付']||t['日付']===r.date)));
- if(T&&typeof T==='object')h+='<div class="card"><h2>展望（Muse）</h2>'+(T['展望']?'<p>'+esc(T['展望'])+'</p>':'')+(T['まとめ']?sec('まとめ')+'<p>'+esc(T['まとめ'])+'</p>':'')+'<p class="note">'+(T['出典']?'出典：'+esc(T['出典'])+'　':'')+(T['書いた日']?esc(T['書いた日'])+'に書いたよ':'')+'</p></div>';
+ if(T&&typeof T==='object')h+='<div class="card"><h2>展望</h2>'+(T['展望']?'<p>'+esc(T['展望'])+'</p>':'')+(T['まとめ']?sec('まとめ')+'<p>'+esc(T['まとめ'])+'</p>':'')+'<p class="note">'+(T['出典']?'出典：'+esc(T['出典'])+'　':'')+(T['書いた日']?esc(T['書いた日'])+'に書いたよ':'')+'</p></div>';
  return h}
 function bestN(list){const b=list.filter(b=>b[1]>=8).sort((a,b)=>b[2]/b[1]-a[2]/a[1])[0];return b?b[0]:'－'}
 // 解析タブ：いちばん上に結論、根拠は下にたたむ
@@ -1486,17 +1486,17 @@ function anaSummary(r,A){
  h+='<div class="ar"><span class="pill p1">狙い</span><div>'+(cand.length?cand.map(o=>'<div class="ah">'+badgeNo(r,o.x.no)+' <b>'+esc(o.x.name)+'</b><small>'+o.why.map(esc).join('・')+'</small></div>').join(''):'<small>指数・過去データ・レーティングがそろう馬はいないよ</small>')+'</div></div>';
  h+='<div class="ar"><span class="pill p2">注意</span><div>'+warn.slice(0,3).map(t=>'<div class="aw">'+t+'</div>').join('')+'</div></div>';
  h+='<div class="ar"><span class="pill p3">買い方</span><div>'+(J?'<div class="aw"><b>'+esc(J.label)+'</b>'+(J.why&&J.why[0]?'：'+esc(J.why[0]):'')+'</div>':'<div class="aw">オッズが入ったら判定するよ</div>')+'<button class="sm" data-act="tab" data-v="bet">予想タブで買い目を見る</button></div></div>';
- if(T&&T['まとめ'])h+='<div class="ar"><span class="pill p4">Muse</span><div class="aw">'+esc(T['まとめ'])+'</div></div>';
+ if(T&&T['まとめ'])h+='<div class="ar"><span class="pill p4">まとめ</span><div class="aw">'+esc(T['まとめ'])+'</div></div>';
  h+='<p class="note">狙いは「指数の印・このコースの過去データ・JRAのレーティング」が重なる馬だよ。どれも指数の点数には入れてないよ。</p></div>';
  return h}
 function anaTab(r,A){
  anaLoad();const muse=anaOld(r,A),tb=anaTenbou(r);
- const fold=(t,sub,body)=>'<details class="anaf"><summary><b>'+t+'</b><small>'+sub+'</small></summary>'+body+'</details>';
+ const fold=(t,sub,body)=>'<details class="anaf" open><summary><b>'+t+'</b><small>'+sub+'</small></summary>'+body+'</details>';
  let h=anaSummary(r,A);
  h+=fold('コースの過去データ','人気・枠・脚質・前走・馬場・騎手',anaAuto(r,A));
  h+=fold('JRA公式レーティング','重賞の実績の数字',rateBlock(r));
- if(tb)h+=fold('展望（Muse）','文章でのまとめ',tb);
- if(muse)h+=fold('Museの解析ページ','過去10年のこのレースの傾向',muse);
+ if(tb)h+=fold('展望','文章でのまとめ',tb);
+ if(muse)h+=fold('このレースの傾向','過去10年のデータ',muse);
  return h}
 function anaOld(r,A){
  const isArima=/有馬記念/.test(r.name||'');
@@ -1749,7 +1749,7 @@ const CRS={ダ:{福島:54,新潟:43,東京:35,中山:56,中京:41,京都:46,阪�
 const CRED={c:{n:732,span:'10/3〜12/13',rows:[['指数1位',62,86],['指数2位',48,79],['指数3位',38,75],['1番人気',70,90]],half:[62,62],cut:4},
  n:{n:1903,span:'10/1〜12/14',rows:[['指数1位',67,83],['指数2位',52,76],['指数3位',40,70],['1番人気',76,89]],half:[68,66],cut:4,fav:[80,69]}};
 function credCard(r){const C=CRED[r&&r.central===false?'n':'c'];const z=C.rows[0],p=C.rows[3];
- return `<details class="cred"><summary><b>この指数の実力</b><span>指数1位の3着以内 <b>${z[1]}%</b>（1番人気は${p[1]}%）</span></summary>
+ return `<details class="cred" open><summary><b>この指数の実力</b><span>指数1位の3着以内 <b>${z[1]}%</b>（1番人気は${p[1]}%）</span></summary>
   <table class="tb ct"><tr><th></th><th>3着以内</th><th>複勝の回収</th></tr>${C.rows.map(x=>`<tr${x[0]==='1番人気'?' class="pop"':''}><td>${x[0]}</td><td><span class="cb"><i style="width:${x[1]}%"></i></span><b>${x[1]}%</b></td><td>${x[2]}%</td></tr>`).join('')}</table>
   <p class="cl">正直に言うと、指数1位は1番人気より当たりにくいよ。指数だけで買うのはやめておこうね🧸</p>
   <p class="cl"><b>使いどころ</b>：10番人気以下で指数6位以下の馬は3着以内${C.cut}%。相手から外す目安になるよ${C.fav?`。1番人気でも指数4位以下だと3着以内${C.fav[1]}%（指数1位なら${C.fav[0]}%）で、少し疑っていいよ`:''}</p>

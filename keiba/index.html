@@ -194,7 +194,7 @@ html{scroll-padding-top:calc(var(--hdh,90px) + 8px)}
 .cred{margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.cred>summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;list-style:none}.cred>summary::-webkit-details-marker{display:none}.cred>summary span{font-size:14px;color:var(--mut)}.cred>summary span b{color:var(--acc);font-size:16px}.cred>summary:after{content:"▼";font-size:11px;color:var(--mut);margin-left:auto}.cred[open]>summary:after{content:"▲"}.ct{width:100%;margin:8px 0}.ct td{padding:5px 4px}.ct tr.pop td{color:var(--mut)}.cb{display:inline-block;width:56px;height:8px;border-radius:4px;background:var(--line);margin-right:6px;vertical-align:middle;overflow:hidden}.cb i{display:block;height:100%;background:var(--acc)}.ct tr.pop .cb i{background:var(--mut)}.cl{margin:6px 0;font-size:14px;line-height:1.6}.anasum h2{margin-bottom:6px}.anasum .ar{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.anasum .ar:first-of-type{border-top:0}.pill{flex:none;min-width:52px;text-align:center;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;color:#fff}.p1{background:var(--acc)}.p2{background:#d68910}.p3{background:#2e86c1}.p4{background:#8e7cc3}.anasum .ah{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:2px 0}.anasum .ah small{width:100%;color:var(--mut);padding-left:30px}.anasum .aw{font-size:14px;line-height:1.6;padding:1px 0}.anasum .sm{margin-top:6px;padding:6px 12px;font-size:13px}.anaf{margin:10px 0;border:1px solid var(--line);border-radius:14px;background:var(--card)}.anaf>summary{cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;list-style:none}.anaf>summary::-webkit-details-marker{display:none}.anaf>summary small{color:var(--mut)}.anaf>summary:after{content:"▼";font-size:11px;color:var(--mut);margin-left:auto}.anaf[open]>summary:after{content:"▲"}.anaf>.card{margin:0 8px 8px;box-shadow:none}</style></head><body>
 <style id="v2">
 /* 2026-12-21 デザイン作り直し（下のタブバー・はっきりした階層） */
-:root{--nav:62px;--r:18px;--soft:light-dark(#fff4fa,#2d2550)}
+:root{--nav:62px;--r:18px;--soft:light-dark(#fff4fa,#2d2550);--dlg:light-dark(#ffffff,#2a2347)}
 html{scroll-padding-top:calc(var(--hdh,64px) + 8px)}
 main{padding:10px 14px calc(var(--nav) + 34px + env(safe-area-inset-bottom))}
 #hd{box-shadow:0 2px 12px light-dark(rgba(150,110,200,.14),rgba(0,0,0,.35))}
@@ -2506,31 +2506,34 @@ async function importRaceByUrl(){
 
 /* 取り込みダイアログ */
 function importDialog(){
+ window.__liveVenues=null;
  const venues=Object.keys(NAR_CODE).filter(v=>v!=='金沢');const JRA={'札幌':'01','函館':'02','福島':'03','新潟':'04','東京':'05','中山':'06','中京':'07','京都':'08','阪神':'09','小倉':'10'};let selKai=5,selNichi=6;
  const td=new Date();const today=td.getFullYear()+'-'+('0'+(td.getMonth()+1)).slice(-2)+'-'+('0'+td.getDate()).slice(-2);
  let selV='',selR=[];
  const ov=document.createElement('div');ov.className='modal';
- ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px';
- ov.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto"><h3 style="margin:0 0 12px">レースを選んでね🧸</h3><p style="margin:0 0 6px">競馬場</p><div id="dv" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">中央競馬場</p><div id="dj" style="display:flex;flex-wrap:wrap;gap:6px"></div><div id="dk" style="display:none"><p style="margin:14px 0 6px">回</p><div id="dkai" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">日目</p><div id="dnichi" style="display:flex;flex-wrap:wrap;gap:6px"></div></div><p style="margin:14px 0 6px">レース番号</p><div id="dr" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">日付</p><input id="dd" type="date" value="'+today+'" style="font-size:16px;padding:8px;width:100%"><div style="display:flex;gap:8px;margin-top:18px"><button id="dok" class="pri" style="flex:1;padding:14px;font-size:16px">取り込むよ</button><button id="dcancel" style="flex:1;padding:14px">やめる</button></div></div>';
+ ov.style.cssText='position:fixed;inset:0;background:rgba(14,10,30,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px';
+ ov.innerHTML='<div style="background:var(--dlg,#fff);color:var(--ink,#111);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto"><h3 style="margin:0 0 4px">レースを選んでね🧸</h3><p id="dlive" style="margin:0 0 12px;font-size:13px;color:var(--mut)"></p><p style="margin:0 0 6px">競馬場</p><div id="dv" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">中央競馬場</p><div id="dj" style="display:flex;flex-wrap:wrap;gap:6px"></div><div id="dk" style="display:none"><p style="margin:14px 0 6px">回</p><div id="dkai" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">日目</p><div id="dnichi" style="display:flex;flex-wrap:wrap;gap:6px"></div></div><p style="margin:14px 0 6px">レース番号</p><div id="dr" style="display:flex;flex-wrap:wrap;gap:6px"></div><p style="margin:14px 0 6px">日付</p><input id="dd" type="date" value="'+today+'" style="font-size:16px;padding:8px;width:100%"><div style="display:flex;gap:8px;margin-top:18px"><button id="dok" class="pri" style="flex:1;padding:14px;font-size:16px">取り込むよ</button><button id="dcancel" style="flex:1;padding:14px">やめる</button></div></div>';
  document.body.appendChild(ov);
  const dv=ov.querySelector('#dv'),dr=ov.querySelector('#dr'),dj=ov.querySelector('#dj');
- function chips(el,items,sel,fn){el.innerHTML='';const dt=(ov.querySelector('#dd')||{}).value||today;const live=window.__liveVenues||new Set(Object.values(S.races).filter(r=>r.date===dt).map(r=>r.venue));items.forEach(it=>{const b=document.createElement('button');const isLive=live.has(it);b.textContent=(isLive?'🏇 ':'')+it;b.style.cssText='padding:10px 14px;border-radius:999px;font-size:15px'+(isLive?';border:2px solid #2ecc71;color:#2ecc71;font-weight:700':'')+((Array.isArray(sel)?sel.includes(it):String(it)===String(sel))?';background:var(--acc,#e91e63);color:#fff':'');b.onclick=()=>fn(it);el.appendChild(b)})}
+ function chips(el,items,sel,fn){el.innerHTML='';const dt=(ov.querySelector('#dd')||{}).value||today;const live=window.__liveVenues||new Set(Object.values(S.races).filter(r=>r.date===dt).map(r=>r.venue));items.forEach(it=>{const b=document.createElement('button');const isLive=live.has(it);b.textContent=(isLive?'🏇 ':'')+it;b.style.cssText='padding:10px 14px;border-radius:999px;font-size:15px'+(isLive?';border:2px solid var(--pos);color:var(--pos);font-weight:800':'')+((Array.isArray(sel)?sel.includes(it):String(it)===String(sel))?';background:var(--acc,#e91e63);color:#fff':'');b.onclick=()=>fn(it);el.appendChild(b)})}
  function draw(){chips(dv,venues,selV,v=>{selV=v;draw()});chips(dj,Object.keys(JRA),selV,v=>{selV=v;draw()});ov.querySelector('#dk').style.display='none';chips(ov.querySelector('#dkai'),[1,2,3,4,5,6],selKai,v=>{selKai=v;draw()});chips(ov.querySelector('#dnichi'),[1,2,3,4,5,6,7,8],selNichi,v=>{selNichi=v;draw()});chips(dr,[1,2,3,4,5,6,7,8,9,10,11,12,'まとめて'],selR,v=>{if(v==='まとめて')selR=[1,2,3,4,5,6,7,8,9,10,11,12];else{const i=selR.indexOf(v);if(i>=0)selR.splice(i,1);else selR.push(v)}draw()})}
 
- async function probeLive(){try{const m=await gsMcp();if(!m)return;const dt=ov.querySelector('#dd').value||today;const d=dt.replace(/-/g,'');
-  const f1='=IMPORTXML("https://nar.netkeiba.com/top/race_list_sub.html?kaisai_date='+d+'","//a[contains(@href,\'race_id=\')]/@href")';
-  const f2='=IMPORTXML("https://race.netkeiba.com/top/race_list_sub.html?kaisai_date='+d+'","//a[contains(@href,\'race_id=\')]/@href")';
-  const rows=[];for(let i=0;i<80;i++)rows.push(['']);rows[0]=[f1];rows[40]=[f2];
-  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A280',values:rows},{cache:false});
+ async function probeLive(){try{const m=await gsMcp();if(!m){setLive('スプレッドシートにつなぐと、開催中の競馬場に🏇がつくよ');return}const dt=ov.querySelector('#dd').value||today;const d=dt.replace(/-/g,'');
+  // 1つのセルにまとめる（縦に広がると行が足りず #REF! になって、開催中が取れなかった）
+  const IX=u=>'=IFERROR(TEXTJOIN(" ",TRUE,UNIQUE(IMPORTXML("'+u+'?kaisai_date='+d+'","//a[contains(@href,\'race_id=\')]/@href"))),"")';
+  const f1=IX('https://nar.netkeiba.com/top/race_list_sub.html'),f2=IX('https://race.netkeiba.com/top/race_list_sub.html');
+  setLive('開催中の競馬場を調べてるよ…');
+  await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!N201:O201',values:[[f1,f2]]},{cache:false});
   let txt='';const live=new Set();
   for(let t=0;t<5;t++){await new Promise(r=>setTimeout(r,2500));
-   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!A201:A280'},{cache:false});
+   const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!N201:O201'},{cache:false});
    txt=JSON.stringify(rd);live.clear();
    Object.entries(NAR_CODE).forEach(([v,c])=>{if(txt.includes('race_id='+d.slice(0,4)+c+d.slice(4)))live.add(v)});
    Object.entries(JRA).forEach(([v,c])=>{if(new RegExp('race_id='+d.slice(0,4)+c+'\\d{4}').test(txt))live.add(v)});
    if(live.size)break;}
-  if(live.size){window.__liveVenues=live;draw()}
- }catch(e){}}
+  if(live.size){window.__liveVenues=live;draw();setLive('🏇がこの日に開催してる競馬場だよ')}else setLive('この日の開催は見つからなかったよ')
+ }catch(e){setLive('開催中の競馬場は調べられなかったよ')}}
+ function setLive(t){const e=ov.querySelector('#dlive');if(e)e.textContent=t}
  draw();probeLive();ov.querySelector('#dd').onchange=()=>{window.__liveVenues=null;draw();probeLive()};
  ov.querySelector('#dcancel').onclick=()=>ov.remove();const dx=ov.querySelector('#dx');if(dx)dx.onclick=()=>ov.remove();
  ov.querySelector('#dok').onclick=()=>{if(!selV){alert('競馬場を選んでね');return}
@@ -2628,8 +2631,8 @@ async function importRaceById(id,jra,venue,date,rno,quiet){
 
 function resultDialog(msg){
  const ov=document.createElement('div');
- ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px';
- ov.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;padding:22px;max-width:360px;width:100%;text-align:center"><p style="font-size:17px;margin:0 0 18px">'+msg+'</p><button class="pri" style="width:100%;padding:14px;font-size:16px">わかった🧸</button></div>';
+ ov.style.cssText='position:fixed;inset:0;background:rgba(14,10,30,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px';
+ ov.innerHTML='<div style="background:var(--dlg,#fff);color:var(--ink,#111);border-radius:16px;padding:22px;max-width:360px;width:100%;text-align:center"><p style="font-size:17px;margin:0 0 18px">'+msg+'</p><button class="pri" style="width:100%;padding:14px;font-size:16px">わかった🧸</button></div>';
  ov.querySelector('button').onclick=()=>ov.remove();
  document.body.appendChild(ov);
 }
@@ -2637,8 +2640,8 @@ function resultDialog(msg){
 function bulkDeleteDialog(){
  const ids=Object.keys(S.races).sort((a,b)=>(S.races[b].date||'').localeCompare(S.races[a].date||'')||(S.races[a].venue||'').localeCompare(S.races[b].venue||'')||(S.races[a].rno||0)-(S.races[b].rno||0));
  const ov=document.createElement('div');ov.className='modal';
- ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px';
- ov.innerHTML='<div style="background:var(--card,#fff);color:var(--ink,#111);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0 0 12px">消すレースを選んでね🧸</h3><button id="dx" style="font-size:22px;padding:6px 14px">✕ とじる</button></div><div id="dl"></div><div style="display:flex;gap:8px;margin-top:18px"><button id="dok" class="pri" style="flex:1;padding:14px">選んだレースを消す</button><button id="dcancel" style="flex:1;padding:14px">やめる</button></div></div>';
+ ov.style.cssText='position:fixed;inset:0;background:rgba(14,10,30,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);z-index:99;display:flex;align-items:center;justify-content:center;padding:16px';
+ ov.innerHTML='<div style="background:var(--dlg,#fff);color:var(--ink,#111);border-radius:16px;padding:18px;max-width:420px;width:100%;max-height:85vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0 0 12px">消すレースを選んでね🧸</h3><button id="dx" style="font-size:22px;padding:6px 14px">✕ とじる</button></div><div id="dl"></div><div style="display:flex;gap:8px;margin-top:18px"><button id="dok" class="pri" style="flex:1;padding:14px">選んだレースを消す</button><button id="dcancel" style="flex:1;padding:14px">やめる</button></div></div>';
  document.body.appendChild(ov);
  const dl=ov.querySelector('#dl');
  ids.forEach(id=>{const r=S.races[id];const lab=document.createElement('label');

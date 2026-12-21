@@ -232,7 +232,7 @@ button.lnk{min-height:32px;padding:2px 6px;border:0;background:none;box-shadow:n
 .act2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.act2 button{font-size:14px;font-weight:700;min-height:44px;padding:6px 8px}
 .card.cur{border:2px solid light-dark(#ffc4e0,#7a4a72)}.card.cur h2{margin-top:0}.card.cur .ostat{margin:8px 0 4px}
 .next{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}.next button{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;min-height:50px;font-size:15px;border-radius:14px}.next svg{width:20px;height:20px}
-details.more{margin-top:8px}details.more>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--mut);min-height:36px;display:flex;align-items:center}details.more .btns{margin:4px 0 0}
+details.more{margin-top:8px}details.more>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--mut);min-height:36px;display:flex;align-items:center}details.more>summary::-webkit-details-marker{display:none}details.more>summary{list-style:none}details.more>summary::before{content:"▸";margin-right:6px}details.more[open]>summary::before{content:"▾"}details.more .btns{margin:4px 0 0}
 .gsline{font-size:12.5px;color:var(--mut);margin:-4px 4px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px}.gsline::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pos);margin-right:4px}.gsline.err::before{background:var(--neg)}
 .pbox{border:1.5px solid var(--line)}.pbox>summary{font-weight:800;color:var(--lavInk)}
 .chip.add{color:var(--lavInk);font-weight:700}
@@ -241,7 +241,7 @@ details.more{margin-top:8px}details.more>summary{cursor:pointer;font-size:13px;f
 .oupd .orow{display:flex;align-items:center;gap:10px}.oupd .orow p{flex:1;margin:0;font-size:13.5px}.oupd .orow p span{font-size:12px}
 .oupd .oub{flex:none;min-height:40px;padding:6px 14px;font-size:14px;font-weight:800;border-radius:12px}
 .oupd details{margin-top:6px}.oupd details>summary{font-size:13px;color:var(--mut);cursor:pointer;min-height:32px;display:flex;align-items:center}
-.card.ctl{padding:12px 14px}.card.ctl .budget{gap:6px 6px}.card.ctl .budget label{width:7.2em;font-size:12px}.card.ctl .budget input{padding:8px 10px}
+.card.ctl{padding:12px 14px}.card.ctl .budget{gap:6px 6px}.card.ctl .budget label{width:6.6em;font-size:12px;white-space:nowrap}.card.ctl .budget input{padding:8px 10px}
 .card.ctl .stylesw{margin:8px 0 0;gap:8px;flex-wrap:wrap}.card.ctl .stylesw .lbl{width:100%;font-size:12px;font-weight:700;margin:0}
 .card.ctl .seg button{min-height:40px;padding:4px 12px;font-size:14px;font-weight:700}
 .betcard{border:2.5px solid var(--acc);margin:14px 0;padding:12px 14px 10px;box-shadow:0 6px 22px light-dark(rgba(226,80,138,.16),rgba(0,0,0,.4))}

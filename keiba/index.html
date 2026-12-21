@@ -192,6 +192,67 @@ html{scroll-padding-top:calc(var(--hdh,90px) + 8px)}
 .chip,.chips.exg .chip{overflow-wrap:anywhere}
 .chip span,.hnl li span{overflow-wrap:anywhere}
 .cred{margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.cred>summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;list-style:none}.cred>summary::-webkit-details-marker{display:none}.cred>summary span{font-size:14px;color:var(--mut)}.cred>summary span b{color:var(--acc);font-size:16px}.cred>summary:after{content:"▼";font-size:11px;color:var(--mut);margin-left:auto}.cred[open]>summary:after{content:"▲"}.ct{width:100%;margin:8px 0}.ct td{padding:5px 4px}.ct tr.pop td{color:var(--mut)}.cb{display:inline-block;width:56px;height:8px;border-radius:4px;background:var(--line);margin-right:6px;vertical-align:middle;overflow:hidden}.cb i{display:block;height:100%;background:var(--acc)}.ct tr.pop .cb i{background:var(--mut)}.cl{margin:6px 0;font-size:14px;line-height:1.6}.anasum h2{margin-bottom:6px}.anasum .ar{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}.anasum .ar:first-of-type{border-top:0}.pill{flex:none;min-width:52px;text-align:center;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;color:#fff}.p1{background:var(--acc)}.p2{background:#d68910}.p3{background:#2e86c1}.p4{background:#8e7cc3}.anasum .ah{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:2px 0}.anasum .ah small{width:100%;color:var(--mut);padding-left:30px}.anasum .aw{font-size:14px;line-height:1.6;padding:1px 0}.anasum .sm{margin-top:6px;padding:6px 12px;font-size:13px}.anaf{margin:10px 0;border:1px solid var(--line);border-radius:14px;background:var(--card)}.anaf>summary{cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;list-style:none}.anaf>summary::-webkit-details-marker{display:none}.anaf>summary small{color:var(--mut)}.anaf>summary:after{content:"▼";font-size:11px;color:var(--mut);margin-left:auto}.anaf[open]>summary:after{content:"▲"}.anaf>.card{margin:0 8px 8px;box-shadow:none}</style></head><body>
+<style id="v2">
+/* 2026-12-21 デザイン作り直し（下のタブバー・はっきりした階層） */
+:root{--nav:62px;--r:18px;--soft:light-dark(#fff4fa,#2d2550)}
+html{scroll-padding-top:calc(var(--hdh,64px) + 8px)}
+main{padding:10px 14px calc(var(--nav) + 34px + env(safe-area-inset-bottom))}
+#hd{box-shadow:0 2px 12px light-dark(rgba(150,110,200,.14),rgba(0,0,0,.35))}
+#hd .top{padding:6px 10px 6px 12px;gap:8px}
+#hd .av{width:34px;height:34px}
+#hd .rnw{flex:1;min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;background:none;border:0;padding:2px 4px;border-radius:12px;text-align:left;box-shadow:none}
+#hd .rnw:active{background:var(--soft)}
+#hd .rn{flex:none;background:none;-webkit-text-fill-color:currentColor;color:var(--ink);font-size:17px;font-weight:900;line-height:1.25}
+#hd .rn::after{content:"";display:inline-block;width:7px;height:7px;margin-left:7px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:translateY(-3px) rotate(45deg)}
+#hd .rd{font-size:12px;font-weight:600;color:var(--mut);margin:0;line-height:1.35}
+#hd .hbtns{display:flex;align-items:center;gap:6px;flex:none}
+#hd .gear{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--mut);background:none;border:1.5px solid var(--line)}
+#hd .gear svg{width:22px;height:22px}#hd .gear.on{color:var(--acc);border-color:var(--acc)}
+#hd .cond{max-width:9.5em;font-size:11px;line-height:1.3;padding:4px 9px;min-height:32px}
+#hd nav{display:none}
+#bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:2px;margin:0;max-width:none;padding:5px 6px calc(5px + env(safe-area-inset-bottom));background:light-dark(rgba(255,255,255,.94),rgba(36,30,62,.95));border-top:1.5px solid light-dark(#f3d9e8,#4a3f6b);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 -4px 16px light-dark(rgba(150,110,200,.12),rgba(0,0,0,.35))}
+#bnav button{flex:1;max-width:110px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 0 3px;border:0;border-radius:14px;background:none;box-shadow:none;color:var(--mut);font-size:11px;font-weight:800;letter-spacing:.02em}
+#bnav svg{width:23px;height:23px}
+#bnav button.on{color:var(--acc);background:light-dark(#ffe6f3,#4a3f6b)}
+#toast{bottom:calc(var(--nav) + 18px + env(safe-area-inset-bottom))}
+#topBtn{bottom:calc(var(--nav) + 18px + env(safe-area-inset-bottom));min-height:40px;padding:6px 14px;font-size:13px}
+h2{font-size:16px;margin:16px 0 8px}
+.note{font-size:13px;line-height:1.6}
+.eyebrow{margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--lavInk)}
+section.card,details.card,main>section:not(.card):not(.betcard):not(.oupd){border-radius:var(--r);margin:14px 0}
+main>section:not(.card):not(.betcard):not(.oupd){background:var(--card);padding:14px 16px;box-shadow:var(--shadow);border:1.5px solid light-dark(rgba(255,255,255,.9),rgba(255,255,255,.07))}
+main>section:not(.card):not(.betcard):not(.oupd)>h2:first-child{margin-top:0}
+details.card>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:40px}details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"";margin-left:auto;flex:none;width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .15s}
+details.card[open]>summary::after{transform:rotate(-135deg)}
+button.lnk{min-height:32px;padding:2px 6px;border:0;background:none;box-shadow:none;color:var(--lavInk);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+/* レースタブ */
+.acts{text-align:center}.acts .note{margin:6px 0 10px}
+.go1{width:100%;min-height:56px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px}.go1 svg{width:22px;height:22px}
+.act2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.act2 button{font-size:14px;font-weight:700;min-height:44px;padding:6px 8px}
+.card.cur{border:2px solid light-dark(#ffc4e0,#7a4a72)}.card.cur h2{margin-top:0}.card.cur .ostat{margin:8px 0 4px}
+.next{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}.next button{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;min-height:50px;font-size:15px;border-radius:14px}.next svg{width:20px;height:20px}
+details.more{margin-top:8px}details.more>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--mut);min-height:36px;display:flex;align-items:center}details.more .btns{margin:4px 0 0}
+.gsline{font-size:12.5px;color:var(--mut);margin:-4px 4px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px}.gsline::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pos);margin-right:4px}.gsline.err::before{background:var(--neg)}
+.pbox{border:1.5px solid var(--line)}.pbox>summary{font-weight:800;color:var(--lavInk)}
+.chip.add{color:var(--lavInk);font-weight:700}
+/* 予想タブ */
+.oupd{margin:4px 0 12px;padding:10px 12px;border:1.5px solid var(--line);border-radius:16px;background:var(--card)}
+.oupd .orow{display:flex;align-items:center;gap:10px}.oupd .orow p{flex:1;margin:0;font-size:13.5px}.oupd .orow p span{font-size:12px}
+.oupd .oub{flex:none;min-height:40px;padding:6px 14px;font-size:14px;font-weight:800;border-radius:12px}
+.oupd details{margin-top:6px}.oupd details>summary{font-size:13px;color:var(--mut);cursor:pointer;min-height:32px;display:flex;align-items:center}
+.card.ctl{padding:12px 14px}.card.ctl .budget{gap:6px 6px}.card.ctl .budget label{width:7.2em;font-size:12px}.card.ctl .budget input{padding:8px 10px}
+.card.ctl .stylesw{margin:8px 0 0;gap:8px;flex-wrap:wrap}.card.ctl .stylesw .lbl{width:100%;font-size:12px;font-weight:700;margin:0}
+.card.ctl .seg button{min-height:40px;padding:4px 12px;font-size:14px;font-weight:700}
+.betcard{border:2.5px solid var(--acc);margin:14px 0;padding:12px 14px 10px;box-shadow:0 6px 22px light-dark(rgba(226,80,138,.16),rgba(0,0,0,.4))}
+.betcard .bhead b{font-size:30px;font-weight:900;letter-spacing:.01em}.betcard .bhead span{font-size:13px;line-height:1.35;color:var(--mut)}
+.betcard .bhead .pri{min-height:44px;padding:6px 18px;border-radius:14px}
+.betcard .bmode{margin:6px 0 2px}
+.stynote{margin:-4px 2px 10px}.stynote .gami{margin-top:0}
+.skipban{margin:0 0 10px}
+.card.anasum{background:var(--card);border-radius:var(--r);padding:14px 16px;margin:6px 0 14px;box-shadow:var(--shadow);border:1.5px solid light-dark(rgba(255,255,255,.9),rgba(255,255,255,.07))}.card.anasum>h2:first-child{margin-top:0}
+@media (min-width:600px){#bnav button{font-size:12px}}
+</style>
 <header id="hd"></header><main id="main"><p>読み込み中…</p></main><div id="toast" hidden role="status"></div>
 <script>
 {
@@ -1397,10 +1458,21 @@ function header(){
   const r=cur();
   const tabs=[['race','レース'],['idx','指数'],['pad','パドック'],['bet','予想'],['ana','解析'],['rec','記録']];
   const cond=r?(esc(r.cond||'良')+'・補正'+(S.settings.pad?'ON':'OFF')+'・'+(isStd()?'標準':'配点変更')+(padFirst()?'・1番目軸':'')):'';
-  $('#hd').innerHTML=`<div class="top"><i class="av bear-talk" aria-hidden="true"></i><div class="rnw"><div class="rn">${r?esc((r.venue?r.venue+(r.rno?r.rno+'R':''):'')+((r.name&&r.name!==r.venue+(r.rno?r.rno+'R':''))?' '+r.name:'')):'ファーちゃんの競馬予想'}</div>${r&&(r.date||r.rno)?`<div class="rd">${esc(dateJa(r.date))}${r.date?' ':''}${esc((r.venue||'')+(r.rno?r.rno+'R':''))}${r.central?' 中央':r.venue?' 地方':''}${courseOf(r)?' ・'+esc(courseOf(r)):''}${isSmp(r)?' ・サンプル（架空）':''}${isFutureRace(r)?' ・馬番未確定':''}</div>`:''}</div>
-   <div class="hbtns">${r&&(!isStd()||padFirst()||(r.cond||'良')!=='良')?`<button class="cond${isStd()?'':' chg'}" data-act="tab" data-v="set" title="計算条件">${cond}</button>`:''}<button class="gear${S.tab==='set'?' on':''}" data-act="tab" data-v="set" aria-label="設定"><span aria-hidden="true">⚙</span>設定</button></div></div>
-   <nav>${tabs.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-v="${k}">${l}</button>`).join('')}</nav>`;
+  const ttl=r?esc((r.venue?r.venue+(r.rno?r.rno+'R':''):'')+((r.name&&r.name!==r.venue+(r.rno?r.rno+'R':''))?' '+r.name:'')):'ファーちゃんの競馬予想';
+  const sub=r?[dateJa(r.date),courseOf(r)||((r.surface||'')+(r.dist?r.dist+'m':'')),r.horses&&r.horses.length?(isFutureRace(r)?'登録'+r.horses.length+'頭':activeHorses(r).length+'頭'):'',r.central?'中央':r.venue?'地方':''].filter(Boolean).join('・')+(isSmp(r)?'・サンプル（架空）':'')+(isFutureRace(r)?'・馬番未確定':''):'';
+  $('#hd').innerHTML=`<div class="top"><i class="av bear-talk" aria-hidden="true"></i><button class="rnw" data-act="tab" data-v="race" aria-label="レースを選ぶ"><span class="rn">${ttl}</span>${sub?`<span class="rd">${esc(sub)}</span>`:''}</button>
+   <div class="hbtns">${r&&(!isStd()||padFirst()||(r.cond||'良')!=='良')?`<button class="cond${isStd()?'':' chg'}" data-act="tab" data-v="set" title="計算条件">${cond}</button>`:''}<button class="gear${S.tab==='set'?' on':''}" data-act="tab" data-v="set" aria-label="設定">${ICO.set}</button></div></div>`;
+  let nv=document.getElementById('bnav');if(!nv){nv=document.createElement('nav');nv.id='bnav';nv.setAttribute('aria-label','タブ');document.body.appendChild(nv)}
+  nv.innerHTML=tabs.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-v="${k}"${S.tab===k?' aria-current="page"':''}>${ICO[k]}<span>${l}</span></button>`).join('');
 }
+const ICO=(()=>{const g=d=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;return{
+ race:g('<rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/>'),
+ idx:g('<path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/>'),
+ pad:g('<path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>'),
+ bet:g('<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5z"/><path d="M14 5.5v13" stroke-dasharray="2 2.4"/>'),
+ ana:g('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M8 12l2-2.5 2 1.5 2-3"/>'),
+ rec:g('<path d="M6 3.5h10l3 3V20a.5.5 0 0 1-.5.5H6A1.5 1.5 0 0 1 4.5 19V5A1.5 1.5 0 0 1 6 3.5z"/><path d="M8 11h8M8 14.5h8M8 18h5"/>'),
+ set:g('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>')}})();
 function render(){
   try{anaLoad()}catch(e){}
   header();
@@ -1737,9 +1809,20 @@ const needPed=r=>!!(r&&r.src==='nksp'&&r.central&&!(r.horses||[]).some(h=>h.ped)
 const bmRenew=big=>`<section class="card hint bmnew"><b>${big?'父・母父を入れるなら、ブックマークを新しくしてね（1回だけ）':'ブックマークを新しくする時'}</b>
  <ol class="steps"><li>下の<b>「ブックマーク用の文をコピー」</b>を押す</li><li>Safariのブックマーク一覧→<b>編集</b>→「ファーちゃんの競馬予想へ送る」を開いて、<b>アドレスを全部消して貼り付け</b>→完了</li><li>netkeibaの出馬表で、もう一度ブックマークを押して読み直す</li></ol>
  <div class="btns"><button class="pri" data-act="cpbm">ブックマーク用の文をコピー</button>${big?'<button data-act="tab" data-v="set">設定で詳しく見る</button>':''}</div></section>`;
+function curRaceCard(r){return `<section class="card cur"><p class="eyebrow">いま見てるレース</p><h2>${esc(r.name||'レース')} <small class="mut">${esc([r.date?r.date.slice(5).replace('-','/'):'',r.venue+(r.rno?r.rno+'R':''),(r.surface||'')+(r.dist||''),r.central?'中央':'地方'].filter(Boolean).join('・'))}・${isFutureRace(r)?'登録'+r.horses.length+'頭・馬番未確定':r.horses.length+'頭'}</small></h2>${futureNote(r)}
+     ${r.src?`<p class="note">${r.horses.some(h=>h.past&&h.past.length)?'5走のデータから9項目を自動採点済み（騎手・血統は主な名前だけの簡易評価）。馬をタップすると5走を表示':'出馬表だけ読んだ状態。馬柱(5走)も貼ると自動採点するよ'}</p>`:''}
+     <div class="row"><span class="lbl">馬場</span><div class="seg">${['良','稍重','重','不良'].map(c=>`<button class="${(r.cond||'良')===c?'on':''}" data-act="cond" data-v="${c}">${c}</button>`).join('')}</div></div>
+     <p class="ostat ${hasOdds(r)?'on':''}">${oddsStat(r)}</p>
+          <div class="next"><button class="pri" data-act="tab" data-v="pad">${ICO.pad}<span>パドックで選ぶ</span></button><button data-act="tab" data-v="bet">${ICO.bet}<span>買い目を見る</span></button></div>
+     <details class="more"><summary>このレースの操作</summary><div class="btns sm"><button data-act="oddsclear">オッズを消す</button><button class="dan" data-act="delrace">このレースを消す</button><button data-act="tab" data-v="set">計算条件（補正・配点）</button></div></details></section>`}
+function gsLine(){const on=!!(S.settings&&S.settings.gs);const t=GSS.last?new Date(GSS.last).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  if(GS.st==='err')return `<p class="gsline err">${esc(GS.msg)} <button class="lnk" data-act="tab" data-v="set">設定を見る</button></p>`;
+  return on?`<p class="gsline">スプレッドシートに自動保存オン${t?'・最後に保存 '+esc(t):''}</p>`:`<p class="gsline">スプレッドシートにはまだつないでないよ <button class="lnk" data-act="tab" data-v="set">設定でつなぐ</button></p>`}
 function raceTab(){
   const r=cur();const ids=Object.keys(S.races).sort((a,b)=>S.races[b].updated-S.races[a].updated);
-  let h='<section class="card" style="text-align:center"><img src="icon.png" alt="ファーちゃん" style="width:72px;height:72px;border-radius:50%"><button class="pri big" data-act="impurl" style="width:100%;font-size:18px;padding:16px">レース情報を取り込むよ</button><p class="note">競馬場とレース番号を選ぶだけだよ🧸</p><button class="big" data-act="oddsupd" style="width:100%;margin-top:8px">オッズ・馬体重を更新するよ🧸</button><button class="big" data-act="bulkdel" style="width:100%;margin-top:8px">レースをまとめて消す</button></section>'+pasteBox(ids);if(needPed(r)&&!S.edit)h+=bmRenew(true);
+  let h='<section class="card acts"><button class="pri go1" data-act="impurl">'+ICO.race+'<span>レース情報を取り込む</span></button><p class="note">競馬場とレース番号を選ぶだけだよ🧸</p><div class="act2"><button data-act="oddsupd">オッズ・馬体重を更新</button><button data-act="bulkdel">まとめて消す</button></div></section>';
+  if(r&&!S.edit)h+=curRaceCard(r);
+  h+=pasteBox(ids);
   if(ids.length){
     // 中央・地方と日付で絞り込み。日付の新しい順→場→レース番号順
     const rf=S.rf||(S.rf={k:'all',d:'all'});const kOf=x=>x.central?'c':'n';
@@ -1755,7 +1838,8 @@ function raceTab(){
     <div class="row rflt"><div class="seg">${[['all','すべて'],['c','中央'],['n','地方']].map(([k,l])=>`<button class="${rf.k===k?'on':''}" data-act="rfk" data-v="${k}">${l} ${cnt(k)}</button>`).join('')}</div>
     <select data-act="rfd" aria-label="日付"><option value="all"${rf.d==='all'?' selected':''}>すべての日</option>${dates.map(d=>`<option value="${esc(d)}"${rf.d===d?' selected':''}>${esc(dl(d))}</option>`).join('')}</select></div>
     <input id="rq" type="search" placeholder="レース名・競馬場で探すよ🧸" value="${esc(typeof window!=='undefined'&&window.__rq!=null?window.__rq:(S.rq||''))}" style="width:100%;font-size:16px;padding:12px;margin:8px 0" oninput="window.__rq=this.value;let n=0;document.querySelectorAll('.chips .chip').forEach(c=>{const q=this.value.normalize('NFKC').toLowerCase().replace(/\s+/g,'');const v=c.textContent.normalize('NFKC').toLowerCase().replace(/\s+/g,'').includes(q);c.style.display=v?'':'none';if(v)n++});let e=document.getElementById('rqnone');if(!e){e=document.createElement('p');e.id='rqnone';e.className='note';e.textContent='該当するレースはないよ🧸';this.after(e)}e.style.display=n?'none':'';document.querySelectorAll('.dhd').forEach(h=>{let x=h.nextElementSibling,vis=false;while(x&&!x.classList.contains('dhd')){if(x.classList.contains('chip')&&x.style.display!=='none')vis=true;x=x.nextElementSibling}h.style.display=vis?'':'none'})"><div class="chips">${body||'<p class="note">この条件のレースはないよ</p>'}
-    <button class="chip add" data-act="new">＋ 新しいレース</button></div></section>`;if(!S.edit)h+=gsCard();}
+    <button class="chip add" data-act="new">＋ 新しいレース</button></div></section>`;if(!S.edit)h+=gsLine();}
+  if(needPed(r)&&!S.edit)h+=bmRenew(true);
   if(ids.length>=2&&!S.edit)h+=todayPicks(ids);
   if(!ids.length||S.edit){
     h+=`<section class="card imp"><h2>${ids.length?'新しいレースを入れる':'まずはレースを入れようね🧸'}</h2>
@@ -1780,15 +1864,6 @@ function raceTab(){
      <p class="note">ほかのサイトの表は1行1頭「枠 馬番 馬名 性齢 斤量 騎手 … 単勝 人気」なら読める。形が違う時は${SAMPLE?'「自動で整える」か、':''}「整える用の文をコピー」で出馬表と一緒にチャットへ送って、返ってきた文を貼ってね。</p>
      <div class="btns">${SAMPLE?'<button data-act="ai">自動で整える</button>':''}<button data-act="cpprompt">整える用の文をコピー</button></div></details>
      <div id="aiout" class="note"></div></section>`;
-  }
-  if(r&&!S.edit){
-    h+=`<section class="card"><h2>${esc(r.name||'レース')} <small class="mut">${esc([r.date?r.date.slice(5).replace('-','/'):'',r.venue+(r.rno?r.rno+'R':''),(r.surface||'')+(r.dist||''),r.central?'中央':'地方'].filter(Boolean).join('・'))}・${isFutureRace(r)?'登録'+r.horses.length+'頭・馬番未確定':r.horses.length+'頭'}</small></h2>${futureNote(r)}
-     ${r.src?`<p class="note">${r.horses.some(h=>h.past&&h.past.length)?'5走のデータから9項目を自動採点済み（騎手・血統は主な名前だけの簡易評価）。馬をタップすると5走を表示':'出馬表だけ読んだ状態。馬柱(5走)も貼ると自動採点するよ'}</p>`:''}
-     <div class="row"><span class="lbl">馬場</span><div class="seg">${['良','稍重','重','不良'].map(c=>`<button class="${(r.cond||'良')===c?'on':''}" data-act="cond" data-v="${c}">${c}</button>`).join('')}</div></div>
-     <p class="ostat ${hasOdds(r)?'on':''}">${oddsStat(r)}</p>
-     <p class="note">直前更新：上の「オッズ・馬体重を更新するよ🧸」を押すだけだよ（ブックマークで貼っても同じだよ）。同じレースならオッズ・人気・馬体重・取消を更新するよ（「馬番 単勝」の行でもOK）</p>
-     <div class="btns"><button data-act="oddsclear">オッズを消す</button><button class="dan" data-act="delrace">このレースを消す</button></div></section>
-     <div class="btns"><button data-act="tab" data-v="set">計算条件（パドック補正・配点）は設定で</button></div>`;
   }
   return h;
 }
@@ -1948,7 +2023,7 @@ function narPedHint(r){if(!r||r.central||!/^\d{12}$/.test(r.rid||''))return '';c
   <div class="btns"><a class="btn pri" href="https://nar.netkeiba.com/race/shutuba_past.html?race_id=${esc(r.rid)}" target="_blank" rel="noopener noreferrer">PC版の5走ページを開く</a></div></section>`}
 function idxTab(r,A){
   ensureCal(A);const rows=sortRows(A);
-  let h=futureNote(r)+lockNote(r)+(needPed(r)?bmRenew(true):'')+narPedHint(r)+(isSmp(r)?'<p class="warn"><b>これはサンプル（架空のレース）だよ</b>。オッズがないから人気の欄は空っぽで、日付も入れた日のままなの。本物は「レース」タブから入れてね</p>':'')+`<div class="sum">${summary(A)}</div>${credCard(r)}${courseNote(r)}
+  let h=futureNote(r)+lockNote(r)+narPedHint(r)+(isSmp(r)?'<p class="warn"><b>これはサンプル（架空のレース）だよ</b>。オッズがないから人気の欄は空っぽで、日付も入れた日のままなの。本物は「レース」タブから入れてね</p>':'')+`<div class="sum">${summary(A)}</div>
    <div class="bar2"><div class="seg">${[['diag','全頭診断'],['prob','印と確率'],['card','カード']].map(([k,l])=>`<button class="${S.view===k?'on':''}" data-act="view" data-v="${k}">${l}</button>`).join('')}</div>
    <div class="seg">${[['idx','指数順'],['no','馬番順']].map(([k,l])=>`<button class="${S.sort===k?'on':''}" data-act="sort" data-v="${k}">${l}</button>`).join('')}</div></div>`;
   if(S.view==='diag'){
@@ -1973,6 +2048,7 @@ function idxTab(r,A){
     h+=top.map(x=>`<div class="hcard"><div class="l1"><span class="mk big">${x.mark}</span>${badgeNo(r,x.h.no)}<div class="nm"><b>${esc(x.h.name)}</b>${hidBadge(x)}<small>${esc(x.h.jockey)}${trnTxt(x.h)}</small></div><div class="sc"><b>${x.score}</b><small>${popTxt(A,x.h,r)}</small></div></div>
       <div class="nums"><span>勝率 <b>${pct(cP(x))}</b></span><span>複勝率 <b>${pct(cQ(x))}</b></span>${A.odds?`<span>期待値 <b>${cE(x).toFixed(2)}</b></span>`:''}</div>${detail(r,A,x)}</div>`).join('');
   }
+  h+=credCard(r)+courseNote(r);
   if(A.out&&A.out.length)h+=`<section class="card"><h2>取消・除外（${A.out.length}頭）</h2><p class="note">指数・確率・買い目には入れてないよ。</p>${A.out.map(h2=>`<div class="hr outrow"><div class="l1">${badgeNo(r,h2.no)}<div class="nm"><b>${esc(h2.name||'')}</b><small>取消・除外</small></div></div></div>`).join('')}</section>`;
   return h;
 }
@@ -2007,8 +2083,8 @@ function styleHtml(r,A,B){const st=styOf(r);const C=r.central;
  let w='';if(st==='shot'){if(B.favStrong)w+=`<p class="warn">1番人気（${esc(hn(r,B.favNo))}）が2.0倍以下だよ。本命が強いレースの3連単は配当が安くなりやすいから、見送りも考えてみてね</p>`;
   const day=r.date?Object.values(S.records).filter(x=>x.date===r.date):[];const mon=r.date?Object.values(S.records).filter(x=>x.date&&x.date.slice(0,7)===r.date.slice(0,7)):[];if(mon.length){const mi=mon.reduce((a,x)=>a+(x.inv||0),0),mr=mon.reduce((a,x)=>a+(x.ret||0),0);w+=`<p class="note">今月の記録：${mon.length}レース・投資${yen(mi)}・払戻${yen(mr)}（${mr-mi<0?'−':'+'}${yen(Math.abs(mr-mi)).slice(1)}）</p>`}if(day.length){const inv=day.reduce((a,x)=>a+(x.inv||0),0),ret=day.reduce((a,x)=>a+(x.ret||0),0);w+=`<p class="note">この日の記録：${day.length}レース・投資${yen(inv)}・払戻${yen(ret)}（${ret-inv<0?'−':'+'}${yen(Math.abs(ret-inv)).slice(1)}）</p>`}}
  if(!C&&st==='shot')w+='<p class="note">一発狙いの試算は中央のレースが中心だよ。地方33レースでは回収56%だったよ</p>';
- const wideRow=(B&&B.ken&&B.ken.canWide&&(KEN[st]||st==='tenbou'))?`<div class="row stylesw"><button class="chip${B.ken.wide?' on':''}" data-act="wide" style="white-space:nowrap">${B.ken.wide?'元の12点に戻す':'相手を1頭広げる（15点）'}</button></div><p class="note" style="margin-top:4px">${B.ken.wide?'広げてるよ。':''}広げると当たる回数は少し増えるけど（${B.ken.st==='sanfuku'?'3連複 42%→46%':'3連単 14%→16%'}）、回収率は同じ。使うお金が増えるぶん、平均の損も増えるよ（3,000円で約580円→約720円）</p>`:'';
- const main=`<div class="row stylesw"><span class="lbl">買い方</span><div class="seg">${L.map(([k,n])=>`<button class="${st===k?'on':''}" data-act="style" data-v="${k}">${n}</button>`).join('')}</div></div><div class="row stylesw kensw"><span class="lbl">もし買うなら</span><div class="seg">${Object.entries(KEN).map(([k,o])=>`<button class="${st===k?'on':''}" data-act="style" data-v="${k}">${o.nm}</button>`).join('')}</div></div>${tbMarks(r)?`<div class="row stylesw kensw"><span class="lbl">展望を信じるなら</span><div class="seg"><button class="${st==='tenbou'?'on':''}" data-act="style" data-v="tenbou">展望で買う</button></div></div>${st==='tenbou'?`<div class="row stylesw kensw"><span class="lbl">展望の券種</span><div class="seg">${[['','複勝ワイド']].concat(Object.entries(KEN).map(([k,o])=>[k,o.nm])).map(([k,n])=>`<button class="${(KEN[r.tbk]?r.tbk:'')===k?'on':''}" data-act="tbk" data-v="${k}">${n}</button>`).join('')}</div></div>`:''}`:''}${wideRow}`;
+ const wideRow=(B&&B.ken&&B.ken.canWide&&(KEN[st]||st==='tenbou'))?`<div class="row stylesw"><button class="chip${B.ken.wide?' on':''}" data-act="wide" style="white-space:nowrap">${B.ken.wide?'元の12点に戻す':'相手を1頭広げる（15点）'}</button></div><!--wn--><p class="note" style="margin-top:4px">${B.ken.wide?'広げてるよ。':''}広げると当たる回数は少し増えるけど（${B.ken.st==='sanfuku'?'3連複 42%→46%':'3連単 14%→16%'}）、回収率は同じ。使うお金が増えるぶん、平均の損も増えるよ（3,000円で約580円→約720円）</p>`:'';
+ const main=`<div class="row stylesw"><span class="lbl">買い方</span><div class="seg">${L.map(([k,n])=>`<button class="${st===k?'on':''}" data-act="style" data-v="${k}">${n}</button>`).join('')}</div></div><div class="row stylesw kensw"><span class="lbl">もし買うなら</span><div class="seg">${Object.entries(KEN).map(([k,o])=>`<button class="${st===k?'on':''}" data-act="style" data-v="${k}">${o.nm}</button>`).join('')}</div></div>${tbMarks(r)?`<div class="row stylesw kensw"><span class="lbl">展望を信じるなら</span><div class="seg"><button class="${st==='tenbou'?'on':''}" data-act="style" data-v="tenbou">展望で買う</button></div></div>${st==='tenbou'?`<div class="row stylesw kensw"><span class="lbl">展望の券種</span><div class="seg">${[['','複勝ワイド']].concat(Object.entries(KEN).map(([k,o])=>[k,o.nm])).map(([k,n])=>`<button class="${(KEN[r.tbk]?r.tbk:'')===k?'on':''}" data-act="tbk" data-v="${k}">${n}</button>`).join('')}</div></div>`:''}`:''}${wideRow}<!--ctl-->`;
  if(KEN[st]){const k=B.ken;if(!k)return main+`<p class="note">${KEN[st].nm}の形が組めないから、ふだんの買い目を出してるよ</p>${w}`;
   return main+`<div class="gami ken"><i class="bear s bear-icon" aria-hidden="true"></i><p><b>ファーちゃんからひとこと🧸</b><br>${KEN[st].nm}は${esc(k.shape)}で組んでるよ。中央1万レースの試算で、この買い方は回収${k.ret}・当たったレース${k.hit}くらい。おすすめ（複勝84〜87%・ワイド81%）より下がるよ。楽しむ用に、少なめにしておこうね${C?'':'（地方は試算してないから、中央の数字だよ）'}</p></div><p class="note">並びは${B.popOrder?'人気の順（パドック推奨がない時）':pad0(r).length?'パドック推奨の順':'このアプリの評価の順'}。「おすすめ」を押すと、いつもの買い目に戻るよ</p>${w}`}
  if(st==='tenbou'){if(!B||B.mode!=='tenbou')return main+`<p class="note">展望の印が足りなくて組めないから、ふだんの買い目を出してるよ</p>${w}`;
@@ -2023,9 +2099,9 @@ function favMemo(r,A){if(r.central||!A.odds)return '';const f=A.byP.map(x=>x.h).
 // ---- bet tab ----
 function oddsBar(r){
   const t=r.oddsAt?new Date(r.oddsAt).toLocaleString('ja-JP',{hour:'2-digit',minute:'2-digit'}):'';const u=r.rid?nkUrl('https://race.netkeiba.com/race/shutuba.html?race_id='+r.rid):null;const mv=oddsMove(r);
-  return `<section class="oupd"><p><b>オッズ ${hasOdds(r)?(r.oddsKind==='予想'?'予想 ':'')+esc(t)+' 取り込み':'なし'}</b>${mv?'<br><span>'+esc(mv)+'</span>':''}</p>
-   <button class="pri big" data-act="oddsupd" style="width:100%;font-size:17px;padding:15px">オッズ・馬体重を更新するよ🧸</button>
-   <details style="margin-top:10px"><summary>ブックマークで入れる（使わない人は閉じたままでOK🧸）</summary>
+  return `<section class="oupd"><div class="orow"><p><b>オッズ ${hasOdds(r)?(r.oddsKind==='予想'?'予想 ':'')+esc(t)+' 取り込み':'まだないよ'}</b>${mv?'<br><span>'+esc(mv)+'</span>':''}</p>
+   <button class="${hasOdds(r)?'':'pri '}oub" data-act="oddsupd">${hasOdds(r)?'最新にする':'オッズを入れる'}</button></div>
+   <details><summary>ブックマークで貼る時</summary>
    <div class="btns" style="margin-top:8px">${u?`<a class="btn pri" href="${esc(u.url)}" target="_blank" rel="noopener noreferrer">netkeibaでこのレースを開く</a>`:''}</div>
    <textarea id="f_odds_h" hidden></textarea><textarea id="f_paste" rows="1" placeholder="ブックマークでコピーしたら、ここを長押し→「ペースト」"></textarea>
    <p class="note">${u?'開いたページでブックマーク「ファーちゃんの競馬予想へ送る」→「コピーする」→ここに貼ると、このレースのオッズだけ上書きするよ（パドック推奨・予算はそのまま）':'netkeibaのページでブックマーク「ファーちゃんの競馬予想へ送る」→「コピーする」→ここに貼ると、このレースのオッズだけ上書きするよ'}</p></details></section>`;
@@ -2035,9 +2111,9 @@ function betTab(r,A){
   const J=raceJudge(r,A);const sty=styOf(r);const fukuOn=sty==='bal'&&isFuku(r,A,J);const smallOn=sty==='bal'&&!fukuOn&&isSmall(r,A,J);const B0=betsNow(r,A,budget,J);const EX=r.extra||{};
   const B=applyExtra(r,A,B0,EX);const outAmt=B.total-B.inBudget;const overAmt=Math.max(0,(B.inBudget!=null?B.inBudget:B.total)-budget);
   const tag=[];const modeTxt=r.central?'中央モード':'地方モード';if(B.mode==='axis')tag.push('パドック未入力のため◎軸（パドック推奨を入れると、推奨中心に切り替わるよ）');else if(B.mode==='fav')tag.push('パドック未入力のため1番人気を軸（パドック推奨を入れると、推奨中心に切り替わるよ）');else if(B.mode==='pad')tag.push(B.padOld?'参考：前の形（3連複1/3＋ワイド）で表示中':'パドック推奨から組んでるよ（軸は'+(padFirst()?'1番目に書いた馬':'推奨の中で指数1位')+'）');else if(B.mode==='padsmall')tag.push('パドック推奨から組んでるよ（地方なので、'+(padFirst()?'1番目に書いた馬':'推奨の中で指数1位')+'からのワイド流しだけ）');else if(B.mode==='small')tag.push(B.full?'予算どおり：固い判定の買い目（評価1位から評価2位・3位へのワイド2点）に予算を全部':'少額モード：評価1位から評価2位・3位へのワイド2点だけ');else if(B.mode==='fuku')tag.push('見送り推奨のレースなので、組み合わせは買わずに妙味馬の複勝だけ');else if(B.mode==='hit')tag.push(B.popOrder?'的中優先：人気上位2頭（1番人気・2番人気）の複勝とワイド1点':'的中優先：評価1位・2位の複勝とワイド1点');else if(B.mode==='shot')tag.push('一発狙い：3連単のフォーメーション');else if(B.mode==='tenbou')tag.push('展望で買うなら：'+(B.tbKen?KEN[B.tbKen].nm+'の'+B.ken.shape:'展望の印の上2頭の複勝とワイド1点'));else if(KEN[B.mode])tag.push(KEN[B.mode].nm+'をもし買うなら：'+(B.ken?B.ken.shape:''));else if(!B.fromPad)tag.push('仮：パドックがまだだから、印の上位4頭で組んでるよ');if(!A.odds)tag.push('発売前：人気・払戻はオッズを入れてから');else if(r.oddsKind==='予想')tag.push('netkeibaの予想オッズで計算中だよ（発売後に直前更新してね）');
-  let h=futureNote(r)+lockNote(r)+oddsBar(r)+`<div class="budget"><label>予算（100円単位）<input id="bud" type="number" inputmode="numeric" step="100" min="100" value="${budget}" data-act="bud"${isLocked(r)?' disabled':''}></label>${[1000,2000,3000,5000].map(v=>`<button class="chip${v===budget?' on':''}" data-act="budq" data-v="${v}">${v.toLocaleString()}</button>`).join('')}</div>
-  ${J.lv==='skip'?'<div class="skipban"><b>'+esc(J.label)+'</b><span>理由はすぐ下にあるよ。買い目は決める時の参考にそのまま出してるね</span></div>':''}${styleHtml(r,A,B)}
-  ${judgeHtml(r,J,smallOn,fukuOn)}
+  const SH=styleHtml(r,A,B).split('<!--ctl-->');let ctl=SH[0],stn=SH.slice(1).join('');if(ctl.includes('<!--wn-->')){const q=ctl.split('<!--wn-->');ctl=q[0];stn=q.slice(1).join('')+stn}
+  let h=futureNote(r)+lockNote(r)+oddsBar(r)+(J.lv==='skip'?'<div class="skipban"><b>'+esc(J.label)+'</b><span>理由は買い目の下にあるよ。買い目は決める時の参考にそのまま出してるね</span></div>':'')+`<section class="card ctl"><p class="eyebrow">予算と買い方</p><div class="budget"><label>予算（100円単位）<input id="bud" type="number" inputmode="numeric" step="100" min="100" value="${budget}" data-act="bud"${isLocked(r)?' disabled':''}></label>${[1000,2000,3000,5000].map(v=>`<button class="chip${v===budget?' on':''}" data-act="budq" data-v="${v}">${v.toLocaleString()}</button>`).join('')}</div>
+  ${ctl}</section>
   <section class="betcard"><div class="bhead"><i class="bear s ${overAmt>0?'bear-oops':'bear-yay'}" aria-hidden="true"></i><b${overAmt>0?' class="over"':''}>${yen(B.total)}</b><span>${B.pts}点<br>入力${patPlan(B).length}枚</span><button class="pri" data-act="copy">コピー</button></div>
   <div class="bmode"><span class="bd ${r.central?'c':'n'}">${modeTxt}</span><span class="bd jd ${J.lv}">${J.label}</span>${J.kon!=null?'<span class="bd kn">混戦</span>':''}${smallOn?`<span class="bd jd small">${B.full?'予算どおり':'少額モード'}</span>`:''}${fukuOn?'<span class="bd jd small">複勝だけ</span>':''}${outAmt>0?`<span class="bd o">予算外 ${yen(outAmt)}</span>`:''}${overAmt>0?`<span class="bd ov">オーバー +${yen(overAmt)}</span>`:''}</div>
   ${tag.length?`<p class="tmp">${tag.join('／')}</p>`:''}
@@ -2057,6 +2133,7 @@ function betTab(r,A){
   ${B.inBudget<budget?`<p class="note">予算より${yen(budget-B.inBudget)}少ない（${B.mode==='small'?(B.full?'100円単位にした端数':'少額モードで予算を絞ってるよ'):B.mode==='fuku'?'見送り推奨のレースだから、複勝1頭あたり予算の6分の1にしてるよ':'点数の都合で割り切れない分'}）</p>`:''}
   ${B.starShare>0.6&&B.star?`<p class="warn">⚠ ☆${B.star}に${pct(B.starShare)}集まってるよ（予算が少ないと偏っちゃうの）</p>`:''}
   </section>`;
+  h+=(stn.trim()?'<div class="stynote">'+stn+'</div>':'')+judgeHtml(r,J,smallOn,fukuOn);
   h+=extraHtml(r,A,B0,B,J,EX);
   {const ac=anaCands(r,A,B);
    h+=`<section class="card ana"><h2>穴馬候補 <small class="mut">買い目は変えずに表示だけ</small></h2>${!A.odds?'<p class="note">オッズ（発売前は予想オッズ）を読み込むと出てくるよ</p>':ac.length?ac.map(c=>`<div class="arow">${badgeNo(r,c.no)}<div class="anm"><b>${esc(c.name)}</b><small>${esc(c.why)}</small>${c.warn.length?`<small class="aw">${esc(c.warn.join('・'))}</small>`:''}</div><span class="bd ${c.inBet?'g':'o'}">${c.inBet?'買い目入り':'買い目外'}</span></div>`).join(''):'<p class="note">このレースは条件に当てはまる子がいないよ</p>'}
@@ -2373,7 +2450,7 @@ function recTab(r,A){
   const recs=Object.values(S.records).sort((a,b)=>b.updated-a.updated);const Bn=(()=>{try{return betsNow(r,A,r.budget||1000)}catch(e){return null}})();const hasT3=!!Bn&&Bn.tickets.some(t=>t.bet==='3連単');const tmOn=!!(Bn&&Bn.tmInfo&&Bn.tmInfo.on);const tbOn=!!(Bn&&Bn.tbInfo&&Bn.tbInfo.on);
   const cal=calib(recs);
   const opts=v=>`<option value="">—</option>`+r.horses.map(h=>`<option value="${h.no}"${v===h.no?' selected':''}>${h.no} ${esc(h.name)}</option>`).join('');
-  let h=gsCard()+`<section class="card"><h2>結果を記録（${esc(r.name||'このレース')}）</h2>
+  let h=gsLine()+`<section class="card"><h2>結果を記録（${esc(r.name||'このレース')}）</h2>
    ${ridOf(r)?`<div class="resauto"><div class="btns"><button class="pri big" data-act="resget"${RSG.busy?' disabled':''}>${RSG.busy?'取り込み中…':'🧸 netkeibaから結果を自動で取り込むよ'}</button></div><p class="note">レースが確定して10〜20分くらいたったら押してね。着順と払戻を読んで、そのまま記録するよ。手で入れなくて大丈夫だよ</p></div>`:`<p class="note">このレースは自動の取り込みが使えないの（中央は、ブックマークで読み込んだレースだけ使えるよ）。下で手で入れてね</p>`}
    <details class="resman"${ridOf(r)?'':' open'}><summary>自動で取れない時は、手で入れる</summary>
    <div class="grid3"><label>1着<select id="r1">${opts()}</select></label><label>2着<select id="r2">${opts()}</select></label><label>3着<select id="r3">${opts()}</select></label></div>
@@ -2591,7 +2668,7 @@ function addRace(o,meta){
 }
 function formMeta(){const g=id=>{const e=$(id);return e?e.value.trim():''};return {name:g('#f_name'),venue:g('#f_venue'),dist:g('#f_dist'),surface:g('#f_surf')||'ダ',central:!!$('#f_cen .on')&&$('#f_cen .on').dataset.v==='1'}}
 function pasteBox(ids){
-  return `<details class="card pbox"><summary><h2 style="display:inline">ブックマークで入れる（使わない人は閉じたままでOK🧸）</h2></summary>
+  return `<details class="card pbox"><summary>ブックマークで入れる時</summary>
    <div class="pbx"><i class="bear bear-guide" aria-hidden="true"></i><p class="big">netkeibaでブックマーク<b>「ファーちゃんの競馬予想へ送る」</b>→<b>「コピーする」</b>のあと、下の枠に貼る（スマホは<b>長押し→「ペースト」</b>、パソコンは<b>Ctrl+V</b>）。貼ると自動で読み込むよ</p></div>
    ${S.urlHint?`<div class="hint"><p>URLだけでは、このページからnetkeibaの中身を取得できないの（claude.aiのページは外部サイトに接続できない仕様なの）。下のボタンでレースを開き、ブックマーク「ファーちゃんの競馬予想へ送る」を押してね。</p><a class="btn pri" href="${esc(S.urlHint.url)}" target="_blank" rel="noopener noreferrer">netkeibaでこのレースを開く</a></div>`:''}
    <textarea id="f_odds_h" hidden></textarea><textarea id="f_paste" rows="3" placeholder="ここを長押し→「ペースト」"></textarea>

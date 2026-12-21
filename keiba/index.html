@@ -249,7 +249,7 @@ details.more{margin-top:8px}details.more>summary{cursor:pointer;font-size:13px;f
 .betcard .bhead .pri{min-height:44px;padding:6px 18px;border-radius:14px}
 .betcard .bmode{margin:6px 0 2px}
 .stynote{margin:-4px 2px 10px}.stynote .gami{margin-top:0}
-.skipban{margin:0 0 10px}
+.skipban{margin:0 0 10px;background:light-dark(#d23c4f,#a8283a)}.bd.jd.aim,.bd.jd.skip,.bd.g,.bd.r{color:light-dark(#fff,#1d1030)}
 .card.anasum{background:var(--card);border-radius:var(--r);padding:14px 16px;margin:6px 0 14px;box-shadow:var(--shadow);border:1.5px solid light-dark(rgba(255,255,255,.9),rgba(255,255,255,.07))}.card.anasum>h2:first-child{margin-top:0}
 @media (min-width:600px){#bnav button{font-size:12px}}
 </style>
@@ -377,7 +377,7 @@ const HELP=[
  ['普通','指数1位が1番人気など、市場と同じ見方。配当は安め'],
  ['固い・少額','人気どおりで固く、配当が安いので点数を絞って少額にしてるよ'],
  ['見送り推奨','指数と市場の見方が大きく違う、新馬戦など、過去の試算で回収が低かった形'],
- ['見送り候補','1番人気が3倍以上の混戦。過去の試算で回収が低かった形（地方）'],
+ ['見送り候補','1番人気が3倍以上の混戦。過去の試算で回収が低かった形（中央・地方）'],
  ['少額ならアリ','予算外の3連単。狙い目◎のレースなので12点×100円までなら'],
  ['入れる価値あり','足すならこのワイドを100円で、という候補'],
  ['上限','追加は決まった頭数までにしてるよ（予算が膨らみすぎないように）'],
@@ -1075,7 +1075,9 @@ function anaCands(r,A,B){
 // 地方33R：評価1位が1番人気でない13R 115%、1番人気の20R 73%（差が小さいので表示だけ）
 function overlap3(r,A){const m=A.byP.slice(0,3).map(x=>x.h.no);const k=A.byP.map(x=>x.h).filter(h=>h.pop).sort((a,b)=>a.pop-b.pop).slice(0,3).map(h=>h.no);return m.filter(n=>k.includes(n)).length}
 function konSh(A){const o=A.byP.map(x=>x.h).filter(h=>h.odds>0).map(h=>1/h.odds);if(o.length<4)return null;const t=o.reduce((a,b)=>a+b,0);o.sort((a,b)=>b-a);return (o[0]+o[1]+o[2])/t}
-function raceJudge(r,A){const J=raceJudge0(r,A);if(r.central&&A.odds){const sh=konSh(A);if(sh!=null&&sh<0.5){J.kon=Math.round(sh*100);const f=fukuNos(A);if(f.length)J.fuku=f}}return J}
+function raceJudge(r,A){let J=raceJudge0(r,A);if(r.central&&A.odds){const sh=konSh(A);if(sh!=null&&sh<0.5){J.kon=Math.round(sh*100);const f=fukuNos(A);if(f.length)J.fuku=f}J=cenSkip(r,A,J)}return J}
+// 中央：1番人気3倍以上は見送り候補（中央9,254R、おすすめ＝1・2番人気の複勝＋ワイド。合計84.2%→86.6%、偶数日86.4%・奇数日86.8%、見送る側79.2%）
+function cenSkip(r,A,J){if(J.lv==='wait')return J;const fo=favOdds(A);if(fo<3)return J;return Object.assign({},J,{lv:'skip',label:'見送り候補',was:J.label,why:['1番人気が'+fo+'倍で、3倍以上の混戦（人気が割れていて、人気順でも当たりにくい）','見送り候補じゃなければ「'+J.label+'」の判定だったよ'],sim:'中央9,254レース（2024/3〜2026/11、おすすめ＝1・2番人気の複勝＋ワイド）の試算で、1番人気3倍以上の2,962レースは回収79%。ここを見送ると全体の回収は84%→87%（偶数日・奇数日どちらでも上がったよ）。それでも100%は超えないから、損を減らすための線だよ。買い目は判断用にそのまま出してるよ'})}
 function raceJudge0(r,A){
   if(!A.odds||A.byP.length<4)return {lv:'wait',label:'判定待ち',why:['オッズ（発売前は予想オッズ）を読み込むと判定するよ']};
   const top=A.byP[0].h,ov=overlap3(r,A);

@@ -2136,6 +2136,7 @@ function betTab(r,A){
   ${B.starShare>0.6&&B.star?`<p class="warn">⚠ ☆${B.star}に${pct(B.starShare)}集まってるよ（予算が少ないと偏っちゃうの）</p>`:''}
   </section>`;
   h+=(stn.trim()?'<div class="stynote">'+stn+'</div>':'')+judgeHtml(r,J,smallOn,fukuOn);
+  h+=oikHtml(r);
   h+=extraHtml(r,A,B0,B,J,EX);
   {const ac=anaCands(r,A,B);
    h+=`<section class="card ana"><h2>穴馬候補 <small class="mut">買い目は変えずに表示だけ</small></h2>${!A.odds?'<p class="note">オッズ（発売前は予想オッズ）を読み込むと出てくるよ</p>':ac.length?ac.map(c=>`<div class="arow">${badgeNo(r,c.no)}<div class="anm"><b>${esc(c.name)}</b><small>${esc(c.why)}</small>${c.warn.length?`<small class="aw">${esc(c.warn.join('・'))}</small>`:''}</div><span class="bd ${c.inBet?'g':'o'}">${c.inBet?'買い目入り':'買い目外'}</span></div>`).join(''):'<p class="note">このレースは条件に当てはまる子がいないよ</p>'}
@@ -2225,6 +2226,23 @@ function gamiWarn(r,A,B,cf){
   return `<div class="gami"><i class="bear s bear-oops" aria-hidden="true"></i><p><b>固いレースだから、ガミるかもよ🧸</b>（ガミる＝当たっても払い戻しが掛け金より少ないこと）<br>${esc(line)}。払い戻しは今のオッズからの目安だから、変わることもあるよ</p></div>`;
 }
 function konHtml(J){return `<details class="kon"><summary><b>混戦：人気が割れてて荒れやすいよ</b><small>タップで中身を見てね</small></summary><ul><li>人気上位3頭の支持が合わせて${J.kon}%で、半分に届いてないの</li><li>こういうレースは1〜3番人気が3着内に来にくいよ。1番人気の複勝は、ふだん7割当たるのが半分以下（45%）だったの</li><li>人気上位で組む買い目は外れやすいよ。的中優先の買い目だと回収52%（ほかのレースは87%）</li><li>そのかわり来るのは人気薄が多いから、配当は厚めになりやすいよ</li><li>1万レースで調べ直したら、混戦のレースは3連複がとくに当たりにくくて、回収は60%くらいだったの（ほかのレースは80%くらい）。3連複を買うときは、少なめにしておこうね🧸</li></ul><p class="note">10〜12月の中央732レースのうち、こうなった56レースで調べた数字だよ。数が少ないから、記録を溜めて見直していくね。買い目は変えてないよ</p></details>`}
+// ---- 調教評価A（中央だけ・表示だけ）：netkeibaの調教ページ（ログインなしで見える評価・短評）をシートのIMPORTXMLで読む ----
+// 重賞416Rの検証（シート「追い切りの検証(重賞416R)」）：評価Aは同じ人気の他の馬より少し良かったが、奇数日は人気薄頼みで弱い→買い目・指数には入れない
+const OIK={busy:{}};
+function oikParse(txt){const m={};let no=null;String(txt||'').split('|').map(x=>x.trim()).filter(Boolean).forEach(t=>{if(/^\d{1,2}$/.test(t)){no=+t;m[no]=m[no]||{}}else if(no&&/^[A-E]$/.test(t))m[no].k=t;else if(no)m[no].c=t});Object.keys(m).forEach(k=>{if(!m[k].k)delete m[k]});return m}
+async function oikFetch(r){const id=r.id;if(OIK.busy[id])return;OIK.busy[id]=1;try{const m=await gsMcp();if(!m)return;
+ const f='=IFERROR(TEXTJOIN("|",TRUE,IMPORTXML("https://race.netkeiba.com/race/oikiri.html?race_id='+r.rid+'","//tr[td[@class=\'Umaban\']]/td[@class=\'Umaban\' or @class=\'Training_Critic\' or starts-with(@class,\'Rank_\')]")),"")';
+ await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:RS_T+'!N203',values:[[f]]},{cache:false});
+ let mp={};for(let t=0;t<5;t++){await new Promise(z=>setTimeout(z,2500));
+  const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:RS_T+'!N203'},{cache:false});
+  const v=(((rd&&rd.payload&&rd.payload.values)||[])[0]||[])[0]||'';if(/Loading/i.test(v))continue;mp=oikParse(v);break}
+ const rr=S.races[id];if(!rr)return;rr.oiki={at:Date.now(),m:mp};touch(rr);if(S.cur===id&&S.tab==='bet')render()}catch(e){}finally{delete OIK.busy[id]}}
+function oikHtml(r){if(!r||!r.central||!r.rid||!gsConf().url)return '';const o=r.oiki;
+ if(!o||(!Object.keys(o.m||{}).length&&Date.now()-o.at>30*60e3)){oikFetch(r);return ''}
+ const L=Object.entries(o.m||{}).filter(([no,v])=>v.k==='A'&&r.horses.some(h=>h.no===+no&&!h.scratch)).map(([no,v])=>({no:+no,c:v.c||''}));
+ if(!Object.keys(o.m||{}).length)return '';
+ return `<section class="card oik"><h2>調教評価A <small class="mut">買い目は変えずに表示だけ</small></h2>${L.length?L.map(x=>`<div class="arow">${badgeNo(r,x.no)}<div class="anm"><b>${esc((r.horses.find(h=>h.no===x.no)||{}).name||'')}</b>${x.c?`<small>${esc(x.c)}</small>`:''}</div></div>`).join(''):'<p class="note">このレースは評価Aの子はいないよ</p>'}
+ <p class="note">netkeibaの調教ページの評価（A・B・C）だよ。重賞416レースで調べたら、評価Aの子は同じ人気の子より少しだけよく走ってたの。でもはっきりした差じゃないから、買い目には入れてないよ。見る材料にしてね🧸</p></section>`}
 function judgeHtml(r,J,smallOn,fukuOn){
   const hasF=J.fuku&&J.fuku.length&&styOf(r)==='bal';
   return `<section class="card judge ${J.lv}"><div class="jh"><b>${J.label}</b><small>${r.central?'中央':'地方'}の判定（${fukuOn?'買い目は妙味馬の複勝だけにしてるよ':smallOn?'買い目は少額に絞ってるよ':'目安だよ。買い目は変えないね'}）</small></div>

@@ -210,8 +210,15 @@ function key_() {
 function doPost(e) {
   try {
     const q = JSON.parse(e.postData.contents || '{}');
-    const key = key_();
-    if (!key || String(q.key || '').trim() !== key) return out_({ error: 'bad_key' });
+    const sent = String(q.key || '').trim();
+    let key = key_();
+    // KEY がまだ無いときだけ、アプリから最初に届いたあいことば（4文字以上）を KEY として登録する（一度入ったら上書きしない）
+    if (!key && sent.length >= 4) {
+      const lock = LockService.getScriptLock(); lock.waitLock(10000);
+      try { key = key_(); if (!key) { PropertiesService.getScriptProperties().setProperty('KEY', sent); key = sent; } }
+      finally { lock.releaseLock(); }
+    }
+    if (!key || sent !== key) return out_({ error: 'bad_key' });
     if (q.tool === 'venues') return out_({ venues: parseVenues_(get_('index', { hd: String(q.hd) })) });
     if (q.tool === 'race') return out_(race_(q));
     if (q.tool === 'result') return out_(parseResult_(get_('raceresult', { rno: +q.rno, jcd: String(q.jcd), hd: String(q.hd) })));

@@ -81,7 +81,7 @@ p{margin:6px 0}
 .budrow label{margin:0}.budrow input{padding:8px 10px;min-height:40px}
 .budrow .seg button{min-height:36px;font-size:14px}
 .facts{margin:4px 0 0;padding-left:1.2em;font-size:14px}.facts li{margin:3px 0}
-.scn th,.scn td{padding:6px 2px;font-size:13px}.scn .waku{width:20px;height:20px;font-size:12px;border-radius:5px;margin-right:1px}
+.scn th,.scn td{padding:6px 2px;font-size:13px}.scn th:nth-child(2),.scn td:nth-child(2){text-align:left;padding-left:8px}.scn .waku{width:20px;height:20px;font-size:12px;border-radius:5px;margin-right:1px}
 /* レース一覧 */
 .rl{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .rl:first-child{border-top:0}
@@ -144,6 +144,34 @@ details summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;alig
 .sethead b{flex:1;font-size:17px}
 .pick{background:var(--soft);border-radius:14px;padding:4px 12px 12px;margin-top:10px}
 .open{color:var(--pos);font-weight:800}
+/* 開催場のチップ */
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.vgrid button{text-align:left;padding:7px 10px;min-height:52px;background:var(--card);border:1px solid var(--line);border-radius:12px;display:block}
+.vgrid button b{font-size:15px}.vgrid button small{display:block;font-size:11.5px;color:var(--mut);line-height:1.35}
+.vgrid button .vs{font-size:12px;font-weight:800;color:var(--mut)}.vgrid button.live .vs{color:var(--pos)}.vgrid button.pre .vs{color:var(--acc)}
+.vgrid button.done{opacity:.62}
+.vgrid button.on{border:2px solid var(--g2);background:var(--topbg);padding:6px 9px}
+.rchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rchips button{padding:4px 2px;min-height:48px;background:var(--chip);border:2px solid transparent;font-weight:800;line-height:1.2}
+.rchips button small{display:block;font-size:11px;font-weight:600;color:var(--mut)}
+.rchips button.dn{opacity:.5}.rchips button.nx{border-color:var(--pos)}
+.rchips button.on{background:var(--grad);color:#fff}.rchips button.on small{color:#fff}
+.lnk{border:0;background:none;color:var(--acc);font-weight:700;padding:0 4px;min-height:32px;font-size:13px}
+/* 印 */
+.mkline{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-top:8px}
+.mk{display:inline-flex;align-items:center;gap:3px;font-weight:800;font-size:15px}
+.mk i{font-style:normal;font-size:17px;color:var(--acc)}.mk .waku{width:24px;height:24px;font-size:14px}
+.mk small{font-weight:600;font-size:11.5px;color:var(--mut)}
+.mkcol{font-size:17px;font-weight:800;color:var(--acc);width:1.3em;text-align:center;flex:none}
+.pop{font-size:12px;color:var(--mut);white-space:nowrap}
+/* 結果 */
+.res .rtop{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.res .rtop:first-of-type{border-top:0}
+.fin{font-weight:800;font-size:13px;border-radius:99px;padding:1px 9px;background:var(--chip);flex:none}
+.fin.f1{background:#f3d23a;color:#3a2c00}.fin.f2{background:#cfd6e2;color:#1f2d4d}.fin.f3{background:#e6a36b;color:#3a1e00}
+.rmks{display:flex;flex-wrap:wrap;gap:4px 8px;margin:8px 0 2px;font-size:14px}
+.rmk{background:var(--soft);border-radius:10px;padding:2px 8px;font-weight:700}.rmk b.pos{color:var(--pos)}
+.rpl{display:flex;align-items:baseline;gap:10px;margin:8px 0 2px}.rpl b{font-size:24px}
+tr.hit td{font-weight:800;color:var(--pos)}
 </style>
 </head>
 <body>
@@ -161,13 +189,11 @@ details summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;alig
   <div class="card">
     <button class="pri big" id="openpick"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>レースを取り込む</button>
     <div class="pick" id="pick" hidden>
-      <div class="grid2">
-        <label>日付<input type="date" id="hd-date"></label>
-        <label>場<select id="jcd"></select></label>
-      </div>
-      <div class="tiny mut" id="venuenote" style="margin:-2px 0 6px"></div>
-      <div class="small mut" style="margin:4px 0">レース</div>
-      <div class="chips" id="rnos"></div>
+      <label>日付<input type="date" id="hd-date"></label>
+      <div class="small mut" style="margin:8px 0 4px;display:flex;align-items:center;justify-content:space-between;gap:6px"><span>場 <span id="venuenote"></span></span><button class="lnk" id="revenues">開催を取り直す</button></div>
+      <div class="vgrid" id="vgrid"></div>
+      <div class="small mut" style="margin:10px 0 4px">レース <span id="rnote"></span></div>
+      <div class="rchips" id="rnos"></div>
       <div class="btns"><button class="pri" id="load">取り込む🧸</button></div>
       <div id="loadwait" class="tiny mut" style="margin-top:6px" hidden></div>
     </div>
@@ -238,14 +264,17 @@ details summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;alig
     <div class="card">
       <h2>表示の意味</h2>
       <dl class="help">
-        <dt>このアプリの見立て</dt><dd>出走表と展示から、このアプリのモデルが出した確率です。</dd>
-        <dt>オッズの確率</dt><dd>オッズを確率に直したものです（払い戻しの割合75%を考えて逆算）。みんなの見立てにあたります。</dd>
-        <dt>混ぜた値（試し）</dt><dd>見立てとオッズの確率を半分ずつ混ぜた値です。まだ検証中なので、買い目には使っていません。</dd>
+        <dt>◎○▲△（印）</dt><dd>このアプリの評価の順です。◎は1着になりやすいと見た艇、○▲△△は残りの艇を3着までに来やすい順に付けています。出走表と展示から計算しています。</dd>
+        <dt>◯番人気</dt><dd>単勝オッズの低い順です。オッズが出る前は出しません。</dd>
+        <dt>くわしい数字</dt><dd>予想タブのいちばん下の折りたたみに、印と買い目を決めるのに使っている数字（アプリの評価とオッズから出した値）を入れています。</dd>
         <dt>締切まで／オッズは◯分前</dt><dd>オッズは取り込んだ時点のものです。古いときはもう一度取り込んでください。</dd>
         <dt>展示</dt><dd>展示航走のタイムとスタート展示です。「まだ」のときは、出走表だけで計算しています。</dd>
-        <dt>進入が枠と違う</dt><dd>スタート展示で枠番と違うコースに入った艇です（前付けなど）。確率には入れず、知らせるだけです。</dd>
-        <dt>決着シナリオ</dt><dd>3連単で起きやすい順に並べた組み合わせと、その目が来たときの払い戻しです。予算より少ない払い戻しは赤で出します。</dd>
-        <dt>この艇が飛んだら</dt><dd>選んだ艇が3着までに来なかったときに、買い目で残る点数と当たる確率です。</dd>
+        <dt>進入が枠と違う</dt><dd>スタート展示で枠番と違うコースに入った艇です（前付けなど）。印の計算には入れず、知らせるだけです。</dd>
+        <dt>決着シナリオ</dt><dd>アプリの評価で起きやすい順に並べた3連単の組み合わせと、その目が来たときの払い戻しです。買い目の目は全部出します。予算より少ない払い戻しは赤と「予算割れ」で出します。</dd>
+        <dt>この艇が飛んだら</dt><dd>選んだ艇が3着までに来なかったときに、買い目で残る点数と金額です。</dd>
+        <dt>決まり手</dt><dd>1着の艇の勝ち方です（逃げ・差し・まくり・まくり差し・抜き・恵まれ）。</dd>
+        <dt>本番の進入</dt><dd>レース本番で1コースから順に入った艇の番号です。枠番と違うことがあります。</dd>
+        <dt>結果を取り込む</dt><dd>締切を過ぎたレースで押すと、公式サイトの結果（着順・払い戻し・決まり手）を入れます。確定して少したってから押してね。</dd>
         <dt>F・L</dt><dd>フライング・出遅れの回数です（今期）。</dd>
       </dl>
     </div>
@@ -253,7 +282,7 @@ details summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;alig
       <h2>このアプリについて</h2>
       <p class="small" id="modelinfo"></p>
       <p class="small">データは公式のBOAT RACEのサイト（出走表・直前情報・オッズ・結果）から、スプレッドシートを通して取り込みます。</p>
-      <p class="small">買い目は検証中の「試し」です。3連単の並びは、まだオッズ（みんなの見立て）の方が正確です。</p>
+      <p class="small">買い目は検証中の「試し」です。3連単の並びは、まだ人気（オッズ）の方が当たりやすいです。</p>
     </div>
   </div>
 </div>
@@ -278,7 +307,8 @@ let S = Object.assign({gas:'',key:'',budget:1000,kind:'3t',theme:'auto',tab:'rac
 let MODEL = LS.get('model', null) || MODEL0;
 let RACES = LS.get('races', []);       // 取り込んだレース
 let curId = LS.get('cur', null);
-let pickR = 1, venues = null, recFilter = 'all', fly = null, busy = false;
+let pickR = 1, pickJ = null, venues = null, vinfo = null, vAt = null, recFilter = 'all', fly = null, busy = false, resBusy = false;
+const RIDX = {};                        // 場ごとの1〜12Rの締切（その場だけ）
 const PR = {};                          // 確率の計算結果（その場だけ）
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -354,6 +384,16 @@ const OKN={tan:[4,5,6],nt:[12,20,30],nf:[6,10,15],st:[24,60,120]};
 function oddsStateOf(odds,failed){ const o={}; ODDK.forEach(k=>{ const n=Object.keys(odds[k]||{}).length; o[k]=failed.includes(ODDN[k])?'failed':n===0?'none':OKN[k].includes(n)?'ok':'failed'; }); return o; }
 function blendWin(pm,pk){ if(!pk) return null; const g=pm.map((p,i)=>Math.sqrt(Math.max(p,1e-6)*Math.max(pk[i],1e-6))); const s=g.reduce((a,b)=>a+b,0); return g.map(x=>x/s); }
 const ord = a => a.map((v,i)=>[v,i+1]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]);
+// 3着までに来る確率（3連単の分布から）
+function top3Of(pr){ const t=[0,0,0,0,0,0]; Object.entries(pr.P).forEach(([k,v])=>k.split('-').forEach(w=>t[+w-1]+=v)); return t; }
+// 印：◎は1着の評価1位、○▲△△は残りを3着内の評価順
+function marksOf(pr){ const first=ord(pr.p1)[0]; const rest=ord(top3Of(pr)).filter(w=>w!==first); const M={}; M[first]='◎'; ['○','▲','△','△'].forEach((m,i)=>{ if(rest[i]) M[rest[i]]=m; }); return M; }
+// 人気：単勝オッズの低い順（オッズが無い艇は人気なし）
+function popsOf(tan){ if(!tan) return null; const L=[1,2,3,4,5,6].filter(w=>tan[w]>0).sort((a,b)=>tan[a]-tan[b]||a-b); if(!L.length) return null; const P={}; L.forEach((w,i)=>P[w]=i+1); return P; }
+const MK_ORD=['◎','○','▲','△'];
+function markList(M){ return Object.entries(M).map(([w,m])=>[+w,m]).sort((a,b)=>MK_ORD.indexOf(a[1])-MK_ORD.indexOf(b[1])||a[0]-b[0]); }
+function markLine(M,P){ return markList(M).map(([w,m])=>`<span class="mk"><i>${m}</i>${W(w)}${P&&P[w]?`<small>${P[w]}番人気</small>`:''}</span>`).join(''); }
+function markText(M){ return markList(M).map(([w,m])=>m+w).join(''); }
 
 // ---------- 買い目（投票画面にそのまま打てる形。ルールは前と同じ） ----------
 function makeBet(pr, kind, budget){
@@ -398,28 +438,48 @@ function betEV(bet,odds,P){
 }
 
 // ---------- 取り込み ----------
+const VSORD={live:0,pre:1,none:2,done:3};
+function vState(st){ st=st||''; return /発売中/.test(st)?'live':/発売開始前|発売前/.test(st)?'pre':/終了|中止/.test(st)?'done':'none'; }
+function vNext(hd,jcd){ const R=RIDX[hd+jcd]; if(!R) return null; return R.races.find(x=>x.st!=='done'&&x.st!=='cancel')||null; }
+function pickHd(){ return $('#hd-date').value.replace(/-/g,''); }
 function renderPick(){
-  const sel=$('#jcd'); const keep=sel.value;
-  const list = venues&&venues.length?venues:Object.keys(PLACES);
-  sel.innerHTML = list.map(j=>`<option value="${j}">${PLACES[j]||j}</option>`).join('');
-  if(keep&&list.includes(keep)) sel.value=keep;
-  $('#venuenote').textContent = venues&&venues.length?`この日は ${venues.length}場で開催しています`:'';
-  const hd=$('#hd-date').value.replace(/-/g,''), jcd=sel.value;
-  const known=RACES.find(r=>r.hd===hd&&r.jcd===jcd&&!r.sample);
-  $('#rnos').innerHTML = Array.from({length:12},(_,i)=>{const cl=known&&known.data.racelist.closes[i];const m=cl?minsTo(hd,cl):null;
-    return `<button data-r="${i+1}" class="${i+1===pickR?'on':''}" aria-pressed="${i+1===pickR}">${i+1}R${m!=null&&m<0?'<small class="tiny" style="display:block;font-weight:400;opacity:.8">済</small>':''}</button>`}).join('');
+  const hd=pickHd();
+  let list=venues&&venues.length?venues.slice():Object.keys(PLACES);
+  const info={}; (vinfo||[]).forEach(v=>info[v.jcd]=v);
+  if(vinfo&&vinfo.length) list.sort((a,b)=>{const x=VSORD[vState((info[a]||{}).status)],y=VSORD[vState((info[b]||{}).status)];if(x!==y)return x-y;
+    const na=vNext(hd,a),nb=vNext(hd,b);return (na?na.close:'99')<(nb?nb.close:'99')?-1:(na?na.close:'99')>(nb?nb.close:'99')?1:a<b?-1:1;});
+  if(!pickJ||!list.includes(pickJ)) pickJ=list[0];
+  $('#vgrid').innerHTML=list.map(j=>{const v=info[j]||{};const cls=vState(v.status);const nx=vNext(hd,j);
+    const sub=[v.grade&&v.grade!=='一般'?v.grade:'',v.time,v.day].filter(Boolean).join('・');
+    return `<button data-j="${j}" class="${cls}${j===pickJ?' on':''}" aria-pressed="${j===pickJ}"><b>${PLACES[j]||j}</b> ${v.status?`<span class="vs">${cls==='live'?'🚤 ':''}${esc(nx&&cls==='live'?nx.rno+'R 締切'+nx.close:v.status)}</span>`:''}${sub?`<small>${esc(sub)}</small>`:''}</button>`}).join('');
+  $('#venuenote').textContent = venues===null?'（調べ中…）':venues.length?`この日は${venues.length}場${vAt?'・'+vAt+'時点':''}`:'（この日の開催は見つからなかったよ）';
+  const R=RIDX[hd+pickJ]; const known=RACES.find(r=>r.hd===hd&&r.jcd===pickJ&&!r.sample);
+  const closeOf=n=>R?((R.races.find(x=>x.rno===n)||{}).close||null):known?known.data.racelist.closes[n-1]:null;
+  const stOf=n=>{ if(R){ const x=R.races.find(q=>q.rno===n); if(x) return x.st; } const c=closeOf(n); const m=c?minsTo(hd,c):null; return m==null?null:m<0?'done':'open'; };
+  const nx=R?vNext(hd,pickJ):null;
+  $('#rnos').innerHTML = Array.from({length:12},(_,i)=>{const n=i+1, c=closeOf(n), st=stOf(n);
+    return `<button data-r="${n}" class="${n===pickR?'on':''}${st==='done'?' dn':''}${nx&&nx.rno===n?' nx':''}" aria-pressed="${n===pickR}">${n}R<small>${st==='done'?'終了':st==='cancel'?'中止':c?c:'　'}</small></button>`}).join('');
+  $('#rnote').textContent = R?(nx?`緑の枠が次のレース（${nx.rno}R ${nx.close}締切）`:'この場は全部終わったよ'):'';
   $('#needset').hidden = !!(S.gas&&S.key) || !!window.__kyoteiMock;
   const ms=LS.get('ms',null);
   $('#loadwait').textContent = ms?`取り込みには前回 ${Math.round(ms/1000)}秒くらいかかったよ。このまま待っててね🧸`:'取り込みには10秒〜1分くらいかかるよ。このまま待っててね🧸';
 }
 async function loadVenues(){
-  try{ const j=await api({tool:'venues',hd:$('#hd-date').value.replace(/-/g,'')}); venues=j.venues||null; renderPick(); }catch(e){}
+  const hd=pickHd(); venues=null; vinfo=null; renderPick();
+  try{ const j=await api({tool:'venues',hd}); if(pickHd()!==hd) return; venues=j.venues||[]; vinfo=j.info||null; vAt=nowJST().toISOString().slice(11,16);
+    if(venues.length&&!venues.includes(pickJ)) pickJ=null; renderPick(); if(pickJ) loadRaceIndex(hd,pickJ); }
+  catch(e){ if(pickHd()===hd){ venues=[]; renderPick(); $('#venuenote').textContent='（開催を調べられなかったよ。場は全部出してるよ）'; } }
+}
+async function loadRaceIndex(hd,jcd){
+  if(RIDX[hd+jcd]&&minsAgo(RIDX[hd+jcd].at)<3) return;
+  try{ const j=await api({tool:'raceindex',hd,jcd}); if(j.races&&j.races.length){ RIDX[hd+jcd]={at:nowJST().toISOString().slice(0,19).replace('T',' '),races:j.races}; if(pickHd()===hd) renderPick(); } }catch(e){}
 }
 async function loadRace(hd,jcd,rno){
   if(busy) return; busy=true;
   const id=`${hd}-${jcd}-${rno}`, old=RACES.find(r=>r.id===id);
   const known=RACES.find(r=>r.hd===hd&&r.jcd===jcd&&!r.sample);
-  const cl=known&&known.data.racelist.closes[rno-1], m=cl?minsTo(hd,cl):null;
+  const ri=RIDX[hd+jcd]&&RIDX[hd+jcd].races.find(x=>x.rno===rno);
+  const cl=ri?ri.close:known&&known.data.racelist.closes[rno-1], m=cl?minsTo(hd,cl):null;
   if(m!=null&&m>=0&&m<2&&!confirm(`締切まであと${m}分です。取り込みが終わるころには締め切られているかもしれません。取り込みますか？`)){ busy=false; return; }
   const btns=$$('[data-act="reload"],#load'); const t0=Date.now();
   const tick=()=>btns.forEach(b=>b.textContent=`取り込み中… ${Math.floor((Date.now()-t0)/1000)}秒`);
@@ -459,10 +519,12 @@ function renderList(){
   // 締切前のレースを締切が近い順に上へ、締切を過ぎたものと見本は下へ
   const key=r=>{ if(r.sample) return [2,0]; const m=minsTo(r.hd,r.data.close); return m!=null&&m>=0?[0,m]:[1,-(+(r.hd+(r.data.close||'00:00').replace(':','').padStart(4,'0')))]; };
   const L=RACES.slice().sort((a,b)=>{const x=key(a),y=key(b);return x[0]-y[0]||x[1]-y[1]});
-  $('#rlist').innerHTML=L.map(r=>{const cd=cdText(r);const pr=probsOf(r);const top=ord(pr.p1)[0];const rec=recs().find(x=>x.raceId===r.id);
+  const pend=RACES.filter(r=>!r.sample&&!r.result&&closedOf(r)).length, fin=RACES.filter(r=>!r.sample&&closedOf(r)).length;
+  const tools=`<div class="btns" style="margin:0 0 8px">${pend?`<button class="sub" id="resall"${resBusy?' disabled':''}>${resBusy?'取り込み中…':`結果をまとめて取り込む（${pend}）`}</button>`:''}${fin?`<button class="sub" id="delfin">終わったレースを消す</button>`:''}</div>`;
+  $('#rlist').innerHTML=(pend||fin?tools:'')+L.map(r=>{const cd=cdText(r);const pr=probsOf(r);const M=marksOf(pr);const P=popsOf((r.data.odds||{}).tan);const rec=recs().find(x=>x.raceId===r.id);const t3=resTop3(r);
     return `<div class="rl${cd.c==='past'&&!r.sample?' done':''}"><button class="main" data-open="${r.id}"><span class="l1"><b>${r.sample?'見本 ':''}${PLACES[r.jcd]} ${r.rno}R</b><span class="cd ${cd.c}">${cd.t}</span></span>
       <span class="l2">${esc(r.data.racelist.race||'')}${r.sample?'':'・'+(r.hd===today?'今日':r.hd.slice(4,6)+'/'+r.hd.slice(6))}・取り込み ${esc(String(r.data.at||'').slice(11,16))}</span>
-      <span class="l2">見立ての1位 ${W(top)} ${pct(pr.p1[top-1])}${rec?` <span class="tag ${rec.status==='buy'?'ok':''}">${rec.status==='buy'?'買った':'見送り'}</span>`:''}</span></button>
+      <span class="l2">${t3.length?`結果 ${t3.map(W).join('')}${r.result.kimarite?' '+esc(r.result.kimarite):''}`:`◎ ${W(markList(M)[0][0])}${P?' '+P[markList(M)[0][0]]+'番人気':''}`}${rec?` <span class="tag ${rec.result&&rec.result!=='確定待ち'?(rec.pay>0?'ok':'ng'):rec.status==='buy'?'ok':''}">${rec.status==='buy'?'買った':'見送り'}${rec.result&&rec.result!=='確定待ち'?(rec.pay>0?'・的中':'・はずれ'):''}</span>`:''}${!t3.length&&closedOf(r)&&!r.sample?' <span class="tag">結果まだ</span>':''}</span></button>
       <button class="x" data-delrace="${r.id}" aria-label="${r.sample?'見本 ':''}${PLACES[r.jcd]} ${r.rno}Rを一覧から消す">✕</button></div>`}).join('');
 }
 
@@ -489,7 +551,9 @@ function renderEnt(){
   const r=cur(); if(!r){ $('#ent').innerHTML=noRace('出走表'); return; }
   const d=r.data, rl=d.racelist, bf=d.before||{}, B=bf.boats||{}, w=bf.weather||{};
   const st={}; (bf.stex||[]).forEach(s=>{st[s.waku]=s});
+  const M=marksOf(probsOf(r)), P=popsOf((d.odds||{}).tan);
   const rows=[
+    ['印',b=>M[b.waku]||'',null],['人気',b=>P&&P[b.waku]?P[b.waku]:null,null],
     ['級別',b=>b.cls||'−',null],
     ['全国勝率',b=>b.natWin,1],['当地勝率',b=>((b.locWin||0)>0||(b.loc2||0)>0)?b.locWin:null,1],
     ['平均ST',b=>b.avgST,-1],['モーター2連率',b=>b.mot2,1],['ボート2連率',b=>b.boat2,1],
@@ -500,100 +564,109 @@ function renderEnt(){
   ];
   const th=`<tr><th></th>${rl.boats.map(b=>`<th>${W(b.waku)}</th>`).join('')}</tr>`;
   const tr=rows.map(([nm,f,dir])=>{const v=rl.boats.map(f);const nums=v.filter(x=>typeof x==='number');let best=null;if(dir&&nums.length>1){best=dir>0?Math.max(...nums):Math.min(...nums);}
-    return `<tr><td>${nm}</td>${v.map((x,i)=>{const b=rl.boats[i];const diff=nm==='展示の進入'&&x!=null&&x!==b.waku;const fmt=x==null?'−':typeof x==='number'?(nm==='平均ST'||nm==='展示ST'?String(x).replace(/^0/,''):x)+(diff?'※':''):esc(x);
+    if(nm==='人気'&&!P) return '';
+    return `<tr><td>${nm}</td>${v.map((x,i)=>{const b=rl.boats[i];if(nm==='印')return `<td class="mkcol">${x||''}</td>`;if(nm==='人気')return `<td class="small">${x?x+'番':'−'}</td>`;const diff=nm==='展示の進入'&&x!=null&&x!==b.waku;const fmt=x==null?'−':typeof x==='number'?(nm==='平均ST'||nm==='展示ST'?String(x).replace(/^0/,''):x)+(diff?'※':''):esc(x);
       return `<td class="${best!=null&&x===best?'best':''}${diff?' diff':''}">${fmt}</td>`}).join('')}</tr>`}).join('');
   const moved=rl.boats.filter(b=>st[b.waku]&&st[b.waku].course!==b.waku);
   const parts=rl.boats.filter(b=>((B[b.waku]||{}).parts||[]).length);
-  $('#ent').innerHTML=`<div class="card">${freshLine(r)}</div>
-  <div class="card"><h2>選手</h2><div class="boats">${rl.boats.map(b=>`<div class="b">${W(b.waku)}<div><b>${esc(b.name)}</b> <span class="small mut">${esc(b.cls)}・${esc(b.branch||'')}・${b.age||'?'}歳</span>${b.F?` <span class="tag warn">F${b.F}</span>`:''}${b.L?` <span class="tag warn">L${b.L}</span>`:''}</div></div>`).join('')}</div></div>
-  <div class="card"><h2>6艇の比較 <small>色つきは各項目の1位</small></h2><div style="overflow-x:auto"><table class="cmp">${th}${tr}</table></div>
-   ${moved.length?`<div class="say"><span>🧸</span><span>スタート展示で、枠と違うコースに入った艇があるよ：${moved.map(b=>`${b.waku}号艇→${st[b.waku].course}コース`).join('、')}。確率には入れていないので、気をつけて見てね。</span></div>`:''}
+  $('#ent').innerHTML=`${resultCard(r,'ent')}<div class="card">${freshLine(r)}</div>
+  <div class="card"><h2>選手</h2><div class="boats">${rl.boats.map(b=>`<div class="b">${W(b.waku)}<span class="mkcol">${M[b.waku]||''}</span><div style="flex:1"><b>${esc(b.name)}</b>${P&&P[b.waku]?` <span class="pop">${P[b.waku]}番人気</span>`:''} <br><span class="small mut">${esc(b.cls)}・${esc(b.branch||'')}・${b.age||'?'}歳</span>${b.F?` <span class="tag warn">F${b.F}</span>`:''}${b.L?` <span class="tag warn">L${b.L}</span>`:''}</div></div>`).join('')}</div></div>
+  <div class="card"><h2>6艇の比較 <small>色つきは各項目のいちばん良い艇</small></h2><div style="overflow-x:auto"><table class="cmp">${th}${tr}</table></div>
+   ${moved.length?`<div class="say"><span>🧸</span><span>スタート展示で、枠と違うコースに入った艇があるよ：${moved.map(b=>`${b.waku}号艇→${st[b.waku].course}コース`).join('、')}。印の計算には入れていないので、気をつけて見てね。</span></div>`:''}
    ${parts.length?`<p class="note">部品の交換：${parts.map(b=>`${b.waku}号艇 ${esc((B[b.waku].parts||[]).join('・'))}`).join('／')}</p>`:''}
-   <p class="note">色は「大きい方が良い」「小さい方が良い」が決まっている項目だけにつけています（勝率・2連率は大きい方、平均ST・展示タイム・展示STは小さい方）。※は展示で枠と違うコースに入った艇です。</p></div>
+   <p class="note">印はこのアプリの評価の順（◎が1着の評価1位）、人気は単勝オッズの順です。色は「大きい方が良い」「小さい方が良い」が決まっている項目だけにつけています（勝率・2連率は大きい方、平均ST・展示タイム・展示STは小さい方）。※は展示で枠と違うコースに入った艇です。</p></div>
   <div class="card"><h2>水面 <small>${w.at?esc(w.at)+'時点':''}</small></h2>${Object.keys(w).length?`<div class="wx"><div><small>天気</small><b>${esc(w.weather||'−')}</b></div><div><small>風</small><b>${w.wind!=null?w.wind+'m':'−'}</b></div><div><small>波</small><b>${w.wave!=null?w.wave+'cm':'−'}</b></div><div><small>気温</small><b>${w.temp!=null?w.temp+'℃':'−'}</b></div><div><small>水温</small><b>${w.water!=null?w.water+'℃':'−'}</b></div><div><small>距離</small><b>${rl.dist?rl.dist+'m':'−'}</b></div></div>`:'<p class="note">直前情報がまだ出ていないよ。</p>'}</div>`;
 }
 
 // ---------- 画面：予想 ----------
+function whyBet(bet,M){
+  const mk=w=>`${M[w]||''}${w}`;
+  const L=v=>v.map(mk).join('・');
+  if(bet.kind==='3t'){ const [A,B,C]=bet.rows.map(x=>x[1]);
+    return [A.length>1?`1着は ${L(A)}。1着が割れているので、◎と2番手の両方を1着に置いています`:`1着は ◎の ${L(A)}`,
+      `2着は、2着に来やすい順の上位 ${L(B)}`, `3着は、3着に来やすい順の上位 ${L(C)}`,
+      '予算に収まらないときは、3着→2着の順に端の艇を外しています（1点100円から）'];}
+  if(bet.kind==='2t'){ const [A,B]=bet.rows.map(x=>x[1]); return [`1着は ◎の ${L(A)}`,`2着は、◎が1着のときに2着に来やすい順の上位 ${L(B)}`]; }
+  return [`3着までに来やすい上位 ${L(bet.rows[0][1])} のボックス（予算が300円以下なら3艇）`];
+}
 function renderYoso(){
   const r=cur(); if(!r){ $('#yoso').innerHTML=noRace('予想'); return; }
   const d=r.data, rl=d.racelist, pr=probsOf(r), odds=d.odds||{};
   const budget=r.budget||S.budget, kind=S.kind;
   const bet=makeBet(pr,kind,budget); r.bet=bet;
-  const mk=marketWin(odds.tan), bl=blendWin(pr.p1,mk);
-  const mTop=ord(pr.p1)[0], kTop=mk?ord(mk)[0]:null;
+  const M=marksOf(pr), P=popsOf(odds.tan), mk=marketWin(odds.tan), bl=blendWin(pr.p1,mk), t3=top3Of(pr);
+  const mTop=markList(M)[0][0], fav=P?+Object.keys(P).find(w=>P[w]===1):null;
   const st={}; ((d.before||{}).stex||[]).forEach(s=>{st[s.waku]=s});
   const moved=rl.boats.filter(b=>st[b.waku]&&st[b.waku].course!==b.waku);
   const tenji=Object.values((d.before||{}).boats||{}).some(b=>b.tenji>0);
-  // 結論：判定は出さず、事実を並べる
+  // いまの材料（%は出さない）
   const facts=[];
-  facts.push(`このアプリの見立ての1位は ${mTop}号艇（${pct(pr.p1[mTop-1])}）、2位は ${ord(pr.p1)[1]}号艇（${pct(pr.p1[ord(pr.p1)[1]-1])}）`);
-  if(!kTop) facts.push('オッズはまだ出ていません');
-  else facts.push(`オッズの1位は ${kTop}号艇（${pct(mk[kTop-1])}）${kTop!==mTop?'で、見立てと分かれています':'で、見立てと同じです'}`);
-  facts.push(tenji?'展示タイムを入れて計算しています':'展示がまだなので、出走表だけで計算しています');
-  if(moved.length) facts.push(`スタート展示で枠と違う進入：${moved.map(b=>b.waku+'号艇').join('・')}（確率には入れていません）`);
+  if(!fav) facts.push('オッズはまだ出ていないので、人気はまだ出していません');
+  else facts.push(fav===mTop?`◎（${mTop}号艇）は1番人気と同じです`:`◎は${mTop}号艇、1番人気は${fav}号艇で、分かれています`);
+  facts.push(tenji?'展示タイムを入れて印を付けています':'展示がまだなので、出走表だけで印を付けています');
+  if(moved.length) facts.push(`スタート展示で枠と違う進入：${moved.map(b=>b.waku+'号艇').join('・')}（印には入れていません）`);
   const fl=rl.boats.filter(b=>b.F>0); if(fl.length) facts.push(`F持ち：${fl.map(b=>b.waku+'号艇').join('・')}`);
-  // 決着シナリオ
+  const pp=r.prev?popsOf(r.prev.tan):null;
+  if(P&&pp){ const ch=[1,2,3,4,5,6].filter(w=>P[w]&&pp[w]&&P[w]!==pp[w]); if(ch.length) facts.push(`前回（${String(r.prev.at).slice(11,16)}）から人気が動いた艇：${ch.map(w=>`${w}号艇 ${pp[w]}→${P[w]}番人気`).join('・')}`); }
+  // 決着シナリオ：評価で起きやすい順の上位10＋買い目の目は全部
   const book=odds.st||{}, inBet=new Set(bet.kind==='3t'?bet.combos:[]);
   const payIf=k=>{ if(bet.kind==='3t') return inBet.has(k)&&book[k]?Math.round(book[k]*bet.unit):0;
     if(bet.kind==='2t'){const c=k.split('-').slice(0,2).join('-');return bet.combos.includes(c)&&odds.nt&&odds.nt[c]?Math.round(odds.nt[c]*bet.unit):0}
     const c=k.split('-').map(Number).sort().join('=');return bet.combos.includes(c)&&odds.nf3&&odds.nf3[c]?Math.round(odds.nf3[c]*bet.unit):0; };
   const hitIf=k=>{ if(bet.kind==='3t') return inBet.has(k); if(bet.kind==='2t') return bet.combos.includes(k.split('-').slice(0,2).join('-')); return bet.combos.includes(k.split('-').map(Number).sort().join('=')); };
-  const top=Object.entries(pr.P).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const sorted=Object.entries(pr.P).sort((a,b)=>b[1]-a[1]);
+  const rank={}; sorted.forEach(([k],i)=>rank[k]=i+1);
+  let top=sorted.slice(0,10).map(x=>x[0]);
+  if(bet.kind==='3t') bet.combos.forEach(c=>{ if(!top.includes(c)) top.push(c); });
+  top.sort((a,b)=>rank[a]-rank[b]);
   const anyOdds=bet.kind==='3t'?Object.keys(book).length:bet.kind==='2t'?Object.keys(odds.nt||{}).length:Object.keys(odds.nf3||{}).length;
-  const sum3=Object.values(book).reduce((a,o)=>a+(o>0?0.75/o:0),0), mkt3={}; Object.entries(book).forEach(([k,o])=>{ if(o>0) mkt3[k]=(0.75/o)/(sum3||1); });
-  const scen=top.map(([k,v])=>{const h=hitIf(k),pay=payIf(k);const net=pay-bet.total;const cls=!h?'miss':(anyOdds&&net<0?'red':'');
-    return `<tr class="${cls}"><td>${k.split('-').map(W).join('')}</td><td>${pct(v,1)}</td><td>${mkt3[k]!=null?pct(mkt3[k],1):'−'}</td><td class="${h?'in':''}">${!h?'外れ':anyOdds?yen(pay):'当たり'}</td><td>${!h?'−'+yen(bet.total):anyOdds?(net>=0?'+':'−')+yen(Math.abs(net)):'−'}</td></tr>`}).join('');
-  const ev=betEV(bet,odds,pr.P);
-  // この艇が飛んだら
+  const scen=top.map(k=>{const h=hitIf(k),pay=payIf(k);const net=pay-bet.total;const red=h&&anyOdds&&net<0;const cls=!h?'miss':(red?'red':'');
+    return `<tr class="${cls}"><td>${rank[k]}</td><td>${k.split('-').map(W).join('')}</td><td>${book[k]?book[k]+'倍':'−'}</td><td class="${h?'in':''}">${!h?'外れ':anyOdds?yen(pay):'当たり'}</td><td>${!h?'−'+yen(bet.total):anyOdds?(net>=0?'+':'−')+yen(Math.abs(net))+(red?'<br><small>予算割れ</small>':''):'−'}</td></tr>`}).join('');
+  // この艇が飛んだら（%なし）
   let flyHtml='';
-  if(fly){ const out=Object.entries(pr.P).filter(([k])=>!k.split('-').includes(String(fly))); const pOut=out.reduce((s,[,v])=>s+v,0);
-    const left=bet.combos.filter(c=>!c.split(/[-=]/).includes(String(fly)));
-    const hit=out.reduce((s,[k,v])=>s+(hitIf(k)?v:0),0);
-    flyHtml=`<p class="small">${fly}号艇が3着までに来なかったら、買い目は <b>${left.length}点</b>（${yen(left.length*bet.unit)}）が残り、当たる確率は <b>${pOut>0?pct(hit/pOut):'−'}</b> です。${fly}号艇が3着までに来ない確率は ${pct(pOut)}（このアプリの見立て）。</p>`; }
+  if(fly){ const left=bet.combos.filter(c=>!c.split(/[-=]/).includes(String(fly)));
+    const bk=bookOf(odds,bet.kind)||{}; const pays=left.map(c=>bk[c]?Math.round(bk[c]*bet.unit):null).filter(x=>x!=null);
+    flyHtml=`<p class="small">${fly}号艇が3着までに来なかったら、買い目は <b>${left.length}点</b>（${yen(left.length*bet.unit)}）が残ります。${pays.length?`当たったときの払い戻しは ${yen(Math.min(...pays))}〜${yen(Math.max(...pays))}（予算 ${yen(bet.total)}）。`:left.length?'オッズが出ると払い戻しを出します。':'残る目はありません。'}</p>`; }
   const mv=w=>{ if(!r.prev||!r.prev.tan||!odds.tan) return ''; const a=r.prev.tan[w],b=odds.tan[w]; if(!(a>0&&b>0)) return ''; const ch=b/a-1; if(Math.abs(ch)<0.1) return ''; return ` <span class="mv ${ch<0?'pos':'neg'}">${ch<0?'↓':'↑'}${a}→${b}倍</span>`; };
   const rec=recs().find(x=>x.raceId===r.id);
-  // 判断を変える事実（買い目の上に残す）
   const alerts=[];
   if(!tenji) alerts.push('展示がまだ');
   if(moved.length) alerts.push(`進入が枠と違う：${moved.map(b=>b.waku+'号艇').join('・')}`);
-  if(kTop&&kTop!==mTop) alerts.push('見立てとオッズで1位が分かれている');
-  const summary=`見立ての1位 ${W(mTop)} ${pct(pr.p1[mTop-1])}${kTop?`・オッズの1位 ${W(kTop)} ${pct(mk[kTop-1])}`:'・オッズはまだ'}`;
-  $('#yoso').innerHTML=`<div class="card tight">${freshLine(r)}
-    <div class="sumline">${summary}</div>${alerts.length?`<div class="alerts">${alerts.map(a=>`<span class="tag warn">${esc(a)}</span>`).join('')}</div>`:''}
+  if(fav&&fav!==mTop) alerts.push('◎と1番人気がちがう');
+  const why=whyBet(bet,M);
+  $('#yoso').innerHTML=`${resultCard(r,'yoso')}<div class="card tight">${freshLine(r)}
+    <div class="mkline">${markLine(M,P)}</div>${alerts.length?`<div class="alerts">${alerts.map(a=>`<span class="tag warn">${esc(a)}</span>`).join('')}</div>`:''}
     <div class="budrow"><label class="bud">予算<input id="rbud" type="number" inputmode="numeric" step="100" min="100" value="${budget}"></label><div class="seg" id="kind">${Object.entries(KINDS).map(([k,v])=>`<button data-v="${k}" class="${k===kind?'on':''}" aria-pressed="${k===kind}">${v}</button>`).join('')}</div></div></div>
   <div class="card betc"><div class="bhead"><div class="sum"><small>${esc(bet.label)}</small><b>${yen(bet.total)}</b><small>各${yen(bet.unit)} × ${bet.points}点</small></div><button class="pri" data-act="copy">コピー</button></div>
     <div class="form">${bet.rows.map(([h,v])=>`<div class="frow"><span>${h}</span>${v.map(W).join('')}</div>`).join('')}</div>
     ${bet.total>budget?`<p class="over">予算 ${yen(budget)} より多くなっています（1点100円から）。</p>`:''}
-    <p class="small">見立てで当たる確率 <b>${pct(bet.hit)}</b>${ev!=null?`　（参考）オッズ込みの見立て回収 <b>${Math.round(ev*100)}%</b>`:''}</p>
     <div class="btns"><button class="pri" data-act="buy"${r.sample?' disabled':''}>買った</button><button class="sub" data-act="skip"${r.sample?' disabled':''}>見送り</button></div>
     ${rec?`<span class="marked tag ${rec.status==='buy'?'ok':''}">記録ずみ：${rec.status==='buy'?'買った':'見送り'}（${esc(rec.at.slice(11))}）</span>`:''}
-    <p class="note">予算1,000円・3連単は試しに置いた初期値です。買い目は検証中の「試し」で、3連単の並びは、まだオッズ（みんなの見立て）の方が正確です。</p></div>
-  <div class="card"><h2>いまの材料</h2><ul class="facts">${facts.map(f=>`<li>${esc(f)}</li>`).join('')||'<li>特に気をつけることはありません</li>'}</ul>
+    <details><summary class="small">なぜこの買い目？</summary><ul class="facts">${why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
+    <p class="note">予算1,000円・3連単は試しに置いた初期値です。買い目は検証中の「試し」で、3連単の並びは、まだ人気（オッズ）の方が当たりやすいです。</p></div>
+  <div class="card"><h2>いまの材料</h2><ul class="facts">${facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
     <div class="btns"><button class="sub" data-act="reload"${r.sample?' disabled':''}>オッズを新しくする</button></div>${r.sample?'<p class="note">見本なので取り込み直しと記録はできません。</p>':''}</div>
-  <div class="card"><h2>決着シナリオ <small>見立てで起きやすい順・上位10</small></h2>
-    <div style="overflow-x:auto"><table class="scn"><tr><th>組</th><th>見立て</th><th>オッズの<br>確率</th><th>払い戻し</th><th>収支</th></tr>${scen}</table></div>
-    <p class="note">見立ては、このアプリのモデルの確率です。オッズの確率は3連単オッズから逆算した値（払い戻しの割合75%で計算）。太字は買い目で当たる目で、${anyOdds?`収支は合計 ${yen(bet.total)} に対するプラス・マイナスです。マイナス（トリガミ）は赤です。`:'オッズが出ると払い戻しと収支を計算します。'}</p></div>
+  <div class="card"><h2>決着シナリオ <small>起きやすい順・上位10＋買い目</small></h2>
+    <div style="overflow-x:auto"><table class="scn"><tr><th>順</th><th>組</th><th>オッズ</th><th>払い戻し</th><th>収支</th></tr>${scen}</table></div>
+    <p class="note">「順」はこのアプリの評価で起きやすい順番です。太字は買い目で当たる目で、${anyOdds?`収支は合計 ${yen(bet.total)} に対するプラス・マイナスです。予算より少ない払い戻しは赤で「予算割れ」と出します。`:'オッズが出ると払い戻しと収支を計算します。'}</p></div>
   <div class="card"><h2>この艇が飛んだら</h2><div class="flys">${rl.boats.map(b=>`<button data-fly="${b.waku}" class="${fly===b.waku?'on':''}" aria-pressed="${fly===b.waku}" aria-label="${b.waku}号艇">${W(b.waku)}</button>`).join('')}</div>${flyHtml||'<p class="note">艇を選ぶと、その艇が3着までに来なかったときに買い目がどれだけ残るかを出します。</p>'}</div>
-  <div class="card"><h2>1着になる確率</h2>
-    <div class="legend"><span><i style="background:var(--app)"></i>このアプリの見立て</span><span><i style="background:var(--mkt)"></i>オッズの確率</span></div>
-    ${rl.boats.map((b,i)=>{const pm=pr.p1[i],pk=mk?mk[i]:null;
-      return `<div class="prow">${W(b.waku)}<div><div class="pname">${esc(b.name)} <span class="small mut" style="font-weight:400">${esc(b.cls)}</span>${mv(b.waku)}</div>
-       <div class="bars"><div class="bar ba"><i style="width:${(pm*100).toFixed(1)}%"></i></div><div class="bar bk"><i style="width:${pk==null?0:(pk*100).toFixed(1)}%"></i></div></div></div>
-       <div class="pnum"><b>${pct(pm)}</b><br>${pk==null?'オッズ前':pct(pk)}</div></div>`}).join('')}
-    <p class="note">${mk?'上の数字がこのアプリの見立て、下がオッズの確率です。':'オッズがまだ出ていないので、このアプリの見立てだけです。'}${r.prev?` 矢印は単勝オッズが前回（${esc(String(r.prev.at).slice(11,16))}）から1割以上動いた艇です（↓は売れて下がった）。`:''}</p>
-    ${bl?`<details><summary class="small">混ぜた値（試し）を見る</summary><p class="small">${rl.boats.map((b,i)=>`${b.waku}号艇 ${pct(bl[i])}`).join('・')}</p><p class="note">見立てとオッズの確率を半分ずつ（重み0.5）混ぜた値です。まだ検証中なので、買い目には使っていません。</p></details>`:''}</div>
-  <details class="card"><summary>3連単の確率 上位10（見立てとオッズ）</summary>
-    <table><tr><th>組</th><th>見立て</th><th>オッズ</th><th>オッズの確率</th></tr>${top.map(([k,v])=>`<tr><td>${k}</td><td>${pct(v,1)}</td><td>${book[k]??'−'}</td><td>${book[k]?pct(mkt3[k],1):'−'}</td></tr>`).join('')}</table></details>`;
+  <div class="card"><h2>印と人気</h2>
+    <table><tr><th>艇</th><th>印</th><th>人気</th><th>単勝</th></tr>${rl.boats.map(b=>`<tr><td><span style="display:inline-flex;align-items:center;gap:6px">${W(b.waku)}<span>${esc(b.name)} <span class="small mut">${esc(b.cls)}</span></span></span></td><td class="mkcol" style="text-align:center">${M[b.waku]||''}</td><td>${P&&P[b.waku]?P[b.waku]+'番':'−'}</td><td>${odds.tan&&odds.tan[b.waku]?odds.tan[b.waku]+'倍':'−'}${mv(b.waku)}</td></tr>`).join('')}</table>
+    <p class="note">${P?'':'オッズがまだ出ていないので、人気は出していません。'}${r.prev?` 矢印は単勝オッズが前回（${esc(String(r.prev.at).slice(11,16))}）から1割以上動いた艇です（↓は売れて下がった）。`:''}</p></div>
+  <details class="card"><summary>くわしい数字（印と買い目の計算に使っている値）</summary>
+    <table><tr><th>艇</th><th>1着<br><small>アプリ</small></th><th>1着<br><small>オッズから</small></th><th>3着まで<br><small>アプリ</small></th></tr>${rl.boats.map((b,i)=>`<tr><td>${W(b.waku)}</td><td>${pct(pr.p1[i])}</td><td>${mk?pct(mk[i]):'−'}</td><td>${pct(t3[i])}</td></tr>`).join('')}</table>
+    ${bl?`<p class="small">混ぜた値（試し・重み0.5）：${rl.boats.map((b,i)=>`${b.waku}号艇 ${pct(bl[i])}`).join('・')}</p>`:''}
+    <p class="note">アプリの値は出走表と展示から計算した確率、オッズからの値は単勝オッズを確率に直したもの（払い戻しの割合75%で逆算）です。混ぜた値は検証中なので、買い目には使っていません。</p></details>`;
 }
 
 // ---------- 記録 ----------
 function recs(){return LS.get('recs',[]).map(r=>Object.assign({status:'buy'},r))} // 前の版の記録は「買った」として読む
 async function syncRecs(){
   const R=recs(); if(!(S.gas&&S.key)&&!window.__kyoteiMock) return;
-  const head=['日付','場','R','券種','買い目','点数','1点','投資','買った/見送り','結果','払戻','記録した時刻','オッズの時刻','締切まで(分)','展示','モデル','見立ての1位','オッズの1位','展示の進入','本番の進入','決まり手','F(枠順)','チルト(枠順)','部品交換(枠順)','展示ST(枠順)','本番ST(コース順)','風速','風向き(公式の番号)','波','組(内部)'];
+  const head=['日付','場','R','券種','買い目','点数','1点','投資','買った/見送り','結果','払戻','記録した時刻','オッズの時刻','締切まで(分)','展示','モデル','アプリの◎','1番人気','展示の進入','本番の進入','決まり手','F(枠順)','チルト(枠順)','部品交換(枠順)','展示ST(枠順)','本番ST(コース順)','風速','風向き(公式の番号)','波','組(内部)','印(記録時)','人気(枠順・記録時)'];
   const J=a=>(a||[]).join(' ');
-  const rows=[head].concat(R.map(r=>[r.hd,PLACES[r.jcd],r.rno,KINDS[r.kind],r.text,r.points,r.unit,r.total,r.status==='skip'?'見送り':'買った',r.result||'',r.pay==null?'':r.pay,r.at,r.oddsAt||'',r.minsToClose==null?'':r.minsToClose,r.tenji?'あり':'まだ',r.model||'',r.modelTop||'',r.favTop||'',(r.stex||[]).join(''),(r.start||[]).join(''),r.kimarite||'',J(r.F),J(r.tilt),J(r.parts),J(r.exst),J(r.rst),r.wind??'',r.windDir??'',r.wave??'',r.combos.join(' ')]));
-  try{ await api({tool:'update_values',range:`アプリの記録!A1:AD${rows.length}`,values:rows}); }catch(e){ toast('スプレッドシートに保存できなかったよ（この端末には残っています）'); }
+  const rows=[head].concat(R.map(r=>[r.hd,PLACES[r.jcd],r.rno,KINDS[r.kind],r.text,r.points,r.unit,r.total,r.status==='skip'?'見送り':'買った',r.result||'',r.pay==null?'':r.pay,r.at,r.oddsAt||'',r.minsToClose==null?'':r.minsToClose,r.tenji?'あり':'まだ',r.model||'',r.modelTop||'',r.favTop||'',(r.stex||[]).join(''),(r.start||[]).join(''),r.kimarite||'',J(r.F),J(r.tilt),J(r.parts),J(r.exst),J(r.rst),r.wind??'',r.windDir??'',r.wave??'',r.combos.join(' '),r.marks||'',J(r.pops)]));
+  try{ await api({tool:'update_values',range:`アプリの記録!A1:AF${rows.length}`,values:rows}); }catch(e){ toast('スプレッドシートに保存できなかったよ（この端末には残っています）'); }
 }
 function saveBet(status){
   const r=cur(); if(!r||!r.bet||r.sample) return;
@@ -603,6 +676,7 @@ function saveBet(status){
   R.unshift({id:Date.now(),raceId:r.id,hd:r.hd,jcd:r.jcd,rno:r.rno,status,kind:b.kind,text:b.label+' '+b.text,combos:b.combos,unit:b.unit,points:b.points,total:b.total,budget:r.budget||S.budget,style:'標準',
     at:nowJST().toISOString().slice(0,16).replace('T',' '),oddsAt:r.data.at,minsToClose:minsTo(r.hd,r.data.close),tenji:Object.values((r.data.before||{}).boats||{}).some(x=>x.tenji>0),model:MODEL.version,
     modelTop:ord(pr.p1)[0],favTop:mk?ord(mk)[0]:null,stex,result:null,pay:null,
+    marks:markText(marksOf(pr)),pops:(()=>{const P=popsOf((r.data.odds||{}).tan);return P?r.data.racelist.boats.map(x=>P[x.waku]||''):[]})(),
     F:r.data.racelist.boats.map(x=>x.F||0),L:r.data.racelist.boats.map(x=>x.L||0),
     tilt:r.data.racelist.boats.map(x=>((r.data.before||{}).boats||{})[x.waku]?.tilt??''),
     parts:r.data.racelist.boats.map(x=>(((r.data.before||{}).boats||{})[x.waku]?.parts||[]).join('/')),
@@ -616,14 +690,68 @@ function payOf(r, res){
   list.forEach(([c,y])=>{ const cc=r.kind==='3f'?c.split('-').map(Number).sort().join('='):c; if(r.combos.includes(cc)) pay+=y*(r.unit/100); });
   return {pay, win:list.map(x=>x[0]).join(',')};
 }
-async function checkRec(r){
-  const res=await api({tool:'result',hd:r.hd,jcd:r.jcd,rno:r.rno});
-  if(!res.order||!res.order.length) return false;
+function applyRes(r,res){
   const {pay,win}=payOf(r,res); r.pay=pay; r.result=win||'確定待ち';
   r.tan=((res.pay||{})['単勝']||[]).map(x=>[+x[0],x[1]]);
   if(res.start){ r.start=res.start.map(s=>s.waku); r.rst=res.start.map(s=>s.st); }
   if(res.kimarite) r.kimarite=res.kimarite;
+}
+async function checkRec(r){
+  const res=await api({tool:'result',hd:r.hd,jcd:r.jcd,rno:r.rno});
+  if(!res.order||!res.order.length) return false;
+  applyRes(r,res);
+  const race=RACES.find(x=>x.id===r.raceId); if(race&&!race.result){ setRaceResult(race,res); LS.set('races',RACES); }
   return true;
+}
+// ---------- 結果（取り込んだレースごと） ----------
+function closedOf(r){ if(r.sample) return false; const m=minsTo(r.hd,r.data.close); if(m!=null) return m<0; return r.hd<todayJST().replace(/-/g,''); }
+function setRaceResult(r,res){
+  const pr=probsOf(r);
+  r.result={order:res.order,pay:res.pay||{},start:res.start||null,kimarite:res.kimarite||'',at:nowJST().toISOString().slice(0,16).replace('T',' '),
+    marks:r.marksAt||marksOf(pr), pops:r.popsAt!==undefined?r.popsAt:popsOf((r.data.odds||{}).tan)};
+}
+// 結果を取り込む（記録してあるレースは記録にも入れる）。true=入った false=まだ確定していない
+async function fetchResult(r){
+  const res=await api({tool:'result',hd:r.hd,jcd:r.jcd,rno:r.rno});
+  if(!res.order||!res.order.length) return false;
+  setRaceResult(r,res);
+  const R=recs(); const rec=R.find(x=>x.raceId===r.id);
+  if(rec){ applyRes(rec,res); LS.set('recs',R); syncRecs(); }
+  LS.set('races',RACES); return true;
+}
+function resTop3(r){ return (r.result&&r.result.order||[]).filter(o=>/^[123]$/.test(String(o.chaku))).map(o=>o.waku); }
+function resultCard(r,where){
+  const rl=r.data.racelist;
+  if(!r.result){
+    if(!closedOf(r)) return '';
+    return `<div class="card"><p class="eyebrow">結果</p><div style="display:flex;align-items:center;gap:10px"><p class="small" style="flex:1;margin:0"><b>結果はまだ入ってないよ</b><br><span class="mut">締切を過ぎたら、確定して少したってから取り込めるよ</span></p><button class="pri" data-act="resget"${resBusy?' disabled':''}>${resBusy?'取り込み中…':'結果を取り込む'}</button></div></div>`;
+  }
+  const x=r.result, M=x.marks||{}, P=x.pops||null;
+  const nm=w=>{const b=rl.boats.find(q=>q.waku===w);return b?esc(b.name):''};
+  const posOf=w=>{const o=x.order.find(q=>q.waku===w);return o?(/^\d$/.test(String(o.chaku))?o.chaku+'着':esc(o.chaku)):'着外'};
+  const top=x.order.filter(o=>/^[123]$/.test(String(o.chaku))).map(o=>`<div class="rtop"><span class="fin f${o.chaku}">${o.chaku}着</span>${W(o.waku)}<b style="flex:1">${nm(o.waku)}</b>${M[o.waku]?`<span class="mkcol">${M[o.waku]}</span>`:''}${P&&P[o.waku]?`<span class="pop">${P[o.waku]}番人気</span>`:''}</div>`).join('');
+  const mk=markList(M).map(([w,m])=>{const p=posOf(w);return `<span class="rmk">${m}${w} <b class="${/^[123]着$/.test(p)?'pos':''}">${p}</b></span>`}).join('');
+  const shin=x.start&&x.start.length?`<p class="small">本番の進入 ${x.start.map(s=>W(s.waku)).join('')}　ST ${x.start.map(s=>esc(String(s.st||'').replace(/^0/,''))).join(' ')}</p>`:'';
+  const rec=recs().find(q=>q.raceId===r.id);
+  let betHtml='';
+  if(rec&&rec.result&&rec.result!=='確定待ち'){ const net=(rec.pay||0)-rec.total;
+    betHtml=`<div class="rpl"><b class="${net>=0?'pos':'neg'}">${net>=0?'+':'−'}${yen(Math.abs(net))}</b><small class="mut">${rec.status==='buy'?'買った':'見送り（買い目どおりなら）'}・払い戻し ${yen(rec.pay||0)}／${yen(rec.total)}</small></div><p class="small">${rec.pay>0?'<b class="pos">的中</b>':'はずれ'}　${esc(rec.text)}</p>`; }
+  else betHtml='<p class="note">記録していないレースなので、買い目の当たり外れは出していません。</p>';
+  const ORDK=['単勝','複勝','2連単','2連複','拡連複','3連単','3連複'];
+  const keys=Object.keys(x.pay||{}).sort((a,b)=>(ORDK.indexOf(a)+1||99)-(ORDK.indexOf(b)+1||99));
+  const rows=keys.map(k=>(x.pay[k]||[]).map((y,i)=>`<tr><td>${i?'':esc(k)}</td><td>${esc(y[0])}</td><td>${y[1]!=null?yen(y[1]):'−'}</td><td>${y[2]?y[2]+'番人気':''}</td></tr>`).join('')).join('');
+  return `<div class="card res"><p class="eyebrow">結果（確定）${x.kimarite?'・'+esc(x.kimarite):''}</p>${top}
+    <div class="rmks">${mk}</div>${shin}${where==='yoso'?betHtml:''}
+    ${rows&&where==='yoso'?`<details><summary class="small">払い戻し（100円あたり）</summary><table>${rows}</table></details>`:''}
+    <p class="note">印と人気は、結果を取り込む前に最後に取り込んだときのものです。</p></div>`;
+}
+async function resGetAll(){
+  const L=RACES.filter(r=>!r.sample&&!r.result&&closedOf(r)); if(!L.length){ toast('結果を取り込むレースはないよ'); return; }
+  resBusy=true; let ok=0; const ng=[]; renderList();
+  for(let i=0;i<L.length;i++){ const r=L[i]; const b=$('#resall'); if(b) b.textContent=`取り込み中… ${i+1}/${L.length}`;
+    try{ if(await fetchResult(r)) ok++; else ng.push(`${PLACES[r.jcd]}${r.rno}R`); }catch(e){ ng.push(`${PLACES[r.jcd]}${r.rno}R`); } }
+  resBusy=false; renderAll();
+  toast(`${ok}レースの結果を入れたよ🧸`+(ng.length?`　まだ確定していないのは ${ng.join('・')}。少したってもう一度押してね`:''));
 }
 async function checkAll(){
   const R=recs(); let n=0; const b=$('#check-all'); b.disabled=true; b.textContent='確かめ中…';
@@ -646,10 +774,10 @@ function renderRecs(){
   const T=sa.done.filter(r=>r.tan&&r.tan.length);
   if(T.length){ const row=(nm,L,f)=>{let inv=0,ret=0,hit=0;L.forEach(r=>{const w=f(r);if(!w)return;inv+=100;const x=r.tan.find(t=>t[0]===w);if(x){ret+=x[1];hit++;}});return `<tr><td>${nm}</td><td>${inv/100}</td><td>${inv?Math.round(100*hit/(inv/100))+'%':'−'}</td><td>${inv?Math.round(100*ret/inv)+'%':'−'}</td></tr>`};
     const same=T.filter(r=>r.modelTop===1), diff=T.filter(r=>r.modelTop!==1);
-    $('#cmp1').innerHTML=`<table><tr><th>買い方</th><th>レース</th><th>的中率</th><th>回収率</th></tr>${row('見立ての1位',T,r=>r.modelTop)}${row('1号艇',T,()=>1)}${row('オッズの1位（1番人気）',T,r=>r.favTop)}</table>
-    <p class="small" style="margin-top:10px"><b>見立ての1位が1号艇ではなかったレース</b>（${diff.length}レース）</p>${diff.length?`<table><tr><th>買い方</th><th>レース</th><th>的中率</th><th>回収率</th></tr>${row('見立ての1位',diff,r=>r.modelTop)}${row('1号艇',diff,()=>1)}</table>`:'<p class="note">まだありません。</p>'}
-    <p class="note">同じレースで単勝を100円ずつ買ったとして比べています。見立ての1位が1号艇のレース（${same.length}レース）は2つが同じ買い方になるので、違いが出るのは下の表のレースだけです。オッズの1位は、取り込んだ時点の単勝オッズで決めています。</p>`; }
-  else $('#cmp1').innerHTML='<p class="note">結果が入ると、「見立ての1位」「1号艇」「オッズの1位」の単勝を同じ100円で買った場合を並べて出します。</p>';
+    $('#cmp1').innerHTML=`<table><tr><th>買い方</th><th>レース</th><th>的中率</th><th>回収率</th></tr>${row('アプリの◎',T,r=>r.modelTop)}${row('1号艇',T,()=>1)}${row('1番人気',T,r=>r.favTop)}</table>
+    <p class="small" style="margin-top:10px"><b>◎が1号艇ではなかったレース</b>（${diff.length}レース）</p>${diff.length?`<table><tr><th>買い方</th><th>レース</th><th>的中率</th><th>回収率</th></tr>${row('アプリの◎',diff,r=>r.modelTop)}${row('1号艇',diff,()=>1)}</table>`:'<p class="note">まだありません。</p>'}
+    <p class="note">同じレースで単勝を100円ずつ買ったとして比べています。◎が1号艇のレース（${same.length}レース）は2つが同じ買い方になるので、違いが出るのは下の表のレースだけです。1番人気は、記録した時点の単勝オッズで決めています。</p>`; }
+  else $('#cmp1').innerHTML='<p class="note">結果が入ると、「アプリの◎」「1号艇」「1番人気」の単勝を同じ100円で買った場合を並べて出します。</p>';
   const L=R.filter(r=>recFilter==='all'||r.status===recFilter);
   $('#recs').innerHTML=L.length?L.map(r=>`<div class="rec"><div><b>${r.hd.slice(4,6)}/${r.hd.slice(6)} ${PLACES[r.jcd]} ${r.rno}R</b> <span class="tag ${r.status==='buy'?'ok':''}">${r.status==='buy'?'買った':'見送り'}</span></div>
     <div class="small">${esc(r.text)}</div><div class="small mut">各${yen(r.unit)}×${r.points}点＝${yen(r.total)}・記録 ${esc(r.at.slice(5))}${r.minsToClose!=null?`・締切${r.minsToClose>=0?r.minsToClose+'分前':'後'}のオッズ`:''}</div>
@@ -685,13 +813,20 @@ document.addEventListener('click',async e=>{
   if(t.id==='closegear'){ $('#setpage').hidden=true; document.body.style.overflow=''; renderPick(); return; }
   if(t.id==='openpick'){ const p=$('#pick'); p.hidden=!p.hidden; if(!p.hidden){ renderPick(); loadVenues(); } return; }
   if(t.dataset.r){ pickR=+t.dataset.r; renderPick(); return; }
-  if(t.id==='load'){ loadRace($('#hd-date').value.replace(/-/g,''),$('#jcd').value,pickR); return; }
+  if(t.id==='load'){ if(!pickJ){ toast('場を選んでね'); return; } loadRace(pickHd(),pickJ,pickR); return; }
+  if(t.dataset.j){ pickJ=t.dataset.j; renderPick(); loadRaceIndex(pickHd(),pickJ); return; }
+  if(t.id==='revenues'){ Object.keys(RIDX).forEach(k=>{ if(k.startsWith(pickHd())) delete RIDX[k]; }); loadVenues(); return; }
   if(t.dataset.act==='reload'){ const r=cur(); if(r&&!r.sample) loadRace(r.hd,r.jcd,r.rno); return; }
   if(t.dataset.act==='sample'){ const r=JSON.parse(JSON.stringify(SAMPLE)); RACES=RACES.filter(x=>x.id!=='sample'); RACES.unshift(r); curId='sample'; LS.set('races',RACES); LS.set('cur',curId); renderAll(); go('yoso'); return; }
   if(t.dataset.open){ curId=t.dataset.open; LS.set('cur',curId); fly=null; renderAll(); go('yoso'); return; }
   if(t.dataset.delrace){ const r=RACES.find(x=>x.id===t.dataset.delrace); if(!r||!confirm(`${r.sample?'見本 ':''}${PLACES[r.jcd]} ${r.rno}Rを一覧から消しますか？（記録は残ります）`)) return; RACES=RACES.filter(x=>x!==r); if(curId===r.id) curId=RACES[0]?RACES[0].id:null; LS.set('races',RACES); LS.set('cur',curId); renderAll(); return; }
   if(t.parentElement&&t.parentElement.id==='kind'){ S.kind=t.dataset.v; saveS(); renderYoso(); return; }
   if(t.dataset.fly){ const v=+t.dataset.fly; fly=fly===v?null:v; renderYoso(); return; }
+  if(t.id==='resall'){ resGetAll(); return; }
+  if(t.id==='delfin'){ const L=RACES.filter(r=>!r.sample&&closedOf(r)); if(!L.length||!confirm(`締切を過ぎたレース${L.length}件を一覧から消しますか？（記録は残ります）`)) return; RACES=RACES.filter(r=>!L.includes(r)); if(!RACES.find(r=>r.id===curId)) curId=RACES[0]?RACES[0].id:null; LS.set('races',RACES); LS.set('cur',curId); renderAll(); toast(`${L.length}件消したよ`); return; }
+  if(t.dataset.act==='resget'){ const r=cur(); if(!r||resBusy) return; resBusy=true; $$('[data-act="resget"]').forEach(b=>{b.disabled=true;b.textContent='取り込み中…'});
+    try{ const ok=await fetchResult(r); toast(ok?'結果を入れたよ🧸':'まだ確定していないよ。少したってもう一度押してね'); }catch(err){ toast(err.message||'結果を取れなかったよ'); }
+    finally{ resBusy=false; renderAll(); } return; }
   if(t.dataset.act==='copy'){ const r=cur(); if(!r||!r.bet) return; const b=r.bet; const txt=`${PLACES[r.jcd]} ${r.rno}R ${b.label}\n${b.rows.map(([h,v])=>`${h}: ${v.join('・')}`).join('\n')}\n各${b.unit}円 ${b.points}点 合計${b.total}円`;
     try{ await navigator.clipboard.writeText(txt); toast('買い目をコピーしたよ'); }catch(err){ toast('コピーできなかったよ'); } return; }
   if(t.dataset.act==='buy'){ saveBet('buy'); return; }
@@ -706,8 +841,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',e=>{
   if(e.target.id==='rbud'){ const r=cur(); if(!r) return; r.budget=Math.max(100,Math.round((+e.target.value||S.budget)/100)*100); LS.set('races',RACES); renderYoso(); }
-  if(e.target.id==='hd-date'){ venues=null; renderPick(); loadVenues(); }
-  if(e.target.id==='jcd'){ renderPick(); }
+  if(e.target.id==='hd-date'){ loadVenues(); }
   if(e.target.id==='budget'){ saveSet(); }
 });
 setInterval(()=>{ if(!$('#t-race').hidden) renderList(); else if(!$('#t-yoso').hidden||!$('#t-ent').hidden){ $$('.fresh').forEach(()=>{}); const r=cur(); if(r){ const f=$('#'+(!$('#t-yoso').hidden?'yoso':'ent')+' .fresh'); if(f){ const tmp=document.createElement('div'); tmp.innerHTML=freshLine(r); f.replaceWith(tmp.querySelector('.fresh')); } } } },30000);

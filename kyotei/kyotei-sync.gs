@@ -10,7 +10,8 @@
  *  コードを直したら「デプロイを管理」→ 編集 →「新バージョン」（URLはそのまま）
  *
  * アプリからの呼び方（POST JSON, key 必須）：
- *  tool: venues {hd}            … その日の開催場
+ *  tool: venues {hd}            … その日の開催場（info に 状態・グレード・ナイター等・大会名・何日目）
+ *  tool: raceindex {jcd, hd}    … その場の1〜12Rの締切予定時刻と状態
  *  tool: race {jcd, rno, hd}    … 出走表＋直前情報＋オッズ（単勝・2連単・2連複・3連単）。取った時刻つきでシート「オッズ記録」に残す
  *  tool: result {jcd, rno, hd}  … 着順と払戻
  *  tool: get_values / update_values {range, values} … アプリの記録・設定の保存（使えるシートは OK_SHEETS だけ）
@@ -53,6 +54,40 @@ function parseVenues_(html) {
   const seen = {}, out = [];
   const re = /raceindex\?jcd=(\d\d)&(?:amp;)?hd=(\d{8})/g; let m;
   while ((m = re.exec(html))) { if (!seen[m[1]]) { seen[m[1]] = 1; out.push(m[1]); } }
+  return out;
+}
+
+// 本日のレース一覧から、場ごとの状態（「9R以降 発売中」など）・グレード・ナイター等・大会名・何日目
+const GRADE_ = { SG: 'SG', G1: 'G1', G2: 'G2', G3: 'G3', ippan: '一般' };
+const TIMEZ_ = { nighter: 'ナイター', morning: 'モーニング', midnight: 'ミッドナイト', summer: 'サマー' };
+function parseVenueInfo_(html) {
+  const out = [], seen = {};
+  tbodies_(html).forEach(tb => {
+    const m = tb.match(/raceindex\?jcd=(\d\d)&(?:amp;)?hd=(\d{8})/); if (!m || seen[m[1]]) return; seen[m[1]] = 1;
+    const c = cells_(tb); const o = { jcd: m[1], status: '', grade: '', time: '', title: '', period: '', day: '' };
+    if (c[1]) o.status = zh_(txt_(c[1])).replace(/\s+/g, ' ').replace(/Ｒ/g, 'R').trim();
+    c.forEach(td => {
+      const cls = (td.match(/class="([^"]*)"/) || [0, ''])[1];
+      const g = cls.match(/is-(SG|G1|G2|G3|ippan)/); if (g && !o.grade) o.grade = GRADE_[g[1]];
+      const z = cls.match(/is-(nighter|morning|midnight|summer)/); if (z && !o.time) o.time = TIMEZ_[z[1]];
+      if (/is-alignL/.test(cls) && /is-fBold/.test(cls) && !o.title) o.title = txt_(td).replace(/\s+/g, ' ');
+      const t = zh_(txt_(td)).replace(/\s+/g, ' ');
+      const d = t.match(/(\d{1,2}\/\d{1,2}-\d{1,2}\/\d{1,2})\s*(初日|最終日|\d+日目)?/); if (d && !o.period) { o.period = d[1]; o.day = d[2] || ''; }
+    });
+    out.push(o);
+  });
+  return out;
+}
+// 場のレース一覧から、1〜12Rの締切予定時刻と状態（発売終了／発売中／発売前）
+function parseRaceIndex_(html) {
+  const out = [];
+  tbodies_(html).forEach(tb => {
+    const c = cells_(tb); if (c.length < 3) return;
+    const r = zh_(txt_(c[0])).match(/^(\d{1,2})R/); const t = txt_(c[1]).match(/^(\d{1,2}:\d{2})$/);
+    if (!r || !t) return;
+    const s = txt_(c[2]);
+    out.push({ rno: +r[1], close: t[1], st: /発売終了/.test(s) ? 'done' : /投票|発売中/.test(s) ? 'open' : /中止/.test(s) ? 'cancel' : 'before' });
+  });
   return out;
 }
 
@@ -256,7 +291,8 @@ function doPost(e) {
       finally { lock.releaseLock(); }
     }
     if (!key || sent !== key) return out_({ error: 'bad_key' });
-    if (q.tool === 'venues') return out_({ venues: parseVenues_(get_('index', { hd: String(q.hd) })) });
+    if (q.tool === 'venues') { const h = get_('index', { hd: String(q.hd) }); return out_({ venues: parseVenues_(h), info: parseVenueInfo_(h) }); }
+    if (q.tool === 'raceindex') return out_({ races: parseRaceIndex_(get_('raceindex', { jcd: String(q.jcd), hd: String(q.hd) })) });
     if (q.tool === 'race') return out_(race_(q));
     if (q.tool === 'result') return out_(parseResult_(get_('raceresult', { rno: +q.rno, jcd: String(q.jcd), hd: String(q.hd) })));
     if (q.tool === 'get_values') {

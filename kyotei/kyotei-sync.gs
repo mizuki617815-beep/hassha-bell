@@ -29,11 +29,17 @@ function range_(a1) {
   return sh.getRange(m[2]);
 }
 
+const UA_ = { 'User-Agent': 'Mozilla/5.0 (fa-chan kyotei app; personal use)' };
+function url_(page, q) { return BR + page + '?' + Object.keys(q).map(k => k + '=' + encodeURIComponent(q[k])).join('&'); }
 function get_(page, q) {
-  const url = BR + page + '?' + Object.keys(q).map(k => k + '=' + encodeURIComponent(q[k])).join('&');
-  const res = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true, headers: { 'User-Agent': 'Mozilla/5.0 (fa-chan kyotei app; personal use)' } });
+  const res = UrlFetchApp.fetch(url_(page, q), { muteHttpExceptions: true, followRedirects: true, headers: UA_ });
   if (res.getResponseCode() !== 200) throw new Error('http_' + res.getResponseCode() + '_' + page);
   return res.getContentText('UTF-8');
+}
+// 何ページかをいっぺんに（並列で）取る。失敗したページは null
+function getAll_(pages, q) {
+  const rs = UrlFetchApp.fetchAll(pages.map(pg => ({ url: url_(pg, q), muteHttpExceptions: true, followRedirects: true, headers: UA_ })));
+  const o = {}; pages.forEach((pg, i) => { o[pg] = rs[i].getResponseCode() === 200 ? rs[i].getContentText('UTF-8') : null; }); return o;
 }
 
 // ---------- 解析（HTML文字列 → データ。Nodeでも試せるように、ここはGASの機能を使わない） ----------
@@ -157,23 +163,41 @@ function parseResult_(html) {
       (r.pay[cur] = r.pay[cur] || []).push([key, pay, pop]);
     });
   }
+  // スタート情報（本番の進入とST）と決まり手
+  const si = html.indexOf('スタート情報');
+  if (si >= 0) {
+    const seg = html.slice(si, si + 8000);
+    const re = /table1_boatImage1Number is-type(\d)">(\d)<\/span>[\s\S]*?table1_boatImage1TimeInner[^>]*>([^<]*)</g; let m, course = 0;
+    r.start = [];
+    while ((m = re.exec(seg)) && course < 6) { course++; const t = m[3].replace(/\s+/g, ' ').trim().split(' '); r.start.push({ course, waku: +m[2], st: t[0] || '' }); }
+  }
+  const km = html.match(/<th>決まり手<\/th>[\s\S]*?<td[^>]*>([^<]*)<\/td>/);
+  if (km) r.kimarite = km[1].trim();
   return r;
 }
 
 // ---------- アプリからの呼び出し ----------
+const PAGE_NAME_ = { beforeinfo: '直前情報', oddstf: '単勝オッズ', odds2tf: '2連単・2連複オッズ', odds3t: '3連単オッズ' };
 function race_(q) {
+  const t0 = Date.now();
   const p = { rno: +q.rno, jcd: String(q.jcd), hd: String(q.hd) };
   if (!/^\d\d$/.test(p.jcd) || !/^\d{8}$/.test(p.hd) || !(p.rno >= 1 && p.rno <= 12)) return { error: 'bad_args' };
-  const rl = parseRacelist_(get_('racelist', p));
+  const H = getAll_(['racelist', 'beforeinfo', 'oddstf', 'odds2tf', 'odds3t'], p);
+  if (H.racelist == null) return { error: 'fetch_failed', failed: ['出走表'] };
+  const rl = parseRacelist_(H.racelist);
   if (!rl.boats.length) return { error: 'no_race' };
-  let bf = { boats: {}, stex: [], weather: {} }, tan = {}, nt = {}, nf = {}, st = {};
-  try { bf = parseBefore_(get_('beforeinfo', p)); } catch (e) {}
-  try { tan = parseTan_(get_('oddstf', p)); } catch (e) {}
-  try { const h = get_('odds2tf', p); nt = parseGrid_(h, '2連単オッズ', 2); nf = parseNf_(h); } catch (e) {}
-  try { st = parseGrid_(get_('odds3t', p), '3連単オッズ', 3); } catch (e) {}
+  // failed = 取りに行けなかった／読めなかったページ（「まだ発売前で空」とは別）
+  const failed = [];
+  const take = (pg, f, empty) => { if (H[pg] == null) { failed.push(PAGE_NAME_[pg]); return empty; } try { return f(H[pg]); } catch (e) { failed.push(PAGE_NAME_[pg]); return empty; } };
+  const bf = take('beforeinfo', parseBefore_, { boats: {}, stex: [], weather: {} });
+  const tan = take('oddstf', parseTan_, {});
+  const two = take('odds2tf', h => ({ nt: parseGrid_(h, '2連単オッズ', 2), nf: parseNf_(h) }), { nt: {}, nf: {} });
+  const st = take('odds3t', h => parseGrid_(h, '3連単オッズ', 3), {});
+  const nt = two.nt, nf = two.nf;
   const at = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd HH:mm:ss');
   const close = rl.closes[p.rno - 1] || '';
-  const res = { at, close, racelist: rl, before: bf, odds: { tan, nt, nf, st } };
+  const tenji = Object.keys(bf.boats || {}).some(w => (bf.boats[w] || {}).tenji > 0);
+  const res = { at, close, racelist: rl, before: bf, odds: { tan, nt, nf, st }, failed, tenji, ms: Date.now() - t0 };
   if (Object.keys(st).length) {
     try {
       const sh = range_('オッズ記録!A1').getSheet();
@@ -183,6 +207,7 @@ function race_(q) {
       sh.appendRow([at, p.hd, p.jcd, p.rno, close, mins, JSON.stringify(tan), JSON.stringify(nt), JSON.stringify(nf), JSON.stringify(st)]);
     } catch (e) { res.logError = String(e); }
   }
+  res.ms = Date.now() - t0;
   return res;
 }
 

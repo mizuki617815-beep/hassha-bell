@@ -186,6 +186,7 @@ function race_(q) {
   if (H.racelist == null) return { error: 'fetch_failed', failed: ['出走表'] };
   const rl = parseRacelist_(H.racelist);
   if (!rl.boats.length) return { error: 'no_race' };
+  if (rl.boats.length !== 6) return { error: 'fetch_failed', failed: ['出走表（' + rl.boats.length + '艇しか読めない）'] };
   // failed = 取りに行けなかった／読めなかったページ（「まだ発売前で空」とは別）
   const failed = [];
   const take = (pg, f, empty) => { if (H[pg] == null) { failed.push(PAGE_NAME_[pg]); return empty; } try { return f(H[pg]); } catch (e) { failed.push(PAGE_NAME_[pg]); return empty; } };
@@ -194,17 +195,28 @@ function race_(q) {
   const two = take('odds2tf', h => ({ nt: parseGrid_(h, '2連単オッズ', 2), nf: parseNf_(h) }), { nt: {}, nf: {} });
   const st = take('odds3t', h => parseGrid_(h, '3連単オッズ', 3), {});
   const nt = two.nt, nf = two.nf;
+  // 件数で確かめる。0件は「発売前」、出る艇が4〜6艇のときの件数ならOK、それ以外は読めていないので failed
+  const OKN = { tan: [4, 5, 6], nt: [12, 20, 30], nf: [6, 10, 15], st: [24, 60, 120] };
+  const NAME = { tan: '単勝オッズ', nt: '2連単・2連複オッズ', nf: '2連単・2連複オッズ', st: '3連単オッズ' };
+  const books = { tan, nt, nf, st }, odds = { tan: {}, nt: {}, nf: {}, st: {} }, oddsState = {};
+  Object.keys(OKN).forEach(k => {
+    const n = Object.keys(books[k]).length;
+    if (failed.indexOf(NAME[k]) >= 0) oddsState[k] = 'failed';
+    else if (n === 0) oddsState[k] = 'none';
+    else if (OKN[k].indexOf(n) >= 0) { oddsState[k] = 'ok'; odds[k] = books[k]; }
+    else { oddsState[k] = 'failed'; if (failed.indexOf(NAME[k]) < 0) failed.push(NAME[k]); }
+  });
   const at = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd HH:mm:ss');
   const close = rl.closes[p.rno - 1] || '';
   const tenji = Object.keys(bf.boats || {}).some(w => (bf.boats[w] || {}).tenji > 0);
-  const res = { at, close, racelist: rl, before: bf, odds: { tan, nt, nf, st }, failed, tenji, ms: Date.now() - t0 };
-  if (Object.keys(st).length) {
+  const res = { at, close, racelist: rl, before: bf, odds, oddsState, failed, tenji, ms: Date.now() - t0 };
+  if (oddsState.st === 'ok') {
     try {
       const sh = range_('オッズ記録!A1').getSheet();
       if (sh.getLastRow() === 0) sh.appendRow(['取った時刻', '日付', '場', 'R', '締切', '締切まで(分)', '単勝', '2連単', '2連複', '3連単']);
       let mins = '';
       if (/^\d{1,2}:\d\d$/.test(close)) { const [hh, mm] = close.split(':').map(Number); const now = new Date(Utilities.formatDate(new Date(), 'Asia/Tokyo', "yyyy-MM-dd'T'HH:mm:ss") + 'Z'); const cl = new Date(Date.UTC(+p.hd.slice(0, 4), +p.hd.slice(4, 6) - 1, +p.hd.slice(6), hh, mm)); mins = Math.round((cl - now) / 60000); }
-      sh.appendRow([at, p.hd, p.jcd, p.rno, close, mins, JSON.stringify(tan), JSON.stringify(nt), JSON.stringify(nf), JSON.stringify(st)]);
+      sh.appendRow([at, p.hd, p.jcd, p.rno, close, mins, JSON.stringify(odds.tan), JSON.stringify(odds.nt), JSON.stringify(odds.nf), JSON.stringify(odds.st)]);
     } catch (e) { res.logError = String(e); }
   }
   res.ms = Date.now() - t0;

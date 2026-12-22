@@ -2,7 +2,9 @@
 """材料の追加テストと、見送りの線のテスト（kyotei-ai）。Python標準だけで動く。
 
 やり方は先に決めておく（結果を見てから変えない）:
-・1着モデル（今の15項目）に材料を1つずつ足して、「前の年で作る→次の年で試す」を年ごとにやる
+・1着モデル（今の15項目）に材料を1つずつ足して（まとめて足さない）、「前の年で作る→次の年で試す」を年ごとにやる
+・採用の線: 試すどの年も差がマイナスで、日ごとの誤差の2倍を足しても0を超えないこと
+・見送りの線は、作る期間で「温度」を決めて確率の強気すぎを直してから引く（温度は試す期間には合わせない）
 ・1着の対数損失（小さいほど良い）が、足す前より下がるかを、日ごとにまとめた誤差つきで出す
 ・試した材料の数も書く（たくさん試すと、偶然よく見えるものが混ざるため）
 ・見送りの線は2本だけ先に決めておく。線に当たったレースで、ふだんの買い目（3連単フォーメーション・予算1,000円）
@@ -23,10 +25,12 @@ import kenshou as K
 # 試す材料（名前, 何個の数字か）。順番も先に決めておく
 TRIALS = [
     ('レース種類（1号艇×準優・優勝戦／選抜・特選）', 2),
-    ('選手のその枠での1着率（過去の成績、平均へ寄せる）', 1),
-    ('節間成績（同じ場で直近6日以内の着順の平均）', 1),
+    ('選手のその枠での1着率（場×枠の基礎率へ寄せた上振れ・下振れ）', 1),
+    ('節間成績（同じ節の2連対率の上振れ・下振れ＋初日の印）', 2),
 ]
-LINES = [('モデル1位の確率が75%以上', 0.75), ('モデル1位の確率が65%以上', 0.65)]
+# 採用の線（先に決める）: 試す年がどの年も差がマイナスで、日ごとの誤差の2倍を足しても0を超えないこと
+ADOPT = 2.0
+LINES = [('温度で直したモデル1位の確率が75%以上', 0.75), ('温度で直したモデル1位の確率が65%以上', 0.65)]
 
 
 def d_(ymd):
@@ -36,39 +40,66 @@ def d_(ymd):
 def extras(rows):
     """各レース・各艇の追加の材料。その日より前の成績だけを使う（先の結果を混ぜない）"""
     waku = defaultdict(lambda: [[0, 0] for _ in range(6)])   # 選手 -> 枠ごとの [出走, 1着]
-    allw = [[0, 0] for _ in range(6)]
-    recent = defaultdict(list)                               # 選手 -> [(日付, 場, 着順)]
+    jw = defaultdict(lambda: [[0, 0, 0] for _ in range(6)])  # 場 -> 枠ごとの [出走, 1着, 2連対]
+    gw = [[0, 0, 0] for _ in range(6)]
+    ser = {}                                                 # 選手 -> (場, モーター番号, 最後の日, [(枠, 2連対)])
     out = []
     day, pend = None, []
     for k, r, bs, o in rows:
         if k[0] != day:
-            for t, w, jcd, ymd, ch in pend:
+            for t, w, jcd, ymd, ch, mo in pend:
                 waku[t][w][0] += 1
                 waku[t][w][1] += ch == 1
-                allw[w][0] += 1
-                allw[w][1] += ch == 1
-                recent[t].append((ymd, jcd, ch))
-                if len(recent[t]) > 14:
-                    recent[t].pop(0)
+                for c in (jw[jcd][w], gw[w]):
+                    c[0] += 1
+                    c[1] += ch == 1
+                    c[2] += ch <= 2
+                s0 = ser.get(t)
+                # 同じ場・同じモーターで、間が3日以内なら同じ節とみなす（節の区切りがデータに無いので）
+                if s0 and s0[0] == jcd and s0[1] == mo and 0 <= (d_(ymd) - d_(s0[2])).days <= 3:
+                    s0[3].append((w, 1 if ch <= 2 else 0))
+                    ser[t] = (jcd, mo, ymd, s0[3])
+                else:
+                    ser[t] = (jcd, mo, ymd, [(w, 1 if ch <= 2 else 0)])
             pend, day = [], k[0]
         today = d_(k[0])
         typ = r.get('type', '') or ''
         semi = 1.0 if ('準優' in typ or '優勝' in typ) else 0.0
         sen = 1.0 if ('選抜' in typ or '特選' in typ) else 0.0
+
+        def rate(w, i):
+            c, g = jw[k[1]][w], gw[w]
+            gr = g[i] / g[0] if g[0] else (1 / 6 if i == 1 else 1 / 3)
+            return (c[i] + 50 * gr) / (c[0] + 50)          # 場×枠の基礎率（薄い場は全国へ寄せる）
         X = []
         for w, b in enumerate(bs):
             t = b['toban']
-            base = allw[w][1] / allw[w][0] if allw[w][0] else 1 / 6
             n, win = waku[t][w]
+            base = rate(w, 1)
             wr = (win + 10 * base) / (n + 10) - base
-            prev = [ch for (ymd, jcd, ch) in recent[t] if jcd == k[1] and 0 < (today - d_(ymd)).days <= 6]
-            sec = (3.5 - sum(prev) / len(prev)) / 2 if prev else 0.0
-            X.append([[semi if w == 0 else 0.0, sen if w == 0 else 0.0], [wr * 5], [sec]])
+            s0 = ser.get(t)
+            mo = b.get('motor', '')
+            if s0 and s0[0] == k[1] and s0[1] == mo and 0 < (today - d_(s0[2])).days <= 3 and s0[3]:
+                dev = sum(x - rate(ww, 2) for ww, x in s0[3]) / len(s0[3])
+                sec = [dev * 3, 0.0]
+            else:
+                sec = [0.0, 1.0]                                  # 節の初日など、材料が無い印
+            X.append([[semi if w == 0 else 0.0, sen if w == 0 else 0.0], [wr * 5], sec])
             ch = b.get('chaku', '')
             if ch.isdigit():
-                pend.append((t, w, k[1], k[0], int(ch)))
+                pend.append((t, w, k[1], k[0], int(ch), mo))
         out.append(X)
     return out
+
+
+def temp_fit(pairs):
+    """温度 τ を、作る期間の1着の対数損失がいちばん小さくなる値に（0.6〜1.6を0.02刻み）"""
+    best = (1e9, 1.0)
+    for i in range(51):
+        tau = 0.6 + 0.02 * i
+        ll = sum(-math.log(K.softmax([v / tau for v in sc])[y]) for sc, y in pairs) / len(pairs)
+        best = min(best, (ll, tau))
+    return best[1]
 
 
 def fit1(rows, ast, ext, idx, T, use):
@@ -125,6 +156,16 @@ def bet3t(p1, P, budget=1000):
     return cs, unit
 
 
+def mse(pairs):
+    by = defaultdict(list)
+    for d, x in pairs:
+        by[d].append(x)
+    dm = [sum(v) / len(v) for v in by.values()]
+    m = sum(x for _, x in pairs) / len(pairs)
+    v = sum((x - sum(dm) / len(dm)) ** 2 for x in dm) / max(1, len(dm) - 1)
+    return m, math.sqrt(v / len(dm))
+
+
 def roi(L):
     inv = sum(x[0] for x in L)
     ret = sum(x[1] for x in L)
@@ -144,8 +185,10 @@ def run(data_dir, out_dir):
     ext = extras(rows)
     years = sorted({k[0][:4] for k, _, _, _ in rows})
     out = ['競艇 kyotei-ai 材料のテスト', '読み込んだレース %d。試した材料は %d 個、見送りの線は %d 本（全部先に決めたもの）。' % (len(rows), len(TRIALS), len(LINES)),
-           'やり方: 前の年1年分で作って次の年で試す。1着の対数損失の差（足した後−足す前）。マイナスなら足した方が良い。', '']
+           'やり方: 前の年1年分で作って次の年で試す。材料は1つずつ足す。1着の対数損失の差（足した後−足す前）。マイナスなら足した方が良い。',
+           '節間成績の「節」は、同じ場・同じモーター番号で、間が3日以内の出走をひとまとめにしたもの（データに節の区切りが無いため）。', '']
     total = defaultdict(list)
+    peryear = defaultdict(list)
     lines_res = defaultdict(lambda: defaultdict(list))
     for y in years[1:]:
         py = str(int(y) - 1)
@@ -164,9 +207,17 @@ def run(data_dir, out_dir):
             l = ll1(rows, ast, ext, te, T, w, u)
             diff = [(d, a - b[1]) for (d, a), b in zip(l, base)]
             total[u] += diff
+            peryear[u].append(mse(diff))
             out.append('  ＋%s: 差 %s　足した重み %s' % (name, K.dstat(diff), ', '.join('%.3f' % v for v in w[15:])))
-        # 見送りの線（今の15項目のモデルと、ふだんの2・3着モデルで）
+        # 見送りの線（今の15項目のモデルと、ふだんの2・3着モデルで）。温度は作る期間で決める
         M = K.train(rows, ast, tr)
+        sc_tr = []
+        for i in tr:
+            k, r, bs, o = rows[i]
+            X = K.feat(r, bs, ast[i], M['T'])
+            sc_tr.append(([sum(a * b for a, b in zip(M['w1'], x)) for x in X], o[1]))
+        tau = temp_fit(sc_tr)
+        cal_te = []
         h = len(te) // 2
         for part, ids in (('前半', te[:h]), ('後半', te[h:])):
             for i in ids:
@@ -174,16 +225,22 @@ def run(data_dir, out_dir):
                 sp = K.fnum(r.get('st_pay'))
                 if not sp or 2 not in o or 3 not in o:
                     continue
-                p1, P = K.race_probs(M, K.feat(r, bs, ast[i], M['T']))
+                X = K.feat(r, bs, ast[i], M['T'])
+                p1, P = K.race_probs(M, X)
+                sc = [sum(a * b for a, b in zip(M['w1'], x)) for x in X]
+                pc = K.softmax([v / tau for v in sc])            # 温度で直した1着の確率
+                cal_te.append((k[0], -math.log(pc[o[1]]) + math.log(p1[o[1]])))
                 cs, unit = bet3t(p1, P)
                 win = (o[1], o[2], o[3])
                 rec = (unit * len(cs), sp * unit / 100 if win in cs else 0)
                 for ln, th in LINES:
-                    lines_res[ln][(y, part, max(p1) >= th)].append(rec)
+                    lines_res[ln][(y, part, max(pc) >= th)].append(rec)
+        out.append('  温度 %.2f（1より大きいと、元の確率が強気すぎだった）。試す年で直した後−直す前の1着の対数損失: %s' % (tau, K.dstat(cal_te)))
         out.append('')
-    out.append('■ 全部の年を合わせた材料の差')
+    out.append('■ 全部の年を合わせた材料の差と判定（線: どの年も差がマイナス、誤差の%.0f倍を足しても0を超えない）' % ADOPT)
     for u, (name, _) in enumerate(TRIALS):
-        out.append('  %s: %s' % (name, K.dstat(total[u])))
+        ok = bool(peryear[u]) and all(m + ADOPT * se < 0 for m, se in peryear[u])
+        out.append('  %s: %s → %s' % (name, K.dstat(total[u]), '採用の線を満たす' if ok else '満たさない'))
     out.append('')
     out.append('■ 見送りの線（ふだんの買い目＝3連単フォーメーション・予算1,000円の回収率）')
     for ln, _ in LINES:
@@ -191,7 +248,8 @@ def run(data_dir, out_dir):
         for key in sorted({(y, p) for (y, p, _) in lines_res[ln]}):
             on = lines_res[ln][key + (True,)]
             off = lines_res[ln][key + (False,)]
-            out.append('   %s年%s  線に当たる: %s ／ 当たらない: %s' % (key[0], key[1], roi(on), roi(off)))
+            sh = 100.0 * len(on) / max(1, len(on) + len(off))
+            out.append('   %s年%s  線に当たる（全体の%.1f%%）: %s ／ 当たらない: %s' % (key[0], key[1], sh, roi(on), roi(off)))
     out.append('')
     out.append('読み方: 材料は、全部の年で差がマイナスで、±の2倍より大きく離れているものだけ「効きそう」。')
     out.append('見送りの線は、どの年の前半・後半でも「線に当たる」方が回収が低く、最大払戻を除いても同じなら候補。')

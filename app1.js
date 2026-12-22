@@ -1648,7 +1648,7 @@ function esc(x){return String(x??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt
 /* 📦 占い・タロットの文章（約150KB）は fdata.js に分けた（2026-12-10 renewal 第3弾）。
    最初の表示を軽くして、アプリを更新しても文章のファイルは取り直さない。占いを描くときに読み込む（開いて少ししたら先に読んでおく）。
    読み込めないときは占いの所にだけお知らせを出して、ほかのタブはそのまま動く */
-const FDATA_V="20261210a";let FDATA_P=null;
+const FDATA_V="20261223a";let FDATA_P=null;
 function fdataLoad(){if(window.FDATA_OK)return Promise.resolve(true);return FDATA_P||(FDATA_P=new Promise(res=>{const sc=document.createElement("script");sc.src="fdata.js?v="+FDATA_V;sc.onload=()=>res(!!window.FDATA_OK);sc.onerror=()=>{FDATA_P=null;res(false)};document.head.appendChild(sc)}))}
 function fdataFail(){const el=document.getElementById("fTarot");if(el&&!el.querySelector(".fdFail"))el.insertAdjacentHTML("afterbegin",'<div class="note fdFail" style="text-align:center;padding:10px">🧸 占いの文章を読み込めなかったよ。電波のいいところで開き直してね</div>');const sp=document.getElementById("tSp");if(sp)sp.style.display="none"} /* じっくりタロットも文章を使うので、読めるまでかくす */
 function fdataOk(){document.querySelectorAll(".fdFail").forEach(x=>x.remove());const sp=document.getElementById("tSp");if(sp&&sp.style.display==="none"){sp.style.display="";if(window.spRender)try{window.spRender(true)}catch(e){}}}

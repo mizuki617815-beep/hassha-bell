@@ -200,11 +200,18 @@ function parseNf_(html) {
   return o;
 }
 
+// あいことば：プロパティ名は KEY（key・Key などでも可）、前後の空白は無視
+function key_() {
+  const all = PropertiesService.getScriptProperties().getProperties();
+  const name = Object.keys(all).find(k => k.trim().toUpperCase() === 'KEY');
+  return name ? String(all[name]).trim() : '';
+}
+
 function doPost(e) {
   try {
     const q = JSON.parse(e.postData.contents || '{}');
-    const key = PropertiesService.getScriptProperties().getProperty('KEY');
-    if (!key || q.key !== key) return out_({ error: 'bad_key' });
+    const key = key_();
+    if (!key || String(q.key || '').trim() !== key) return out_({ error: 'bad_key' });
     if (q.tool === 'venues') return out_({ venues: parseVenues_(get_('index', { hd: String(q.hd) })) });
     if (q.tool === 'race') return out_(race_(q));
     if (q.tool === 'result') return out_(parseResult_(get_('raceresult', { rno: +q.rno, jcd: String(q.jcd), hd: String(q.hd) })));

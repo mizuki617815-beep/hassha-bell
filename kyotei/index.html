@@ -587,7 +587,7 @@ function renderYoso(){
 }
 
 // ---------- 記録 ----------
-function recs(){return LS.get('recs',[])}
+function recs(){return LS.get('recs',[]).map(r=>Object.assign({status:'buy'},r))} // 前の版の記録は「買った」として読む
 async function syncRecs(){
   const R=recs(); if(!(S.gas&&S.key)&&!window.__kyoteiMock) return;
   const head=['日付','場','R','券種','買い目','点数','1点','投資','買った/見送り','結果','払戻','記録した時刻','オッズの時刻','締切まで(分)','展示','モデル','見立ての1位','オッズの1位','展示の進入','本番の進入','決まり手','F(枠順)','チルト(枠順)','部品交換(枠順)','展示ST(枠順)','本番ST(コース順)','風速','風向き(公式の番号)','波','組(内部)'];

@@ -256,7 +256,7 @@ function plan(){
         [a,"✈️","羽田空港 第3ターミナル",st0!=null?"改札からオフィスまで あるいて7分":`目標は${hm(target)}着`]];
       if(st0!=null)rows.push([st0,"🧸","お仕事スタート",esc(shp.title||"")]);
       return{kind,at:+day+home*60000,lbl:{prev:"ひとつ前",best:"おすすめ",next:"ひとつ後"}[kind],big:home,bigL:"おうちを出る",lv,st,rows,say:say(tr,kind)}};
-    PLAN={opts:[p?opt(p,"prev"):null,opt(b,"best"),n?opt(n,"next"):null].filter(Boolean),sel:"best",dia:diaL};
+    PLAN={opts:[p?opt(p,"prev"):null,opt(b,"best"),n?opt(n,"next"):null].filter(Boolean),sel:"best",dia:diaL,dk:ymd(day)};
   }else{
     const list=table("back",day).filter(tr=>tr.m>=target+S.t3).slice(0,3);
     if(!list.length){out.innerHTML=none(`${M}/${D}の${hm(target)}からは、もう電車がないみたい…`);return}
@@ -269,6 +269,13 @@ function plan(){
   drawPlan();
 }
 let PLAN=null;
+/* あしたタブ：出る時間と帰る時間の雨（傘いる？）。天気のデータ（WX.slots の1時間ごと）から出す。見本 2026-12-23 */
+function planUmb(dk,leaveMin){try{if(!WX||!WX.slots)return"";const q=WX.slots.find(x=>x.date===dk);if(!q||!q.hh)return"";
+  const one=(lbl,min)=>{const h=Math.floor((((min%1440)+1440)%1440)/60),t=q.hh[h];if(!t)return"";const[c,p,pr]=t;
+    const wet=typeof hourWet==="function"?hourWet(c,p,pr):(p>=50);const tip=wet?"☔ 雨っぽい・傘を持ってね":p>=30?`🌂 降水${p}%・折りたたみがあると安心`:`👌 降水${p==null?"—":p}%・傘はいらなさそう`;
+    return`<div class="ppUmbR"><b>${lbl}</b><span>${h}時台</span><em>${tip}</em></div>`};
+  const sh=SHIFTS[dk],back=sh&&!sh.off&&sh.end!=null?one("帰り",sh.end):"";
+  const a=one("行き",leaveMin);return a||back?`<div class="ppUmb">${a}${back}</div>`:""}catch(e){return""}}
 function drawPlan(){const out=document.getElementById("pRes");if(!PLAN||!out)return;
   const o=PLAN.opts.find(x=>x.kind===PLAN.sel)||PLAN.opts[0];
   const chips=PLAN.opts.length>1?`<div class="ppPick" role="tablist" aria-label="ほかの電車">${PLAN.opts.map(x=>`<button type="button" role="tab" class="ppChip lv-${x.lv||"no"}${x===o?" on":""}" data-k="${x.kind}" aria-selected="${x===o}"${x.st?` title="${plain0(x.st)}" aria-label="${x.lbl} ${hm(x.big)} ${plain0(x.st)}"`:""}><span class="ppChipL">${x.kind==="best"?"⭐ ":""}${x.lbl}</span><span class="ppChipT">${hm(x.big)}</span></button>`).join("")}</div>`:"";
@@ -277,7 +284,7 @@ function drawPlan(){const out=document.getElementById("pRes");if(!PLAN||!out)ret
   out.innerHTML=`<div class="ppHero lv-${o.lv||"no"}"><div class="ppHeroRow">${clk}<div class="ppHeroM"><div class="ppHeroL">${o.bigL}</div><div class="ppHeroT">${hm(o.big)}</div></div><div class="ppLeft" id="ppLeft" data-at="${o.at}"></div></div>${o.st?`<div class="ppHeroSt">${o.st}</div>`:""}</div>
     <div class="ppSay"><img src="plan-bear.webp" alt=""><p>${o.say}</p></div>${chips}
     <ol class="ppLine">${o.rows.map((r,i)=>`<li class="${i===0||i===o.rows.length-1?"ppEnd":""}"><span class="ppTm">${hm(r[0])}</span><span class="ppDot" aria-hidden="true">${r[1]}</span><span class="ppTx"><b>${r[2]}</b>${r[3]?`<span class="ppSub">${r[3]}</span>`:""}</span></li>`).join("")}</ol>
-    <div class="ppDia">${PLAN.dia}で計算したよ</div>`;ppLeftTick(jstNow())}
+    ${S.tab==="go"&&PLAN.dk?planUmb(PLAN.dk,o.big):""}<div class="ppDia">${PLAN.dia}で計算したよ</div>`;ppLeftTick(jstNow())}
 const plain0=h=>String(h).replace(/<[^>]+>/g,"").replace(/"/g,"");
 // 出るまで（帰りは着くまで）あと何時間何分か。24時間より先・過ぎたあとは出さない
 function ppLeftTick(now){const el=document.getElementById("ppLeft");if(!el)return;const d=Math.round((+el.dataset.at-+now)/60000);

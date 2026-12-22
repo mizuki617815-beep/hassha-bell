@@ -1913,3 +1913,11 @@ body.dark .fuHero>b{color:var(--lavInkD)}
 .fuOk{padding:10px 12px;border-radius:var(--r-m);background:var(--ok-bg);color:var(--ok);font-weight:800;font-size:var(--fs-base);line-height:1.6}
 .fuOk b{font-size:var(--fs-l)}
 .fuNg{padding:10px 12px;border-radius:var(--r-m);background:var(--warn-bg);color:var(--warn);font-weight:800;font-size:var(--fs-s);line-height:1.6}
+
+/* あしたタブ：行き・帰りの傘（見本 2026-12-23） */
+.ppUmb{display:grid;gap:6px;margin:10px 0 2px;padding:10px 12px;border-radius:var(--r-m);background:rgba(143,184,255,.12);border:1px dashed rgba(143,184,255,.55)}
+.ppUmbR{display:flex;align-items:baseline;gap:8px;font-size:var(--fs-m)}
+.ppUmbR b{flex:0 0 auto;font-size:var(--fs-s);padding:1px 8px;border-radius:var(--r-s);background:var(--card);color:var(--sub)}
+.ppUmbR span{flex:0 0 auto;font-size:var(--fs-s);color:var(--sub)}
+.ppUmbR em{font-style:normal;font-weight:700}
+body.dark .ppUmb{background:rgba(143,184,255,.10);border-color:rgba(143,184,255,.35)}

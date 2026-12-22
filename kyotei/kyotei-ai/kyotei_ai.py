@@ -359,6 +359,10 @@ def main(argv):
         import kenshou
         kenshou.run(DATA, export_dir())
         return
+    if len(argv) >= 2 and argv[1] == 'zairyou':
+        import zairyou
+        zairyou.run(DATA, export_dir())
+        return
     if len(argv) >= 2 and argv[1] == 'selftest':
         t = os.path.join(HERE, 'tests')
         races, boats = day_rows('20261203', open(os.path.join(t, 'K261203.TXT'), encoding='cp932').read(),
@@ -378,6 +382,8 @@ def main(argv):
     export()
     import kenshou
     kenshou.run(DATA, export_dir())
+    import zairyou
+    zairyou.run(DATA, export_dir())
 
 
 if __name__ == '__main__':

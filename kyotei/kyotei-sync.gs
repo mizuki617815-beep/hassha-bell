@@ -192,12 +192,20 @@ function parseResult_(html) {
       let j = 0;
       if (/rowspan/.test(c[0]) || /(連単|連複|単勝|複勝|拡連複)/.test(txt_(c[0]))) { cur = txt_(c[0]); j = 1; }
       const combo = (c[j] || '').match(/numberSet1_number[^>]*>(\d)/g);
-      if (!combo) return;
+      if (!combo) {
+        const t = txt_(c[j] || '');
+        if (/不成立/.test(t) && cur) (r.void = r.void || []).push(cur);
+        if (/特払/.test(t) && cur) (r.special = r.special || {})[cur] = n_(txt_(c[j + 1]));
+        return;
+      }
       const key = combo.map(x => x.slice(-1)).join('-');
       const pay = n_(txt_(c[j + 1])), pop = n_(txt_(c[j + 2]));
       (r.pay[cur] = r.pay[cur] || []).push([key, pay, pop]);
     });
   }
+  // 返還（欠場・フライングなどで返す艇）
+  const hi = html.indexOf('<th>返還</th>');
+  if (hi >= 0) { const seg = html.slice(hi, html.indexOf('</table>', hi)); const hm = seg.match(/numberSet1_number[^>]*>(\d)</g); if (hm) r.henkan = hm.map(x => +x.slice(-2, -1)); }
   // スタート情報（本番の進入とST）と決まり手
   const si = html.indexOf('スタート情報');
   if (si >= 0) {

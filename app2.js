@@ -126,12 +126,12 @@ window.ktEst=key=>{const[y,m]=key.split("-").map(Number);const c=monthCalc(y,m);
 function render(){
   if(!$("ktSum"))return;
   // ⏱ 丸めの境目ゲージ：「◯時間30分」をこえるたびに1時間ふえる。今の時間が同じあいだ（前の境目〜次の境目の60分）のどこにいるか（2026-11-26）
-  const otGauge=(ot,rate)=>{if(!(ot>=0))return"";const r=ot%60,H=Math.floor(ot/60),up=r>=30,next=(up?H+1:H)*60+30,left=next-ot,pct=Math.round((60-left)/60*100),
-    nh=up?H+2:H+1,fm=t=>`${Math.floor(t/60)}時間${t%60?t%60+"分":""}`;
+  const otGauge=(ot,rate)=>{if(!(ot>=0))return"";const r=ot%60,H=Math.floor(ot/60),up=r>=30,next=(up?H+1:H)*60+30,left=next-ot,lo=Math.max(0,next-60),pct=Math.round((ot-lo)/(next-lo)*100), /* 月はじめ（0時間30分まで）はゲージを0〜30分にする 2026-12-22 */
+    nh=up?H+2:H+1,fm=t=>{t=Math.max(0,t);return`${Math.floor(t/60)}時間${t%60?t%60+"分":""}`};
     const msg=up?`${H+1}時間に切り上がり済みだよ🧸あと<b>${left}分</b>は残業しても残業代は増えないよ🧸早く帰ろ！`
       :`あと<b>${left}分</b>残業すると、残業代が1時間ぶん増えるよ🧸（いまは${H}時間${r}分だから、${H}時間で計算されてるよ）`;
     return`<div class="otGauge"><div class="otBar rw${up?" wait":""}"><i style="width:${pct}%"></i><span class="rwPl" style="left:${Math.max(6,Math.min(94,pct))}%">✈️</span></div>
-      <div class="otEnds"><span>${fm(next-60)}</span><span>${fm(next)}で${nh}時間${rate>0?`（+¥${rate.toLocaleString()}）`:""}</span></div><div class="otMsg">${msg}</div></div>`};
+      <div class="otEnds"><span>${fm(lo)}</span><span>${fm(next)}で${nh}時間${rate>0?`（+¥${rate.toLocaleString()}）`:""}</span></div><div class="otMsg">${msg}</div></div>`};
   const y=cur.y,m=cur.m,c=monthCalc(y,m),key=mk(y,m);
   $("ktMonLabel").textContent=`${y}年${m}月`;
   const hasShift=Object.keys(SH()).some(k=>k.startsWith(key));

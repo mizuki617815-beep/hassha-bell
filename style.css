@@ -1828,6 +1828,8 @@ details[open]>*:not(summary){animation:dtIn .32s var(--ease-out)}
 .recHead h3{font-size:min(var(--fs-xl),3.9vw);letter-spacing:-.02em}
 /* 380px以下（小さいiPhone）：日付と曜日は1行に。ダイヤの印だけ次の行へ。朝・昼・夜の欄がはみ出さないように少しつめる */
 .date{white-space:nowrap}
+/* 420px以下：ダイヤの印は日付の下の行へ（390pxで「現在時刻」とかさなっていた 2026-12-22 総点検） */
+@media (max-width:420px){.datebox>div:first-child{flex-wrap:wrap!important;row-gap:2px}}
 @media (max-width:380px){
   .datebox>div:first-child{flex-wrap:wrap!important;row-gap:2px}
   .date{font-size:22px!important}.clock{font-size:22px!important}

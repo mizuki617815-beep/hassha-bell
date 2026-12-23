@@ -177,7 +177,7 @@ section.card>h2:first-child,details.card>h2:first-child,section.card>.pbx:first-
 .dr table{width:100%;border-collapse:collapse}
 .dr table td,.dr table th{padding:4px 6px;border-bottom:1px solid var(--line)}
 button{min-height:44px}
-.bd{line-height:1.6}
+.bd{line-height:1.6}.bd.ag,b.ag{border:1.5px solid transparent;white-space:nowrap}.ag.S{background:light-dark(#8a5a00,#ffd257);color:light-dark(#fff,#2b1e00)}.ag.A{background:light-dark(#0f6f58,#7fdcc5);color:light-dark(#fff,#0b2a22)}.ag.B{background:transparent;color:var(--pos);border-color:currentColor}.ag.C,.ag.D{background:transparent;color:var(--mut);border-color:light-dark(#b9aacb,#6f6599)}.ag.D{border-style:dashed}.nm>b{margin-right:5px}.nm>.bd{margin:0 5px 0 0;white-space:nowrap}b.ag{font-size:11px;padding:0 5px;border-radius:99px}
 button{min-height:44px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ff8fb3;outline-offset:2px}.chip.today{border:2px solid #ffd166}#topBtn{position:fixed;right:14px;bottom:84px;z-index:50;border-radius:999px;padding:12px 16px}/* 2026-12-18 一括修正：文字列切れ防止・ヘッダー被り防止 */
 html{scroll-padding-top:calc(var(--hdh,90px) + 8px)}
 .legend,.padbar{top:var(--hdh,90px)}
@@ -411,6 +411,7 @@ const HELP=[
  ['危険人気','人気なのに指数が低い馬。表示だけで買い目には効かせてないよ'],
  ['狙い帯','7〜9番人気で単勝10〜19.9倍の馬だよ（中央だけ）。中央の5年分で、同じ人気帯のほかの馬より複勝の回収率が毎年上だった（83%対71%、11〜12月の474レースでも87%対70%）。でも100%は超えてないから、買い目と指数はそのまま、目印だけだよ'],
  ['隠れ好走','前走の着順ほど中身が悪くなかった馬だよ。上がり3位以内なのに4着以下、4コーナーで後ろの3分の1から5着以内、勝ち馬と0.5秒以内の4着以下のどれか。あとで約1万レースで調べ直したら、買って得になるとまでは言えなかったので、表示と記録だけで買い目は変えないよ'],
+ ['上がり','同じ芝・ダートの、1年以内の近い5走のうち、上がり3Fが速かった2走で決めた印。同じ条件の平均や、そのレースの平均より何秒速いかで比べてるよ。Sがいちばん速くて、A・B・C・Dの順。よく来るのはSからだけど、オッズもその分安いから、買い目には使ってないよ'],
  ['買い目入り','この馬はもう買い目に入ってるよ'],
  ['買い目外','この馬は今の買い目に入ってないよ'],
  ['買い目に入れる','この子は買い目に足してあるよ'],
@@ -2036,12 +2037,23 @@ function hidBadge(x){const o=x.hid;if(!o||!o.k||!o.k.length)return '';return `<s
 function hidSnap(r){try{return r.horses.filter(h=>!h.scratch).map(h=>({no:h.no,o:hidOf(h)})).filter(x=>!x.o.nd&&x.o.k&&x.o.k.length).map(x=>{const h=r.horses.find(y=>y.no===x.no);return {no:x.no,k:x.o.k.map(y=>y.t),odds:h.odds||null,pop:h.pop||null,c:hidCand(h)?1:0}})}catch(e){return []}}
 function hidHas(r){return (r.horses||[]).some(h=>!hidOf(h).nd)}
 function hidTxt(r){if(!hidHas(r))return 'データなし';const L=hidSnap(r);return L.length?L.map(x=>x.no+'番('+x.k.join('・')+(x.odds?'/'+x.odds+'倍':'')+')').join(' '):'なし'}
+// 上がりの印 S〜D（12/23 本人の案・中央だけ・見る印だけ。指数・買い目・見送りには使わない）。表は agari.json（馬ごとの印だけ、秒数なし。月1回くらい作り直す）
+function agLoad(){if(S.agL)return;S.agL=1;fetch('agari.json',{cache:'no-cache'}).then(x=>x.json()).then(j=>{const m=new Map();Object.entries(j.g).forEach(([c,v])=>v.split(',').forEach(n=>m.set(n,c)));S.ag={at:j.at,m};render()}).catch(()=>{S.ag=null})}
+function agOn(r){return !!(r&&r.central&&!/障害/.test((r.name||'')+(r.cls||'')))}
+// 表を作った日より前のレースには出さない（そのレースの結果まで入った印になるため）
+function agOf(r,h){if(!agOn(r))return null;agLoad();const a=S.ag;if(!a||(r.date&&r.date<=a.at))return null;const c=(a.m.get(String(h.name||'').trim())||'--')[r.surface==='ダ'?1:0];return c==='-'?'－':c}
+function agBadge(r,h){const g=agOf(r,h);return g&&g!=='－'?`<span class="bd ag ${g}">上がり${g}</span>`:''}
+function agTxt(r,h){const g=agOf(r,h);if(!g)return '';const s=r.surface==='ダ'?'ダート':'芝',d=S.ag.at.split('-');
+  return g==='－'?`<p class="mut">上がりの印：なし（1年以内に${s}で走ったのが2回より少ないよ）</p>`:`<p class="mut"><b class="ag ${g}">上がり${g}</b> ${s}の近い走りから付けた印だよ（${+d[1]}/${+d[2]}までの結果）。買い目には使ってないよ</p>`}
+function agLegend(r){if(!agOn(r))return '';const a=S.ag;const G=[['S','34%'],['A','29%'],['B','26%'],['C','21%'],['D','12%']];
+  return `<span class="lnote"><b class="ag S">上がりS</b>〜<b class="ag D">D</b>＝近い走りの上がり3Fの速さの印。Sがいちばん速いよ。中央6,457レース（2025〜2026年）で3着までに来た割合は、${G.map(([k,v])=>k+' '+v).join('・')}。Sはよく来るけどオッズも安くて、複勝を買い続けると回収は80%だったの。だから見るだけの印で、買い目は変えないよ。${a&&r.date&&r.date<=a.at?'このレースは印を作った日より前だから出ないよ。':''}</span>`}
 function detail(r,A,x){
   return `<div class="det">${vItems().map(it=>{const o=x.items.find(y=>y.k===it.k);const v=o.v===null?null:o.v;const av=A.avg[it.k];
      const d=v===null?0:(v-av)/it.m;return `<div class="bar"><span>${it.n}</span><i><em class="${d>=0?'pos':'neg'}" style="${d>=0?'left:50%':'right:50%'};width:${Math.min(50,Math.abs(d)*100)}%"></em></i><b>${v===null?'—':v}<small>/${it.m}</small></b></div>`}).join('')}
     <p>${whyLine(x)}</p>${x.warn.map(w=>`<p class="warn">⚠ ${esc(w)}</p>`).join('')}
     ${typeof x.h.tr==='number'?(()=>{const ti=trInfo(r);return `${typeof x.h.lg==='number'&&x.h.past&&x.h.past[0]&&x.h.past[0].fin>=2?`<p class="mut">前走は${x.h.past[0].fin}着で、勝ち馬と${x.h.lg.toFixed(1)}秒差${x.h.past[0].fin>=4&&x.h.lg<=0.2?'（着順ほど負けていない）':''}</p>`:''}<p class="mut">前走の時計（馬場差を補正）：基準より1000mあたり${Math.abs(x.h.tr).toFixed(2)}秒${x.h.tr>=0?'速い':'遅い'}${ti?`・この中で${ti.rk[x.h.no]}位/${ti.n}頭`:''}</p>`})():''}
     ${x.hid&&x.hid.nd?'<p class="mut">前走の中身（上がり・4コーナー・着差）：データなし</p>':x.hid&&x.hid.k&&x.hid.k.length?`<p class="hdet"><b>隠れ好走</b> ${x.hid.k.map(y=>esc(y.d)).join('／')}（表示だけで買い目は変えないよ）</p>`:x.hid&&x.hid.miss&&x.hid.miss.length?`<p class="mut">前走の${x.hid.miss.join('・')}は読めなかったよ</p>`:''}
+    ${agTxt(r,x.h)}
     ${pastHtml(x.h)}
     ${x.bonus?`<p class="mut">パドック補正 +${x.bonus}点</p>`:''}</div>`;
 }
@@ -2058,15 +2070,15 @@ function idxTab(r,A){
   if(S.view==='diag'){
     const gk=vItems().filter(it=>A.rows.every(x=>x.items.find(y=>y.k===it.k).gray)).map(it=>it.k==='ketsu'?'血統はデータがないよ（新しいブックマークで読むと出るよ）':it.k==='ninki'?'人気はオッズが出てから出るよ':it.n+'はデータがないよ');
     const offK=vItems().filter(it=>!(S.settings.w[it.k]>0)&&!A.rows.every(x=>x.items.find(y=>y.k===it.k).gray));
-    h+=`<details class="legend-fold"><summary style="padding:12px 4px;font-size:16px">指数の見方🧸（タップで開くよ）</summary><div class="legend">${vItems().map(it=>`<span><b>${it.a}</b>＝${it.n}（${it.m}点）</span>`).join('')}<span class="lnote">印：◎○☆△は指数の順位と妙味（◎1位、○2位、☆妙味、△相手）。<b class="g">妙味</b>＝指数は上位なのに人気が低い馬、<b class="r">危険人気</b>＝人気なのに指数が低い馬（人気と指数のずれ）。ずれは表示だけで、買う金額は変えないよ。</span><span class="lnote"><b class="hb">隠れ好走</b>＝前走の着順ほど中身が悪くなかった馬（上がり3位以内なのに4着以下／4コーナー後ろの方から5着以内／勝ち馬と0.5秒以内の4着以下）。印は表示と記録だけで、買い目は変えないよ。${hidHas(r)?'':'このレースは前走の中身が読めてないから印は出ないよ（新しいブックマークで読み直すと出るよ）。'}</span><span class="lnote">馬をタップした時のバーは、真ん中が全馬の平均で、右に伸びるほど平均より上、左は平均より下だよ。合計${maxPt()}点満点${S.settings.pad?'（パドック推奨は+4点）':''}。${S.settings.w.ketsu>0?'':'血統は点数に入れず、馬をタップすると父の傾向を参考に出すよ。'}</span>${gk.length?`<span class="lnote">「—」＝${gk.join('。')}。</span>`:''}${offK.length?`<span class="lnote">点線の${offK.map(it=>it.n).join('・')}は参考表示で、点数には入れてないよ（設定で変更できるよ）。</span>`:''}</div></details>`;
+    h+=`<details class="legend-fold"><summary style="padding:12px 4px;font-size:16px">指数の見方🧸（タップで開くよ）</summary><div class="legend">${vItems().map(it=>`<span><b>${it.a}</b>＝${it.n}（${it.m}点）</span>`).join('')}<span class="lnote">印：◎○☆△は指数の順位と妙味（◎1位、○2位、☆妙味、△相手）。<b class="g">妙味</b>＝指数は上位なのに人気が低い馬、<b class="r">危険人気</b>＝人気なのに指数が低い馬（人気と指数のずれ）。ずれは表示だけで、買う金額は変えないよ。</span><span class="lnote"><b class="hb">隠れ好走</b>＝前走の着順ほど中身が悪くなかった馬（上がり3位以内なのに4着以下／4コーナー後ろの方から5着以内／勝ち馬と0.5秒以内の4着以下）。印は表示と記録だけで、買い目は変えないよ。${hidHas(r)?'':'このレースは前走の中身が読めてないから印は出ないよ（新しいブックマークで読み直すと出るよ）。'}</span>${agLegend(r)}<span class="lnote">馬をタップした時のバーは、真ん中が全馬の平均で、右に伸びるほど平均より上、左は平均より下だよ。合計${maxPt()}点満点${S.settings.pad?'（パドック推奨は+4点）':''}。${S.settings.w.ketsu>0?'':'血統は点数に入れず、馬をタップすると父の傾向を参考に出すよ。'}</span>${gk.length?`<span class="lnote">「—」＝${gk.join('。')}。</span>`:''}${offK.length?`<span class="lnote">点線の${offK.map(it=>it.n).join('・')}は参考表示で、点数には入れてないよ（設定で変更できるよ）。</span>`:''}</div></details>`;
     h+=rows.map(x=>`<div class="hr${S.open===x.h.no?' open':''}" data-act="open" data-v="${x.h.no}">
-      <div class="l1"><span class="mk">${x.mark||''}</span>${badgeNo(r,x.h.no)}<div class="nm"><b>${esc(x.h.name)}</b>${x.badge?`<span class="bd ${x.badge==='妙味'?'g':'r'}">${x.badge}</span>`:''}${hidBadge(x)}${neraiBadge(r,x.h)}${(()=>{const ti=r.central&&trInfo(r);return ti&&ti.pick&&ti.pick.no===x.h.no?'<span class="bd o">時計</span>':''})()}${x.warn.length?'<span class="wi">⚠</span>':''}<small>${esc(x.h.jockey)}${trnTxt(x.h)}${x.h.prev?'・'+esc(x.h.prev):''}</small></div>
+      <div class="l1"><span class="mk">${x.mark||''}</span>${badgeNo(r,x.h.no)}<div class="nm"><b>${esc(x.h.name)}</b>${x.badge?`<span class="bd ${x.badge==='妙味'?'g':'r'}">${x.badge}</span>`:''}${agBadge(r,x.h)}${hidBadge(x)}${neraiBadge(r,x.h)}${(()=>{const ti=r.central&&trInfo(r);return ti&&ti.pick&&ti.pick.no===x.h.no?'<span class="bd o">時計</span>':''})()}${x.warn.length?'<span class="wi">⚠</span>':''}<small>${esc(x.h.jockey)}${trnTxt(x.h)}${x.h.prev?'・'+esc(x.h.prev):''}</small></div>
       <div class="sc"><b>${x.score}</b><small>${popTxt(A,x.h,r)}</small></div></div>${resStrip(r,x.h.no)}
       <div class="l2" style="--n:${vItems().length}">${x.items.filter(o=>o.k!=='ketsu'||S.settings.w.ketsu>0).map(o=>{const it=ITEMS.find(i=>i.k===o.k);return o.gray?`<span class="sq gray"><i>${it.a}</i>—</span>`:`<span class="sq${S.settings.w[it.k]>0?'':' off'}" style="--a:${(o.v/it.m).toFixed(2)}"><i>${it.a}</i>${Math.round(o.v)}</span>`}).join('')}</div>
       ${S.open===x.h.no?detail(r,A,x):''}</div>`).join('');
   }else if(S.view==='prob'){
     h+=rows.map(x=>`<div class="hr${S.open===x.h.no?' open':''}" data-act="open" data-v="${x.h.no}">
-      <div class="l1"><span class="mk">${x.mark||''}</span>${badgeNo(r,x.h.no)}<div class="nm"><b>${esc(x.h.name)}</b>${hidBadge(x)}${neraiBadge(r,x.h)}<small>${whyLine(x)}</small></div><div class="sc"><small>${popTxt(A,x.h,r)}</small></div></div>${resStrip(r,x.h.no)}
+      <div class="l1"><span class="mk">${x.mark||''}</span>${badgeNo(r,x.h.no)}<div class="nm"><b>${esc(x.h.name)}</b>${agBadge(r,x.h)}${hidBadge(x)}${neraiBadge(r,x.h)}<small>${whyLine(x)}</small></div><div class="sc"><small>${popTxt(A,x.h,r)}</small></div></div>${resStrip(r,x.h.no)}
       <div class="l2 pb"><div class="pbar"><span>勝率</span><i><em style="width:${Math.min(100,x.p*250)}%"></em></i><b>${pct(cP(x))}</b></div>
       <div class="pbar"><span>複勝率</span><i><em class="b" style="width:${Math.min(100,cQ(x)*100)}%"></em></i><b>${pct(cQ(x))}</b></div>
       <span class="chipm">${x.score}点</span>${A.odds?`<span class="chipm${cE(x)>1?' hot':''}">期待値${cE(x).toFixed(2)}</span>`:''}</div>
@@ -2074,7 +2086,7 @@ function idxTab(r,A){
   h+=`<p class="note">勝率・複勝率は、10〜12月の中央732レースで「この数字の馬が実際にどれだけ来たか」に合わせて直し、全馬の合計が勝率100%・複勝率300%（3着内は3頭）になるようそろえた値だよ。表示の丸めで合計が1%くらいずれることはあるよ。バーの長さは、勝率は40%でいっぱい、複勝率は100%でいっぱいだよ。人気は直前のオッズで判定するよ。</p>`;
   }else{
     const top=(S.sort==='no'?[...A.byP].sort((a,b)=>a.h.no-b.h.no):A.byP).filter(x=>['◎','○','▲','☆'].includes(x.mark));
-    h+=top.map(x=>`<div class="hcard"><div class="l1"><span class="mk big">${x.mark}</span>${badgeNo(r,x.h.no)}<div class="nm"><b>${esc(x.h.name)}</b>${hidBadge(x)}${neraiBadge(r,x.h)}<small>${esc(x.h.jockey)}${trnTxt(x.h)}</small></div><div class="sc"><b>${x.score}</b><small>${popTxt(A,x.h,r)}</small></div></div>${resStrip(r,x.h.no)}
+    h+=top.map(x=>`<div class="hcard"><div class="l1"><span class="mk big">${x.mark}</span>${badgeNo(r,x.h.no)}<div class="nm"><b>${esc(x.h.name)}</b>${agBadge(r,x.h)}${hidBadge(x)}${neraiBadge(r,x.h)}<small>${esc(x.h.jockey)}${trnTxt(x.h)}</small></div><div class="sc"><b>${x.score}</b><small>${popTxt(A,x.h,r)}</small></div></div>${resStrip(r,x.h.no)}
       <div class="nums"><span>勝率 <b>${pct(cP(x))}</b></span><span>複勝率 <b>${pct(cQ(x))}</b></span>${A.odds?`<span>期待値 <b>${cE(x).toFixed(2)}</b></span>`:''}</div>${detail(r,A,x)}</div>`).join('');
   }
   h+=credCard(r)+courseNote(r);

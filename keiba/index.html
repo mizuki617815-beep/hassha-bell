@@ -177,7 +177,7 @@ section.card>h2:first-child,details.card>h2:first-child,section.card>.pbx:first-
 .dr table{width:100%;border-collapse:collapse}
 .dr table td,.dr table th{padding:4px 6px;border-bottom:1px solid var(--line)}
 button{min-height:44px}
-.bd{line-height:1.6}.bd.ag,b.ag{border:1.5px solid transparent;white-space:nowrap}.ag.S{background:light-dark(#8a5a00,#ffd257);color:light-dark(#fff,#2b1e00)}.ag.A{background:light-dark(#0f6f58,#7fdcc5);color:light-dark(#fff,#0b2a22)}.ag.B{background:transparent;color:var(--pos);border-color:currentColor}.ag.C,.ag.D{background:transparent;color:var(--mut);border-color:light-dark(#b9aacb,#6f6599)}.ag.D{border-style:dashed}.nm>b{margin-right:5px}.nm>.bd{margin:0 5px 0 0;white-space:nowrap}b.ag{font-size:11px;padding:0 5px;border-radius:99px}
+.bd{line-height:1.6}.bd.ag,b.ag{border:1.5px solid transparent;white-space:nowrap}.ag.S{background:light-dark(#8a5a00,#ffd257);color:light-dark(#fff,#2b1e00)}.ag.A{background:light-dark(#0f6f58,#7fdcc5);color:light-dark(#fff,#0b2a22)}.ag.B{background:transparent;color:var(--pos);border-color:currentColor}.ag.C,.ag.D{background:transparent;color:var(--mut);border-color:light-dark(#b9aacb,#6f6599)}.ag.D{border-style:dashed}.agst table{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}.agst th{font-size:12px;color:var(--mut);font-weight:600;text-align:left;padding:4px}.agst td{padding:6px 4px;border-top:1px solid var(--line)}.nm>b{margin-right:5px}.nm>.bd{margin:0 5px 0 0;white-space:nowrap}b.ag{font-size:11px;padding:0 5px;border-radius:99px}
 button{min-height:44px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ff8fb3;outline-offset:2px}.chip.today{border:2px solid #ffd166}#topBtn{position:fixed;right:14px;bottom:84px;z-index:50;border-radius:999px;padding:12px 16px}/* 2026-12-18 一括修正：文字列切れ防止・ヘッダー被り防止 */
 html{scroll-padding-top:calc(var(--hdh,90px) + 8px)}
 .legend,.padbar{top:var(--hdh,90px)}
@@ -2040,13 +2040,24 @@ function hidTxt(r){if(!hidHas(r))return 'データなし';const L=hidSnap(r);ret
 // 上がりの印 S〜D（12/23 本人の案・中央だけ・見る印だけ。指数・買い目・見送りには使わない）。表は agari.json（馬ごとの印だけ、秒数なし。月1回くらい作り直す）
 function agLoad(){if(S.agL)return;S.agL=1;fetch('agari.json',{cache:'no-cache'}).then(x=>x.json()).then(j=>{const m=new Map();Object.entries(j.g).forEach(([c,v])=>v.split(',').forEach(n=>m.set(n,c)));S.ag={at:j.at,m};render()}).catch(()=>{S.ag=null})}
 function agOn(r){return !!(r&&r.central&&!/障害/.test((r.name||'')+(r.cls||'')))}
-// 表を作った日より前のレースには出さない（そのレースの結果まで入った印になるため）
-function agOf(r,h){if(!agOn(r))return null;agLoad();const a=S.ag;if(!a||(r.date&&r.date<=a.at))return null;const c=(a.m.get(String(h.name||'').trim())||'--')[r.surface==='ダ'?1:0];return c==='-'?'－':c}
+// 表を作った日以前のレースは agari-past.json（レースごとに、前日までの成績だけで付けた印。馬番順の文字）から出す。後出しにしないため、今の表は使わない
+function agpLoad(){if(S.agpL)return;S.agpL=1;fetch('agari-past.json',{cache:'no-cache'}).then(x=>x.json()).then(j=>{S.agp=j;render()}).catch(()=>{S.agp=null})}
+function agPast(r){return !!(S.ag&&r.date&&r.date<=S.ag.at)}
+function agOf(r,h){if(!agOn(r))return null;agLoad();const a=S.ag;if(!a)return null;
+  if(agPast(r)){agpLoad();const t=S.agp&&S.agp.d&&S.agp.d[r.date];const v=t&&t[(r.venue||'')+(+r.rno||'')];const c=v&&h.no?v[h.no-1]:null;return !c||c==='.'?null:c==='-'?'－':c}
+  const c=(a.m.get(String(h.name||'').trim())||'--')[r.surface==='ダ'?1:0];return c==='-'?'－':c}
 function agBadge(r,h){const g=agOf(r,h);return g&&g!=='－'?`<span class="bd ag ${g}">上がり${g}</span>`:''}
 function agTxt(r,h){const g=agOf(r,h);if(!g)return '';const s=r.surface==='ダ'?'ダート':'芝',d=S.ag.at.split('-');
-  return g==='－'?`<p class="mut">上がりの印：なし（1年以内に${s}で走ったのが2回より少ないよ）</p>`:`<p class="mut"><b class="ag ${g}">上がり${g}</b> ${s}の近い走りから付けた印だよ（${+d[1]}/${+d[2]}までの結果）。買い目には使ってないよ</p>`}
+  return g==='－'?`<p class="mut">上がりの印：なし（1年以内に${s}で走ったのが2回より少ないよ）</p>`:`<p class="mut"><b class="ag ${g}">上がり${g}</b> ${s}の近い走りから付けた印だよ（${agPast(r)?'このレースの前日':+d[1]+'/'+(+d[2])}までの結果）。買い目には使ってないよ</p>`}
 function agLegend(r){if(!agOn(r))return '';const a=S.ag;const G=[['S','34%'],['A','29%'],['B','26%'],['C','21%'],['D','12%']];
-  return `<span class="lnote"><b class="ag S">上がりS</b>〜<b class="ag D">D</b>＝近い走りの上がり3Fの速さの印。Sがいちばん速いよ。中央6,457レース（2025〜2026年）で3着までに来た割合は、${G.map(([k,v])=>k+' '+v).join('・')}。Sはよく来るけどオッズも安くて、複勝を買い続けると回収は80%だったの。だから見るだけの印で、買い目は変えないよ。${a&&r.date&&r.date<=a.at?'このレースは印を作った日より前だから出ないよ。':''}</span>`}
+  return `<span class="lnote"><b class="ag S">上がりS</b>〜<b class="ag D">D</b>＝近い走りの上がり3Fの速さの印。Sがいちばん速いよ。中央6,457レース（2025〜2026年）で3着までに来た割合は、${G.map(([k,v])=>k+' '+v).join('・')}。Sはよく来るけどオッズも安くて、複勝を買い続けると回収は80%だったの。だから見るだけの印で、買い目は変えないよ。${agPast(r)?'終わったレースの印は、そのレースの前日までの成績だけで付けてあるよ（後出しじゃないよ）。':''}</span>`}
+// 答え合わせ：1〜3着の印と、Sの馬の着順
+function agRes(r,fOf){const H=r.horses.filter(h=>!h.scratch).map(h=>({h,g:agOf(r,h)})).filter(x=>x.g);if(!H.some(x=>x.g!=='－'))return '';const f=r.result.fin;
+  const one=no=>{const x=H.find(y=>y.h.no===no);return x&&x.g!=='－'?`<b class="ag ${x.g}">${x.g}</b>`:'<b class="mut">印なし</b>'};const S0=H.filter(x=>x.g==='S');
+  return `<p class="note"><b>上がりの印の答え合わせ</b></p><div class="rmks">${f.map((no,i)=>`<span class="rmk">${i+1}着 ${no}番 ${one(no)}</span>`).join('')}</div><p class="note">${S0.length?'Sの馬：'+S0.map(x=>`${x.h.no}番→${esc(fOf(x.h.no))}`).join('・'):'このレースにSの馬はいなかったよ'}</p>`}
+function agStats(L){const C={};let n=0;L.forEach(o=>{const r=o.r;if(!(r.result&&r.result.fin))return;const H=r.horses.filter(h=>!h.scratch).map(h=>[agOf(r,h),h.no]).filter(x=>x[0]);if(!H.some(x=>x[0]!=='－'))return;n++;H.forEach(([g,no])=>{const c=C[g]=C[g]||[0,0];c[0]++;if(r.result.fin.includes(no))c[1]++})});
+  if(!n)return '';const B={S:34,A:29,B:26,C:21,D:12};
+  return `<div class="hids agst"><b>上がりの印の答え合わせ（中央${n}レース）</b><table><tr><th>印</th><th>3着内</th><th>割合</th><th>6,457レースでは</th></tr>${['S','A','B','C','D'].map(g=>{const c=C[g]||[0,0];return `<tr><td><b class="ag ${g}">${g}</b></td><td>${c[0]}頭中${c[1]}頭</td><td>${c[0]?Math.round(c[1]/c[0]*100)+'%':'—'}</td><td class="mut">${B[g]}%</td></tr>`}).join('')}</table><p class="note">アプリに入れたレースだけで数えてるよ。印は、どのレースも前日までの成績だけで付けてあるよ。${n<100?'レースが少ないうちは、順番が入れかわることもあるよ。':''}</p></div>`}
 function detail(r,A,x){
   return `<div class="det">${vItems().map(it=>{const o=x.items.find(y=>y.k===it.k);const v=o.v===null?null:o.v;const av=A.avg[it.k];
      const d=v===null?0:(v-av)/it.m;return `<div class="bar"><span>${it.n}</span><i><em class="${d>=0?'pos':'neg'}" style="${d>=0?'left:50%':'right:50%'};width:${Math.min(50,Math.abs(d)*100)}%"></em></i><b>${v===null?'—':v}<small>/${it.m}</small></b></div>`}).join('')}
@@ -2517,7 +2528,7 @@ function dataRoom(){
    <div class="seg drf">${[['all','すべて'],['bought','買った'],['skip','見送り'],['none','未選択']].map(([k,n])=>`<button class="${F===k?'on':''}" data-act="drf" data-v="${k}">${n}</button>`).join('')}</div>
    ${VN.length>1?`<div class="seg drf"><button class="${!FV?'on':''}" data-act="drv" data-v="">全部の場</button>${VN.map(v=>`<button class="${FV===v?'on':''}" data-act="drv" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`:''}
    ${V.length?days.map(g=>dayHead(g)+g.a.map(row).join('')).join(''):'<p class="mut">ここに出るレースはまだないよ</p>'}
-   ${hidStats(L)}
+   ${agStats(L)}${hidStats(L)}
    ${padPos(Object.values(S.records))}
    <p class="note">「買った」「見送り」はここで押して切り替えられるよ。もう一回押すと未選択に戻るよ。アプリの買い目と違う買い方をした時は、行の下の欄に実際の投資と払戻を入れてね。判定のバッジ（狙い目など）はタップすると意味が出るよ。結果は自動で取り込んだ分も、手で入れた分も入るよ。スプレッドシートの「アプリのレース」タブにも同じ中身を保存してるよ</p></section>`;
 }
@@ -2973,7 +2984,7 @@ function resIdxHtml(r,A){if(!(r.result&&r.result.fin))return resPending(r)?resGe
  const mk=A.byP.filter(x=>x.mark).map((x,i)=>`<span class="rmk">${esc(x.mark)}${x.h.no}<b class="${/^[123]着$/.test(fOf(x.h.no))?'pos':''}">${esc(fOf(x.h.no))}</b></span>`).join('');
  const ix=A.byP.slice(0,3).map((x,i)=>`指数${i+1}位 ${x.h.no}番→${esc(fOf(x.h.no))}`).join('・');
  const po=((r.paddock&&r.paddock.order)||[]);const pk=po.length?`<p class="note"><b>パドック推奨（書いた順）</b></p><div class="rmks">${po.map((no,i)=>`<span class="rmk">${i+1}番目 ${no}<b class="${/^[123]着$/.test(fOf(no))?'pos':''}">${esc(fOf(no))}</b></span>`).join('')}</div>`:'';
- return `<section class="card res"><p class="eyebrow">結果（確定）</p>${top}<div class="rmks">${mk}</div>${pk}<p class="note">${ix}${Object.keys(R).length?'。各馬の着順・タイム・上がりは下の行に出してるよ':'。各馬のタイムや上がりは取りに行ってるところだよ（スプレッドシートにつないでる時だけ）'}</p></section>`}
+ return `<section class="card res"><p class="eyebrow">結果（確定）</p>${top}<div class="rmks">${mk}</div>${agRes(r,fOf)}${pk}<p class="note">${ix}${Object.keys(R).length?'。各馬の着順・タイム・上がりは下の行に出してるよ':'。各馬のタイムや上がりは取りに行ってるところだよ（スプレッドシートにつないでる時だけ）'}</p></section>`}
 // 予想タブの上：買い目ごとの当たり外れ・収支・全券種の払戻
 function payFind(P,bet,combo){const L=(P&&P[bet])||[];const ord=bet==='馬単'||bet==='3連単';const k=ord?combo:combo.split('-').map(Number).sort((a,b)=>a-b).join('-');
  const x=L.find(y=>(ord?y[0]:y[0].split('-').map(Number).sort((a,b)=>a-b).join('-'))===k);return x?x[1]:0}

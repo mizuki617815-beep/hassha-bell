@@ -310,6 +310,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const LS = {get(k,d){try{const v=localStorage.getItem('kyotei_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('kyotei_'+k,JSON.stringify(v))}catch(e){toast('この端末の保存がいっぱいです。古いレースを消してね')}}};
 let S = Object.assign({gas:'',key:'',budget:1000,kind:'3t',theme:'auto',tab:'race'}, LS.get('set',{}));
 let MODEL = MODEL0;
+let MODEL2 = null, HYOU = null, useV2 = true;   // 新しい式と、選手・モーターの表（読めない時は今までの式で計算する）
 let WTBL = LS.get('wtbl', null);         // 選手の枠ごとの1着率の上振れ {登録番号:[1枠..6枠]}（無ければ使わない）
 let RACES = LS.get('races', []);       // 取り込んだレース
 let curId = LS.get('cur', null);
@@ -398,7 +399,32 @@ function raceProbs(X){
   }
   return {p1,P};
 }
-function probsOf(r){ if(!PR[r.id]) PR[r.id]=raceProbs(feats(r.data.racelist,r.data.before||{},r.jcd)); return PR[r.id]; }
+const v2on=()=>!!(useV2&&MODEL2&&HYOU);
+function modelName(){ return v2on()?`${MODEL2.version}・表は${+HYOU.until.slice(4,6)}/${+HYOU.until.slice(6)}まで`:MODEL.version; }
+function probsOf(r){ const k=r.id+(v2on()?'|2':''); if(!PR[k]){ const bf=r.data.before||{}, rl=r.data.racelist; PR[k]=v2on()?raceProbs2(feats2(rl,bf,r.jcd),r.jcd):raceProbs(feats(rl,bf,r.jcd)); } return PR[k]; }
+async function loadV2(){ try{ const g=async f=>{const x=await fetch(f); if(!x.ok) throw 0; return x.json()}; const [a,b]=await Promise.all([g('shin.json?v=2'),g('hyou.json?d='+todayJST())]); if(a.form!=='v2'||!b.R) return; MODEL2=a; HYOU=b; renderAll(); renderSet(); }catch(e){} }
+// ---------- 新しい式（v2）：材料を足した式と、決定木の平均。選手・モーターの表（HYOU）を使う ----------
+function feats2(rl, bf, jcd){
+  const H=HYOU||{R:{},M:{},B:{}}, m=a=>a.reduce((s,x)=>s+x,0)/a.length, bs=rl.boats, t=rl.race||'', DEF=[0,0,0,0,0,0,.06,[.17,.17,.17,.17,.17,.17],null];
+  const semi=/準優|優勝/.test(t)?1:0, sen=/選抜|特選/.test(t)?1:0, b15=feats(rl,bf,jcd).map(r=>r.slice(0,15)), R=bs.map(b=>H.R[b.toban]||DEF), M=bs.map(b=>H.M[jcd+'-'+b.motor]||[0,0]);
+  const ten=bs.map(b=>{const x=bf.boats&&bf.boats[b.waku];return x&&x.tenji>0?x.tenji:0}), all=ten.every(x=>x>0), tm=all?m(ten):0, cen=a=>{const c=m(a);return a.map(x=>x-c)};
+  const f1=cen(R.map(r=>r[0])), f2=cen(R.map(r=>r[1])), mo=cen(M.map(x=>x[0])), te=cen(R.map((r,i)=>all?(ten[i]-tm-r[5])*10:0)), ls=R.map((r,i)=>r[7][i]), l1=cen(ls.map(x=>x*10)), sd=cen(R.map(r=>r[6]*10));
+  return bs.map((b,i)=>{ const br=(H.B[jcd]||MODEL2.T._all)[i], w=R[i][8]?R[i][8][i]:[0,0], wr=((w[1]+10*br)/(w[0]+10)-br)*5;
+    b15[i][0]=Math.log((MODEL2.T[jcd]||MODEL2.T._all)[i]);
+    return b15[i].concat([i===0?semi:0,i===0?sen:0,wr,f1[i],f2[i],Math.min(2,(b.F||0)+(b.L||0)),i?R[i][2]:0,i?R[i][3]:0,i?0:R[i][4],mo[i],Math.min(M[i][1],40)/40,te[i],l1[i],sd[i],i?(ls[i]-ls[i-1])*10:0]); });
+}
+function treeSum(T,x){ let s=0; for(const [F,H,L,R,V] of T){ let q=F.length?0:-1; while(q>=0){ const v=x[F[q]], h=H[q]; q=(Array.isArray(h)?h.includes(v):v<=h)?L[q]:R[q]; } s+=V[-q-1]; } return s; }
+function raceProbs2(X,jcd){
+  const Mo=MODEL2, all=[0,1,2,3,4,5], fr=Math.fround, K=Mo.key, st=X.map(r=>r[4]);
+  const F=X.map((r,i)=>r.slice(1).concat([i,+jcd,st[i]-st[0],st[i]-st[Math.max(0,i-1)],st[i]-st[Math.min(5,i+1)],X[0][11],X[0][12]]).map(fr));
+  const p1a=softmax(all.map(x=>laneU(Mo.m1,X,null,null,x))), p1b=softmax(all.map(x=>treeSum(Mo.g1,F[x]))), P={}, gm=(a,b)=>Math.sqrt(a*b); let tot=0;
+  const rel=(x,a)=>K.map(k=>fr(F[x][k]-F[a][k])), own=a=>[a].concat(K.map(k=>F[a][k]));
+  for(const a of all){ const r2=all.filter(j=>j!==a), qa=softmax(r2.map(x=>laneU(Mo.m2,X,a,null,x))), A=r2.map(x=>F[x].concat(own(a),rel(x,a))), qb=softmax(A.map(v=>treeSum(Mo.g2,v)));
+    r2.forEach((b,bi)=>{ const r3=r2.filter(j=>j!==b), ta=softmax(r3.map(x=>laneU(Mo.m3,X,a,b,x))), tb=softmax(r3.map(x=>treeSum(Mo.g3,F[x].concat(own(a),rel(x,a),own(b)))));
+      r3.forEach((c,ci)=>{ const v=gm(p1a[a]*qa[bi]*ta[ci],p1b[a]*qb[bi]*tb[ci]); P[(a+1)+'-'+(b+1)+'-'+(c+1)]=v; tot+=v; }); }); }
+  for(const k in P) P[k]/=tot;
+  const g=all.map(i=>gm(p1a[i],p1b[i])), s=g.reduce((a,b)=>a+b,0); return {p1:g.map(x=>x/s),P};
+}
 function marketWin(tan){const inv=[1,2,3,4,5,6].map(w=>tan&&tan[w]>0?1/tan[w]:0);const s=inv.reduce((a,b)=>a+b,0);return s>0?inv.map(x=>x/s):null}
 const ODDK=['tan','nt','nf','st'], ODDN={tan:'単勝オッズ',nt:'2連単・2連複オッズ',nf:'2連単・2連複オッズ',st:'3連単オッズ'};
 const OKN={tan:[4,5,6],nt:[12,20,30],nf:[6,10,15],st:[24,60,120]};
@@ -517,7 +543,7 @@ async function loadRace(hd,jcd,rno){
     // 取れなかったオッズは、前に取れていたものを残す（券種ごとに、いつのものかを持つ）
     if(old){ ODDK.forEach(k=>{ const oo=old.data.odds||{}, oat=(old.data.oddsAt||{})[k]||old.data.at; if(j.oddsState[k]==='failed'&&oo[k]&&Object.keys(oo[k]).length){ j.odds[k]=oo[k]; j.oddsAt[k]=oat; keep.push(ODDN[k]); } }); }
     const r={id,hd,jcd,rno,data:j,keptOdds:[...new Set(keep)],prev:old&&old.data.odds&&Object.keys(old.data.odds.tan||{}).length?{tan:old.data.odds.tan,at:(old.data.oddsAt||{}).tan||old.data.at}:null};
-    RACES=[r].concat(RACES.filter(x=>x.id!==id)).slice(0,40); delete PR[id]; curId=id;
+    RACES=[r].concat(RACES.filter(x=>x.id!==id)).slice(0,40); delete PR[id]; delete PR[id+'|2']; curId=id;
     LS.set('races',RACES); LS.set('cur',curId); LS.set('ms',Date.now()-t0);
     $('#pick').hidden=true; fly=null;
     const lost=failed.filter(x=>!keep.includes(x));
@@ -664,7 +690,7 @@ function renderYoso(){
   const conf=`<div class="conf ${strong?'on':''}"><b>◎の自信：${strong?'強い':'ふつう'}</b><span>${strong?'単勝の対象レース':'単勝の対象外'}</span></div>`;
   const tanBox=bet.kind!=='1t'?'':!strong?`<p class="offnote">このレースは◎の自信が強くないので、単勝の買い方では<b>見送り</b>の対象です。</p>`
     :tanO?`<p class="small tanpay">いま ${tanO}倍。当たると <b>${yen(Math.round(tanO*bet.unit))}</b>${tanO<=1?'で、買った額と同じです（増えません）':`（+${yen(Math.round((tanO-1)*bet.unit))}）`}。オッズは締切まで動きます。</p>`:'<p class="small tanpay">単勝オッズが出ると、当たったときの払い戻しを出します。</p>';
-  const betNote=bet.kind==='1t'?'過去の検証では、自信が強いレースの単勝の回収率は約93%でした。損を減らす買い方で、もうかる買い方ではありません。単勝は売れている額が少ないと、自分が買った分でもオッズが下がります。':'予算1,000円・3連単は試しに置いた初期値です。買い目は検証中の「試し」で、3連単の並びは、まだ人気（オッズ）の方が当たりやすいです。';
+  const betNote=bet.kind==='1t'?'過去の検証では、自信が強いレースの単勝の回収率は約94%でした。損を減らす買い方で、もうかる買い方ではありません。単勝は売れている額が少ないと、自分が買った分でもオッズが下がります。':'予算1,000円・3連単は試しに置いた初期値です。買い目は検証中の「試し」で、3連単の並びは、まだ人気（オッズ）の方が当たりやすいです。';
   $('#yoso').innerHTML=`${resultCard(r,'yoso')}<div class="card tight">${freshLine(r)}
     <div class="mkline">${markLine(M,P)}</div>${conf}${alerts.length?`<div class="alerts">${alerts.map(a=>`<span class="tag warn">${esc(a)}</span>`).join('')}</div>`:''}
     <div class="budrow"><label class="bud">予算<input id="rbud" type="number" inputmode="numeric" step="100" min="100" value="${budget}"></label><div class="seg" id="kind">${Object.entries(KINDS).map(([k,v])=>`<button data-v="${k}" class="${k===kind?'on':''}" aria-pressed="${k===kind}">${v}</button>`).join('')}</div></div></div>
@@ -705,7 +731,7 @@ function saveBet(status){
   const R=recs().filter(x=>x.raceId!==r.id);
   const stex=((r.data.before||{}).stex||[]).map(s=>s.waku);
   R.unshift({id:Date.now(),raceId:r.id,hd:r.hd,jcd:r.jcd,rno:r.rno,status,kind:b.kind,text:b.label+' '+b.text,combos:b.combos,unit:b.unit,points:b.points,total:b.total,budget:r.budget||S.budget,style:'標準',
-    at:nowJST().toISOString().slice(0,16).replace('T',' '),oddsAt:r.data.at,minsToClose:minsTo(r.hd,r.data.close),tenji:Object.values((r.data.before||{}).boats||{}).some(x=>x.tenji>0),model:MODEL.version,
+    at:nowJST().toISOString().slice(0,16).replace('T',' '),oddsAt:r.data.at,minsToClose:minsTo(r.hd,r.data.close),tenji:Object.values((r.data.before||{}).boats||{}).some(x=>x.tenji>0),model:modelName(),
     modelTop:ord(pr.p1)[0],favTop:mk?ord(mk)[0]:null,stex,result:null,pay:null,
     strong:strongOf(pr),marks:markText(marksOf(pr)),pops:(()=>{const P=popsOf((r.data.odds||{}).tan);return P?r.data.racelist.boats.map(x=>P[x.waku]||''):[]})(),
     F:r.data.racelist.boats.map(x=>x.F||0),L:r.data.racelist.boats.map(x=>x.L||0),
@@ -835,7 +861,7 @@ function renderRecs(){
 function renderSet(){
   $$('#theme button').forEach(b=>{b.classList.toggle('on',b.dataset.v===S.theme);b.setAttribute('aria-pressed',b.dataset.v===S.theme)});
   $('#budget').value=S.budget; $('#gas').value=S.gas; $('#gkey').value=S.key;
-  $('#modelinfo').textContent=`使っているモデル：${MODEL.version}`;
+  $('#modelinfo').textContent=`使っているモデル：${modelName()}`;
 }
 function saveSet(){
   const b=Math.max(100,Math.round((+$('#budget').value||1000)/100)*100);
@@ -895,6 +921,7 @@ setInterval(()=>{ if(!$('#t-race').hidden) renderList(); else if(!$('#t-yoso').h
   applyTheme();
   $('#hd-date').value=todayJST();
   renderPick(); renderSet(); renderAll(); go(cur()&&S.tab!=='race'?S.tab:'race');
+  loadV2();
 })();
 </script>
 </body>

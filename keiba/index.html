@@ -116,6 +116,7 @@ section.card.judge{border-left:5px solid var(--line)}section.card.judge.aim{bord
 .sr.red{background:var(--red)}.sr.yel{background:var(--yel)}.sr.grn{background:var(--grn)}.sr.miss{color:var(--mut)}.sr.miss .no{opacity:.6}
 .fly{font-size:16px}.fly b{font-size:20px}
 ul{padding-left:1.2em}li{margin:4px 0}
+.simtop{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card2);margin:6px 0 10px;}.simgo #topBtn{display:none!important}.strm{flex:none;text-align:right;font-variant-numeric:tabular-nums;line-height:1.25;min-width:5.6em}.strm b{display:block;font-size:15px}.strm small{font-size:12px;color:var(--mut)}.stcap{gap:8px;justify-content:space-between;padding:9px 12px 7px;min-height:4.4em;display:flex;align-items:center;font-size:14px;line-height:1.45}.stbar{height:4px;background:var(--line)}.stbar i{display:block;height:100%;width:0;background:var(--acc)}.strow{display:flex;align-items:stretch}.strow svg{flex:1 1 56%;min-width:0;width:56%;display:block;align-self:flex-start}.strk{flex:0 0 44%;position:relative;background:var(--card)}.sr{position:absolute;left:0;right:0;top:0;height:var(--rh);display:flex;align-items:center;gap:4px;padding:0 6px 0 3px;border-bottom:1px solid var(--line);transition:transform .28s ease-out;will-change:transform}.sr em{font-style:normal;font-size:11px;width:15px;flex:none;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}.sr .no{transform:scale(.78);margin:0 -4px 0 -3px;flex:none}@media(max-width:360px){.strow svg{flex-basis:50%!important;width:50%!important}.strk{flex-basis:50%!important}.strk.fin small{display:none!important}.sr b{font-size:10px!important}}.strk .sr>span:last-child{flex:1;min-width:0;line-height:1.1;text-align:left;display:block}.sr b{display:block;font-size:11px;font-weight:700;white-space:nowrap;letter-spacing:-.06em}.sr i{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:3px;overflow:hidden}.sr u{display:block;height:100%;border-radius:2px;background:var(--pos);text-decoration:none}.sr small{display:none;font-size:10px;color:var(--mut);white-space:nowrap}.strk.fin i{display:none}.strk.fin small{display:block}.strk.fin .sr.w1{background:var(--yel)}.strk.fin .sr.w1 em{color:var(--ink);font-weight:800}@keyframes tvleg{0%,100%{transform:translateY(-3.5px)}50%{transform:translateY(3.5px)}}@keyframes tvtail{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}.tl{animation:tvleg var(--gal,.36s) linear infinite}.tt{transform-box:fill-box;transform-origin:50% 0;animation:tvtail var(--gal,.36s) ease-in-out infinite alternate}#simtv.stop .tl,#simtv.stop .tt,#simtv.stop .wxr,#simtv.stop .wxs{animation-play-state:paused}#simtv .wxr{animation:tvwx .9s linear infinite}#simtv .wxs{animation:tvwx 7s linear infinite}@keyframes tvwx{from{transform:translateY(0)}to{transform:translateY(530px)}}
 .sim{width:100%;border-collapse:collapse;font-size:13px}.sim th,.sim td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right}.sim th:nth-child(2),.sim td:nth-child(2){text-align:left}
 .rr{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.rr2{display:flex;align-items:center;gap:6px}.x{min-height:36px;padding:2px 10px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:700;z-index:9;max-width:90vw}
@@ -1615,8 +1616,14 @@ function simMake(r,A){const H=activeHorses(r),n=H.length;if(n<2)return null;cons
   return {h,q,w,s,k:q+simRandn()*.18}});
  const sp=.8+Math.min(1.2,(+r.dist||1600)/4000);[...R].sort((a,b)=>a.k-b.k).forEach((o,i)=>{o.e=(i*2.1+Math.max(0,o.q)*9+Math.abs(simRandn())*1.2)*sp});
  const ord=[...R].sort((a,b)=>b.s-a.s);ord.forEach((o,i)=>{o.f=0;o.rank=i+1});ord.forEach((o,i)=>{if(i)o.f=ord[i-1].f+Math.min(7,Math.max(.4,(ord[i-1].s-o.s)*5))+(i<3?.3:1.1)});
- const geo=simGeo(r),D=+r.dist||1600;return {R,ord,geo,D,env,T:D/((geo.sf==='芝'?16.6:16.0)*(wet?(geo.sf==='芝'?.985:1.01):1))}}
-function simGap(o,t){const ez=t<.15?o.e*t/.15:o.e;if(t<.62)return ez;const mid=o.f*.95+(o.w-.5)*.6;if(t<.93){const k=(t-.62)/.31,sm=k*k*(3-2*k);return o.e+(mid-o.e)*sm}const k=(t-.93)/.07,sm=k*k*(3-2*k);return Math.max(0,mid+(o.f-mid)*sm)}
+ const geo=simGeo(r),D=+r.dist||1600;return {R,ord,geo,D,env,venue:r.venue,T:D/((geo.sf==='芝'?16.6:16.0)*(wet?(geo.sf==='芝'?.985:1.01):1))}}
+// 直線の長さ(m)のめやす。画面の切りかえに使うだけで、数字は出さない
+const SIM_ST={札幌:265,函館:261,福島:293,新潟:400,東京:515,中山:309,中京:411,京都:360,阪神:400,小倉:292};
+function simSt(m){return Math.min(m.D*.45,SIM_ST[m.venue]||280)}
+// 先頭との差(m)。最後の直線で、着順の差へ近づく。前の馬は早めに、後ろの馬は遅めに動く
+function simGap(o,t,m){const run=t*m.D,rem=m.D-run,st=simSt(m),e=o.e*Math.min(1,run/(m.D*.15));if(rem<=0)return o.f;
+ const pk=Math.min(1,Math.max(0,(st+350-rem)/350)),c=e*(1-.42*pk*pk*(3-2*pk));if(rem>=st)return c;
+ const x=1-rem/st,g=.95+Math.min(1,Math.max(0,o.k))*1.15,k=Math.pow(x,g),z=k*k*(3-2*k);return Math.max(0,c+(o.f-c)*z)}
 function simLane(o,t){const a=2+o.w*11;if(t<.68)return a;const k=Math.min(1,(t-.68)/.2),z=Math.min(1,Math.max(0,o.k));return a*(1-k)+(2+z*9+o.w*4)*k}
 
 const SIM_HC=['#8a5a3c','#a0522d','#5b3a29','#b8a89a','#6d4c3d'];
@@ -1652,6 +1659,26 @@ function simSideSvg(geo,env){const g=geo.sf==='芝',wet=env.cond!=='良',hv=env.
  '<g id="simback" style="display:none"><rect x="4" y="66" width="128" height="18" rx="9" fill="light-dark(rgba(255,255,255,.85),rgba(29,33,64,.85))"/><text x="68" y="79" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink)"></text></g>'+
  (drops?'<g class="wx'+(wx==='雨'?'r':'s')+'">'+drops+'</g>':'')+
  '<text id="simban" x="180" y="34" text-anchor="middle" font-size="18" font-weight="900" fill="#e2508a" stroke="light-dark(#fff,#1d2140)" stroke-width="3" paint-order="stroke" style="display:none"></text></svg>'}
+const TV={W:220,H:530};
+function simTopHorse(h){const w=h.waku||1,c=WAKU[w],tc=WTXT[w],hc=SIM_HC[h.no%SIM_HC.length],dl=(-(h.no*0.053)%0.36).toFixed(2)+'s',sk=w<=1?'#8b8b95':'#fff';
+ const lg=(x,y,k)=>'<rect class="tl" x="'+x+'" y="'+y+'" width="2.4" height="9" rx="1.2" fill="#2b1d16" style="animation-delay:calc('+dl+' - '+(k?'.18s':'0s')+')"/>';
+ return '<ellipse cx="2.5" cy="5" rx="8.5" ry="19" fill="#000" opacity=".16"/>'+lg(-6.6,-15,0)+lg(4.2,-15,1)+lg(-6.6,9,1)+lg(4.2,9,0)+
+ '<path class="tt" d="M0 17 Q-2.5 23 0 28 Q2.5 23 0 17Z" fill="#2b1d16" style="animation-delay:'+dl+'"/>'+
+ '<path d="M0 -17 C5.6 -17 6.6 -8 6 0 C7 8 6 18 0 19 C-6 18 -7 8 -6 0 C-6.6 -8 -5.6 -17 0 -17Z" fill="'+hc+'"/>'+
+ '<path d="M-3 -14 L-2.5 -25 Q0 -31 2.5 -25 L3 -14Z" fill="'+hc+'"/><path d="M-2.6 -23 L-3.8 -26.5 L-1 -25Z M2.6 -23 L3.8 -26.5 L1 -25Z" fill="'+hc+'"/><path d="M0 -24 V-10" stroke="#2b1d16" stroke-width="1.7" stroke-linecap="round"/>'+
+ '<path d="M-3.5 -7 L-2 -14 M3.5 -7 L2 -14" stroke="'+c+'" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="0" cy="-5" rx="6" ry="4.6" fill="'+c+'" stroke="'+sk+'" stroke-width=".8"/><circle cx="0" cy="-8" r="3.5" fill="'+c+'" stroke="'+sk+'" stroke-width=".9"/>'+
+ '<circle cx="0" cy="8.5" r="8" fill="'+c+'" stroke="'+sk+'" stroke-width="1.5"/><text x="0" y="12" text-anchor="middle" font-size="9.8" font-weight="800" fill="'+tc+'">'+h.no+'</text>'}
+function simTopHtml(r,geo,env){const H=activeHorses(r),n=H.length,g=geo.sf==='芝',hv=env.cond==='重'||env.cond==='不良',wt=env.cond!=='良',rh=TV.H/Math.max(n,10);
+ const c1=g?(hv?'light-dark(#5fa86d,#1f4a33)':wt?'light-dark(#74bb82,#25563a)':'light-dark(#8acca0,#2a6343)'):(hv?'light-dark(#a9845f,#543c28)':wt?'light-dark(#c09b75,#5f462f)':'light-dark(#d9b893,#6b4f35)');
+ const L=geo.left,rx=L?9:TV.W-9;
+ const wx=env.wx==='雨'?'<g class="wxr">'+Array.from({length:60},(_,i)=>'<line x1="'+((i*37)%TV.W)+'" y1="'+((i*71)%1060-530)+'" x2="'+((i*37)%TV.W-3)+'" y2="'+((i*71)%1060-518)+'" stroke="light-dark(#5f86b5,#a9c8ff)" stroke-width="1.1" opacity=".55"/>').join('')+'</g>':env.wx==='雪'?'<g class="wxs">'+Array.from({length:56},(_,i)=>'<circle cx="'+((i*37)%TV.W)+'" cy="'+((i*71)%1060-530)+'" r="'+(1.2+(i%3)*.6)+'" fill="#fff" opacity=".9"/>').join('')+'</g>':'';
+ return '<div class="simtop" id="simtop"><div class="stcap"><b id="stcap">下の「走らせる」を押してね🧸</b><span class="strm"><b id="simrem">残り '+(+r.dist||1600)+'m</b><small id="simtm">0:00.0</small></span></div><div class="stbar"><i id="stbar"></i></div><div class="strow"><svg id="simtv" viewBox="0 0 '+TV.W+' '+TV.H+'" role="img" aria-label="レースを真上から見た図">'+
+ '<rect width="'+TV.W+'" height="'+TV.H+'" fill="'+c1+'"/><g id="tvst"></g><g id="tvpo"></g>'+
+ '<g id="tvgo" style="display:none"><rect x="0" y="-4" width="'+TV.W+'" height="8" fill="#fff"/>'+Array.from({length:28},(_,i)=>'<rect x="'+(i*8)+'" y="'+(i%2?0:-4)+'" width="8" height="4" fill="#33284a"/>').join('')+'<rect x="'+(L?TV.W-54:4)+'" y="-24" width="50" height="17" rx="8.5" fill="#e2508a"/><text x="'+(L?TV.W-29:29)+'" y="-11.5" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">ゴール</text></g>'+
+ '<rect x="'+(L?0:rx)+'" y="0" width="9" height="'+TV.H+'" fill="'+(g?'light-dark(#5d9f6d,#1b4430)':'light-dark(#b58f69,#4b3624)')+'"/><line x1="'+rx+'" y1="0" x2="'+rx+'" y2="'+TV.H+'" stroke="#fff" stroke-width="3"/><g id="tvra"></g><g id="tvh"></g>'+wx+
+ '<g id="tvbk" style="display:none"><rect x="'+(TV.W/2-52)+'" y="'+(TV.H-24)+'" width="104" height="19" rx="9.5" fill="light-dark(rgba(255,255,255,.92),rgba(29,33,64,.9))"/><text x="'+(TV.W/2)+'" y="'+(TV.H-10.5)+'" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)"></text></g>'+
+ '<g id="tvsl" style="display:none"><rect x="'+(L?TV.W-58:8)+'" y="8" width="50" height="19" rx="9.5" fill="#e2508a"/><text x="'+(L?TV.W-33:33)+'" y="21.5" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">スロー</text></g></svg>'+
+ '<div class="strk" id="strk" style="--rh:'+(100/Math.max(n,10)).toFixed(4)+'%">'+H.map((h,i)=>'<div class="sr" data-no="'+h.no+'" style="transform:translateY('+(i*100)+'%)"><em>'+(i+1)+'</em>'+badgeNo(r,h.no)+'<span><b>'+esc(h.name||'')+'</b><i><u style="width:100%"></u></i><small></small></span></div>').join('')+'</div></div></div>'}
 function simCard(r,A){const geo=simGeo(r),env=simEnv(r);const P=simLen(),D=+r.dist||1600;
  const startU=(-(D/geo.tl)*P)%P;
  let svg='<svg id="simsvg" viewBox="0 0 360 224" style="width:100%;height:auto;display:block;border-radius:14px;background:'+(geo.sf==='芝'?'light-dark(#e6f6e9,#18302a)':'light-dark(#f6ece0,#33281f)')+'">';
@@ -1665,12 +1692,51 @@ function simCard(r,A){const geo=simGeo(r),env=simEnv(r);const P=simLen(),D=+r.di
  svg+='<text x="180" y="'+(y-6)+'" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">'+esc(r.venue||'')+'</text><text x="180" y="'+(y+13)+'" text-anchor="middle" font-size="11" fill="var(--mut)">'+esc(geo.c||'')+'</text>';
  svg+='<g id="simh"></g></svg>';
  let h='<div class="card"><h2>レースのシミュレーター🧸</h2><p class="note">指数と近走の位置取りに、少しランダムを混ぜて1回走らせるお楽しみだよ。当たりは保証しないし、買い目・指数・記録には入らないよ。</p>';
- h+='<div class="mut" style="font-size:13px;margin-top:8px">馬場状態</div><div class="btns sm" style="margin:4px 0 4px">'+SIM_CONDS.map(c=>'<button'+(env.cond===c?' class="on" style="background:var(--band);color:#fff;border-color:var(--band)"':'')+' data-act="simcond" data-v="'+c+'">'+c+'</button>').join('')+'</div><div class="mut" style="font-size:13px">天気'+(env.guess?'<small>（レースに天気が入ってないから、馬場から仮に選んでるよ）</small>':'')+'</div><div class="btns sm" style="margin:4px 0 4px">'+SIM_WX.map(c=>'<button'+(env.wx===c?' class="on" style="background:var(--band);color:#fff;border-color:var(--band)"':'')+' data-act="simwx" data-v="'+c+'">'+c+'</button>').join('')+'</div><div class="mut" style="font-size:13px;margin-top:8px">内外の有利</div><div class="btns sm" style="margin:4px 0 8px">'+SIM_BIAS.map(([k,t])=>'<button'+((S.simBias||'std')===k?' class="on" style="background:var(--band);color:#fff;border-color:var(--band)"':'')+' data-act="simbias" data-v="'+k+'">'+t+'</button>').join('')+'</div>';
- h+='<div style="display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px"><b id="simrem" style="font-size:18px">残り '+D+'m</b><span id="simtm" style="font-size:16px;font-variant-numeric:tabular-nums">0:00.0</span></div>';
- h+=svg+simSideSvg(geo,env)+'<div class="btns" style="margin-top:8px"><button data-act="simrun" class="pri" id="simbtn">走らせる</button></div><div id="simlist" style="margin-top:6px"></div>';
+ const top=S.simView!=='side';h+='<div class="seg" style="margin:10px 0 4px"><button data-act="simview" data-v="top" class="'+(top?'on':'')+'">真上から</button><button data-act="simview" data-v="side" class="'+(top?'':'on')+'">横から</button></div>';
+ h+='<details class="simopt"'+(S.simOpt?' open':'')+'><summary>馬場・天気・内外を変える（いま '+env.cond+'・'+env.wx+'・'+SIM_BIAS.find(b=>b[0]===(S.simBias||'std'))[1]+'）</summary><div class="mut" style="font-size:13px;margin-top:8px">馬場状態</div><div class="btns sm" style="margin:4px 0 4px">'+SIM_CONDS.map(c=>'<button'+(env.cond===c?' class="on" style="background:var(--band);color:#fff;border-color:var(--band)"':'')+' data-act="simcond" data-v="'+c+'">'+c+'</button>').join('')+'</div><div class="mut" style="font-size:13px">天気'+(env.guess?'<small>（レースに天気が入ってないから、馬場から仮に選んでるよ）</small>':'')+'</div><div class="btns sm" style="margin:4px 0 4px">'+SIM_WX.map(c=>'<button'+(env.wx===c?' class="on" style="background:var(--band);color:#fff;border-color:var(--band)"':'')+' data-act="simwx" data-v="'+c+'">'+c+'</button>').join('')+'</div><div class="mut" style="font-size:13px;margin-top:8px">内外の有利</div><div class="btns sm" style="margin:4px 0 8px">'+SIM_BIAS.map(([k,t])=>'<button'+((S.simBias||'std')===k?' class="on" style="background:var(--band);color:#fff;border-color:var(--band)"':'')+' data-act="simbias" data-v="'+k+'">'+t+'</button>').join('')+'</div></details>';
+ if(!top)h+='<div style="display:flex;justify-content:space-between;align-items:baseline;margin:4px 2px"><b id="simrem" style="font-size:18px">残り '+D+'m</b><span id="simtm" style="font-size:16px;font-variant-numeric:tabular-nums">0:00.0</span></div>';
+ const bt='<div class="btns" style="margin:8px 0"><button data-act="simrun" class="pri" id="simbtn">走らせる</button><button data-act="simrun" data-v="st" id="simbt2">直線だけ見る</button></div>';
+ h+=top?simTopHtml(r,geo,env)+bt+'<div id="simlist"></div>'+svg:svg+simSideSvg(geo,env)+bt+'<div id="simlist" style="margin-top:6px"></div>';
+ if(top)h+='<p class="note">バーは「余力」の見た目の演出だよ。ほんとの体力を測った数字じゃないよ。</p>';
  h+='<p class="note">芝の稍重〜不良は1番人気がちょっと来にくい程度にしてるよ（過去データの差はそのくらい）。天気は見た目だけ。馬場の偏りや展開の読みも、過去の約8,000レースで確かめたら当たりはほとんど増えなかったよ。見て楽しむ用にしてね🧸</p></div>';
  return h}
-function simRun(r,A){const m=simMake(r,A);const svg=document.getElementById('simsvg');if(!m||!svg)return;const G=svg.querySelector('#simh'),L=document.getElementById('simlist'),RM=document.getElementById('simrem'),TM=document.getElementById('simtm'),BT=document.getElementById('simbtn');
+function simTopRun(r,m){const V=document.getElementById('simtv');if(!V)return null;const q=x=>V.querySelector(x),K=document.getElementById('strk'),CP=document.getElementById('stcap'),BR=document.getElementById('stbar');
+ const L=m.geo.left,st=simSt(m),n=m.R.length,GH=q('#tvh'),GO=q('#tvgo'),BK=q('#tvbk'),SL=q('#tvsl'),SG2=q('#tvst'),RA=q('#tvra'),PO=q('#tvpo'),TOP=58,el={},row={};
+ V.classList.remove('stop');K.classList.remove('fin');SL.style.display='none';BR.style.width='0';K.querySelectorAll('.sr').forEach(e=>{row[e.dataset.no]={e,em:e.querySelector('em'),u:e.querySelector('u'),sm:e.querySelector('small')};e.classList.remove('w1')});
+ GH.innerHTML=m.R.map(o=>'<g data-no="'+o.h.no+'">'+simTopHorse(o.h)+'</g>').join('');GH.querySelectorAll(':scope>g').forEach(e=>el[e.dataset.no]=e);
+ SG2.innerHTML=Array.from({length:9},(_,i)=>'<rect x="0" y="'+(i*120-120)+'" width="'+TV.W+'" height="60" fill="#fff" opacity=".07"/>').join('');
+ RA.innerHTML=Array.from({length:26},(_,i)=>'<rect x="'+(L?1:TV.W-8)+'" y="'+(i*20-20)+'" width="7" height="2" fill="#fff" opacity=".9"/>').join('');
+ PO.innerHTML=[400,300,200,100].map(d=>'<g data-d="'+d+'" style="display:none"><line x1="0" x2="'+TV.W+'" stroke="#fff" stroke-width="1.2" opacity=".55"/><text x="'+(L?TV.W-6:6)+'" y="-4" text-anchor="'+(L?'end':'start')+'" font-size="11" font-weight="700" fill="light-dark(#33284a,#fff)" opacity=".85">残り'+d+'m</text></g>').join('');
+ const PE=[...PO.children],X={};let ppm=0,scr=0,pl=null,tick=0,capT=0,corner=null,hist=[],said='';
+ m.R.forEach(o=>{X[o.h.no]=null});const nm=o=>o.h.no+'番 '+(o.h.name||'');
+ const say=(x,now,hold)=>{if(x===said)return;if(!hold&&now<capT)return;said=x;CP.textContent=x;capT=now+1700};
+ // 馬どうしが重ならないように横へよける
+ return {draw(pos,run,now,dt,slow,end){const rem=m.D-run,s=[...pos].sort((a,b)=>b.d-a.d),lead=s[0].d;
+  const kf=Math.min(1,Math.max(0,(90-rem)/70)),nf=Math.max(5,Math.round(n+(Math.min(n,7)-n)*kf)),sp=Math.max(12,lead-s[Math.min(n,nf)-1].d+1.5),tg=Math.min(15,(TV.H-TOP-46)/sp);ppm=ppm?ppm+(tg-ppm)*Math.min(1,dt*1.6):tg;
+  if(pl!=null)scr+=(lead-pl)*ppm;pl=lead;SG2.setAttribute('transform','translate(0,'+(scr%120).toFixed(1)+')');RA.setAttribute('transform','translate(0,'+(scr%20).toFixed(1)+')');
+  const Y=d=>TOP+(lead-d)*ppm,gy=Y(m.D);GO.style.display=gy>-30&&gy<TV.H+30?'':'none';GO.setAttribute('transform','translate(0,'+(gy-38).toFixed(1)+')');
+  PE.forEach(e=>{const y=Y(m.D-e.dataset.d)-38;if(y<-10||y>TV.H+10||+e.dataset.d>=m.D){e.style.display='none';return}e.style.display='';e.setAttribute('transform','translate(0,'+y.toFixed(1)+')')});
+  const x0=28,x1=TV.W-24,fan=Math.min(1,Math.max(0,(st+60-rem)/170)),P=pos.map(p=>{const z=Math.min(1,Math.max(0,p.o.k)),ln=(p.o.w*.55+.05)*(1-fan)+Math.min(1,z*.5+p.o.w*.5)*fan,tx=x0+(x1-x0)*ln,no=p.o.h.no;if(X[no]==null)X[no]=tx;else X[no]+=(tx-X[no])*Math.min(1,dt*1.1);return {no,y:Y(p.d),p}});
+  for(let k=0;k<4;k++)for(let a=0;a<P.length;a++)for(let b=a+1;b<P.length;b++){const A=P[a],B=P[b],dy=Math.abs(A.y-B.y);if(dy>=58)continue;const need=dy<46?26:26*(58-dy)/12,dx=X[B.no]-X[A.no],ad=Math.abs(dx);if(ad>=need)continue;const sg=dx>0||(dx===0&&A.no<B.no)?1:-1,mv=(need-ad)/2*Math.min(1,run<5?1:dt*7);X[A.no]-=sg*mv;X[B.no]+=sg*mv;[A,B].forEach(o=>X[o.no]=Math.min(x1,Math.max(x0-2,X[o.no])))}
+  let back=0;P.forEach(o=>{if(o.y>TV.H+20){back++;el[o.no].style.display='none';return}el[o.no].style.display='';el[o.no].setAttribute('transform','translate('+(L?X[o.no]:TV.W-X[o.no]).toFixed(1)+','+o.y.toFixed(1)+') scale(1.32)')});
+  BK.style.display=back?'':'none';if(back)BK.querySelector('text').textContent='うしろに '+back+'頭';
+  SL.style.display=slow&&!end?'':'none';V.style.setProperty('--gal',slow?'.95s':'.36s');BR.style.width=(Math.min(1,run/m.D)*100).toFixed(1)+'%';
+  if(rem<=st&&!corner){corner={};s.forEach((p,i)=>corner[p.o.h.no]=i+1)}
+  if(now-tick>220||end){tick=now;const fo=end?m.ord.map(o=>({o})):s;fo.forEach((p,i)=>{const R=row[p.o.h.no];if(!R)return;R.e.style.transform='translateY('+(i*100)+'%)';R.em.textContent=i+1;
+    const pre=Math.min(1,run/Math.max(1,m.D-st)),fin=Math.min(1,Math.max(0,(st-rem)/st)),mid=.5+.3*p.o.q+.12*(1-(p.o.rank-1)/n),v=Math.max(.03,1-(1-mid)*pre-(mid-.05-.1*(1-(p.o.rank-1)/n))*fin);R.u.style.width=(v*100).toFixed(0)+'%';R.u.style.background=v>.6?'var(--pos)':v>.3?'#e0a030':'var(--neg)';
+    if(end){R.sm.textContent='直線入口 '+(corner?corner[p.o.h.no]:'-')+'番手';R.e.classList.toggle('w1',i===0)}});if(end)K.classList.add('fin');
+   if(rem<=st)hist.push({now,k:Object.fromEntries(s.map((p,i)=>[p.o.h.no,i]))})}
+  // 実況（この1回の動きをそのまま言葉にするだけ）
+  if(end){say('ゴール！ 1着は '+nm(m.ord[0])+'🧸',now,true);return}
+  if(run<m.D*.06)say('スタート！',now);
+  else if(rem>st+350)say('先頭は '+nm(s[0].o)+'。'+(s[0].d-s[n-1].d>45?'縦に長い隊列':'まとまった隊列'),now);
+  else if(rem>st)say('3コーナーから4コーナーへ。うしろも差をつめてくる',now);
+  else if(rem>st-45)say('直線に入った！ 先頭は '+nm(s[0].o),now,!/^直線に/.test(said));
+  else if(rem<=0)say(nm(m.ord[0])+' が先頭でゴールへ！',now,true);
+  else if(rem<70)say('残りわずか！ '+s[0].o.h.no+'番と'+s[1].o.h.no+'番、最後の追い比べ',now,!/^残りわずか/.test(said));
+  else{const h0=hist.find(h=>now-h.now<1500);let bst=null,g=1;if(h0)s.slice(0,8).forEach((p,i)=>{const u=h0.k[p.o.h.no]-i;if(u>g){g=u;bst=p}});if(bst){const xs=X[bst.o.h.no];say((xs>TV.W*.6?'外から ':xs<TV.W*.3?'内から ':'馬群から ')+nm(bst.o)+' が伸びてくる！',now)}else say('先頭は '+nm(s[0].o)+'、2番手に '+nm(s[1].o),now)}
+ },stop(){V.classList.add('stop')}}}
+function simRun(r,A,only){const m=simMake(r,A);const svg=document.getElementById('simsvg');if(!m||!svg)return;const G=svg.querySelector('#simh'),L=document.getElementById('simlist'),RM=document.getElementById('simrem'),TM=document.getElementById('simtm'),BT=document.getElementById('simbtn'),B2=document.getElementById('simbt2'),TP=simTopRun(r,m);
  if(S.simRaf)cancelAnimationFrame(S.simRaf);const P=simLen(),pxm=P/m.geo.tl;
  G.innerHTML=m.R.map(o=>'<g data-no="'+o.h.no+'"><circle r="6.5" fill="'+WAKU[o.h.waku||1]+'" stroke="'+(o.h.waku<=1?'#888':'#fff')+'" stroke-width="1.2"/><text text-anchor="middle" dy="2.6" font-size="7.5" font-weight="800" fill="'+WTXT[o.h.waku||1]+'">'+o.h.no+'</text></g>').join('');
  const els={};G.querySelectorAll('g').forEach(e=>els[e.dataset.no]=e);
@@ -1680,25 +1746,28 @@ function simRun(r,A){const m=simMake(r,A);const svg=document.getElementById('sim
   SR.innerHTML=Array.from({length:20},(_,i)=>'<rect x="'+(i*20)+'" y="56" width="2" height="7" fill="#fff"/>').join('');
   SS.innerHTML=Array.from({length:6},(_,i)=>'<rect x="'+(i*80)+'" y="63" width="40" height="97" fill="#fff" opacity=".07"/>').join('');SB.style.display='none'}
  const PXS=Math.min(5.5,250/Math.max(...m.R.map(o=>o.e)));let lastSort=-1;
- if(BT){BT.disabled=true;BT.textContent='走ってるよ…'}
- const dur=Math.min(26000,Math.max(14000,m.D*8)),t0=performance.now();let last=-1;
+ if(BT){BT.disabled=true;BT.textContent='走ってるよ…'}if(B2)B2.disabled=true;L.innerHTML='';const ST=document.getElementById('simtop'),BC=document.body.classList;if(ST){BC.add('simgo');const y=ST.getBoundingClientRect().top;if(y<60||y>110)ST.scrollIntoView({block:'start',behavior:'smooth'})}
+ // 速さ：直線までは早送り、直線はじっくり、ゴール前はスロー（数字は1秒に進むm）
+ const st=simSt(m),vA=(m.D-st)/9,vB=(st-85)/7.5,vC=5,ease=(a,b,k)=>{k=Math.min(1,Math.max(0,k));return a+(b-a)*k*k*(3-2*k)};
+ const spd=rem=>rem>st?ease(vB,vA,(rem-st)/120):ease(vC,vB,(rem-32)/60);
+ const over=Math.min(9,m.ord[Math.min(2,m.ord.length-1)].f+2.5);let run=only?Math.max(0,m.D-st-60):0,pn=performance.now(),last=-1;
  const fmt=s=>Math.floor(s/60)+':'+(s%60).toFixed(1).padStart(4,'0');
- const step=now=>{if(!document.body.contains(svg)){S.simRaf=null;return}const t=Math.max(0,Math.min(1,(now-t0)/dur));
-  const pos=m.R.map(o=>({o,d:t*m.D-simGap(o,t)}));
-  pos.forEach(p=>{const u=-(m.D-t*m.D)*pxm-simGap(p.o,t)*2.2;const [x,y]=simPt(u,simLane(p.o,t),m.geo.left);els[p.o.h.no].setAttribute('transform','translate('+x.toFixed(1)+','+y.toFixed(1)+')')});
+ const step=now=>{if(!document.body.contains(svg)){S.simRaf=null;BC.remove('simgo');return}const dt=Math.min(.05,Math.max(0,(now-pn)/1000));pn=now;run=Math.min(m.D+over,run+spd(m.D-run)*dt);const t=Math.min(1,run/m.D),end=run>=m.D+over;
+  const pos=m.R.map(o=>({o,d:run-simGap(o,t,m)}));if(TP)TP.draw(pos,run,now,dt,m.D-run<50,end);
+  pos.forEach(p=>{const u=-(m.D-t*m.D)*pxm-simGap(p.o,t,m)*2.2;const [x,y]=simPt(u,simLane(p.o,t),m.geo.left);els[p.o.h.no].setAttribute('transform','translate('+x.toFixed(1)+','+y.toFixed(1)+')')});
   if(SV){const lead=Math.max(...pos.map(p=>p.d)),off=(lead*PXS)%20,off2=(lead*PXS)%80;SR.setAttribute('transform','translate('+(-off).toFixed(1)+',0)');SS.setAttribute('transform','translate('+(-off2).toFixed(1)+',0)');
    const gxp=290+(m.D-lead)*PXS;if(gxp<380){SGL.style.display='';SGL.setAttribute('transform','translate('+gxp.toFixed(1)+',0)')}else SGL.style.display='none';
    let back=0,bgap=0;pos.forEach(p=>{const ln=simLane(p.o,t),y=84+((p.o.h.no-1)%6)*11+ln*.9,x=300-(lead-p.d)*PXS,sc=.68+(y-84)/70*.36,e=sel[p.o.h.no];if(x<-14){e.style.display='none';back++;bgap=Math.max(bgap,lead-p.d);return}e.style.display='';e.setAttribute('transform','translate('+x.toFixed(1)+','+y.toFixed(1)+') scale('+sc.toFixed(3)+')');p.y=y});
    if(SBK){SBK.style.display=back?'':'none';SBK.querySelector('text').textContent='◀ 後ろに'+back+'頭（-'+Math.round(bgap)+'m）'}
    if(now-lastSort>300){lastSort=now;[...pos].sort((a,b)=>(a.y||0)-(b.y||0)).forEach(p=>SH.appendChild(sel[p.o.h.no]))}
-   if(t>=1){SB.textContent='ゴール！';SB.style.display=''}else if(t>.8){SB.textContent='最後の直線！';SB.style.display=t<.88?'':'none'}}
+   if(t>=1){SB.textContent='ゴール！';SB.style.display=''}else if(m.D-run<st){SB.textContent='最後の直線！';SB.style.display=m.D-run>st*.6?'':'none'}}
   RM.textContent='残り '+Math.max(0,Math.round(m.D*(1-t)))+'m';TM.textContent=fmt(t*m.T);
-  if(now-last>250||t>=1){last=now;const s=[...pos].sort((a,b)=>b.d-a.d),top=s[0].d;
+  if(!TP&&(now-last>250||t>=1)){last=now;const s=[...pos].sort((a,b)=>b.d-a.d),top=s[0].d;
    L.innerHTML='<div class="mut" style="font-size:13px;margin:2px 0">今の順位</div>'+s.slice(0,8).map((p,i)=>'<div style="display:flex;align-items:center;gap:8px;padding:2px 0">'+badgeNo(r,p.o.h.no)+'<b style="width:34px">'+(i+1)+'位</b><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(p.o.h.name||'')+'</span><span class="mut">-'+Math.round(top-p.d)+'m</span></div>').join('')+(s.length>8?'<div class="mut" style="font-size:13px">ほか'+(s.length-8)+'頭</div>':'')}
-  if(t<1){S.simRaf=requestAnimationFrame(step);return}
-  S.simRaf=null;if(SV)SV.classList.add('stop');const bl=m.env.cond+'・'+m.env.wx+'・'+SIM_BIAS.find(b=>b[0]===(S.simBias||'std'))[1];
-  L.innerHTML='<div style="font-weight:800;margin:6px 0 2px">シミュレーション結果🧸 <small class="mut">（'+bl+'）</small></div>'+m.ord.map(o=>'<div style="display:flex;align-items:center;gap:8px;padding:2px 0">'+badgeNo(r,o.h.no)+'<b style="width:34px">'+o.rank+'着</b><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.h.name||'')+'</span></div>').join('')+'<p class="note">お楽しみの試算だよ。もう一回押すと、ちがう展開になるよ</p>';
-  if(BT){BT.disabled=false;BT.textContent='もう一回走らせる'}};
+  if(!end){S.simRaf=requestAnimationFrame(step);return}
+  S.simRaf=null;if(SV)SV.classList.add('stop');if(TP)TP.stop();setTimeout(()=>addEventListener('scroll',()=>BC.remove('simgo'),{once:true}),400);const bl=m.env.cond+'・'+m.env.wx+'・'+SIM_BIAS.find(b=>b[0]===(S.simBias||'std'))[1];
+  L.innerHTML=TP?'<p class="note">お楽しみの試算だよ（'+bl+'）。もう一回押すと、ちがう展開になるよ🧸</p>':'<div style="font-weight:800;margin:6px 0 2px">シミュレーション結果🧸 <small class="mut">（'+bl+'）</small></div>'+m.ord.map(o=>'<div style="display:flex;align-items:center;gap:8px;padding:2px 0">'+badgeNo(r,o.h.no)+'<b style="width:34px">'+o.rank+'着</b><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.h.name||'')+'</span></div>').join('')+'<p class="note">お楽しみの試算だよ。もう一回押すと、ちがう展開になるよ</p>';
+  if(BT){BT.disabled=false;BT.textContent='もう一回走らせる'}if(B2)B2.disabled=false};
  S.simRaf=requestAnimationFrame(step)}
 function anaTenbou(r){
  const sec=t=>'<h3 style="margin:16px 0 6px;border-left:4px solid #e67e22;padding-left:8px">'+t+'</h3>';let h='';
@@ -2827,10 +2896,11 @@ function act(el,ev){
     S.msg='結果が確定したレースだよ。パドック・予算・買い方はロックしてるよ🧸（記録は直せるよ）';render();return}
   switch(a){
     case 'anarate':anaRate(r);return;
-    case 'simrun':simRun(r,analyze(r,effSet(r)));return;
-    case 'simbias':S.simBias=v;break;
-    case 'simcond':if(r){const e=simEnv(r);e.cond=v;if(e.guess)e.wx=v==='良'?'晴':v==='稍重'?'曇':'雨'}break;
-    case 'simwx':if(r){const e=simEnv(r);e.wx=v;e.guess=false}break;
+    case 'simrun':simRun(r,analyze(r,effSet(r)),v==='st');return;
+    case 'simview':S.simView=v;break;
+    case 'simbias':S.simOpt=true;S.simBias=v;break;
+    case 'simcond':S.simOpt=true;if(r){const e=simEnv(r);e.cond=v;if(e.guess)e.wx=v==='良'?'晴':v==='稍重'?'曇':'雨'}break;
+    case 'simwx':S.simOpt=true;if(r){const e=simEnv(r);e.wx=v;e.guess=false}break;
     case 'tab':S.tab=v;S.open=null;setTimeout(()=>window.scrollTo(0,0),0);break;
     case 'drv':S.drV=v;break;case 'drf':S.drF=v;break;case 'resall':resAll();return;case 'pick':S.cur=v;S.edit=false;S.tab='idx';window.scrollTo(0,0);break;
     case 'new':S.edit=true;break;

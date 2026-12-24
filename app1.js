@@ -684,19 +684,31 @@ function outfit(sl){
   const note=extra.split("<br>").filter(x=>/^(☔|🌂|💨)/.test(x)).join("<br>");
   return `<div class="ofMain">${main}</div><div class="ofTl">${tl}</div>${note?`<div class="ofNote">${note}</div>`:""}`;
 }
-function laundry(sl,ttl){
-  const x=sl.dry;if(!x)return "";const p=(x.pj!=null?x.pj:x.p)||0;let lv,msg;
-  if(x.wet||p>=60){lv="ng";msg="🏠 <b>部屋干し</b>がいいよ。昼間に雨が降りそう"}
-  else if(p>=40){lv="so";msg="🤔 <b>ちょっと心配</b>。干すなら軒下か、早めに取りこんでね"}
+/* 洗濯（2026-12-24 本人：部屋干しはしない。外に干すか、きょうはお休みにするかの2つ。朝だけ雨でも、やんだあと晴れが続けば干せる）
+   干せる時間＝6時〜16時（11〜2月）／17時のうち、雨っぽくない時間がいちばん長く続くところ。4時間（11〜2月は5時間）あれば外干しOK */
+function dryWin(q){if(!q||!q.date)return null;const mo=+q.date.slice(5,7),win=mo>=11||mo<=2,end=win?16:17,need=win?5:4;
+  if(!q.hh){const x=q.dry;if(!x)return null;const p=(x.pj!=null?x.pj:x.p)||0;const ok=!x.wet&&p<60;return{ok,a:6,b:end,end,need,full:ok}}
+  let best=null,a=null;for(let h=6;h<=end;h++){const t=h<end?q.hh[h]:null,dry=h<end&&(!t||!hourWet(t[0],t[1],t[2]));
+    if(dry&&a==null)a=h;if(!dry&&a!=null){if(!best||h-a>best.b-best.a)best={a,b:h};a=null}}
+  if(!best)return{ok:false,a:null,b:null,end,need,full:false};const ps=[];for(let h=best.a;h<best.b;h++){const t=q.hh[h];if(t&&t[1]!=null)ps.push(t[1])}
+  return{ok:best.b-best.a>=need,a:best.a,b:best.b,end,need,full:best.a===6&&best.b===end,pw:ps.length?Math.max(...ps):null}}
+function laundry(sl,ttl,noNext){
+  const x=sl.dry;if(!x)return "";let lv,msg;const W=dryWin(sl);
+  if(!W||!W.ok){lv="ng";msg=W&&W.a!=null?`☔ <b>きょうはお洗濯お休みしようね</b>。晴れ間が${W.b-W.a}時間しかないよ`:"☔ <b>きょうはお洗濯お休みしようね</b>。昼間に雨が続きそうだよ";
+    if(!noNext){const later=(WX.slots||[]).filter(q=>q.date>sl.date).slice(0,7),nx=later.find(q=>{const w=dryWin(q);return w&&w.ok});
+      if(nx){const d=new Date(nx.date+"T00:00:00");msg+=`<br>☀️ 次は <b>${d.getMonth()+1}/${d.getDate()}（${WEEK[d.getDay()]}）</b>が干せそうだよ`}
+      else if(later.length>=3){lv="long";msg+=`<br>🌧 この先${later.length}日、干せそうな日がないみたい`}}}
   else{let sc=0;sc+=x.sun>=.6?2:x.sun>=.3?1:0;sc+=x.t>=20?2:x.t>=12?1:0;sc+=x.wind>=2?1:0;if(x.hum!=null)sc+=x.hum<=50?2:x.hum<=65?1:x.hum>=80?-1:0;
-    if(sc>=5){lv="ok";msg="✨ <b>よく乾くよ！</b>外干しびより。厚手のものもいけそう"}
+    if(!W.full){lv="ok";msg=W.a>6&&W.b<W.end?`☀️ <b>${W.a}時〜${W.b}時なら外干しOK</b>。雨の前に取りこんでね`:W.a>6?`☀️ <b>${W.a}時から外干しOK</b>。雨がやんだあとは晴れるよ`:`☀️ <b>外干しOK</b>。<b>${W.b}時までに取りこんで</b>ね`}
+    else if(sc>=5){lv="ok";msg="✨ <b>よく乾くよ！</b>外干しびより。厚手のものもいけそう"}
     else if(sc>=3){lv="ok";msg="👕 <b>外干しOK</b>。薄手のものならしっかり乾くよ"}
-    else{lv="so";msg="🌥 <b>乾きにくいかも</b>。外に干せるけど、厚手のものは部屋干しと合わせてね"}}
-  let ex="";if(lv!=="ng"&&sl.e&&(sl.e.p||0)>=50)ex+=" 夜は雨の心配があるから<b>夕方までに取りこんで</b>ね";
-  if(lv!=="ng"&&x.wind>=7)ex+=" 風が強いから<b>洗濯ばさみでしっかり</b>とめてね";
-  const body=`<div class="laundry l-${lv}"><span class="lt">🧺 ${ttl||"洗濯"}</span><span>${msg}${ex}<span class="ld">昼間 ${x.t}℃${x.hum!=null?"・湿度"+x.hum+"%":""}・☂${x.pj!=null?x.pj:(x.p??"-")}%</span></span></div>`;
+    else{lv="so";msg="🌥 <b>外干しOK</b>。ただ乾きにくい日だから、厚手のものは早めに干してね"}}
+  const dryOk=lv==="ok"||lv==="so";let ex="";if(dryOk&&W&&W.b===W.end&&sl.e&&(sl.e.p||0)>=50)ex+=" 夜は雨の心配があるから<b>夕方までに取りこんで</b>ね";
+  if(dryOk&&x.wind>=7)ex+=" 風が強いから<b>洗濯ばさみでしっかり</b>とめてね";
+  const body=`<div class="laundry l-${lv==="long"?"ng":lv}"><span class="lt">🧺 ${ttl||"洗濯"}</span><span>${msg}${ex}<span class="ld">${dryOk&&W&&W.pw!=null&&!W.full?`干す時間 ${W.a}〜${W.b}時・☂${W.pw}%`:`昼間 ${x.t}℃${x.hum!=null?"・湿度"+x.hum+"%":""}・☂${x.pj!=null?x.pj:(x.p??"-")}%`}</span></span></div>`;
   // 洗濯日和(lv=ok)は外干しファーちゃん、雨の日(lv=ng)は雨の日のファーちゃん、乾きにくい日(lv=so)は曇りの日のファーちゃんの絵を添える
-  const lImg=lv==="ok"?"weather/laundry.webp":lv==="ng"?"weather/laundry-rain.webp":lv==="so"?"weather/laundry-mid.webp":null;
+  /* お洗濯お休みの日は困り顔のファーちゃん、この先1週間干せる日がない長雨はコインランドリーのファーちゃん（2026-12-24 本人の絵） */
+  const lImg=lv==="ok"?"weather/laundry.webp":lv==="ng"?"weather/laundry-rain.webp":lv==="long"?"weather/laundry-coin.webp":lv==="so"?"weather/laundry-mid.webp":null;
   return lImg?`<div class="ldWrap"><img class="ldBear" src="${lImg}" alt="洗濯をするファーちゃん">${body}</div>`:body;
 }
 function sevNote(sl){const x=sl.sev;if(!x)return "";const a=[];
@@ -820,7 +832,7 @@ function renderWx(){
     /* 洗濯：きょうの14時を過ぎたら、もう干す時間じゃないので「あした」の判定を出す（2026-12-15） */
     const ldry=(()=>{if(ahead!==0||now.getHours()<14)return laundry(sl);const t2=new Date(now);t2.setDate(t2.getDate()+1);const s2=(WX.slots||[]).find(x=>x.date===ymd(t2));
       return s2?laundry(s2,`あした${t2.getMonth()+1}/${t2.getDate()}の洗濯`):laundry(sl)})();
-    bEl.innerHTML=rainLine+(ahead<0?`<div class="note">🕰 ${-ahead}日前の天気だよ(当時の予報データの記録なので、実際の観測とは少しちがうことがあるよ)</div>`+outfit(sl)+laundry(sl):sevNote(sl)+outfit(sl)+ldry+(ahead>=3?'<div class="note">3日以上先の予報だから、目安くらいに見てね</div>':""));
+    bEl.innerHTML=rainLine+(ahead<0?`<div class="note">🕰 ${-ahead}日前の天気だよ(当時の予報データの記録なので、実際の観測とは少しちがうことがあるよ)</div>`+outfit(sl)+laundry(sl,"",true):sevNote(sl)+outfit(sl)+ldry+(ahead>=3?'<div class="note">3日以上先の予報だから、目安くらいに見てね</div>':""));
   }else{mEl.innerHTML="";bEl.innerHTML="いま天気を取ってきてるよ…ちょっと待ってね🧸"}
   const dayE=days.find(x=>x.d===key);updateWxBear(sl,dayE||"",dd);
   {const cl=document.getElementById("cheerLbl");if(cl){if(key!==today){cl.textContent=`🧸 ここは今日(${now.getMonth()+1}/${now.getDate()})のひとことだよ`;cl.style.display=""}else cl.style.display="none"}}

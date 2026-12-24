@@ -1,8 +1,8 @@
 // ゆめいろ手帳（旧ゆめいろ発車ベル）:電波がなくても開けるようにするための仕組み
 // オンラインのときは毎回最新のページを取りに行き、取れなかったときだけ保存しておいたページを使う
-const CACHE="yumebell-v195";
+const CACHE="yumebell-v196";
 const IMG="yumebell-img-v1"; // 絵だけは別の箱に。バージョンを上げても消さない（2026-12-10 renewal：毎回ぜんぶ取り直さないで速く開く）。絵を差し替えるときはファイル名か ?v= を変える
-self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["./","./index.html","./style.css?v=20261223b","./app1.js?v=20261224a","./fdata.js?v=20261223a","./tsp.js?v=20261205a","./app2.js?v=20261223a","./app3.js?v=20261214g","./fm-help.js?v=20261224a","./fm.js?v=20261201b","./shift-ocr-parse.js?v=20261127a","./bgm.js?v=20261214a","./shift-img.js?v=20261127a"])).then(()=>self.skipWaiting()))});
+self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["./","./index.html","./style.css?v=20261223b","./app1.js?v=20261224b","./fdata.js?v=20261223a","./tsp.js?v=20261205a","./app2.js?v=20261223a","./app3.js?v=20261214g","./fm-help.js?v=20261224a","./fm.js?v=20261201b","./shift-ocr-parse.js?v=20261127a","./bgm.js?v=20261214a","./shift-img.js?v=20261127a"])).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&k!==IMG).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
   const u=new URL(e.request.url);

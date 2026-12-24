@@ -693,8 +693,8 @@ function dryWin(q){if(!q||!q.date)return null;const mo=+q.date.slice(5,7),win=mo
   if(!best)return{ok:false,a:null,b:null,end,need,full:false};const ps=[];for(let h=best.a;h<best.b;h++){const t=q.hh[h];if(t&&t[1]!=null)ps.push(t[1])}
   return{ok:best.b-best.a>=need,a:best.a,b:best.b,end,need,full:best.a===6&&best.b===end,pw:ps.length?Math.max(...ps):null}}
 function laundry(sl,ttl,noNext){
-  const x=sl.dry;if(!x)return "";let lv,msg;const W=dryWin(sl);
-  if(!W||!W.ok){lv="ng";msg=W&&W.a!=null?`☔ <b>きょうはお洗濯お休みしようね</b>。晴れ間が${W.b-W.a}時間しかないよ`:"☔ <b>きょうはお洗濯お休みしようね</b>。昼間に雨が続きそうだよ";
+  const x=sl.dry;if(!x)return "";let lv,msg;const W=dryWin(sl),dayW=ttl&&ttl.indexOf("あした")===0?"あした":"きょう";
+  if(!W||!W.ok){lv="ng";msg=W&&W.a!=null?`☔ <b>${dayW}はお洗濯お休みしようね</b>。晴れ間が${W.b-W.a}時間しかないよ`:`☔ <b>${dayW}はお洗濯お休みしようね</b>。昼間に雨が続きそうだよ`;
     if(!noNext){const later=(WX.slots||[]).filter(q=>q.date>sl.date).slice(0,7),nx=later.find(q=>{const w=dryWin(q);return w&&w.ok});
       if(nx){const d=new Date(nx.date+"T00:00:00");msg+=`<br>☀️ 次は <b>${d.getMonth()+1}/${d.getDate()}（${WEEK[d.getDay()]}）</b>が干せそうだよ`}
       else if(later.length>=3){lv="long";msg+=`<br>🌧 この先${later.length}日、干せそうな日がないみたい`}}}

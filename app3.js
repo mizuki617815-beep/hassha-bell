@@ -536,6 +536,65 @@ function bindFuru(){const on=(id,f)=>{const el=$r(id);if(el)el.onclick=f};const 
   {const c=$r("fuDis");if(c)c.onchange=()=>{set("dis",+c.value||"");fuD=null;draw()}}
   document.querySelectorAll("#recBody [data-fuc]").forEach(i=>i.onchange=()=>{const A=fuCheckYear();if(A==null)return;FU[A]=FU[A]||{};if(i.value==="")delete FU[A][i.dataset.fuc];else FU[A][i.dataset.fuc]=+i.value;fuSave(A);draw()});
   on("fuReset",()=>{const o=FU[y]||{},n={};["done","spouse","dis","mode","sav"].forEach(k=>{if(o[k]!=null&&o[k]!=="")n[k]=o[k]});FU[y]=n;fuSave(y);fuD=null;draw()})}
+// ===== 💴 税金の計算（2026-12-25 本人の希望） =====
+// 「臨時収入の手取り」＝まとまったお金が給料に足されたときに、引かれるお金と残るお金の目安。「控除の入れ忘れ」＝過ぎた年に控除を足したら税金がいくら軽くなるか。
+// 計算は fuCalc（ふるさと納税と同じもの）を「なし／あり」で2回まわして差を見るだけ。入力は端末内 yumebell_tax だけ（ふるさと納税・源泉徴収票の記録は書きかえない）
+const TK="yumebell_tax";let TX;try{TX=JSON.parse(localStorage.getItem(TK)||"{}")||{}}catch(e){TX={}}
+const txSave=()=>{try{localStorage.setItem(TK,JSON.stringify(TX))}catch(e){}};
+const TX_DIS=["なし","障害者","特別障害者","同居特別障害者"];
+// その年の計算のもと：手で直した数字 → 源泉徴収票 → 明細。どれもない年（来年など）は、いちばん近い前の年を借りる（by＝借りた年）
+function txBase(y){for(let by=y;by>=y-3;by--){const st=FU[by]||{},w=live(R.w[by])?R.w[by]:{},pw=live(R.w[by-1])?R.w[by-1]:{},B=fuBase(by);
+    const pick=(...a)=>{for(const v of a)if(v!=null&&v!=="")return+v||0;return 0};
+    const pay=pick(st.pay,w.pay,B.pay);if(!pay)continue;
+    const own=FU[y]||{},c=own.spouse||own.dis||own.dep?own:st;
+    return{by,w,o:{pay,sh:pick(st.sh,w.shaho,B.sh),lifeI:pick(st.lifeI,w.seiho,pw.seiho),lifeJ:st.lifeJ!=null?st.lifeJ:"",eq:+st.eq||0,ideco:+st.ideco||0,med:by===y?+st.med||0:0,spouse:!!c.spouse,dep:+c.dep||0,dis:+c.dis||0}}}
+  return null}
+// 雇用保険料の率：いちばん新しい明細の「雇用保険÷総支給」。明細がなければ0.5%
+function txKoyo(){const ks=Object.keys(R.m).filter(k=>live(R.m[k])&&R.m[k].items&&+R.m[k].g).sort();
+  for(const k of ks.reverse()){const v=sumIt(R.m[k],"ded",/雇用/),g=(+R.m[k].g||0)-tatekae(R.m[k]);if(v>0&&g>0){const r=v/g;if(r>.002&&r<.012)return Math.round(r*2000)/2000}}return .005}
+// 臨時収入 X円：{koyo雇用保険, dI所得税, dJ住民税, net1その年に残る, net最後に残る}
+function txExtra(y,X){const b=txBase(y);if(!b||!(X>0))return null;const k=txKoyo(),koyo=Math.round(X*k),A=fuCalc(y,b.o),C=fuCalc(y,Object.assign({},b.o,{pay:b.o.pay+X,sh:b.o.sh+koyo}));
+  const dI=Math.max(0,C.itaxBase-A.itaxBase),dJ=Math.max(0,C.wari-A.wari);return{b,k,koyo,dI,dJ,kiso:fuKisoI(A.gi,y)!==fuKisoI(C.gi,y),net1:X-koyo-dI,net:X-koyo-dI-dJ}}
+// 控除の入れ忘れ：いまの記録（FU）の控除と、ためした控除の差。戻る所得税は、源泉徴収票の「源泉徴収税額」まで
+function txMiss(y,sp,dis){const b=txBase(y);if(!b||b.by!==y)return null;const o0=Object.assign({},b.o,{spouse:false,dis:0}),A=fuCalc(y,o0),C=fuCalc(y,Object.assign({},o0,{spouse:!!sp,dis}));
+  let dI=Math.max(0,A.itaxBase-C.itaxBase);const paid=b.w.tax!=null&&b.w.tax!==""?+b.w.tax||0:null;if(paid!=null)dI=Math.min(dI,paid);
+  const dJ=Math.max(0,A.wari-C.wari);return{b,dI,dJ,tot:dI+dJ}}
+function drawTax(){const cy=+todayK().slice(0,4),miss=TX.t==="miss";
+  let h=`<div class="recBox txBox" style="margin-top:12px"><div class="bt">💴 税金の計算</div>
+  <div class="seg" id="txMode"><button data-m="ex" class="${miss?"":"on"}">臨時収入の手取り</button><button data-m="miss" class="${miss?"on":""}">控除の入れ忘れ</button></div>`;
+  if(!miss){const y=[cy,cy+1].includes(+TX.y)?+TX.y:cy,X=Math.max(0,Math.round(+TX.x||0)),r=txExtra(y,X);
+    h+=`<div class="recNote">手当のさかのぼり分など、いつもの給料に足してもらえるお金が、いくら残るかの目安だよ</div>
+    <div class="fuTry"><label>もらう額（税引き前）<input type="number" inputmode="numeric" min="0" step="1000" id="txX" value="${X||""}" placeholder="例：50000"></label>
+      <label>もらう年<select id="txY">${[cy,cy+1].map(v=>`<option value="${v}" ${v===y?"selected":""}>${v}年</option>`).join("")}</select></label></div>`;
+    if(!X)return h+`<div class="recNote">👆 もらう額を入れてみてね</div></div>`;
+    if(!r)return h+`<div class="recNote">給料の明細か源泉徴収票がまだないから計算できないよ。「📝 入れる」から入れてね</div></div>`;
+    const nm=[r.b.o.spouse?"配偶者控除":"",r.b.o.dis?"障害者控除":""].filter(Boolean).join("・");
+    h+=`<div class="fuHero"><small>もらった年に残る額（目安）</small><b>${YEN(r.net1)}</b><small>次の年の住民税も引くと、さいごに <b>${YEN(r.net)}</b></small></div>
+    <table class="recTbl"><tr><td>もらう額</td><td class="txR">${YEN(X)}</td></tr>
+      <tr><td>雇用保険料（${Math.round(r.k*10000)/100}%）</td><td class="txR">−${YEN(r.koyo)}</td></tr>
+      <tr><td>所得税（1年分で計算）</td><td class="txR">−${YEN(r.dI)}</td></tr>
+      <tr><td>住民税（${y+1}年6月〜の1年）</td><td class="txR">−${YEN(r.dJ)}<small>月 約${YEN(r.dJ/12)}</small></td></tr></table>
+    <div class="recNote">${r.b.by!==y?`${y}年の明細がまだないから、${r.b.by}年の収入と同じくらいとして計算したよ。`:""}${nm?`${nm}も入れて計算したよ。`:""}${r.kiso?"足すと所得税の基礎控除が1段下がる境目をこえるから、所得税がいつもより多めに出ているよ。":""}もらった月に引かれる所得税は少しちがうことがあるけど、年末調整で合うよ。健康保険と厚生年金は入れてないよ（毎月の給料が上がると、あとで見直されることがあるよ）。もう明細に入っているお金は、ここには入れないでね</div>`;
+    return h+`</div>`}
+  const y=+TX.my>=cy-5&&+TX.my<cy?+TX.my:cy-1,sp=!!TX.sp,dis=[0,1,2,3].includes(+TX.dis)?+TX.dis:0,r=txMiss(y,sp,dis),st=FU[y]||{};
+  h+=`<div class="recNote">過ぎた年に控除を入れ忘れていたら、税金がどれくらい戻るかの目安だよ</div>
+  <div class="recNav"><button id="txPrev" aria-label="前の年" ${y<=cy-5?"disabled":""}>‹</button><div>${y}年分<small>還付申告は${y+5}年12月31日まで</small></div><button id="txNext" aria-label="次の年" ${y>=cy-1?"disabled":""}>›</button></div>
+  <div class="fuSet"><div class="fuSetT">入れ忘れていた控除</div>
+    <label class="fuChk"><input type="checkbox" id="txSp" ${sp?"checked":""}> 配偶者控除</label>
+    <label class="fuChk fuDisL">障害者控除<select id="txDis">${TX_DIS.map((l,i)=>`<option value="${i}" ${dis===i?"selected":""}>${l}</option>`).join("")}</select></label>
+    <div class="fuSetN">その年の12月31日に、結婚していた・手帳を持っていた・相手の所得が少なかった、などの条件に合うときだけ使えるよ。特別障害者は身体の手帳だと1・2級</div></div>`;
+  if(st.spouse||st.dis)h+=`<div class="fuNg" style="margin-top:8px">🤔 ${y}年は「うけている控除」に記録があるよ。もう申請してあるなら、ここの分は戻らないよ</div>`;
+  if(!sp&&!dis)return h+`<div class="recNote">👆 入れ忘れていた控除をえらんでね</div></div>`;
+  if(!r)return h+`<div class="recNote">${y}年の源泉徴収票か明細がないから計算できないよ。上の「🧾 源泉徴収票」に入れてね</div></div>`;
+  h+=`<div class="fuHero"><small>戻る・軽くなる税金の合計（目安）</small><b>${YEN(r.tot)}</b></div>
+  <div class="recSum"><div><small>所得税（申告のあと戻る）</small><b>${YEN(r.dI)}</b></div><div><small>住民税（${y+1}年度の分）</small><b>${YEN(r.dJ)}</b></div></div>
+  <div class="recNote">⚠️ 還付申告をすると、ふるさと納税のワンストップ特例は使えなくなるよ。その年の寄附も、いっしょに申告書に書いてね。寄附をしていた年は、上限が下がって戻る額が少しへることがあるよ。さいごは税務署で確かめてね</div>`;
+  return h+`</div>`}
+function bindTax(){const on=(id,ev,f)=>{const el=$r(id);if(el)el[ev]=f},set=o=>{Object.assign(TX,o);txSave();const b=$r("recBody"),t=b.scrollTop;draw();b.scrollTop=t},cy=+todayK().slice(0,4),my=()=>+TX.my>=cy-5&&+TX.my<cy?+TX.my:cy-1;
+  document.querySelectorAll("#txMode button").forEach(b=>b.onclick=()=>set({t:b.dataset.m}));
+  on("txX","onchange",e=>set({x:Math.max(0,+e.target.value||0)}));on("txY","onchange",e=>set({y:+e.target.value}));
+  on("txPrev","onclick",()=>set({my:my()-1}));on("txNext","onclick",()=>set({my:my()+1}));
+  on("txSp","onchange",e=>set({sp:e.target.checked?1:0}));on("txDis","onchange",e=>set({dis:+e.target.value}))}
 function bindGensen(){const on=(id,f)=>{const el=$r(id);if(el)el.onclick=f};
   on("rWPrev",()=>{selW--;editW=null;draw()});on("rWNext",()=>{selW++;editW=null;draw()});
   on("rWEdit",()=>{editW=selW;draw()});on("rWCancel",()=>{editW=null;draw()});
@@ -566,6 +625,7 @@ function drawSum(){
   h+=`<div class="recNote">${selFY===cur?"今年度はとちゅうまでの合計だよ。":""}${t.tk?`立替精算（出張の交通費など）${YEN(t.tk)}は給料じゃないから、総支給・年収から外してるよ。`:""}社会保険料・税金は、明細の内訳がある月だけの合計。給料は支給月（4月〜翌3月）で数えてるよ。有休は有休カウンターと同じ数え方（働いた日の年度）</div>`;
   h+=drawGensen();
   h+=drawFuru();
+  h+=drawTax();
   h+=`<div class="recBox" style="margin-top:12px"><div class="bt">⚙️ 記録室の設定</div>
     <div class="recNote">☁️ 記録室の明細は、勤怠ノートと同じスプレッドシートにいつも保存・共有されるよ（同じシートにつないだ端末でも見られる）。${ktLinked()?"":"<b>いまは勤怠ノートがシートにつながってないから、この端末だけに保存されてるよ。⚙️設定でつないでね</b>"}</div>
     <div class="recRow" style="margin-top:8px"><button class="ktBtn" id="rExp">📤 書き出す</button><button class="ktBtn" id="rImp">📥 読み込む</button><input type="file" id="rFile" accept=".json,application/json" style="display:none"></div>
@@ -719,7 +779,7 @@ function draw(){const b=$r("recBody");if(!b)return;
   document.querySelectorAll("#recBody .slipChips button").forEach(bt=>bt.onclick=()=>{const same=selSlip&&selSlip.k===bt.dataset.sk&&selSlip.t===bt.dataset.st;selSlip=same?null:{k:bt.dataset.sk,t:bt.dataset.st};draw()});
   on("slipX",()=>{selSlip=null;draw()});
   {const ms=fyMonths(selFY);document.querySelectorAll("#rNetBox .recBars .c").forEach((c,i)=>{if(live(R.m[ms[i]])){c.style.cursor="pointer";c.onclick=()=>{selSlip={k:ms[i],t:"m"};draw();const sv=document.querySelector("#recBody .slipCard");if(sv)sv.scrollIntoView({behavior:"smooth",block:"center"})}}})}
-  if(tab==="sum"){bindGensen();bindFuru()}
+  if(tab==="sum"){bindGensen();bindFuru();bindTax()}
   on("rFyPrev",()=>{selFY--;draw()});on("rFyNext",()=>{selFY++;draw()});
   on("rPdfBtn",()=>window.impPick?window.impPick():$r("rPdf").click());
   on("rEdit",()=>{editP=selP;draft=null;flash="";draw()});

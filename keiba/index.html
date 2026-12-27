@@ -201,7 +201,8 @@ html{scroll-padding-top:calc(var(--hdh,90px) + 8px)}
 .mycd textarea{width:100%;box-sizing:border-box;font-size:16px;line-height:1.6;margin:8px 0}details.mycd>summary{cursor:pointer;min-height:44px;list-style:none;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;padding-right:28px;position:relative}details.mycd>summary::-webkit-details-marker{display:none}details.mycd>summary b{color:var(--acc);font-size:16px;margin:0;align-self:flex-start;text-align:left}details.mycd>summary small{color:var(--mut);font-size:13px}details.mycd>summary:after,details.mycd[open]>summary:after{content:"▼";font-size:11px;line-height:1;width:auto;height:auto;border:0;background:none;color:var(--mut);position:absolute;right:4px;top:18px;transform:none}details.mycd[open]>summary:after{content:"▲"}
 .jtop .jw{margin:4px 0 8px;line-height:1.55}.jmore>summary{cursor:pointer;font-weight:700;color:var(--acc);min-height:40px;display:flex;align-items:center;font-size:14px}.jmore ul{margin:4px 0;padding-left:20px;font-size:14px}
 .mycd.main{border:2px solid var(--acc)}
-.appf{margin:14px 0;border:1px solid var(--line);border-radius:var(--r);background:var(--card2);padding:0 10px}.appf>summary{cursor:pointer;list-style:none;min-height:56px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 8px;padding:10px 4px}.appf>summary::-webkit-details-marker{display:none}.appf>summary b{font-size:16px;margin:0;text-align:left}.appf>summary small{grid-column:1/-1;color:var(--mut);font-size:13.5px;text-align:left}.appf>summary .k{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--line);color:var(--mut)}.appf>summary:after,.appf[open]>summary:after{content:"▼";grid-row:1;grid-column:3;font-size:11px;color:var(--mut);transform:none;position:static;width:auto;height:auto;border:0;background:none}.appf[open]>summary:after{content:"▲"}.appf[open]{padding-bottom:10px}
+.apph{display:flex;align-items:center;gap:8px;margin:20px 4px 0}.apph h2{margin:0}.apph .k{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--line);color:var(--mut)}.appn{margin:4px 4px 10px}
+.appf{margin:14px 0;border:1px solid var(--line);border-radius:var(--r);background:var(--card2);padding:0 10px}.appf>summary{cursor:pointer;list-style:none;min-height:56px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;padding:10px 4px}.appf>summary::-webkit-details-marker{display:none}.appf>summary b{font-size:16px;margin:0;text-align:left}.appf>summary small{grid-column:1/-1;color:var(--mut);font-size:13.5px;text-align:left}.appf>summary .k{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--line);color:var(--mut)}.appf>summary:after,.appf[open]>summary:after{content:"▼";grid-row:1;grid-column:2;font-size:11px;color:var(--mut);transform:none;position:static;width:auto;height:auto;border:0;background:none}.appf[open]>summary:after{content:"▲"}.appf[open]{padding-bottom:10px}
 .mysum{display:flex;align-items:baseline;gap:10px;margin:2px 0 8px}.mysum b{font-size:26px;font-weight:800}.mysum span{color:var(--mut)}
 .mychk{display:flex;gap:10px;align-items:center;margin:8px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2)}.mychk p{margin:0;line-height:1.5}.mychk small{display:block;color:var(--mut);font-size:13px}.mychk .bear{flex:0 0 auto}.mychk.ng{background:rgba(255,190,90,.16);border-color:rgba(255,170,60,.6)}
 .mybar{display:flex;align-items:center;gap:8px;min-height:38px}.mybar>b{min-width:62px;text-align:right;font-variant-numeric:tabular-nums}.mybar>small{min-width:38px;text-align:right;color:var(--mut)}.mybar .mt{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.mybar .mt i{display:block;height:100%;border-radius:5px;background:var(--acc)}.mybar .mn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}.mybar .mn b{font-size:15px}.mybar .mn small{color:var(--mut);font-size:12.5px}
@@ -2357,7 +2358,7 @@ function betTab(r,A){
   ${B.starShare>0.6&&B.star?`<p class="warn">⚠ ☆${B.star}に${pct(B.starShare)}集まってるよ（予算が少ないと偏っちゃうの）</p>`:''}
   </section>`;
   h+=(stn.trim()?'<div class="stynote">'+stn+'</div>':'');
-  h+=judgeSw(r,J,smallOn,fukuOn);const up=hd+judgeHtml(r,J)+myCard(r,B)+eyePop(r,A)+oikHtml(r);
+  h+=judgeSw(r,J,smallOn,fukuOn);const bt=h;h='';const up=hd+judgeHtml(r,J)+myCard(r,B)+eyePop(r,A)+oikHtml(r);
   h+=extraHtml(r,A,B0,B,J,EX);
   {const ac=anaCands(r,A,B);
    h+=`<section class="card ana"><h2>穴馬候補 <small class="mut">買い目は変えずに表示だけ</small></h2>${!A.odds?'<p class="note">オッズ（発売前は予想オッズ）を読み込むと出てくるよ</p>':ac.length?ac.map(c=>`<div class="arow">${badgeNo(r,c.no)}<div class="anm"><b>${esc(c.name)}</b><small>${esc(c.why)}</small>${c.warn.length?`<small class="aw">${esc(c.warn.join('・'))}</small>`:''}</div><span class="bd ${c.inBet?'g':'o'}">${c.inBet?'買い目入り':'買い目外'}</span></div>`).join(''):'<p class="note">このレースは条件に当てはまる子がいないよ</p>'}
@@ -2433,13 +2434,11 @@ function betTab(r,A){
    ${A.byP.map(x=>`<tr><td>${x.mark}</td><td>${badgeNo(r,x.h.no)} ${esc(x.h.name)}</td><td>${pct(cP(x))}</td><td>${pct(cQ(x))}</td>${A.odds?`<td>${pct(x.q)}</td><td class="${cE(x)>1?'hot':''}">${cE(x).toFixed(2)}${cE(x)>1?' 期待値プラス':''}</td>`:''}</tr>`).join('')}</tbody></table>
    <p class="mut">勝率は総合点から（総合点が${S.settings.T}点違うと勝率は約2.7倍）。表示は実績に合わせて直し、合計が勝率100%・複勝率300%になるようそろえてるよ。3連複・複勝率の計算はHarville方式。市場はオッズから、払戻の推定は割引Harville（γ${S.settings.gam}・δ${S.settings.del}）で（1−控除率）÷市場確率。</p></details>`;
   render.B=B;
-  return up+appFold(r,B,h);
+  return up+appSec(r,bt)+appFold(r,h);
 }
-// アプリの買い目は「参考」としてたたむ（指数の印は1番人気より当たっていないため。計算は変えない）
-function appFold(r,B,h){const C=CRED[r.central?'c':'n'].rows,own=!!(r.my&&r.my.per);const op=S.appOpen!=null?S.appOpen:(!own&&r.buy&&r.buy.st==='bought');
-  const L=patPlan(B).slice(0,2).map(p=>p.bet+' '+planNos(p).filter((x,i,a)=>a.indexOf(x)===i).join('・'));
-  return `<details class="appf"${op?' open':''}><summary><span class="k">参考</span><b>アプリの買い目</b><small>${esc(L.join('／'))}${patPlan(B).length>2?' ほか':''}　${yen(B.total)}</small></summary>
-  <p class="note">指数1位が3着以内に来たのは${C[0][1]}%で、1番人気の${C[3][1]}%より下。だから答えじゃなくて、考える時の下書きにしてね🧸</p>${h}</details>`}
+// アプリの買い目は主役の下に「参考」として開いたまま出す（12/27 本人「一応たたまず出しといて」）。その下の細かい資料だけたたむ。計算は変えない
+function appSec(r,h){const C=CRED[r.central?'c':'n'].rows;return `<div class="apph"><span class="k">参考</span><h2>アプリの買い目</h2></div><p class="note appn">指数1位が3着以内に来たのは${C[0][1]}%で、1番人気の${C[3][1]}%より下。考える時の下書きにしてね🧸</p>${h}`}
+function appFold(r,h){return `<details class="appf"${S.appOpen?' open':''}><summary><b>くわしい資料</b><small>追加買いの判定・穴馬候補・決着シナリオ・この馬が飛んだら・組み方の理由</small></summary>${h}</details>`}
 function gamiWarn(r,A,B,cf){
   const t=B.tickets[0];if(!t)return '';const ax=t.sel.axis,op=t.sel.opp,each=t.each,stake=B.total;
   const L=op.map(o=>{const k=key2(ax,o);const e=estPay(r,A,'ワイド',k,cf);return {k,v:e?Math.round(e.mid*each/100):null}});

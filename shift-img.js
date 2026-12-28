@@ -82,6 +82,7 @@ function progress(a){const box=document.createElement("div");box.className="pg";
       return new Promise(ok=>setTimeout(ok,DONE_MS))})},
     stop(){cancelAnimationFrame(raf);box.remove()}}}
 
+window.siOCR={loadT,toGray}; // おかね（okane.js）のスクショ読み取りでも使う（2026-12-28）
 let busy=false;
 window.shiftImgFlow=async file=>{if(busy)return;busy=true;const a=sheet(),pg=progress(a),msg=t=>{const m=a.querySelector(".msg");if(m)m.innerHTML=t};let w1,w2;
   try{msg("ファーちゃんがシフト表を読んでるよ<br><small>このiPhoneの中だけで読んでるから、画像はどこにも送らないよ</small>");pg.set("prep",3);

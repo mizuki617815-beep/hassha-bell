@@ -28,8 +28,46 @@ window.okMerge=X=>{const out={changed:false,remoteOld:false};X=norm(X);
     if(bu>au){OK[t][k]=b;out.changed=true}else if(au>bu)out.remoteOld=true}
   if(out.changed)store();return out};
 
+// ---- 📷 SBI証券Plus の「資産残高」のスクショを読む（このiPhoneの中だけ。画像も数字もどこにも送らない） ----
+// 読んだ文字 → {st,fu,cash,sweep,total,past}。商品ごとの見出しのあと、最初に出てくる金額を使う（損益・前日比・％の行はとばす）
+const SEC=[["fu",/投資信[託話]/],["st",/国内株/],["cash",/預.?金.?円/],["sweep",/専用銀行|銀行口座/]];
+const yen=l=>{const m=l.replace(/\d+[.,]?\d*[%％]/g,"").match(/[-−–]?\d[\d.,]{2,}\d|[-−–]?\d+(?=円)/);if(!m)return null;const v=+m[0].replace(/[^\d]/g,"");return/^[-−–]/.test(m[0])?-v:v};
+function okParse(text){const o={},L=String(text||"").split(/\n+/).map(l=>l.replace(/\s+/g,"")).filter(Boolean);let cur=null;
+  o.past=L.some(l=>/\d{4}\/\d+\/\d+時点/.test(l));
+  for(const l of L){if(/ご注意|注意事項/.test(l))break;
+    const hit=SEC.filter(([,r])=>r.test(l));
+    if(hit.length>1){cur=null;continue}                       // 円グラフの下の色の説明
+    if(hit.length===1&&!(cur&&cur!==hit[0][0]&&/預金|残高/.test(l)&&!/口座/.test(l))){cur=hit[0][0];continue}
+    if(/損益|前日|前月|時点|更新|\d{4}\/\d/.test(l)||/^\d{1,2}:\d\d/.test(l))continue;
+    const v=yen(l);if(v===null)continue;
+    if(cur){if(o[cur]===undefined)o[cur]=v}else if(o.total===undefined&&/,/.test(l)&&Math.abs(v)>=1000)o.total=v}
+  return o}
+// 1文字ちがいくらいまでの読みまちがいか（1文字よけい・1文字ちがいなど）
+const near=(a,b)=>{a=String(Math.abs(a));b=String(Math.abs(b));const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]<=1};
+// 合計と足し算を照らし合わせる。1か所だけの読みまちがいなら、合計から逆算して直す
+function okCheck(o){const K=["fu","st","cash","sweep"].filter(k=>o[k]!==undefined),r={...o,ok:false};if(!K.length||o.total===undefined)return r;
+  const T=x=>K.reduce((a,k)=>a+x[k],0);if(T(r)===r.total){r.ok=true;return r}
+  const c=[];for(const k of K){const v=r.total-(T(r)-r[k]);if((k==="cash"||v>=0)&&near(v,r[k]))c.push([k,v])}
+  if(c.length===1){r[c[0][0]]=c[0][1];r.ok=true}return r}
+window.okRead={okParse,okCheck};
+let reading=false;
+async function readShots(files,at){if(reading||!files.length)return;reading=true;const bt=()=>$o("okShotT"),say2=t=>{if(bt())bt().textContent=t};let w;
+  try{say2("読む準備をしてるよ…");const T=await window.siOCR.loadT();w=await T.createWorker("jpn",1,{logger:m=>{if(m&&m.status==="recognizing text")say2(`読んでるよ… ${Math.round((m.progress||0)*100)}%`)}});
+    let o={},past=false;for(const f of files){const im=await window.siOCR.toGray(f),q=okParse((await w.recognize(im.c)).data.text);if(q.past){past=true;continue}o={...q,...Object.fromEntries(Object.entries(o).filter(([,v])=>v!==undefined))}}
+    if(mode!=="in"||inK!==at||!dr)return;
+    const r=okCheck(o),n=["fu","st","cash","sweep"].filter(k=>r[k]!==undefined).length;
+    if(!n){shot={ok:false,t:past?"「過去の資産推移」の画面みたい。「最新の資産残高」のほうを撮ってね":"金額が見つからなかったよ。SBI証券Plusの「資産残高」の画面を撮ってね"};return}
+    if(r.st!==undefined)dr.st=r.st;if(r.fu!==undefined)dr.fu=r.fu;
+    const ca=(r.cash||0)+(r.sweep||0),hasC=r.cash!==undefined||r.sweep!==undefined;if(hasC&&ca>=0)dr.ca=ca;
+    dirty=true;
+    shot=r.ok&&ca>=0?{ok:true,t:"SBI証券の3つを入れたよ。Plusの合計ともぴったり！ よかったら下の「保存する」を押してね"}
+      :{ok:false,t:"読めたぶんだけ入れたよ。Plusの合計と合わないので、数字を見くらべてね。投資信託からスィープ専用銀行口座まで、ぜんぶ写っているとうまく読めるよ"}
+  }catch(e){shot={ok:false,t:navigator.onLine===false?"はじめて使うときは電波が必要だよ。つながるところでもう一度ためしてね":"うまく読めなかったよ。もう一度ためすか、手で入れてね"}}
+  finally{reading=false;if(w)try{await w.terminate()}catch(e){}if(mode==="in"&&inK===at)redraw()}}
+
 // ---- 画面 ----
-let mode="see",inK=null,dr=null,dirty=false,ed=null,calK=null,msg="",redraw=()=>{};
+let mode="see",inK=null,dr=null,dirty=false,ed=null,calK=null,msg="",shot=null,redraw=()=>{};
 // その月にもらえるもの
 function evs(k){const m=+k.slice(5),o=[];
   for(const h of holds()){if(h.from&&k<h.from)continue;
@@ -72,8 +110,10 @@ function drawIn(){const cur=nowK(),p=prevOf(inK),base=p?OK.m[p]:{},has=live(OK.m
   const row=(c,i)=>{const v=dr[c[0]];return`<label class="okIn${p&&(+num(v)||0)!==(+base[c[0]]||0)?" ch":""}" data-row="${c[0]}"><i style="background:var(--ok${i+1})"></i><span>${c[1]}<small>${p&&addK(p,1)===inK?"先月":"前"}から変わったよ</small></span><div>¥<input inputmode="numeric" autocomplete="off" data-okv="${c[0]}" value="${v===""?"":(+num(v)).toLocaleString()}" placeholder="0" aria-label="${c[1]}の金額"></div></label>`};
   const at=k=>row(CAT.find(c=>c[0]===k),CAT.findIndex(c=>c[0]===k));
   return`<div class="recNav"><button id="okMp" aria-label="前の月">‹</button><div>${jm(inK)}の金額<small>${has?"入れてある金額だよ":p?`${+p.slice(5)}月の数字を入れてあるよ。変わったところだけ直してね`:"わかるところだけで大丈夫だよ"}</small></div><button id="okMn" aria-label="次の月"${inK>=cur?" disabled style=\"opacity:.3\"":""}>›</button></div>
-  <div class="recBox"><div class="bt">📱 SBI証券（Plusを見ながら）</div>${at("st")+at("fu")+at("ca")}</div>
-  <div class="recBox"><div class="bt">🏦 そのほか</div>${at("et")+at("bk")+at("td")}<div class="recNote">SBI証券とつながった銀行の残高は、「預り金」か「銀行」のどちらか片方にだけ入れてね</div></div>
+  <label class="okShot"><input type="file" accept="image/*" multiple id="okShot"><b id="okShotT">📷 SBI証券Plusのスクショから入れる</b><small>「資産残高」の画面だよ。画像は外に送らないよ</small></label>
+  ${shot?`<div class="okRes${shot.ok?" ok":""}" role="status">${shot.ok?"✅":"⚠️"} ${shot.t}</div>`:""}
+  <div class="recBox"><div class="bt">📱 SBI証券</div>${at("st")+at("fu")+at("ca")}<div class="recNote">「預り金」は、Plusの「預り金」と「スィープ専用銀行口座」を足した数字だよ。預り金がマイナスのときは、そのぶんを引いてね</div></div>
+  <div class="recBox"><div class="bt">🏦 そのほか</div>${at("et")+at("bk")+at("td")}<div class="recNote">「銀行」には、スィープ専用銀行口座のぶんは入れないでね（上の「預り金」に入ってるよ）</div></div>
   <div class="recSum"><div class="wide"><small>合計</small><b id="okT"></b> <span id="okD"></span></div></div><button class="recSave" id="okSave" style="margin-top:12px">💾 保存する</button><div class="okEnd"><button class="recLink" id="okBack">もどる</button>${has?`<button class="recLink" id="okDel">この月を消す</button>`:""}</div>`}
 function drawEd(){const h=ed.v,pk=(id,a)=>`<div class="okMs" data-ms="${id}">${Array.from({length:12},(_,i)=>`<button type="button" data-n="${i+1}" class="${(a||[]).includes(i+1)?"on":""}" aria-pressed="${(a||[]).includes(i+1)}">${i+1}月</button>`).join("")}</div>`;
   return`<div class="recBox okEd"><div class="bt">🏢 ${ed.id?"株の登録を直す":"株を登録する"}</div>
@@ -84,10 +124,10 @@ function drawEd(){const h=ed.v,pk=(id,a)=>`<div class="okMs" data-ms="${id}">${A
   <div class="recNote">権利が決まる月ではなくて、「実際に届く月」をえらんでね</div></div>
   <button class="recSave" id="okHs">💾 保存する</button><div class="okEnd"><button class="recLink" id="okHb">もどる</button>${ed.id?`<button class="recLink" id="okHd">この株を消す</button>`:""}</div>`}
 window.okDraw=()=>mode==="in"?drawIn():mode==="ed"?drawEd():drawSee();
-window.okReset=()=>{mode="see";dr=null;dirty=false;ed=null;calK=null;msg=""};
+window.okReset=()=>{mode="see";shot=null;dr=null;dirty=false;ed=null;calK=null;msg=""};
 window.okLeave=async()=>!(dirty&&mode!=="see")||await yuAsk("保存していない入力があるよ。このまま移動する？","移動する");
 const top0=()=>{const b=$o("recBody");if(b)b.scrollTop=0};
-const goIn=k=>{mode="in";inK=k;dr=null;dirty=false;msg="";redraw();top0()};
+const goIn=k=>{shot=null;mode="in";inK=k;dr=null;dirty=false;msg="";redraw();top0()};
 const goSee=()=>{mode="see";dr=null;ed=null;dirty=false;redraw();top0()};
 window.okBind=rd=>{redraw=rd;const on=(id,f)=>{const el=$o(id);if(el)el.onclick=f},all=(q,f)=>document.querySelectorAll("#recBody "+q).forEach(f);
   if(mode==="see"){
@@ -102,6 +142,7 @@ window.okBind=rd=>{redraw=rd;const on=(id,f)=>{const el=$o(id);if(el)el.onclick=
     const calc=()=>{const e={};for(const[c]of CAT)e[c]=+num(dr[c])||0;const T=sum(e);$o("okT").textContent=Y(T);const d=p?T-sum(base):0,el=$o("okD");el.textContent=d?sg(d):"";el.className=d<0?"recDown":"recUp"};
     all("[data-okv]",i=>{i.oninput=()=>{dirty=true;dr[i.dataset.okv]=i.value;if(p)i.closest(".okIn").classList.toggle("ch",(+num(i.value)||0)!==(+base[i.dataset.okv]||0));calc()};
       i.onfocus=()=>{const v=num(i.value);i.value=v;setTimeout(()=>{try{i.select()}catch(e){}},0)};i.onblur=()=>{const v=num(i.value);i.value=v===""?"":v.toLocaleString()}});calc();
+    const fs=$o("okShot");if(fs)fs.onchange=()=>readShots([...fs.files],inK);
     const mv=async n=>{if(await window.okLeave())goIn(addK(inK,n))};
     on("okMp",()=>mv(-1));on("okMn",()=>{if(inK<nowK())mv(1)});on("okBack",async()=>{if(await window.okLeave())goSee()});
     on("okSave",()=>{const e={u:Date.now()};let any=false;for(const[c]of CAT){const v=num(dr[c]);if(v!==""){e[c]=v;any=true}}

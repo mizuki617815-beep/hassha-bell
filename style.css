@@ -1927,3 +1927,30 @@ body.dark .fuHero>b{color:var(--lavInkD)}
 .ppUmbR span{flex:0 0 auto;font-size:var(--fs-s);color:var(--sub)}
 .ppUmbR em{font-style:normal;font-weight:700}
 body.dark .ppUmb{background:rgba(143,184,255,.10);border-color:rgba(143,184,255,.35)}
+
+/* 💰 おかね（記録室、2026-12-28）。色6つは色覚の見分けやすさを確かめた順番なので、入れかえない */
+:root{--ok1:#8a63e8;--ok2:#e0559a;--ok3:#2f9fd8;--ok4:#c98a1b;--ok5:#1fa98a;--ok6:#d4583a}
+body.dark{--ok1:#9a78ee;--ok2:#d9569a;--ok3:#3b97cf;--ok4:#b9831f;--ok5:#1fa287;--ok6:#d2603f}
+#recTabs{grid-template-columns:repeat(4,1fr)}#recTabs button{white-space:nowrap;padding-left:2px;padding-right:2px}
+.okS{color:var(--sub);font-size:var(--fs-s)}.okBig{font-size:34px;font-weight:900;line-height:1.25;overflow-wrap:anywhere}.okDf{font-size:var(--fs-m);font-weight:bold}
+.okBand{display:flex;gap:2px;height:18px;border-radius:var(--r-pill);overflow:hidden;margin:12px 0 10px}.okBand i{min-width:3px}
+.okLeg div{display:grid;grid-template-columns:12px minmax(0,1fr) auto 46px;gap:8px;align-items:center;font-size:var(--fs-base);padding:4px 0}
+.okLeg i,.okIn i{width:12px;height:12px;border-radius:var(--r-xs);flex:none}.okLeg small{text-align:right;color:var(--sub);font-size:var(--fs-xs);white-space:nowrap}
+.okLeg em{font-style:normal;font-size:var(--fs-2xs);color:var(--lavInk);background:var(--lav2);border-radius:var(--r-pill);padding:1px 6px;margin-left:5px}
+.okSbi{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-size:var(--fs-m);color:var(--sub)}.okSbi b{color:var(--ink)}
+.okRow{display:flex;justify-content:space-between;align-items:center}
+.okMini,.okEv button{border:0;background:var(--lav2);color:var(--lavInk);font-family:inherit;font-weight:bold;font-size:var(--fs-m);border-radius:var(--r-pill);padding:10px 14px;cursor:pointer;white-space:nowrap}
+.okH{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font-family:inherit;padding:10px 0;cursor:pointer}
+.okH .ht{display:flex;gap:8px;align-items:baseline;font-size:var(--fs-l)}.okH .ht b{min-width:0;overflow-wrap:anywhere}.okH span{font-size:var(--fs-s);color:var(--sub);white-space:nowrap}.okH em{margin-left:auto;font-style:normal;font-size:var(--fs-s);color:var(--sub);white-space:nowrap}.okH .hc{font-size:var(--fs-s);margin-top:3px;overflow-wrap:anywhere}
+.okDv b{color:var(--ink);font-size:var(--fs-base)}
+.okCal,.okMs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.okCal button{font-family:inherit;color:var(--ink);background:none;text-align:center;border-radius:var(--r-s);padding:6px 0;border:1.5px solid var(--line);cursor:pointer;min-height:48px}
+.okCal small{display:block;font-size:var(--fs-xs);color:var(--sub)}.okCal .now{color:var(--pinkInk);font-weight:bold}.okCal span{font-size:var(--fs-m)}.okCal .has{background:var(--lav2)}.okCal .sel{border-color:var(--pink)}
+.okEv{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:var(--fs-base)}.okEv div{flex:1;min-width:0;overflow-wrap:anywhere}.okEv small{display:block;color:var(--sub);font-size:var(--fs-s)}.okEv .ok{background:var(--mint2);color:#167a63}
+.okOut{width:100%;border:2px solid var(--lav-100c);background:transparent;color:var(--ink);font-family:inherit;font-weight:bold;font-size:var(--fs-l);border-radius:var(--r-m);padding:12px;cursor:pointer}
+.okIn{display:flex;align-items:center;gap:8px;padding:7px 0;font-size:var(--fs-base);border-bottom:1px solid var(--line)}.okIn:last-of-type{border-bottom:0}.okIn span{flex:1;min-width:0}.okIn div{white-space:nowrap}
+.okIn small{display:none;color:var(--pinkInk);font-size:var(--fs-xs)}.okIn.ch small{display:block}
+.okIn input{width:136px;text-align:right;font-family:inherit;font-size:var(--fs-xl);color:var(--ink);background:transparent;border:2px solid var(--lav-100c);border-radius:var(--r-s);padding:7px 8px;margin-left:4px}.okIn.ch input{border-color:var(--pink)}
+.okMs{margin:5px 0 4px}.okMs button{font-family:inherit;font-size:var(--fs-m);color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:var(--r-s);min-height:40px;padding:0;cursor:pointer}.okMs .on{background:var(--lav2);border-color:var(--lav);color:var(--lavInk);font-weight:bold}
+.okEnd{display:flex;justify-content:space-between}.okEnd button{padding:10px 4px}
+body.dark .okMini,body.dark .okEv button,body.dark .okMs .on,body.dark .okLeg em{color:var(--lavInkD)}body.dark .okEv .ok{color:#8ff0d6}body.dark .okIn small,body.dark .okCal .now{color:#ff9fcf}body.dark .okEd input{color-scheme:dark}

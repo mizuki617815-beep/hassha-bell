@@ -70,15 +70,16 @@ function mirrorOt(pk){const e=R.m[pk],w=addM(pk,-1);if(!S.otMonths)S.otMonths={}
   save()}
 
 // ===== 同期(勤怠ノートの sync から呼ばれる) =====
-window.recForSync=()=>R.sync?{m:R.m,b:R.b,w:R.w,f:R.f,p:R.p,fu:window.fuForSync?window.fuForSync():{}}:null; // fu＝ふるさと納税の入力（2026-12-14 追加。Apps Script は data を丸ごと保存するので変更なし）
+window.recForSync=()=>R.sync?{m:R.m,b:R.b,w:R.w,f:R.f,p:R.p,fu:window.fuForSync?window.fuForSync():{},ok:window.okForSync?window.okForSync():{}}:null; // fu＝ふるさと納税の入力（2026-12-14 追加。Apps Script は data を丸ごと保存するので変更なし）
 window.recMerge=rr=>{const out={changed:false,remoteOld:false};if(!R.sync)return out;rr=rr||{};
   for(const kind of["m","b","w","f","p"]){const L=R[kind],X=rr[kind]||{};
     for(const k of new Set([...Object.keys(L),...Object.keys(X)])){const a=L[k],b=X[k],au=a?(+a.u||0):-1,bu=b?(+b.u||0):-1;
       if(bu>au){L[k]=b;out.changed=true;if(kind==="m")mirrorOt(k)}else if(au>bu)out.remoteOld=true}}
   if(window.fuMerge){const f=window.fuMerge(rr.fu);if(f.changed)out.changed=true;if(f.remoteOld)out.remoteOld=true}
+  if(window.okMerge){const f=window.okMerge(rr.ok);if(f.changed)out.changed=true;if(f.remoteOld)out.remoteOld=true} // 💰 おかね（okane.js、2026-12-28）
   if(out.changed){try{fixAll()}catch(e){}storeR();if(typeof renderOt==="function")renderOt()}
   return out};
-window.recRefresh=()=>{badge();if(draft&&R.m[draft.pk]&&(+R.m[draft.pk].u||0)>(draft.at||0))draft=null;if($r("recSheet")&&$r("recSheet").classList.contains("show"))draw()};
+window.recRefresh=()=>{badge();if(tab==="ok"&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#recBody input"))return; /* おかねの入力中は描き直さない */if(draft&&R.m[draft.pk]&&(+R.m[draft.pk].u||0)>(draft.at||0))draft=null;if($r("recSheet")&&$r("recSheet").classList.contains("show"))draw()};
 
 // ===== 画面 =====
 let selSlip=null,tab="in",selP=latestPay(),selFY=fyOfPay(latestPay()),flash="",selItem="",editP=null,editW=null;
@@ -772,6 +773,7 @@ function bindImp(){const b=$r("recBody");
 function draw(){const b=$r("recBody");if(!b)return;
   if(tab==="in"&&imp){document.querySelectorAll("#recTabs button").forEach(x=>x.classList.toggle("on",x.dataset.t===tab));b.innerHTML=drawImp();bindImp();return}
   document.querySelectorAll("#recTabs button").forEach(x=>x.classList.toggle("on",x.dataset.t===tab));
+  if(tab==="ok"&&window.okDraw){b.innerHTML=window.okDraw();window.okBind(draw);return} // 💰 おかね（okane.js）
   b.innerHTML=tab==="in"?drawIn():tab==="see"?drawSee():drawSum();
   const on=(id,f)=>{const el=$r(id);if(el)el.onclick=f};
   on("rPrev",()=>{selP=addM(selP,-1);flash="";draft=null;editP=null;draw()});on("rNext",()=>{selP=addM(selP,1);flash="";draft=null;editP=null;draw()});
@@ -807,7 +809,7 @@ function draw(){const b=$r("recBody");if(!b)return;
 }
 window.recReadSlips=fs=>{openRec();tab="in";draw();readSlips(fs)};
 window.recImportJson=f=>{openRec();tab="sum";draw();const fi=$r("rFile");if(!fi)return;const dt=new DataTransfer();dt.items.add(f);fi.files=dt.files;fi.onchange()};
-function openRec(){selP=latestPay();flash="";draft=null;editP=null;editW=null;tab=R.m[selP]&&live(R.m[selP])?"see":"in";$r("recSheet").classList.add("show");draw()}
+function openRec(){if(window.okReset)window.okReset();selP=latestPay();flash="";draft=null;editP=null;editW=null;tab=R.m[selP]&&live(R.m[selP])?"see":"in";$r("recSheet").classList.add("show");draw()}
 function closeRec(){$r("recSheet").classList.remove("show")}
 // 給料日を過ぎて、その月の明細がまだなら、ボタンに小さくお知らせ
 // 給料日・賞与の日から1週間たってもその明細がまだなら（急かさないように1週間待つ）、トップのファーちゃんのコメントでお知らせ（ボタンのバッジはやめた）
@@ -825,11 +827,11 @@ function badge(){const bd=document.querySelector("#recOpen .rBadge");if(bd)bd.re
 document.addEventListener("DOMContentLoaded",()=>{
   const sh=document.createElement("div");sh.id="recSheet";
   sh.innerHTML=`<div class="recPanel"><div class="recHead"><img class="rhI" src="rec-bear.webp" alt=""><h3>📚 ファーちゃんの記録室</h3><button class="recX" id="recX" aria-label="記録室をとじる">✕ とじる</button></div>
-    <div class="recTabs" id="recTabs"><button data-t="see">📈 みる</button><button data-t="sum">🗂 まとめ</button><button data-t="in">📝 入れる</button></div>
+    <div class="recTabs" id="recTabs"><button data-t="see">📈 みる</button><button data-t="sum">🗂 まとめ</button><button data-t="ok">💰 おかね</button><button data-t="in">📝 入れる</button></div>
     <div class="recBody" id="recBody"></div></div>`;
   document.body.appendChild(sh);
-  sh.onclick=ev=>{if(ev.target.id==="recSheet")closeRec()};$r("recX").onclick=closeRec;
-  sh.querySelectorAll("#recTabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;flash="";draw();$r("recBody").scrollTop=0});
+  sh.onclick=ev=>{if(ev.target.id==="recSheet")$r("recX").click()};$r("recX").onclick=async()=>{if(tab==="ok"&&window.okLeave&&!await window.okLeave())return;closeRec()};
+  sh.querySelectorAll("#recTabs button").forEach(b=>b.onclick=async()=>{if(tab==="ok"&&window.okLeave&&!await window.okLeave())return;if(window.okReset)window.okReset();tab=b.dataset.t;flash="";draw();$r("recBody").scrollTop=0});
   const ob=$r("recOpen");if(ob)ob.onclick=openRec;
   badge();
 });

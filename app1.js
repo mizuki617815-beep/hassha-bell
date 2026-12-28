@@ -391,12 +391,14 @@ function renderPaid(){
 }
 // ===== 残業がんばりカウンター(時給+月ごとの残業時間・残業代) =====
 // 金額・時間の正は給与明細(S.otMonths、設定で編集可)。明細がまだの完了月は見込み(est)を置ける。進行中の今月は何も表示しない(本人の希望)。
-// 1つの勤務月を「予定(シフトの確定残業)→見込み(勤怠ノートの実績)→明細(給料日に入力)」の3段階で追う。支給は翌月25日。
-// 給料日(毎月25日)・賞与(夏6/30・冬12/10)：土日祝なら前の平日（祝日はHOLIの範囲）（2026-11-16）
+// 1つの勤務月を「予定(シフトの確定残業)→見込み(勤怠ノートの実績)→明細(給料日に入力)」の3段階で追う。支給は翌月の給料日（salD）。
+// 給料日(毎月25日、2027年10月からは20日 → salD)・賞与(夏6/30・冬12/10)：土日祝なら前の平日（祝日はHOLIの範囲）（2026-11-16）
 function payDay(y,m1,d){const t=new Date(y,m1-1,d);while(isHoliday(t))t.setDate(t.getDate()-1);return t}
+// その月の給料日が何日か。会社のお知らせ（2026-12-25付）で、2027年10月の支給から25日→20日に変わる
+const salD=(y,m)=>y*12+m>=2027*12+10?20:25,salDay=(y,m)=>payDay(y,m,salD(y,m));
 const MDW=t=>`${t.getMonth()+1}/${t.getDate()}(${"日月火水木金土"[t.getDay()]})`;
 function nextPays(today){const[y,m,d]=today.split("-").map(Number),now=new Date(y,m-1,d);
-  let sal=payDay(y,m,25);if(sal<now)sal=payDay(y+(m===12?1:0),m%12+1,25);
+  let sal=salDay(y,m);if(sal<now)sal=salDay(y+(m===12?1:0),m%12+1);
   const bs=[[y,6,30,"夏の賞与"],[y,12,10,"冬の賞与"],[y+1,6,30,"夏の賞与"]].map(([a,b,c,n])=>({t:payDay(a,b,c),n})).filter(x=>x.t>=now);
   return{sal,bon:bs[0]}}
 function renderPayCd(){const el=document.getElementById("payCd");if(!el)return;
@@ -413,7 +415,7 @@ function otCalc(today){
   const months=[];for(let i=0;i<12;i++){const y=tfy+Math.floor((3+i)/12),m=(3+i)%12+1;months.push(`${y}-${pad(m)}`)}
   const om=S.otMonths||{};const bars=[];let totH=0,totY=0,estH=0,estY=0;
   for(const mk of months){
-    const[y,m]=mk.split("-").map(Number);const pay=payDay(m===12?y+1:y,m%12+1,25);
+    const[y,m]=mk.split("-").map(Number);const pay=salDay(m===12?y+1:y,m%12+1);
     const b={mk,label:m+"月",cur:mk===mp,h:0,y:0,t:"",stage:"",payLabel:`${MDW(pay)}支給`,check:""};
     const e=om[mk],k=window.ktMonth?window.ktMonth(mk):null;
     if(e&&e.t==="pay"&&(+e.h>0||+e.y>0)){b.h=+e.h||0;b.y=+e.y||0;b.t="pay";b.stage="明細";totH+=b.h;totY+=b.y;
@@ -453,7 +455,7 @@ function renderOt(){
     const cls=b.t==="pay"?"bUse otUse":b.t==="plan"?"bUse otEst otPlan":"bUse otEst";
     const yen=b.y?`¥${(b.y/10000).toFixed(1)}万`:"";
     return `<div class="pBar"><div class="bVal">${val}</div><div class="bWrap"><div class="${cls}" style="height:${Math.round(b.h/mx*100)}%"></div></div><div class="bMon${b.cur?" cur":""}">${b.label}</div><div class="bYen">${yen}</div></div>`}).join("")+`</div>`;
-  h+=`<div class="otLeg"><span><i class="lg pay"></i>明細</span><span><i class="lg est"></i>見込み（勤怠ノート）</span><span><i class="lg plan"></i>予定（シフトの確定残業）</span></div><div class="paidSub">支給は翌月25日（土日祝なら前の平日）</div>`;
+  h+=`<div class="otLeg"><span><i class="lg pay"></i>明細</span><span><i class="lg est"></i>見込み（勤怠ノート）</span><span><i class="lg plan"></i>予定（シフトの確定残業）</span></div><div class="paidSub">支給は翌月${nextPays(ymd(jstNow())).sal>=new Date(2027,9,1)?20:25}日（土日祝なら前の平日）</div>`;
   {const np=nextPays(ymd(jstNow()));h+=`<div class="paidSub" style="margin-top:4px">💰 次の給料日 <b>${MDW(np.sal)}</b>${np.bon?`　🎁 次の${np.bon.n} <b>${MDW(np.bon.t)}</b>`:""}</div>`}
   {const show=c.bars.filter(b=>b.stage).slice(-3).reverse();
    if(show.length)h+=`<div class="otStages">`+show.map(b=>`<div class="otStage"><span class="otChip ${b.t}">${b.stage}</span><b>${b.label}勤務</b>・${b.payLabel}　${b.h}h・¥${b.y.toLocaleString()}${b.check?` <span class="${b.check==="✓"?"ktOk":"ktNg"}">${b.check==="✓"?"✓ 勤怠ノートと一致":"✗ 勤怠ノートとちがう"}</span>`:""}</div>`).join("")+`</div>`}
@@ -603,7 +605,7 @@ function renderCheer(force){
   let payMsg="";{const td=new Date(now.getFullYear(),now.getMonth(),now.getDate()),same=t=>t.getTime()===td.getTime(),Y=now.getFullYear(),M=now.getMonth()+1;
     const seed=now.getDate()+M*31,pick=a=>a[seed%a.length];
     if(same(payDay(Y,6,30))||same(payDay(Y,12,10)))payMsg=`🎁 ママ、今日は${M<=6?"夏":"冬"}のボーナスの日！半年おつかれさま💕 `+pick(PAY_ONEDARI_BONUS)+"<br>";
-    else if(same(payDay(Y,M,25)))payMsg="💰 ママ、今日は給料日！今月もおつかれさま💕 "+pick(PAY_ONEDARI)+"<br>"}
+    else if(same(salDay(Y,M)))payMsg="💰 ママ、今日は給料日！今月もおつかれさま💕 "+pick(PAY_ONEDARI)+"<br>"}
   let recMsg=window.impNag?window.impNag():"";if(!recMsg){const r=window.recMissing&&window.recMissing();if(r)recMsg=`<button type="button" class="recNag" onclick="window.recOpenAt('${r.k}')">📚 <b>${r.t}明細</b>入れてね<span>›</span></button>`}
   const verMsg=window.verNag?window.verNag():"";if(verMsg)recMsg=verMsg; // お知らせは1つだけ（週間天気を下に押し出さないように、1行の帯）
   {const ct=document.getElementById("cheerTxt");ct.innerHTML=recMsg+`<span class="chBody">${payMsg+pre+cheerPick(key,CHEER[key])}</span>`;
@@ -1014,8 +1016,8 @@ if(som){if(!S.otMonths)S.otMonths={};
   const now1=jstNow(),fy1=now1.getMonth()>=3?now1.getFullYear():now1.getFullYear()-1;
   let oh=`<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px">`;
   for(let i=0;i<12;i++){const y=fy1+Math.floor((3+i)/12),m=(3+i)%12+1,k=`${y}-${pad(m)}`,e=S.otMonths[k]||{};
-    oh+=`<label style="font-size:11px;color:var(--sub);display:flex;flex-direction:column;gap:2px">${m}月勤務<small style="font-size:9.5px">${m%12+1}/25支給</small><input type="number" min="0" max="200" data-oth="${k}" value="${e.h??""}" placeholder="時間" style="width:100%;box-sizing:border-box"><input type="number" min="0" max="999999" data-oty="${k}" value="${e.y??""}" placeholder="金額" style="width:100%;box-sizing:border-box"></label>`}
-  oh+=`</div><div class="note" style="margin-top:4px">給与明細の「残業時間・残業代」をそのまま入れる欄。<b>働いた月</b>の欄に入れてね（例：11/25の明細＝10月勤務の欄）。入れた月は「明細」になって、勤怠ノートの計算と照らし合わせるよ</div>`;
+    oh+=`<label style="font-size:11px;color:var(--sub);display:flex;flex-direction:column;gap:2px">${m}月勤務<small style="font-size:9.5px">${m%12+1}/${salD(m===12?y+1:y,m%12+1)}支給</small><input type="number" min="0" max="200" data-oth="${k}" value="${e.h??""}" placeholder="時間" style="width:100%;box-sizing:border-box"><input type="number" min="0" max="999999" data-oty="${k}" value="${e.y??""}" placeholder="金額" style="width:100%;box-sizing:border-box"></label>`}
+  oh+=`</div><div class="note" style="margin-top:4px">給与明細の「残業時間・残業代」をそのまま入れる欄。<b>働いた月</b>の欄に入れてね（例：11月にもらう明細＝10月勤務の欄）。入れた月は「明細」になって、勤怠ノートの計算と照らし合わせるよ</div>`;
   som.innerHTML=oh;
   const updOt=k=>{const hi=som.querySelector(`input[data-oth="${k}"]`),yi=som.querySelector(`input[data-oty="${k}"]`);
     const hv=Math.max(0,+hi.value||0),yv=Math.max(0,+yi.value||0);

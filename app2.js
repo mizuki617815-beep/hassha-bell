@@ -150,13 +150,13 @@ function render(){
     ${c.nightSum?R("深夜 22〜5時",DUR(c.nightSum),`＋0.25　${c.nightH}時間 ¥${c.nightYen.toLocaleString()}`,"x"):""}
     <div class="lgRow tot"><span class="l">全労働時間</span><small>見込み</small><span class="v">${DUR(c.total)}</span><div class="lgFoot">シフト ${DUR(c.planSum)} ＋ 追加残業 ${DUR(c.extraSum)}${c.lateCutSum?` − 遅刻で減った分 ${DUR(c.lateCutSum)}`:""}${c.otherSum?` ＋ シフトなし・休みの日 ${DUR(c.otherSum)}`:""}</div></div>
     <div class="big"><small>✈︎ 残業 見込み（${JDUR(c.ot)}${c.ot%60===0?"":c.ot%60>=30?" → 切り上げ":" → 切り捨て"}）</small><b>${c.otH}時間<em>・</em>¥${c.yen.toLocaleString()}</b>${(()=>{const n=NOW();return y*12+m>=n.getFullYear()*12+n.getMonth()+1})()?otGauge(c.ot,RATE(y,m)):""}${payLine}</div>`}
-  $("ktSumNote").innerHTML=`残業を記録してない日は、定時として自動で数えるよ。残業代は翌月25日に支給`;
+  $("ktSumNote").innerHTML=`残業を記録してない日は、定時として自動で数えるよ。残業代は翌月${nextPays(ymd(jstNow())).sal>=new Date(2027,9,1)?20:25}日に支給`;
   let t;
   if(!hasShift)t="ママ、この月のシフトがまだ入ってないみたい。シフトCSVを読み込むと、予定の時間を全部入れておくよ🧸";
   else if(c.kakutei>0)t=`ママ、この月はシフトの時点で確定残業が${JDUR(c.kakutei)}あるよ。いっぱい頑張ってるね🧸`;
   else t="ママ、この月はシフトどおりなら残業なしだよ。無理しないでね🧸";
   if(c.extraSum>0)t+=`<br>追加残業も${JDUR(c.extraSum)}。おつかれさま、帰ったらゆっくり休もうね。`;
-  {const n=NOW();if(n>=payDay(n.getFullYear(),n.getMonth()+1,25)){const pm=new Date(n.getFullYear(),n.getMonth()-1,1),pk=mk(pm.getFullYear(),pm.getMonth()+1);
+  {const n=NOW();if(n>=salDay(n.getFullYear(),n.getMonth()+1)){const pm=new Date(n.getFullYear(),n.getMonth()-1,1),pk=mk(pm.getFullYear(),pm.getMonth()+1);
     const e=(typeof S!=="undefined"&&S.otMonths&&S.otMonths[pk])||null;
     if(!(e&&e.t==="pay"))t=`ママ、給料日だね！おつかれさま💕 ${pm.getMonth()+1}月に働いた分の明細が届いたら、⚙️設定の残業の「${pm.getMonth()+1}月勤務」の欄に入れてね🧸<br>`+t}}
   $("ktBubble").innerHTML=t;

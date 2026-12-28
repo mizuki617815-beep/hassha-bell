@@ -2,7 +2,7 @@
 // 毎月の給料明細（総支給・手取り・残業時間・残業代）と賞与（夏・冬）の記録。グラフ・去年との比較・年度のまとめ。
 // データは端末内(yumebell_rec)。設定で「スプレッドシートにも同期」がオンのときだけ、勤怠ノートと同じApps Scriptに data.rec として一緒に送る。
 // 公開リポジトリなので、ここに本人の数字を書かない。
-// キーは「支給月」(例 2026-11 = 11/25支給の明細)。明細の残業は前の月に働いた分なので、残業カウンター(S.otMonths の「働いた月」)にもそのまま反映する。
+// キーは「支給月」(例 2026-11 = 11月支給の明細)。明細の残業は前の月に働いた分なので、残業カウンター(S.otMonths の「働いた月」)にもそのまま反映する。
 (function(){
 const RK="yumebell_rec";
 const P2=n=>String(n).padStart(2,"0");
@@ -22,7 +22,7 @@ const addM=(k,n)=>{let[y,m]=k.split("-").map(Number);m+=n;while(m>12){m-=12;y++}
 const todayK=()=>ymd(jstNow());
 const fyOfPay=k=>{const[y,m]=k.split("-").map(Number);return m>=4?y:y-1};
 const fyMonths=fy=>Array.from({length:12},(_,i)=>`${fy+Math.floor((3+i)/12)}-${P2((3+i)%12+1)}`);
-const salDate=k=>{const[y,m]=k.split("-").map(Number);return payDay(y,m,25)};
+const salDate=k=>{const[y,m]=k.split("-").map(Number);return salDay(y,m)};
 const bonusOf=k=>{const m=+k.slice(5);return m===6?{n:"夏の賞与",d:30}:m===12?{n:"冬の賞与",d:10}:null};
 const bonDate=k=>{const[y,m]=k.split("-").map(Number);return payDay(y,m,bonusOf(k).d)};
 // いちばん新しく支給された給料の月
@@ -325,7 +325,7 @@ function drawPayFc(){
   const floor=f.kt&&f.kt.hasShift&&f.kt.fixedDays<f.kt.workDays;
   const floorLine=!f.kt||!f.kt.hasShift?"":floor?`まだ記録してない日の追加残業は入ってへんから、この金額は下限やよ。残業を記録するたびに、ここから増えていくね。`:`勤務は全部記録済みやから、ほぼ確定の見込みやよ。`;
   h+=`<div class="recFc"><div class="fcT">🔮 次の給料の予想<span>予想</span></div>
-    <div class="recNote" style="margin:2px 0 4px">${m}月25日ごろ支給（${wm}月に働いた分）</div>
+    <div class="recNote" style="margin:2px 0 4px">${m}月${salD(+f.tp.slice(0,4),m)}日ごろ支給（${wm}月に働いた分）</div>
     <div class="fcRow"><div><small>支給の見込み</small><b>約${YEN(f.g)}</b></div><div><small>手取りの見込み${floor?"（いまの下限）":""}</small><b>約${YEN(f.n)}</b></div></div>
     <div class="recNote" style="margin-top:6px">※これは予想だよ。土台は${+f.bk.slice(5)}月支給の明細：固定の支給と社会保険料・住民税はそのまま、${ktLine}、所得税は支給の比で概算。賞与はふくまないよ。${floorLine}${PAY_ODD[m]||""}明細を入れたら答え合わせするね🧸</div></div>`;
   return h}

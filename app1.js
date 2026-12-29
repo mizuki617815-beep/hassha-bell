@@ -1224,6 +1224,12 @@ function catStar(day,s,k,dep){const key=day+s+k;if(CSTC[key]!=null)return CSTC[k
   const d0=new Date(day+"T12:00:00+09:00").getTime(),dd=n=>new Date(d0-n*864e5+9*3600e3).toISOString().slice(0,10);
   const p=[1,2,3].map(n=>catStar(dd(n),s,k,dep+1));
   return CSTC[key]=(p[0]===r&&p[1]===r&&p[2]===r)?(r>=3?r-1:r+1):r} /* 表示する★が3日続いたあと4日目も同じなら1つずらす */
+/* ⭐ 運ごとの★を順位に合わせる（2026-12-31 の分から。本人：「星の数と順位が矛盾してないか？」）
+   夫婦・仕事・金運の★の合計を、順位ごとの範囲に収める。3つを同じ数ずつ上げ下げするので、どの運がいちばんいいかはなるべく残る。12/30までの日は前のまま */
+const FFIT="2026-12-31";
+const ST_BAND=[[12,15],[10,13],[10,13],[10,12],[8,11],[8,11],[8,10],[7,10],[6,9],[5,8],[4,7],[3,6]];
+function fitStars(v,rank){const [lo,hi]=ST_BAND[Math.max(0,Math.min(11,rank-1))],sum=a=>a[0]+a[1]+a[2],mv=(a,d)=>a.map(x=>Math.max(1,Math.min(5,x+d)));
+  for(let i=0;i<5&&sum(v)>hi;i++)v=mv(v,-1);for(let i=0;i<5&&sum(v)<lo;i++)v=mv(v,1);return v}
 function fRank(day){const s=Math.max(0,SIGNS.indexOf(S.sign)),zt=day>=FNEW?fZt(day):null,key=day+"|"+s+"|"+(zt?1:0);if(FCACHE[key])return FCACHE[key];
   const t=new Date(day+"T12:00:00+09:00").getTime();
   const L=ASTRO.lonAll(t);const retro={mercury:ASTRO.retro("mercury",t),venus:ASTRO.retro("venus",t),mars:ASTRO.retro("mars",t)};
@@ -1233,6 +1239,7 @@ function fRank(day){const s=Math.max(0,SIGNS.indexOf(S.sign)),zt=day>=FNEW?fZt(d
   const rank=order.indexOf(s)+1;
   const st=day>=FNEW?{total:stOfPos(rank-1),love:catStar(day,s,"love"),work:catStar(day,s,"work"),money:catStar(day,s,"money")}
     :{total:starsByRank(all.map(x=>x.total),s),love:starsByRank(all.map(x=>x.love),s),work:starsByRank(all.map(x=>x.work),s),money:starsByRank(all.map(x=>x.money),s)}; /* 前の日は前のまま */
+  if(day>=FFIT)[st.love,st.work,st.money]=fitStars([st.love,st.work,st.money],rank);
   return FCACHE[key]={L,retro,all,rank,s,st,zt:!!zt}}
 function starsByRank(vals,s){const sorted=vals.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);const r=sorted.findIndex(x=>x[1]===s);return r<2?5:r<5?4:r<8?3:r<10?2:1}
 /* ⭐ 星の数（2026-12-10 本人：「ずっと仕事運いい」「順位と合ってない気がする」→見直し）

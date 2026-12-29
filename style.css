@@ -1963,3 +1963,10 @@ body.dark .okMini,body.dark .okEv button,body.dark .okMs .on,body.dark .okLeg em
 .okSbi small{font-size:var(--fs-xs)}.okSbi b.recUp{color:#1d8a6e}.okSbi b.recDown{color:#c4467f}body.dark .okSbi b.recUp,body.dark .okLeg p small.recUp{color:#8ff0d6}body.dark .okSbi b.recDown{color:#ff9fcf}
 #okPt{width:100%;box-sizing:border-box;font-family:inherit;font-size:16px;color:var(--ink);background:transparent;border:2px solid var(--lav-100c);border-radius:var(--r-s);padding:10px;margin-top:8px}
 #recBody .okLeg summary{color:var(--ink);font-weight:inherit;margin:0;padding:7px 0}.okLeg p{justify-items:end}.okLeg p span{justify-self:start}
+/* 📈 いまの株価（よその株価ボード＋買った値段。1行29pxはボードの高さに合わせる） */
+.okBd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;margin-top:4px}.okBd iframe{width:100%;border:0;display:block;color-scheme:light dark;border-radius:var(--r-s)}
+.okBd p{height:29px;margin:0;text-align:right;font-size:var(--fs-m);font-weight:bold;line-height:15px}.okBd p small{display:block;font-size:var(--fs-2xs);font-weight:normal;color:var(--sub);line-height:13px}
+#recBody .okPr summary{color:var(--lavInk);font-weight:bold;font-size:var(--fs-base);padding:10px 0;cursor:pointer}body.dark #recBody .okPr summary{color:var(--lavInkD)}
+.okPr label{display:grid;grid-template-columns:minmax(0,1fr) 104px 84px;gap:8px;align-items:center;padding:6px 0;font-size:var(--fs-base)}.okPr label small{display:block;font-size:var(--fs-xs);color:var(--sub)}
+.okPr input{width:100%;box-sizing:border-box;text-align:right;font-family:inherit;font-size:16px;color:var(--ink);background:transparent;border:2px solid var(--lav-100c);border-radius:var(--r-s);padding:7px 8px}.okPr label b{text-align:right;font-size:var(--fs-m)}
+.okPr b.recUp{color:#1d8a6e}.okPr b.recDown{color:#c4467f}body.dark .okPr b.recUp{color:#8ff0d6}body.dark .okPr b.recDown{color:#ff9fcf}

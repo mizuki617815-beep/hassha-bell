@@ -172,7 +172,7 @@ section.card>h2:first-child,details.card>h2:first-child,section.card>.pbx:first-
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .bmin{margin-top:10px}.bmin summary{cursor:pointer;font-weight:700;color:var(--ink);padding:6px 0}.bmin .btns{margin:8px 0}
 .resauto{margin:4px 0 10px}.resauto button.big{font-size:16px;padding:12px 18px}.resman>summary{cursor:pointer;font-weight:700;color:var(--ink);padding:8px 0}.resman details{margin:6px 0}
-.dr .drs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}.dr .drs>div{background:var(--surface-2,rgba(127,127,127,.12));border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;text-align:center}.dr .drs b{font-size:18px}.drf{margin:6px 0 8px}.drr{border-top:1px solid var(--line,rgba(127,127,127,.25));padding:8px 0}.drb{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:3px}.drr .btns{margin-top:4px}.drr .btns button{font-size:13px;padding:5px 10px}.drr{padding:6px 0}.drb{align-items:center;margin-top:2px}.drb>small{flex:1;min-width:0}.drop{font-size:12px;padding:3px 10px;flex:none}.drj{margin-top:1px;line-height:1.35}.drd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;margin:10px 0 0;padding:6px 8px;border-radius:10px;background:var(--surface-2,rgba(127,127,127,.12))}.pdp{margin-top:12px}.dr .drs b.drm{font-size:15px;line-height:1.25}details.cal>summary{cursor:pointer;font-weight:600}
+.dr .drs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}.dr .drs>div{background:var(--surface-2,rgba(127,127,127,.12));border-radius:12px;padding:8px;display:flex;flex-direction:column;align-items:center;text-align:center}.dr .drs b{font-size:18px}.drf{margin:6px 0 8px}.seg.drf{max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}.seg.drf::-webkit-scrollbar{display:none}.seg.drf button{flex:none}.drr{border-top:1px solid var(--line,rgba(127,127,127,.25));padding:8px 0}.drb{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:3px}.drr .btns{margin-top:4px}.drr .btns button{font-size:13px;padding:5px 10px}.drr{padding:6px 0}.drb{align-items:center;margin-top:2px}.drb>small{flex:1;min-width:0}.drop{font-size:12px;padding:3px 10px;flex:none}.drj{margin-top:1px;line-height:1.35}.drd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;margin:10px 0 0;padding:6px 8px;border-radius:10px;background:var(--surface-2,rgba(127,127,127,.12))}.pdp{margin-top:12px}.dr .drs b.drm{font-size:15px;line-height:1.25}details.cal>summary{cursor:pointer;font-weight:600}
 .dr .drr .bd.ch,.dr .drr .bd.cj{margin-left:0;font-size:12px;padding:2px 8px}.bd.ch{background:#d9822b}.bd.hb,b.hb{background:#8a5bd6;color:#fff}.bd.hc,b.hc{background:#e0569b;color:#fff}b.hb,b.hc{font-size:11px;padding:0 5px;border-radius:99px}.nm small.hk{display:inline;margin-left:5px;font-size:11px;color:#8a5bd6;font-weight:700}.hdet{font-size:13px;margin:6px 0;padding:6px 9px;border-radius:10px;background:rgba(138,91,214,.1)}.hdet b{color:#8a5bd6}.hids{margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(138,91,214,.08)}.bd.cj{background:#3d7fd6}
 .drt{display:flex;gap:6px;margin:2px 0}.drt .chip.sm{padding:3px 10px;font-size:12px}.drfix{margin-top:4px;font-size:12px}.drfix summary{color:var(--mut,#888);cursor:pointer}.drfix .grid3{margin-top:4px}
 
@@ -1429,46 +1429,63 @@ async function gsSetLoad(){
     GSS.setAt=S.settings.updated;gsSave();GS.st='ok';S.msg='シートに保存してた設定に戻したよ🧸（予算'+(S.settings.bud0||1000).toLocaleString()+'円）';
   }catch(e){const c=e&&e.code;GS.st='';S.msg=c==='none'?'シートの「'+GS_S+'」にまだ設定が保存されてないみたい。先に「今すぐ保存」を押してね':c==='tool_error'?'シートに「'+GS_S+'」タブがあるか見てみてね':GS_ERR[c]||'シートを読めなかったよ。少し待ってもう一回押してね'}
   saveLocal();render()}
+// 12/29 保存が途中で止まる不具合の修正：まだ送れてない分だけを新しい順に送る・失敗したら少し待ってやり直す・止まっても続きから送る
+function gsLeft(){return Object.keys(S.races).filter(id=>gsTs(id)>(GSS.done[id]||0))}
+const GS_STOP=['bad_key','bad_range','bad_tool','tool_error','shape'];
+async function gsTry(m,tool,args){
+  for(let n=0;;n++){let tm;
+    try{return await Promise.race([m.callTool(GS_SV,tool,Object.assign({spreadsheetId:GS_ID},args),{cache:false}),new Promise((_,ng)=>{tm=setTimeout(()=>ng({code:'timeout'}),45000)})])}
+    catch(e){if(n>=2||GS_STOP.includes(e&&e.code))throw e;await new Promise(ok=>setTimeout(ok,n?5000:1500))}
+    finally{clearTimeout(tm)}}}
+function gsProg(t){GS.prog=t;const el=document.getElementById('gsline');if(el&&GS.st==='run')el.textContent=t}
+function gsNum(t){const m=/(\d{4})\/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2}):(\d{2})/.exec(String(t||''));return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]).getTime():0}
+function gsWake(){try{if(!S.settings||!S.settings.gs||GS.busy||!(gsConf().url&&gsConf().key))return;if(GS.st==='err'||gsLeft().length){GS.re=0;gsDirty()}}catch(e){}}
 async function gsSync(user){
   if(GS.busy){GS.again=true;return}
+  clearTimeout(GS.tm);clearTimeout(GS.rt);if(user)GS.re=0;let left=0;
   const m=await gsMcp();
   if(!m){GS.st='err';GS.msg='この画面だと保存できないの。設定でGASのURLとあいことばを入れてね';if(user)render();return}
-  GS.busy=true;GS.st='run';GS.msg='';if(user)render();
+  GS.busy=true;GS.st='run';GS.msg='';GS.prog='保存してるよ…';if(user)render();
   try{
-    const rd=await m.callTool(GS_SV,'get_values',{spreadsheetId:GS_ID,range:GS_T+'!A1:V5000'},{cache:false});
+    const rd=await gsTry(m,'get_values',{range:GS_T+'!A1:V5000'});
     const vals=gsVals(rd&&rd.payload);
     if(vals.length&&String(vals[0][0])!=='ID')throw {code:'shape'};
     const rows=vals.length?vals.map(r=>r.map(v=>v==null?'':v)):[GS_HEAD.slice()];
     const idx={};rows.forEach((r,i)=>{if(i&&r[0])idx[r[0]]=i});
-    const ch=Object.keys(S.races).filter(id=>user||idx[id]==null||gsTs(id)>(GSS.done[id]||0));
+    const all=Object.keys(S.races).filter(id=>idx[id]==null||gsTs(id)>(GSS.done[id]||0));
+    // 別の端末で新しくした行は、古い中身で上書きしない
+    const ch=all.filter(id=>idx[id]==null||gsNum(rows[idx[id]][16])<=gsTs(id)+1000).sort((a,b)=>gsTs(b)-gsTs(a));const old=all.length-ch.length;left=ch.length;
     if(ch.length){
       ch.forEach(id=>{const row=gsRow(id);if(idx[id]!=null)rows[idx[id]]=row;else{idx[id]=rows.length;rows.push(row)}});
       rows[0]=GS_HEAD.slice();
-      await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:GS_T+'!A1:V'+rows.length,values:rows.map(r=>GS_HEAD.map((_,i)=>gsTxt(r[i])))},{cache:false});
-      if(!vals.length)await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:GS_B+'!A1:C1',values:[['ID','保存日時','データ（レースと記録。D列以降に続く。各セル先頭の~は区切り）']]},{cache:false});
+      await gsTry(m,'update_values',{range:GS_T+'!A1:V'+rows.length,values:rows.map(r=>GS_HEAD.map((_,i)=>gsTxt(r[i])))});
+      if(!vals.length)await gsTry(m,'update_values',{range:GS_B+'!A1:C1',values:[['ID','保存日時','データ（レースと記録。D列以降に続く。各セル先頭の~は区切り）']]});
       for(const id of ch){
+        if(!S.races[id]){left--;continue}
+        gsProg('保存してるよ… '+(ch.length-left+1)+'/'+ch.length);const ts=gsTs(id);
         const js=JSON.stringify({race:S.races[id],rec:S.records['x'+id]||null});const parts=[];for(let i=0;i<js.length;i+=45000)parts.push('~'+js.slice(i,i+45000));
         const n=idx[id]+1;const cells=[id,new Date().toLocaleString('ja-JP')];for(let i=0;i<8;i++)cells.push(parts[i]||'');
-        await m.callTool(GS_SV,'update_values',{spreadsheetId:GS_ID,range:GS_B+'!A'+n+':J'+n,values:[cells]},{cache:false});
-        GSS.done[id]=gsTs(id);
+        await gsTry(m,'update_values',{range:GS_B+'!A'+n+':J'+n,values:[cells]});
+        GSS.done[id]=ts;gsSave();left--;
       }
     }
     let setMsg='';
     if(user||(S.settings.updated||0)>(GSS.setAt||0)){try{const at=S.settings.updated||0;await gsSetPut(m);GSS.setAt=at;setMsg='設定も保存したよ'}catch(e){setMsg='設定は保存できなかったよ（「'+GS_S+'」タブがあるか見てみてね）'}}
-    GSS.last=Date.now();gsSave();GS.st='ok';GS.msg=[ch.length?ch.length+'レースを保存したよ':'',setMsg].filter(Boolean).join('・');
+    GSS.last=Date.now();gsSave();GS.st='ok';GS.re=0;GS.msg=[ch.length?ch.length+'レースを保存したよ':user?'新しく送るレースはなかったよ':'',old?'シートの方が新しい'+old+'レースは、そのままにしたよ':'',setMsg].filter(Boolean).join('・');
     if(user&&!S.settings.gs){S.settings.gs=true;setTouch();clearTimeout(GS.tm)}
   }catch(e){
     const c=e&&e.code;GS.st='err';
-    GS.msg=c==='shape'?'シートの「'+GS_T+'」タブの1行目が「ID」から始まってないから、書くのをやめておいたよ':c==='tool_error'?'シートに書けなかったよ（「'+GS_T+'」と「'+GS_B+'」のタブがあるか見てみてね）':GS_ERR[c]||'保存できなかったよ。次に記録したときか「今すぐ保存」で、もう一回保存するね';
+    GS.msg=c==='shape'?'シートの「'+GS_T+'」タブの1行目が「ID」から始まってないから、書くのをやめておいたよ':c==='tool_error'?'シートに書けなかったよ（「'+GS_T+'」と「'+GS_B+'」のタブがあるか見てみてね）':GS_ERR[c]||'保存が途中で止まったよ'+(left?'（あと'+left+'レース）':'')+'。記録はスマホの中に残ってるよ。'+((GS.re||0)<3?'少ししたら自動で続きから送るね':'「今すぐ保存」で続きから送れるよ');
+    if(!GS_STOP.includes(c)&&!GS_ERR[c]&&(GS.re||0)<3){GS.re=(GS.re||0)+1;clearTimeout(GS.rt);GS.rt=setTimeout(()=>{if(S.settings.gs)gsSync(false)},20000*GS.re)}
   }finally{GS.busy=false;saveLocal();render()}
   if(GS.again){GS.again=false;gsDirty()}
 }
 function gsCard(){
   const on=!!(S.settings&&S.settings.gs);const t=GSS.last?new Date(GSS.last).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
-  const line=GS.st==='run'?'保存してるよ…':GS.st==='err'?esc(GS.msg):on?(t?'自動保存オン・最後に保存：'+esc(t)+(GS.msg?'（'+esc(GS.msg)+'）':''):'自動保存オン（つながってるよ）'):'まだつないでないよ';
+  const line=GS.st==='run'?esc(GS.prog||'保存してるよ…'):GS.st==='err'?esc(GS.msg):on?(t?'自動保存オン・最後に保存：'+esc(t)+(GS.msg?'（'+esc(GS.msg)+'）':''):'自動保存オン（つながってるよ）'):'まだつないでないよ';
   return `<section class="card gs"><h2>スプレッドシートに保存</h2>
   <p class="note">つないでいる間は、レースを読み込んだり推奨・買った/見送り・結果を入れたりすると、数秒後に自動で保存するよ（アプリを開いた時も、まだ保存していない変更があれば保存するよ）。予算やパドックの軸・配点などの設定も「${GS_S}」タブに保存するよ。保存先はGoogleドライブの「競馬予想データ」のスプレッドシートだよ。</p>
-  <p class="${GS.st==='err'?'warn':'note'}">${line}</p>
+  <p id="gsline" class="${GS.st==='err'?'warn':'note'}">${line}</p>
   ${(gsConf().url&&gsConf().key&&!S.gasOpen)?'<div class="btns"><button data-act="gasunlock">🔒 URLとあいことば（鍵がかかってるよ）</button></div>':`<label class="note">GASのURL<input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(gsConf().url||'')}" style="width:100%"></label>
   <label class="note">あいことば<input id="gasKey" type="password" value="${esc(gsConf().key||'')}" style="width:100%"></label>
   <div class="btns"><button data-act="gascfg">URLとあいことばを保存して鍵をかける</button></div>`}
@@ -2979,7 +2996,7 @@ function act(el,ev){
     case 'simcond':S.simOpt=true;if(r){const e=simEnv(r);e.cond=v;if(e.guess)e.wx=v==='良'?'晴':v==='稍重'?'曇':'雨'}break;
     case 'simwx':S.simOpt=true;if(r){const e=simEnv(r);e.wx=v;e.guess=false}break;
     case 'tab':S.tab=v;S.open=null;setTimeout(()=>window.scrollTo(0,0),0);break;
-    case 'drv':S.drV=v;break;case 'drf':S.drF=v;break;case 'resall':resAll();return;case 'pick':S.appOpen=null;S.cur=v;S.edit=false;S.tab='idx';window.scrollTo(0,0);break;
+    case 'drv':S.drV=v;setTimeout(()=>{document.querySelectorAll('.seg.drf').forEach(g=>{const b=g.querySelector('.on');if(b)g.scrollLeft=b.offsetLeft-g.offsetLeft-60})},0);break;case 'drf':S.drF=v;break;case 'resall':resAll();return;case 'pick':S.appOpen=null;S.cur=v;S.edit=false;S.tab='idx';window.scrollTo(0,0);break;
     case 'new':S.edit=true;break;
     case 'cancel':S.edit=false;break;
     case 'cen':el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el));return;
@@ -3354,7 +3371,8 @@ document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList
 document.addEventListener('input',e=>{const el=e.target;if(el.id==='my_tx'){const r=cur();if(r){(S.myTx=S.myTx||{})[r.id]=el.value}return}if(el.id==='f_paste'){clearTimeout(act.pt);act.pt=setTimeout(()=>{const t=el.value;if(t.trim().length>8&&(parseSite(t)||nkUrl(t)||(cur()&&isOddsLines(t))))act({dataset:{act:'read'}})},250);return}if(el.dataset.act==='w'){const b=el.parentNode.querySelector('b');if(b)b.textContent='×'+(+el.value).toFixed(1)}});
 loadLocal();dedupeRaces();saveLocal();render();
 (async()=>{try{if(typeof claude==='undefined')return;SAMPLE=await claude.use('sample');if(SAMPLE&&S.tab==='race')render()}catch(e){}})();
-sync();
+sync();gsWake();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')gsWake()});
 
 }
 /* 引っ張って更新 */

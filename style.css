@@ -1974,3 +1974,4 @@ body.dark .okMini,body.dark .okEv button,body.dark .okMs .on,body.dark .okLeg em
 .okFu b.recUp{color:#1d8a6e}.okFu b.recDown{color:#c4467f}body.dark .okFu b.recUp{color:#8ff0d6}body.dark .okFu b.recDown{color:#ff9fcf}
 #okFuB .okSbi{border-top:0;margin-top:0}
 .okBd{gap:0}.okBd iframe{border-radius:0}.okBd p{padding:0 4px 0 12px}.okBd p:nth-child(even){background:#f7f1fd}body.dark .okBd p:nth-child(even){background:#352d4e}
+#recBody .okPr summary{display:flex;justify-content:space-between;align-items:center;gap:10px;list-style:none}#recBody .okPr summary::-webkit-details-marker{display:none}.okPr summary small{display:block;font-size:var(--fs-xs);font-weight:normal;color:var(--sub)}.okPr summary b{white-space:nowrap;font-size:var(--fs-l)}.okPr summary b:after{content:" ▾";color:var(--sub);font-size:var(--fs-s)}.okPr[open] summary b:after{content:" ▴"}.okPr label i{font-style:normal}

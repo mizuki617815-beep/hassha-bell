@@ -113,7 +113,7 @@ function drawCal(){if(!holds().length)return"";if(!calK)calK=nextK();const y=cal
   <div class="recSub">${+calK.slice(5)}月にもらえるもの</div>${L.length?L.map(x=>`<div class="okEv"><span>${x.i}</span><div><b>${ESC(x.t)}</b>${x.s?`<small>${ESC(x.s)}</small>`:""}</div><button data-okg="${ESC(x.c)}" class="${got(x.c)?"ok":""}" aria-pressed="${got(x.c)}">${got(x.c)?"✅ 届いた":"まだ"}</button></div>`).join(""):`<div class="recNote">この月はないよ</div>`}</div>`}
 // ---- 📈 いまの株価（invest-jp.net の無料ブログパーツ「株価ボード」。1ページに1つだけ・「ストチャ」の表示は消さない） ----
 // よそのコードなので、sandbox の中（手帳の保存データにさわれない場所）で、配られた形のまま動かす。中の数字は手帳からは読めない
-const CD=/^[0-9][0-9A-Z]{3}$/,pr={};
+const CD=/^[0-9][0-9A-Z]{3}$/,PK="yumebell_okpr";let pr={};try{pr=obj(JSON.parse(localStorage.getItem(PK)||"{}"))}catch(e){} // 打った株価 {id:{v,d:打った日}}。端末内だけ
 const bds=()=>holds().filter(h=>CD.test(h.cd||"")).slice(0,25),yen1=v=>(+v).toLocaleString(undefined,{maximumFractionDigits:2});
 const dec=s=>{const t=String(s??"").replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^\d.]/g,"");return t===""||!Number.isFinite(+t)?"":Math.round(+t*100)/100};
 // 色は配布ページでえらべる5つの設定だけを、手帳の明るさに合わせて変える（字の形と大きさは変えられない）
@@ -122,7 +122,7 @@ const bdDoc=L=>`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta
 function drawBoard(){const L=bds();if(!L.length)return"";const C=L.filter(h=>+h.bp&&+h.sh);
   return`<div class="recBox"><div class="bt">📈 いまの株価</div><div class="okBd"><iframe id="okBd" title="いまの株価" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" scrolling="no" style="height:${L.length*29+24}px"></iframe><div>${L.map(h=>`<p><small>買った値段</small>${+h.bp?yen1(h.bp):"—"}</p>`).join("")}</div></div>
   <div class="recNote">右の「買った値段」より大きければ、増えてるよ。株価は少しおくれて届くことがあるよ</div>
-  ${C.length?`<details class="okPr"><summary>🧮 利益を計算する</summary>${C.map(h=>`<label><span>${ESC(h.n)}<small>${(+h.sh).toLocaleString()}株</small></span><input inputmode="decimal" autocomplete="off" data-okp="${h.id}" value="${pr[h.id]??""}" placeholder="いまの株価" aria-label="${ESC(h.n)}のいまの株価"><b data-okq="${h.id}"></b></label>`).join("")}<div class="okSbi"><span>合計</span><b id="okPt2"></b></div></details>`:""}</div>`}
+  ${C.length?`<details class="okPr"><summary><span>🧮 株の利益<small id="okPd"></small></span><b id="okPt2"></b></summary>${C.map(h=>`<label><span>${ESC(h.n)}<small>${(+h.sh).toLocaleString()}株 <i data-oki="${h.id}"></i></small></span><input inputmode="decimal" autocomplete="off" data-okp="${h.id}" value="${ESC(obj(pr[h.id]).v??"")}" placeholder="いまの株価" aria-label="${ESC(h.n)}のいまの株価"><b data-okq="${h.id}"></b></label>`).join("")}<div class="recNote">上の株価を見て、変わったところだけ直してね。打った株価は、このiPhoneが覚えておくよ</div></details>`:""}</div>`}
 // ---- 🌍 投資信託のいま（三菱UFJアセットマネジメントの「投資信託情報API」。1日1回変わる基準価額を、このiPhoneから直接もらう） ----
 // 規約に合わせて、値段はためない（いちばん新しい1つだけ端末内 yumebell_oknav に置く）。登録と口数は OK.h（同期する）、口数や銘柄はコードに書かない
 const FC=/^[0-9A-Z]{8}$/,NK="yumebell_oknav";let nav={},navAt=0,navBusy=false,navNg=false;try{nav=obj(JSON.parse(localStorage.getItem(NK)||"{}"))}catch(e){}
@@ -182,8 +182,9 @@ window.okBind=rd=>{redraw=rd;const on=(id,f)=>{const el=$o(id);if(el)el.onclick=
   if(mode==="see"){fuBind();navLoad();
     const cal=()=>{const b=$o("okCalB");if(!b)return redraw();b.outerHTML=drawCal();window.okBind(rd)}; // 株価ボードを読み直さないよう、カレンダーだけ描く
     const bd=$o("okBd");if(bd&&!bd.srcdoc)bd.srcdoc=bdDoc(bds());
-    const pc=()=>{let t=0,n=0;for(const h of holds()){const q=document.querySelector(`#recBody [data-okq="${h.id}"]`);if(!q)continue;const v=dec(pr[h.id]),g=v===""?null:(v-h.bp)*h.sh;q.textContent=g===null?"":sg(g);q.className=g<0?"recDown":"recUp";if(g!==null){t+=g;n++}}const e=$o("okPt2");if(e){e.textContent=n?sg(t):"—";e.className=n?t<0?"recDown":"recUp":""}};
-    all("[data-okp]",i=>i.oninput=()=>{pr[i.dataset.okp]=i.value;pc()});pc();
+    const pc=()=>{let t=0,n=0,N=0;const ds=[],md=d=>d?`${+d.slice(5,7)}/${+d.slice(8)}`:"";for(const h of holds()){const q=document.querySelector(`#recBody [data-okq="${h.id}"]`);if(!q)continue;N++;const x=obj(pr[h.id]),v=dec(x.v),g=v===""?null:(v-h.bp)*h.sh;q.textContent=g===null?"":sg(g);q.className=g<0?"recDown":"recUp";const di=document.querySelector(`#recBody [data-oki="${h.id}"]`);if(di)di.textContent=g===null?"":`・${md(x.d)}`;if(g!==null){t+=g;n++;ds.push(x.d||"")}}
+      const e=$o("okPt2");if(e){ds.sort();const a=ds[0],b=ds[n-1];e.textContent=n?sg(t):"";e.className=t<0?"recDown":"recUp";$o("okPd").textContent=n?`${a===b?md(a):`${md(a)}〜${md(b)}`}の株価${n<N?`・${n}つぶん`:""}`:"株価を入れると、ここに出るよ"}};
+    all("[data-okp]",i=>{i.oninput=()=>{const v=dec(i.value);if(v==="")delete pr[i.dataset.okp];else pr[i.dataset.okp]={v,d:ymd(jstNow())};try{localStorage.setItem(PK,JSON.stringify(pr))}catch(e){}pc()};i.onfocus=()=>setTimeout(()=>{try{i.select()}catch(e){}},0)});pc();
     on("okIn",()=>goIn(nowK()));all("[data-okm]",c=>{c.style.cursor="pointer";c.onclick=()=>goIn(c.dataset.okm)});
     on("okAdd",()=>{mode="ed";ed={id:null,v:{from:nowK(),dm:[],gm:[]}};dirty=false;msg="";redraw();top0()});
     all("[data-okh]",b=>b.onclick=()=>{const h=OK.h[b.dataset.okh];mode="ed";ed={id:b.dataset.okh,v:{...h,dm:[...(h.dm||[])],gm:[...(h.gm||[])],gm2:[...(h.gm2||[])]}};dirty=false;msg="";redraw();top0()});

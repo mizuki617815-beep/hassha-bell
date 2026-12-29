@@ -3,6 +3,7 @@
 // データは端末内 yumebell_okane。記録室と同じ同期（data.rec.ok）でシートにも入る（本人の希望）。Apps Script の変更なし。
 // 公開リポジトリなので、金額・会社の名前・株数をここに書かない（初期値もからっぽ）。口座番号の欄は作らない。
 // OK.m={"2026-12":{bk,td,ca,fu,st,et,u}} ／ OK.h={id:{n,sh,dv,dm[],g,gm[],from,u,del}} ／ OK.c={"id|2026-12|d か g か h":{on,u}}
+// OK.p＝打った株価 {id:{v,d:打った日,u}}（2026-12-29 から同期する）
 // h の cd＝証券コード・bp＝買った値段（1株）。cd がある株は「いまの株価」（invest-jp.net の株価ボード）に出る
 // もう1つの優待は g2・gm2（印は h）。銘柄ごとの内訳は m の d=[{k:"st"か"fu",n,v:金額,g:増えた分}]、いつの値段かは dn
 (function(){
@@ -11,7 +12,7 @@ const CAT=[["bk","銀行",""],["td","定期預金",""],["ca","預り金","SBI"],
 const COL=["#8a63e8","#e0559a","#2f9fd8","#c98a1b","#1fa98a","#d4583a"]; // 画像用。画面の色は style.css の --ok1〜6
 const ESC=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const obj=x=>x&&typeof x==="object"&&!Array.isArray(x)?x:{};
-const norm=x=>{x=obj(x);return{m:obj(x.m),h:obj(x.h),c:obj(x.c)}};
+const norm=x=>{x=obj(x);return{m:obj(x.m),h:obj(x.h),c:obj(x.c),p:obj(x.p)}};
 let OK;try{OK=norm(JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){OK=norm({})}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(OK));return true}catch(e){return false}};
 const touch=()=>{const r=store();if(window.ktTouch)window.ktTouch();return r};
@@ -27,7 +28,7 @@ const holds=()=>reg().filter(h=>h.t!=="fu"),funds=()=>reg().filter(h=>h.t==="fu"
 // ---- 同期（記録室の recForSync／recMerge から） ----
 window.okForSync=()=>OK;
 window.okMerge=X=>{const out={changed:false,remoteOld:false};X=norm(X);
-  for(const t of["m","h","c"])for(const k of new Set([...Object.keys(OK[t]),...Object.keys(X[t])])){const a=OK[t][k],b=obj(X[t][k]),au=a?(+a.u||0):-1,bu=X[t][k]?(+b.u||0):-1;
+  for(const t of["m","h","c","p"])for(const k of new Set([...Object.keys(OK[t]),...Object.keys(X[t])])){const a=OK[t][k],b=obj(X[t][k]),au=a?(+a.u||0):-1,bu=X[t][k]?(+b.u||0):-1;
     if(bu>au){OK[t][k]=b;out.changed=true}else if(au>bu)out.remoteOld=true}
   if(out.changed)store();return out};
 
@@ -113,7 +114,9 @@ function drawCal(){if(!holds().length)return"";if(!calK)calK=nextK();const y=cal
   <div class="recSub">${+calK.slice(5)}月にもらえるもの</div>${L.length?L.map(x=>`<div class="okEv"><span>${x.i}</span><div><b>${ESC(x.t)}</b>${x.s?`<small>${ESC(x.s)}</small>`:""}</div><button data-okg="${ESC(x.c)}" class="${got(x.c)?"ok":""}" aria-pressed="${got(x.c)}">${got(x.c)?"✅ 届いた":"まだ"}</button></div>`).join(""):`<div class="recNote">この月はないよ</div>`}</div>`}
 // ---- 📈 いまの株価（invest-jp.net の無料ブログパーツ「株価ボード」。1ページに1つだけ・「ストチャ」の表示は消さない） ----
 // よそのコードなので、sandbox の中（手帳の保存データにさわれない場所）で、配られた形のまま動かす。中の数字は手帳からは読めない
-const CD=/^[0-9][0-9A-Z]{3}$/,PK="yumebell_okpr";let pr={};try{pr=obj(JSON.parse(localStorage.getItem(PK)||"{}"))}catch(e){} // 打った株価 {id:{v,d:打った日}}。端末内だけ
+const CD=/^[0-9][0-9A-Z]{3}$/,PK="yumebell_okpr",prOf=id=>live(OK.p[id])?OK.p[id]:{};
+// 前の版が端末内だけに覚えた株価を、同期するほう（OK.p）へ1回だけ移す
+function prMove(){let o;try{o=localStorage.getItem(PK)}catch(e){return}if(!o)return;try{for(const[k,x]of Object.entries(obj(JSON.parse(o))))if(!OK.p[k]&&obj(x).v)OK.p[k]={v:x.v,d:x.d||"",u:Date.now()}}catch(e){}if(touch())try{localStorage.removeItem(PK)}catch(e){}}
 const bds=()=>holds().filter(h=>CD.test(h.cd||"")).slice(0,25),yen1=v=>(+v).toLocaleString(undefined,{maximumFractionDigits:2});
 const dec=s=>{const t=String(s??"").replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^\d.]/g,"");return t===""||!Number.isFinite(+t)?"":Math.round(+t*100)/100};
 // 色は配布ページでえらべる5つの設定だけを、手帳の明るさに合わせて変える（字の形と大きさは変えられない）
@@ -122,7 +125,7 @@ const bdDoc=L=>`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta
 function drawBoard(){const L=bds();if(!L.length)return"";const C=L.filter(h=>+h.bp&&+h.sh);
   return`<div class="recBox"><div class="bt">📈 いまの株価</div><div class="okBd"><iframe id="okBd" title="いまの株価" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" scrolling="no" style="height:${L.length*29+24}px"></iframe><div>${L.map(h=>`<p><small>買った値段</small>${+h.bp?yen1(h.bp):"—"}</p>`).join("")}</div></div>
   <div class="recNote">右の「買った値段」より大きければ、増えてるよ。株価は少しおくれて届くことがあるよ</div>
-  ${C.length?`<details class="okPr"><summary><span>🧮 株の利益<small id="okPd"></small></span><b id="okPt2"></b></summary>${C.map(h=>`<label><span>${ESC(h.n)}<small>${(+h.sh).toLocaleString()}株 <i data-oki="${h.id}"></i></small></span><input inputmode="decimal" autocomplete="off" data-okp="${h.id}" value="${ESC(obj(pr[h.id]).v??"")}" placeholder="いまの株価" aria-label="${ESC(h.n)}のいまの株価"><b data-okq="${h.id}"></b></label>`).join("")}<div class="recNote">上の株価を見て、変わったところだけ直してね。打った株価は、このiPhoneが覚えておくよ</div></details>`:""}</div>`}
+  ${C.length?`<details class="okPr"><summary><span>🧮 株の利益<small id="okPd"></small></span><b id="okPt2"></b></summary>${C.map(h=>`<label><span>${ESC(h.n)}<small>${(+h.sh).toLocaleString()}株 <i data-oki="${h.id}"></i></small></span><input inputmode="decimal" autocomplete="off" data-okp="${h.id}" value="${ESC(prOf(h.id).v??"")}" placeholder="いまの株価" aria-label="${ESC(h.n)}のいまの株価"><b data-okq="${h.id}"></b></label>`).join("")}<div class="recNote">上の株価を見て、変わったところだけ直してね。打った株価は覚えておいて、シートにも入れておくよ</div></details>`:""}</div>`}
 // ---- 🌍 投資信託のいま（三菱UFJアセットマネジメントの「投資信託情報API」。1日1回変わる基準価額を、このiPhoneから直接もらう） ----
 // 規約に合わせて、値段はためない（いちばん新しい1つだけ端末内 yumebell_oknav に置く）。登録と口数は OK.h（同期する）、口数や銘柄はコードに書かない
 const FC=/^[0-9A-Z]{8}$/,NK="yumebell_oknav";let nav={},navAt=0,navBusy=false,navNg=false;try{nav=obj(JSON.parse(localStorage.getItem(NK)||"{}"))}catch(e){}
@@ -172,7 +175,7 @@ function drawEd(){const h=ed.v,pk=(id,a)=>`<div class="okMs" data-ms="${id}">${A
   <div class="recSub">いつからカレンダーに出す？</div><div class="recGrid"><label style="grid-column:1/-1"><input data-oe="from" type="month" aria-label="いつから" value="${h.from||""}"></label></div>
   <div class="recNote">権利が決まる月ではなくて、「実際に届く月」をえらんでね</div></div>
   <button class="recSave" id="okHs">💾 保存する</button><div class="okEnd"><button class="recLink" id="okHb">もどる</button>${ed.id?`<button class="recLink" id="okHd">この株を消す</button>`:""}</div>`}
-window.okDraw=()=>mode==="in"?drawIn():mode==="ed"?drawEd():mode==="ef"?drawEf():mode==="pa"?drawPa():drawSee();
+window.okDraw=()=>(prMove(),0)||mode==="in"?drawIn():mode==="ed"?drawEd():mode==="ef"?drawEf():mode==="pa"?drawPa():drawSee();
 window.okReset=()=>{mode="see";shot=null;dr=null;dirty=false;ed=null;calK=null;msg=""};
 window.okLeave=async()=>!(dirty&&mode!=="see")||await yuAsk("保存していない入力があるよ。このまま移動する？","移動する");
 const top0=()=>{const b=$o("recBody");if(b)b.scrollTop=0};
@@ -182,9 +185,9 @@ window.okBind=rd=>{redraw=rd;const on=(id,f)=>{const el=$o(id);if(el)el.onclick=
   if(mode==="see"){fuBind();navLoad();
     const cal=()=>{const b=$o("okCalB");if(!b)return redraw();b.outerHTML=drawCal();window.okBind(rd)}; // 株価ボードを読み直さないよう、カレンダーだけ描く
     const bd=$o("okBd");if(bd&&!bd.srcdoc)bd.srcdoc=bdDoc(bds());
-    const pc=()=>{let t=0,n=0,N=0;const ds=[],md=d=>d?`${+d.slice(5,7)}/${+d.slice(8)}`:"";for(const h of holds()){const q=document.querySelector(`#recBody [data-okq="${h.id}"]`);if(!q)continue;N++;const x=obj(pr[h.id]),v=dec(x.v),g=v===""?null:(v-h.bp)*h.sh;q.textContent=g===null?"":sg(g);q.className=g<0?"recDown":"recUp";const di=document.querySelector(`#recBody [data-oki="${h.id}"]`);if(di)di.textContent=g===null?"":`・${md(x.d)}`;if(g!==null){t+=g;n++;ds.push(x.d||"")}}
+    const pc=()=>{let t=0,n=0,N=0;const ds=[],md=d=>d?`${+d.slice(5,7)}/${+d.slice(8)}`:"";for(const h of holds()){const q=document.querySelector(`#recBody [data-okq="${h.id}"]`);if(!q)continue;N++;const x=prOf(h.id),v=dec(x.v),g=v===""?null:(v-h.bp)*h.sh;q.textContent=g===null?"":sg(g);q.className=g<0?"recDown":"recUp";const di=document.querySelector(`#recBody [data-oki="${h.id}"]`);if(di)di.textContent=g===null?"":`・${md(x.d)}`;if(g!==null){t+=g;n++;ds.push(x.d||"")}}
       const e=$o("okPt2");if(e){ds.sort();const a=ds[0],b=ds[n-1];e.textContent=n?sg(t):"";e.className=t<0?"recDown":"recUp";$o("okPd").textContent=n?`${a===b?md(a):`${md(a)}〜${md(b)}`}の株価${n<N?`・${n}つぶん`:""}`:"株価を入れると、ここに出るよ"}};
-    all("[data-okp]",i=>{i.oninput=()=>{const v=dec(i.value);if(v==="")delete pr[i.dataset.okp];else pr[i.dataset.okp]={v,d:ymd(jstNow())};try{localStorage.setItem(PK,JSON.stringify(pr))}catch(e){}pc()};i.onfocus=()=>setTimeout(()=>{try{i.select()}catch(e){}},0)});pc();
+    all("[data-okp]",i=>{i.oninput=()=>{const v=dec(i.value);OK.p[i.dataset.okp]=v===""?{del:true,u:Date.now()}:{v,d:ymd(jstNow()),u:Date.now()};touch();pc()};i.onfocus=()=>setTimeout(()=>{try{i.select()}catch(e){}},0)});pc();
     on("okIn",()=>goIn(nowK()));all("[data-okm]",c=>{c.style.cursor="pointer";c.onclick=()=>goIn(c.dataset.okm)});
     on("okAdd",()=>{mode="ed";ed={id:null,v:{from:nowK(),dm:[],gm:[]}};dirty=false;msg="";redraw();top0()});
     all("[data-okh]",b=>b.onclick=()=>{const h=OK.h[b.dataset.okh];mode="ed";ed={id:b.dataset.okh,v:{...h,dm:[...(h.dm||[])],gm:[...(h.gm||[])],gm2:[...(h.gm2||[])]}};dirty=false;msg="";redraw();top0()});

@@ -1972,3 +1972,4 @@ body.dark .okMini,body.dark .okEv button,body.dark .okMs .on,body.dark .okLeg em
 .okPr b.recUp{color:#1d8a6e}.okPr b.recDown{color:#c4467f}body.dark .okPr b.recUp{color:#8ff0d6}body.dark .okPr b.recDown{color:#ff9fcf}
 .okFu{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px;font-size:var(--fs-base)}.okH .okFu span{font-size:var(--fs-base);color:var(--ink)}.okFu small{display:block;font-size:var(--fs-xs);color:var(--sub)}
 .okFu b.recUp{color:#1d8a6e}.okFu b.recDown{color:#c4467f}body.dark .okFu b.recUp{color:#8ff0d6}body.dark .okFu b.recDown{color:#ff9fcf}
+#okFuB .okSbi{border-top:0;margin-top:0}

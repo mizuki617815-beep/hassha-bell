@@ -21,7 +21,8 @@ const nowK=()=>ymd(jstNow()).slice(0,7),addK=(k,n)=>{const[y,m]=k.split("-").map
 const jm=k=>`${+k.slice(0,4)}年${+k.slice(5)}月`,sum=e=>CAT.reduce((a,c)=>a+(+e[c[0]]||0),0);
 const keys=()=>Object.keys(OK.m).filter(k=>live(OK.m[k])&&k<=nowK()).sort();
 const prevOf=k=>keys().filter(x=>x<k).pop();
-const holds=()=>Object.keys(OK.h).filter(i=>live(OK.h[i])).map(i=>({id:i,...OK.h[i]}));
+const reg=()=>Object.keys(OK.h).filter(i=>live(OK.h[i])).map(i=>({id:i,...OK.h[i]}));
+const holds=()=>reg().filter(h=>h.t!=="fu"),funds=()=>reg().filter(h=>h.t==="fu"); // 投資信託は h に t:"fu" で入れる：{t,n,cd:協会コード,q:口数,c:買った合計}
 
 // ---- 同期（記録室の recForSync／recMerge から） ----
 window.okForSync=()=>OK;
@@ -103,7 +104,7 @@ function drawSee(){const ks=keys(),k=ks[ks.length-1],p=k&&prevOf(k),cur=nowK();
   h+=`<button class="recSave" id="okIn">✏️ ${live(OK.m[cur])?"今月の金額を直す":"今月の金額を入れる"}</button>`;
   if(ks.length>1){const ms=Array.from({length:6},(_,i)=>addK(k,i-5)),mx=Math.max(...ms.map(x=>live(OK.m[x])?sum(OK.m[x]):0))||1;
     h+=`<div class="recBox"><div class="bt">📈 月ごとの合計</div><div class="recBars">${ms.map(x=>{const e=live(OK.m[x])?OK.m[x]:null,v=e?sum(e):0;return`<div class="c"${e?` data-okm="${x}"`:""}><div class="v">${e?mans(v):"—"}</div><div class="b${e?"":" none"}" style="height:${e?Math.max(2,v/mx*70):2}px"></div><div class="l">${+x.slice(5)}月</div></div>`}).join("")}</div><div class="recNote">棒をタップすると、その月の金額を見たり直したりできるよ</div></div>`}
-  h+=drawBoard()+drawCal()+drawHold();
+  h+=drawBoard()+drawFunds()+drawCal()+drawHold();
   if(k)h+=`<button class="okOut" id="okImg">🖼 1枚の画像にする</button>`;
   return h}
 function drawCal(){if(!holds().length)return"";if(!calK)calK=nextK();const y=calK.slice(0,4),cur=nowK(),L=evs(calK);
@@ -120,6 +121,24 @@ function drawBoard(){const L=bds();if(!L.length)return"";const C=L.filter(h=>+h.
   return`<div class="recBox"><div class="bt">📈 いまの株価</div><div class="okBd"><iframe id="okBd" title="いまの株価" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" scrolling="no" style="height:${L.length*29+24}px"></iframe><div>${L.map(h=>`<p><small>買った値段</small>${+h.bp?yen1(h.bp):"—"}</p>`).join("")}</div></div>
   <div class="recNote">右の「買った値段」より大きければ、増えてるよ。株価は少しおくれて届くことがあるよ</div>
   ${C.length?`<details class="okPr"><summary>🧮 利益を計算する</summary>${C.map(h=>`<label><span>${ESC(h.n)}<small>${(+h.sh).toLocaleString()}株</small></span><input inputmode="decimal" autocomplete="off" data-okp="${h.id}" value="${pr[h.id]??""}" placeholder="いまの株価" aria-label="${ESC(h.n)}のいまの株価"><b data-okq="${h.id}"></b></label>`).join("")}<div class="okSbi"><span>合計</span><b id="okPt2"></b></div></details>`:""}</div>`}
+// ---- 🌍 投資信託のいま（三菱UFJアセットマネジメントの「投資信託情報API」。1日1回変わる基準価額を、このiPhoneから直接もらう） ----
+// 規約に合わせて、値段はためない（いちばん新しい1つだけ端末内 yumebell_oknav に置く）。登録と口数は OK.h（同期する）、口数や銘柄はコードに書かない
+const FC=/^[0-9A-Z]{8}$/,NK="yumebell_oknav";let nav={},navAt=0,navBusy=false,navNg=false;try{nav=obj(JSON.parse(localStorage.getItem(NK)||"{}"))}catch(e){}
+const fuV=f=>{const x=nav[f.cd];return x&&+x.nav?Math.floor(f.q*x.nav/10000):null};
+async function navLoad(){const L=funds();if(navBusy||!L.length||(Date.now()-navAt<18e5&&L.every(f=>nav[f.cd])))return;navBusy=true;navAt=Date.now();let ng=false;const N={};
+  for(const f of L){if(N[f.cd])continue;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);
+    try{const q=await fetch(`https://developer.am.mufg.jp/fund_information_latest/association_fund_cd/${f.cd}`,{signal:ac.signal});if(!q.ok)throw 0;const j=await q.json(),d=obj(Array.isArray(j.datasets)?j.datasets[0]:j.datasets||j),v=+d.nav;if(!(v>0))throw 0;
+      N[f.cd]={nav:v,df:+d.cmp_prev_day||0,bd:String(d.base_date||"").replace(/\D/g,"").slice(0,8)}}catch(e){ng=true;if(nav[f.cd])N[f.cd]=nav[f.cd]}
+    clearTimeout(tm)}
+  nav=N;navNg=ng;navBusy=false;try{localStorage.setItem(NK,JSON.stringify(nav))}catch(e){}
+  const b=$o("okFuB");if(b&&mode==="see"){b.outerHTML=drawFunds();fuBind()}}
+function drawFunds(){const L=funds();if(!L.length)return"";let t=0,n=0,dy=0;const md=s=>/^\d{8}$/.test(s||"")?`${+s.slice(4,6)}/${+s.slice(6)}`:"";
+  const rows=L.map(f=>{const v=fuV(f),x=nav[f.cd],g=v===null?null:v-f.c;if(g!==null){t+=g;n++;dy+=f.q*x.df/10000}
+    return`<button class="okH" data-okf="${f.id}"><div class="ht"><b>${ESC(f.n)}</b><em>直す ›</em></div>${v===null?`<div class="hc">${navNg?"値段がとれなかったよ":"読みこみ中…"}</div>`:`<div class="okFu"><span>${Y(v)}<small>${md(x.bd)} の値段 ${(+x.nav).toLocaleString()}円</small></span><b class="${g<0?"recDown":"recUp"}">${sg(g)}</b></div>`}</button>`}).join("");
+  return`<div class="recBox" id="okFuB"><div class="bt">🌍 投資信託のいま</div>${rows}${n?`<div class="okSbi"><span>買ったときから<br><small>前の日より ${sg(dy)}</small></span><b class="${t<0?"recDown":"recUp"}">${sg(t)}</b></div>`:""}${navNg?`<div class="recNote">⚠️ 新しい値段がとれないものがあったよ。時間をおいて、開きなおしてね</div>`:""}<div class="recNote">値段は1日1回、夜に変わるよ。だいたいの金額だよ。買い足したら「直す」で口数と買った合計を直してね（値段：三菱UFJアセットマネジメント）</div></div>`}
+function drawEf(){const h=ed.v;return`<div class="recBox okEd"><div class="bt">🌍 投資信託の登録を直す</div><div class="recGrid"><label style="grid-column:1/-1">名前<input data-oe="n" maxlength="30" value="${ESC(h.n||"")}"></label><label>持っている口数<input data-oe="q" inputmode="numeric" value="${h.q||""}"></label><label>買った合計（円）<input data-oe="c" inputmode="numeric" value="${h.c||""}"></label></div><div class="recNote">SBI証券の「保有口数」と「取得金額」を見て入れてね</div></div>
+  <button class="recSave" id="okFs">💾 保存する</button><div class="okEnd"><button class="recLink" id="okHb">もどる</button><button class="recLink" id="okHd">この投資信託を消す</button></div>`}
+const fuBind=()=>document.querySelectorAll("#recBody [data-okf]").forEach(b=>b.onclick=()=>{mode="ef";ed={id:b.dataset.okf,v:{...OK.h[b.dataset.okf]}};dirty=false;msg="";redraw();top0()});
 const mList=a=>(a||[]).slice().sort((x,y)=>x-y).map(m=>`${m}月`).join("・");
 function drawHold(){const L=holds(),dv=L.reduce((a,h)=>a+((h.dm||[]).length?+h.dv||0:0),0);
   return`<div class="recBox"><div class="bt okRow">🏢 配当と優待のある株 <button class="okMini" id="okAdd">＋ 追加</button></div>${L.length?L.map(h=>`<button class="okH" data-okh="${h.id}"><div class="ht"><b>${ESC(h.n)}</b>${+h.sh?`<span>${(+h.sh).toLocaleString()}株</span>`:""}<em>直す ›</em></div>${(h.dm||[]).length?`<div class="hc">🪙 ${+h.dv?`年 ${Y(h.dv)}`:"配当"}（${mList(h.dm)}）</div>`:""}${h.g?`<div class="hc">🎁 ${ESC(h.g)}${(h.gm||[]).length?`（${mList(h.gm)}）`:""}</div>`:""}${h.g2?`<div class="hc">🎁 ${ESC(h.g2)}（${mList(h.gm2)}）</div>`:""}</button>`).join("")+(dv?`<div class="recNote okDv">1年の配当の見込み <b>${Y(dv)}</b>（税引き前）</div>`:""):`<div class="recNote">1回登録すると、もらえる月が毎年カレンダーに出るよ</div>`}<button class="recLink" id="okPa">📋 文字をはりつけて、まとめて入れる</button></div>`}
@@ -127,10 +146,11 @@ function drawPa(){return`<div class="recBox okEd"><div class="bt">📋 はりつ
 // はりつけた文字 → 使っていい形だけ取り出す（知らない項目・おかしな数字はすてる）
 function okImport(t){t=String(t||"").replace(/```\w*/g,"").trim();const i=t.indexOf("OKANE1");if(i<0)return null;let j;try{j=JSON.parse(t.slice(i+6))}catch(e){return null}
   const st=(v,n)=>String(v??"").trim().slice(0,n),nn=v=>Number.isFinite(+v)&&+v>=0?Math.round(+v):"",mm=a=>[...new Set((Array.isArray(a)?a:[]).map(Number).filter(x=>Number.isInteger(x)&&x>0&&x<13))],ym=v=>/^\d{4}-(0[1-9]|1[0-2])$/.test(v||"");
-  const o={m:{},h:[]};for(const[k,e]of Object.entries(obj(j.m))){if(!ym(k)||k>nowK())continue;const r={};for(const[c]of CAT)if(obj(e)[c]!==undefined&&nn(e[c])!=="")r[c]=nn(e[c]);if(!Object.keys(r).length)continue;
+  const o={m:{},h:[],f:[]};for(const[k,e]of Object.entries(obj(j.m))){if(!ym(k)||k>nowK())continue;const r={};for(const[c]of CAT)if(obj(e)[c]!==undefined&&nn(e[c])!=="")r[c]=nn(e[c]);if(!Object.keys(r).length)continue;
     if(Array.isArray(e.d))r.d=e.d.slice(0,40).map(x=>({k:obj(x).k==="fu"?"fu":"st",n:st(obj(x).n,30),v:nn(obj(x).v)||0,g:Math.round(+obj(x).g||0)})).filter(x=>x.n);if(e.dn)r.dn=st(e.dn,40);o.m[k]=r}
   for(const x of(Array.isArray(j.h)?j.h:[]).slice(0,40)){const h=obj(x),n=st(h.n,30);if(n)o.h.push({n,sh:nn(h.sh)||"",dv:nn(h.dv)||"",dm:mm(h.dm),g:st(h.g,40),gm:mm(h.gm),g2:st(h.g2,40),gm2:mm(h.gm2),cd:CD.test(st(h.cd,4))?st(h.cd,4):"",bp:dec(h.bp)||"",from:ym(h.from)?h.from:""})}
-  return Object.keys(o.m).length||o.h.length?o:null}
+  for(const x of(Array.isArray(j.f)?j.f:[]).slice(0,20)){const f=obj(x),n=st(f.n,30),cd=st(f.cd,8);if(n&&FC.test(cd)&&nn(f.q)&&nn(f.c)!=="")o.f.push({t:"fu",n,cd,q:nn(f.q),c:nn(f.c)})}
+  return Object.keys(o.m).length||o.h.length||o.f.length?o:null}
 window.okImport=okImport;
 function drawIn(){const cur=nowK(),p=prevOf(inK),base=p?OK.m[p]:{},has=live(OK.m[inK]);
   if(!dr){const s=has?OK.m[inK]:base;dr={};for(const[c]of CAT)dr[c]=s[c]??""}
@@ -150,14 +170,14 @@ function drawEd(){const h=ed.v,pk=(id,a)=>`<div class="okMs" data-ms="${id}">${A
   <div class="recSub">いつからカレンダーに出す？</div><div class="recGrid"><label style="grid-column:1/-1"><input data-oe="from" type="month" aria-label="いつから" value="${h.from||""}"></label></div>
   <div class="recNote">権利が決まる月ではなくて、「実際に届く月」をえらんでね</div></div>
   <button class="recSave" id="okHs">💾 保存する</button><div class="okEnd"><button class="recLink" id="okHb">もどる</button>${ed.id?`<button class="recLink" id="okHd">この株を消す</button>`:""}</div>`}
-window.okDraw=()=>mode==="in"?drawIn():mode==="ed"?drawEd():mode==="pa"?drawPa():drawSee();
+window.okDraw=()=>mode==="in"?drawIn():mode==="ed"?drawEd():mode==="ef"?drawEf():mode==="pa"?drawPa():drawSee();
 window.okReset=()=>{mode="see";shot=null;dr=null;dirty=false;ed=null;calK=null;msg=""};
 window.okLeave=async()=>!(dirty&&mode!=="see")||await yuAsk("保存していない入力があるよ。このまま移動する？","移動する");
 const top0=()=>{const b=$o("recBody");if(b)b.scrollTop=0};
 const goIn=k=>{shot=null;mode="in";inK=k;dr=null;dirty=false;msg="";redraw();top0()};
 const goSee=()=>{mode="see";dr=null;ed=null;dirty=false;redraw();top0()};
 window.okBind=rd=>{redraw=rd;const on=(id,f)=>{const el=$o(id);if(el)el.onclick=f},all=(q,f)=>document.querySelectorAll("#recBody "+q).forEach(f);
-  if(mode==="see"){
+  if(mode==="see"){fuBind();navLoad();
     const cal=()=>{const b=$o("okCalB");if(!b)return redraw();b.outerHTML=drawCal();window.okBind(rd)}; // 株価ボードを読み直さないよう、カレンダーだけ描く
     const bd=$o("okBd");if(bd&&!bd.srcdoc)bd.srcdoc=bdDoc(bds());
     const pc=()=>{let t=0,n=0;for(const h of holds()){const q=document.querySelector(`#recBody [data-okq="${h.id}"]`);if(!q)continue;const v=dec(pr[h.id]),g=v===""?null:(v-h.bp)*h.sh;q.textContent=g===null?"":sg(g);q.className=g<0?"recDown":"recUp";if(g!==null){t+=g;n++}}const e=$o("okPt2");if(e){e.textContent=n?sg(t):"—";e.className=n?t<0?"recDown":"recUp":""}};
@@ -171,9 +191,10 @@ window.okBind=rd=>{redraw=rd;const on=(id,f)=>{const el=$o(id);if(el)el.onclick=
     on("okPa",()=>{mode="pa";dirty=false;redraw();top0()});on("okImg",share);return}
   if(mode==="pa"){on("okPb",goSee);on("okPs",async()=>{const o=okImport($o("okPt").value);if(!o){yuAlert("読みとれなかったよ。「OKANE1」から最後の } まで、ぜんぶはりつけてね");return}
       const ks=Object.keys(o.m).sort(),ow=ks.filter(k=>live(OK.m[k]));
-      if(!await yuAsk([o.h.length?`株の登録 ${o.h.length}つ（${o.h.map(h=>h.n).join("・")}）`:"",ks.length?`${ks.map(jm).join("・")}の金額`:""].filter(Boolean).join("と、")+"を入れるよ。"+(ow.length?`いま入っている${ow.map(jm).join("・")}の金額は、入れかわるよ。`:"")+"いい？","入れる"))return;
+      if(!await yuAsk([o.h.length?`株の登録 ${o.h.length}つ（${o.h.map(h=>h.n).join("・")}）`:"",o.f.length?`投資信託 ${o.f.length}つ（${o.f.map(f=>f.n).join("・")}）`:"",ks.length?`${ks.map(jm).join("・")}の金額`:""].filter(Boolean).join("と、")+"を入れるよ。"+(ow.length?`いま入っている${ow.map(jm).join("・")}の金額は、入れかわるよ。`:"")+"いい？","入れる"))return;
       const u=Date.now();for(const k of ks)OK.m[k]={...o.m[k],u};
       for(const h of o.h){const x=holds().find(y=>y.n===h.n);OK.h[x?x.id:u.toString(36)+Math.random().toString(36).slice(2,6)]={...h,u}}
+      for(const f of o.f){const x=funds().find(y=>y.cd===f.cd);OK.h[x?x.id:u.toString(36)+Math.random().toString(36).slice(2,6)]={...f,u}}
       const ok=touch();calK=null;goSee();yuAlert(ok?"🧸 ぜんぶしまっておいたよ":"⚠️ この端末に保存できなかったよ")});return}
   if(mode==="in"){const p=prevOf(inK),base=p?OK.m[p]:{};
     const calc=()=>{const e={};for(const[c]of CAT)e[c]=+num(dr[c])||0;const T=sum(e);$o("okT").textContent=Y(T);const d=p?T-sum(base):0,el=$o("okD");el.textContent=d?sg(d):"";el.className=d<0?"recDown":"recUp"};
@@ -190,6 +211,7 @@ window.okBind=rd=>{redraw=rd;const on=(id,f)=>{const el=$o(id);if(el)el.onclick=
   const v=ed.v;all("[data-oe]",i=>i.oninput=()=>{dirty=true;v[i.dataset.oe]=i.value});
   all("[data-ms] button",b=>b.onclick=()=>{dirty=true;const k=b.parentNode.dataset.ms,n=+b.dataset.n,a=v[k]=v[k]||[],x=a.indexOf(n);if(x<0)a.push(n);else a.splice(x,1);b.classList.toggle("on",x<0);b.setAttribute("aria-pressed",x<0)});
   on("okHb",async()=>{if(await window.okLeave())goSee()});
+  on("okFs",()=>{const n=String(v.n||"").trim(),q=num(v.q),c=num(v.c);if(!n||!q||c===""){yuAlert("名前と口数と買った合計を入れてね");return}OK.h[ed.id]={t:"fu",n,cd:v.cd,q,c,u:Date.now()};touch();goSee()});
   on("okHs",()=>{const n=String(v.n||"").trim(),g=String(v.g||"").trim();if(!n){yuAlert("名前を入れてね");return}
     if(g&&!(v.gm||[]).length){yuAlert("優待が届く月をえらんでね");return}
     if(num(v.dv)&&!(v.dm||[]).length){yuAlert("配当が届く月をえらんでね");return}
@@ -198,7 +220,7 @@ window.okBind=rd=>{redraw=rd;const on=(id,f)=>{const el=$o(id);if(el)el.onclick=
     const cd=String(v.cd||"").trim().replace(/[０-９Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).toUpperCase();if(cd&&!CD.test(cd)){yuAlert("証券コードは4けたで入れてね");return}
     const id=ed.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     OK.h[id]={n,sh:num(v.sh),dv:num(v.dv),dm:v.dm||[],g,gm:v.gm||[],g2,gm2:v.gm2||[],cd,bp:dec(v.bp)||"",from:/^\d{4}-\d{2}$/.test(v.from||"")?v.from:"",u:Date.now()};touch();calK=null;goSee()});
-  on("okHd",async()=>{if(!await yuAsk("この株の登録を消す？（カレンダーからも消えるよ）","消す",true))return;OK.h[ed.id]={del:true,u:Date.now()};touch();calK=null;goSee()})};
+  on("okHd",async()=>{if(!await yuAsk(mode==="ef"?"この投資信託の登録を消す？":"この株の登録を消す？（カレンダーからも消えるよ）","消す",true))return;OK.h[ed.id]={del:true,u:Date.now()};touch();calK=null;goSee()})};
 
 // ---- 🖼 1枚の画像 ----
 async function share(){const btn=$o("okImg");if(!btn||btn.dataset.busy)return;btn.dataset.busy="1";const old=btn.textContent;btn.textContent="作ってるよ…";

@@ -90,11 +90,12 @@ function say(k,p){if(msg)return msg;
   return d>0?"前よりふえてるよ！ママがこつこつ続けてきたおかげだね✨":d<0?"少しへった月もあるよね。値段は波みたいに動くから、あわてなくて大丈夫だよ🧸":"前と同じだね。ちゃんと守れてるよ🧸"}
 function band(e){const T=sum(e);if(!T)return"";
   return`<div class="okBand">${CAT.map((c,i)=>+e[c[0]]?`<i style="flex:${+e[c[0]]};background:var(--ok${i+1})"></i>`:"").join("")}</div><div class="okLeg">${CAT.map((c,i)=>{if(!+e[c[0]])return"";const D=its(e,c[0]),row=`<i style="background:var(--ok${i+1})"></i><span>${c[1]}${c[2]?`<em>${c[2]}</em>`:""}${D.length?`<u>内訳</u>`:""}</span><b>${Y(e[c[0]])}</b><small>${pct(e[c[0]],T)}</small>`;
-    return D.length?`<details><summary>${row}</summary>${D.map(x=>`<p><span>${ESC(x.n)}</span><b>${Y(x.v)}</b>${gn(x.g)}</p>`).join("")}</details>`:`<div>${row}</div>`}).join("")}</div>${gainBox(e)}`}
+    return D.length?`<details><summary>${row}</summary>${D.map(x=>`<p><span>${ESC(x.n)}</span><b>${Y(x.v)}</b>${gn(x.g,x.v-(+x.g||0))}</p>`).join("")}</details>`:`<div>${row}</div>`}).join("")}</div>${gainBox(e)}`}
 const its=(e,k)=>(Array.isArray(e.d)?e.d:[]).filter(x=>x&&x.k===k);
-const gn=g=>`<small class="${g>0?"recUp":g<0?"recDown":""}">${g>0?"▲":g<0?"▼":""}${sg(+g||0)}</small>`;
-function gainBox(e){const D=[...its(e,"st"),...its(e,"fu")];if(!D.length)return"";const g=D.reduce((a,x)=>a+(+x.g||0),0);
-  return`<div class="okSbi"><span>買ったときから${e.dn?`<br><small>${ESC(e.dn)}</small>`:""}</span><b class="${g<0?"recDown":"recUp"}">${sg(g)}</b></div>`}
+const gp=(g,c)=>{if(!(c>0))return"";const p=g/c*100;return`${Math.abs(p)<.005?"±":p>0?"＋":"−"}${Math.abs(p).toFixed(Math.abs(p)<1?2:1)}%`}; // 増減の%（c＝もとの金額）
+const gn=(g,c)=>`<small class="${g>0?"recUp":g<0?"recDown":""}">${g>0?"▲":g<0?"▼":""}${sg(+g||0)}${gp(+g||0,c)?`（${gp(+g||0,c)}）`:""}</small>`;
+function gainBox(e){const D=[...its(e,"st"),...its(e,"fu")];if(!D.length)return"";const g=D.reduce((a,x)=>a+(+x.g||0),0),c=D.reduce((a,x)=>a+(+x.v||0),0)-g;
+  return`<div class="okSbi"><span>買ったときから${e.dn?`<br><small>${ESC(e.dn)}</small>`:""}</span><b class="${g<0?"recDown":"recUp"}">${sg(g)}<small>${gp(g,c)}</small></b></div>`}
 const pct=(v,T)=>{const p=v/T*100;return p>0&&p<1?"1%未満":Math.round(p)+"%"};
 const sbi=e=>(+e.ca||0)+(+e.fu||0)+(+e.st||0);
 const diffOf=(k,p)=>{if(!p)return"";const d=sum(OK.m[k])-sum(OK.m[p]),w=addK(p,1)===k?"先月":`${+p.slice(5)}月`;return d?`<div class="okDf ${d>0?"recUp":"recDown"}">${d>0?"▲":"▼"} ${w}より ${sg(d)}</div>`:`<div class="okDf">${w}と同じ</div>`};
@@ -117,14 +118,15 @@ function drawCal(){if(!holds().length)return"";if(!calK)calK=nextK();const y=cal
 const CD=/^[0-9][0-9A-Z]{3}$/,PK="yumebell_okpr",prOf=id=>live(OK.p[id])?OK.p[id]:{};
 // 前の版が端末内だけに覚えた株価を、同期するほう（OK.p）へ1回だけ移す
 function prMove(){let o;try{o=localStorage.getItem(PK)}catch(e){return}if(!o)return;try{for(const[k,x]of Object.entries(obj(JSON.parse(o))))if(!OK.p[k]&&obj(x).v)OK.p[k]={v:x.v,d:x.d||"",u:Date.now()}}catch(e){}if(touch())try{localStorage.removeItem(PK)}catch(e){}}
-const bds=()=>holds().filter(h=>CD.test(h.cd||"")).slice(0,25),yen1=v=>(+v).toLocaleString(undefined,{maximumFractionDigits:2});
+const bds=()=>holds().filter(h=>CD.test(h.cd||"")).slice(0,23),yen1=v=>(+v).toLocaleString(undefined,{maximumFractionDigits:2});
 const dec=s=>{const t=String(s??"").replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^\d.]/g,"");return t===""||!Number.isFinite(+t)?"":Math.round(+t*100)/100};
 // 色は配布ページでえらべる5つの設定だけを、手帳の明るさに合わせて変える（字の形と大きさは変えられない）
 const bdCol=()=>{const c=document.body.classList.contains("dark")?["2a2340","352d4e","f3ecfb","8ff0d6","ff9fcf"]:["ffffff","f7f1fd","5b4a6b","1d8a6e","c4467f"];return["even_bgcolor","odd_bgcolor","font_color","up_color","down_color"].map((k,i)=>`sb.${k}="${c[i]}";`).join("")};
-const bdDoc=L=>`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><style>body{margin:0;color:#8a779c}a{color:#7f8fd8}</style></head><body><div id="stochar-board-link" style="font-size:7pt;">by<a href="https://www.invest-jp.net/" target="_blank">株価チャート</a>「ストチャ」</div><script src="https://www.invest-jp.net/js/board-parent.comp.js" charset="utf-8"></`+`script><script>(function() {var sb=new StocharBoard();sb.codes=new Array(${L.map(h=>`"${h.cd}"`).join(",")});sb.width="100%";sb.style="2";${bdCol()}sb.write();})();</`+`script></body></html>`;
+const IDX=["101","202"]; // いちばん上に出す指数：日経平均・ナスダック（番号は invest-jp.net/blogparts/stock_board_index_code）
+const bdDoc=L=>`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><style>body{margin:0;color:#8a779c}a{color:#7f8fd8}</style></head><body><div id="stochar-board-link" style="font-size:7pt;">by<a href="https://www.invest-jp.net/" target="_blank">株価チャート</a>「ストチャ」</div><script src="https://www.invest-jp.net/js/board-parent.comp.js" charset="utf-8"></`+`script><script>(function() {var sb=new StocharBoard();sb.codes=new Array(${[...IDX,...L.map(h=>h.cd)].map(c=>`"${c}"`).join(",")});sb.width="100%";sb.style="2";${bdCol()}sb.write();})();</`+`script></body></html>`;
 function drawBoard(){const L=bds();if(!L.length)return"";const C=L.filter(h=>+h.bp&&+h.sh);
-  return`<div class="recBox"><div class="bt">📈 いまの株価</div><div class="okBd"><iframe id="okBd" title="いまの株価" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" scrolling="no" style="height:${L.length*29+24}px"></iframe><div>${L.map(h=>`<p><small>買った値段</small>${+h.bp?yen1(h.bp):"—"}</p>`).join("")}</div></div>
-  <div class="recNote">右の「買った値段」より大きければ、増えてるよ。株価は少しおくれて届くことがあるよ</div>
+  return`<div class="recBox"><div class="bt">📈 いまの株価</div><div class="okBd"><iframe id="okBd" title="いまの株価" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" scrolling="no" style="height:${(L.length+IDX.length)*29+24}px"></iframe><div>${IDX.map(()=>"<p></p>").join("")}${L.map(h=>`<p><small>買った値段</small>${+h.bp?yen1(h.bp):"—"}</p>`).join("")}</div></div>
+  <div class="recNote">小さい数字は前の日からの動きだよ。右の「買った値段」より大きければ、増えてるよ。株価は少しおくれて届くことがあるよ</div>
   ${C.length?`<details class="okPr"><summary><span>🧮 株の利益<small id="okPd"></small></span><b id="okPt2"></b></summary>${C.map(h=>`<label><span>${ESC(h.n)}<small>${(+h.sh).toLocaleString()}株 <i data-oki="${h.id}"></i></small></span><input inputmode="decimal" autocomplete="off" data-okp="${h.id}" value="${ESC(prOf(h.id).v??"")}" placeholder="いまの株価" aria-label="${ESC(h.n)}のいまの株価"><b data-okq="${h.id}"></b></label>`).join("")}<div class="recNote">上の株価を見て、変わったところだけ直してね。打った株価は覚えておいて、シートにも入れておくよ</div></details>`:""}</div>`}
 // ---- 🌍 投資信託のいま（三菱UFJアセットマネジメントの「投資信託情報API」。1日1回変わる基準価額を、このiPhoneから直接もらう） ----
 // 規約に合わせて、値段はためない（いちばん新しい1つだけ端末内 yumebell_oknav に置く）。登録と口数は OK.h（同期する）、口数や銘柄はコードに書かない
@@ -137,10 +139,10 @@ async function navLoad(){const L=funds();if(navBusy||!L.length||(Date.now()-navA
     clearTimeout(tm)}
   nav=N;navNg=ng;navBusy=false;try{localStorage.setItem(NK,JSON.stringify(nav))}catch(e){}
   const b=$o("okFuB");if(b&&mode==="see"){b.outerHTML=drawFunds();fuBind()}}
-function drawFunds(){const L=funds();if(!L.length)return"";let t=0,n=0,dy=0;const md=s=>/^\d{8}$/.test(s||"")?`${+s.slice(4,6)}/${+s.slice(6)}`:"";
-  const rows=L.map(f=>{const v=fuV(f),x=nav[f.cd],g=v===null?null:v-f.c;if(g!==null){t+=g;n++;dy+=f.q*x.df/10000}
-    return`<button class="okH" data-okf="${f.id}"><div class="ht"><b>${ESC(f.n)}</b><em>直す ›</em></div>${v===null?`<div class="hc">${navNg?"値段がとれなかったよ":"読みこみ中…"}</div>`:`<div class="okFu"><span>${Y(v)}<small>${md(x.bd)} の値段 ${(+x.nav).toLocaleString()}円</small></span><b class="${g<0?"recDown":"recUp"}">${sg(g)}</b></div>`}</button>`}).join("");
-  return`<div class="recBox" id="okFuB"><div class="bt">🌍 投資信託のいま</div>${rows}${n?`<div class="okSbi"><span>買ったときから<br><small>前の日より ${sg(dy)}</small></span><b class="${t<0?"recDown":"recUp"}">${sg(t)}</b></div>`:""}${navNg?`<div class="recNote">⚠️ 新しい値段がとれないものがあったよ。時間をおいて、開きなおしてね</div>`:""}<div class="recNote">値段は1日1回、夜に変わるよ。だいたいの金額だよ。買い足したら「直す」で口数と買った合計を直してね（値段：三菱UFJアセットマネジメント）</div></div>`}
+function drawFunds(){const L=funds();if(!L.length)return"";let t=0,n=0,dy=0,tc=0,pv=0;const md=s=>/^\d{8}$/.test(s||"")?`${+s.slice(4,6)}/${+s.slice(6)}`:"";
+  const rows=L.map(f=>{const v=fuV(f),x=nav[f.cd],g=v===null?null:v-f.c;if(g!==null){t+=g;n++;tc+=+f.c;const z=f.q*x.df/10000;dy+=z;pv+=v-z}
+    return`<button class="okH" data-okf="${f.id}"><div class="ht"><b>${ESC(f.n)}</b><em>直す ›</em></div>${v===null?`<div class="hc">${navNg?"値段がとれなかったよ":"読みこみ中…"}</div>`:`<div class="okFu"><span>${Y(v)}<small>${md(x.bd)} の値段 ${(+x.nav).toLocaleString()}円<br>前の日より ${sg(f.q*x.df/10000)}（${gp(x.df,x.nav-x.df)}）</small></span><b class="${g<0?"recDown":"recUp"}">${sg(g)}<small>${gp(g,+f.c)}</small></b></div>`}</button>`}).join("");
+  return`<div class="recBox" id="okFuB"><div class="bt">🌍 投資信託のいま</div>${rows}${n?`<div class="okSbi"><span>買ったときから<br><small>前の日より ${sg(dy)}（${gp(dy,pv)}）</small></span><b class="${t<0?"recDown":"recUp"}">${sg(t)}<small>${gp(t,tc)}</small></b></div>`:""}${navNg?`<div class="recNote">⚠️ 新しい値段がとれないものがあったよ。時間をおいて、開きなおしてね</div>`:""}<div class="recNote">値段は1日1回、夜に変わるよ。だいたいの金額だよ。買い足したら「直す」で口数と買った合計を直してね（値段：三菱UFJアセットマネジメント）</div></div>`}
 function drawEf(){const h=ed.v;return`<div class="recBox okEd"><div class="bt">🌍 投資信託の登録を直す</div><div class="recGrid"><label style="grid-column:1/-1">名前<input data-oe="n" maxlength="30" value="${ESC(h.n||"")}"></label><label>持っている口数<input data-oe="q" inputmode="numeric" value="${h.q||""}"></label><label>買った合計（円）<input data-oe="c" inputmode="numeric" value="${h.c||""}"></label></div><div class="recNote">SBI証券の「保有口数」と「取得金額」を見て入れてね</div></div>
   <button class="recSave" id="okFs">💾 保存する</button><div class="okEnd"><button class="recLink" id="okHb">もどる</button><button class="recLink" id="okHd">この投資信託を消す</button></div>`}
 const fuBind=()=>document.querySelectorAll("#recBody [data-okf]").forEach(b=>b.onclick=()=>{mode="ef";ed={id:b.dataset.okf,v:{...OK.h[b.dataset.okf]}};dirty=false;msg="";redraw();top0()});
@@ -185,8 +187,8 @@ window.okBind=rd=>{redraw=rd;const on=(id,f)=>{const el=$o(id);if(el)el.onclick=
   if(mode==="see"){fuBind();navLoad();
     const cal=()=>{const b=$o("okCalB");if(!b)return redraw();b.outerHTML=drawCal();window.okBind(rd)}; // 株価ボードを読み直さないよう、カレンダーだけ描く
     const bd=$o("okBd");if(bd&&!bd.srcdoc)bd.srcdoc=bdDoc(bds());
-    const pc=()=>{let t=0,n=0,N=0;const ds=[],md=d=>d?`${+d.slice(5,7)}/${+d.slice(8)}`:"";for(const h of holds()){const q=document.querySelector(`#recBody [data-okq="${h.id}"]`);if(!q)continue;N++;const x=prOf(h.id),v=dec(x.v),g=v===""?null:(v-h.bp)*h.sh;q.textContent=g===null?"":sg(g);q.className=g<0?"recDown":"recUp";const di=document.querySelector(`#recBody [data-oki="${h.id}"]`);if(di)di.textContent=g===null?"":`・${md(x.d)}`;if(g!==null){t+=g;n++;ds.push(x.d||"")}}
-      const e=$o("okPt2");if(e){ds.sort();const a=ds[0],b=ds[n-1];e.textContent=n?sg(t):"";e.className=t<0?"recDown":"recUp";$o("okPd").textContent=n?`${a===b?md(a):`${md(a)}〜${md(b)}`}の株価${n<N?`・${n}つぶん`:""}`:"株価を入れると、ここに出るよ"}};
+    const pc=()=>{let t=0,n=0,N=0,tc=0;const ds=[],md=d=>d?`${+d.slice(5,7)}/${+d.slice(8)}`:"";for(const h of holds()){const q=document.querySelector(`#recBody [data-okq="${h.id}"]`);if(!q)continue;N++;const x=prOf(h.id),v=dec(x.v),g=v===""?null:(v-h.bp)*h.sh;q.innerHTML=g===null?"":`${sg(g)}<small>${gp(g,h.bp*h.sh)}</small>`;q.className=g<0?"recDown":"recUp";const di=document.querySelector(`#recBody [data-oki="${h.id}"]`);if(di)di.textContent=g===null?"":`・${md(x.d)}`;if(g!==null){t+=g;tc+=h.bp*h.sh;n++;ds.push(x.d||"")}}
+      const e=$o("okPt2");if(e){ds.sort();const a=ds[0],b=ds[n-1];e.innerHTML=n?`${sg(t)}<small>${gp(t,tc)}</small>`:"";e.className=t<0?"recDown":"recUp";$o("okPd").textContent=n?`${a===b?md(a):`${md(a)}〜${md(b)}`}の株価${n<N?`・${n}つぶん`:""}`:"株価を入れると、ここに出るよ"}};
     all("[data-okp]",i=>{i.oninput=()=>{const v=dec(i.value);OK.p[i.dataset.okp]=v===""?{del:true,u:Date.now()}:{v,d:ymd(jstNow()),u:Date.now()};touch();pc()};i.onfocus=()=>setTimeout(()=>{try{i.select()}catch(e){}},0)});pc();
     on("okIn",()=>goIn(nowK()));all("[data-okm]",c=>{c.style.cursor="pointer";c.onclick=()=>goIn(c.dataset.okm)});
     on("okAdd",()=>{mode="ed";ed={id:null,v:{from:nowK(),dm:[],gm:[]}};dirty=false;msg="";redraw();top0()});

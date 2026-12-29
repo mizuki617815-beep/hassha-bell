@@ -203,6 +203,7 @@ html{scroll-padding-top:calc(var(--hdh,90px) + 8px)}
 .mycd.main{border:2px solid var(--acc)}
 .koucd textarea{width:100%;box-sizing:border-box;font-size:16px;line-height:1.7;margin:8px 0}.kourow{display:grid;grid-template-columns:5em minmax(0,1fr);gap:8px;align-items:center;padding:6px 0}.kourow>b{font-size:14px;color:var(--mut)}.kourow>span{display:flex;flex-wrap:wrap;gap:6px 14px}.kc{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-weight:800;font-size:16px}.kc.up,.koutb .up{color:var(--pos)}.kc.dn,.koutb .dn{color:var(--neg)}
 .kousw{display:flex;margin:12px 0 10px}.kousw button{flex:1;min-height:44px;font-size:14px;padding:4px 6px}.koutb.off{opacity:.45}.kh,.kr{display:grid;grid-template-columns:32px minmax(0,1fr) 42px 40px;gap:6px;align-items:center}.kh{font-size:12px;color:var(--mut);padding:0 0 6px}.kr{padding:9px 0;border-top:1px solid var(--line)}.kr>b{font-size:19px;text-align:center}.kn{display:flex;align-items:center;gap:8px;min-width:0}.kn>span:last-child{font-weight:700;font-size:15px;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kr em,.kh span:last-child{font-style:normal;font-weight:800;text-align:right}.kr>.mut{font-size:13px}.eyer.kous{grid-template-columns:4.6em minmax(0,1fr) 3.8em}
+.kouana{border:1px solid var(--acc)!important;border-radius:12px;padding:10px 12px;margin:10px 0}
 .koul{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;font-size:14px;margin:8px 0;padding:8px 12px;border:1px solid var(--acc);border-radius:12px}
 .apph{display:flex;align-items:center;gap:8px;margin:20px 4px 0}.apph h2{margin:0}.apph .k{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--line);color:var(--mut)}.appn{margin:4px 4px 10px}
 .appf{margin:14px 0;border:1px solid var(--line);border-radius:var(--r);background:var(--card2);padding:0 10px}.appf>summary{cursor:pointer;list-style:none;min-height:56px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;padding:10px 4px}.appf>summary::-webkit-details-marker{display:none}.appf>summary b{font-size:16px;margin:0;text-align:left}.appf>summary small{grid-column:1/-1;color:var(--mut);font-size:13.5px;text-align:left}.appf>summary .k{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--line);color:var(--mut)}.appf>summary:after,.appf[open]>summary:after{content:"▼";grid-row:1;grid-column:2;font-size:11px;color:var(--mut);transform:none;position:static;width:auto;height:auto;border:0;background:none}.appf[open]>summary:after{content:"▲"}.appf[open]{padding-bottom:10px}
@@ -341,6 +342,9 @@ const KOU=[{k:'cho',n:'調教'},{k:'ten',n:'展開'},{k:'ki',n:'気になる'}],
 const kouHas=r=>!!(r&&r.kou&&r.kou.v&&KOU.some(c=>Object.keys(r.kou.v[c.k]||{}).length));
 const kouOn=r=>kouHas(r)&&!r.kou.off;
 function kouOf(r,no){return kouHas(r)?KOU.filter(c=>(r.kou.v[c.k]||{})[no]).map(c=>({n:c.n,s:r.kou.v[c.k][no]})):[]}
+// 穴の枠（12/29 ファーちゃんOK）：考察の＋が差し引き2つ以上で、単勝10倍以上の馬を1頭だけ。予算の1割（100円単位・100〜500円）を単勝に回す。合計の予算は変えない
+const ANA_ODDS=10,ANA_MAX=500;const anaAmt=b=>b<1000?0:Math.min(ANA_MAX,Math.floor(b*.1/100)*100);
+function kouAna(r,A){if(!kouOn(r)||!A||!A.odds)return null;const L=A.byP.map((x,i)=>({no:x.h.no,o:x.h.odds,i,s:kouOf(r,x.h.no).reduce((a,c)=>a+c.s,0)})).filter(x=>x.s>=2&&x.o>=ANA_ODDS).sort((a,b)=>b.s-a.s||a.i-b.i);return L[0]||null}
 function kouParse(txt,r){const out={v:{},bad:[],n:0};const all=activeHorses(r).map(h=>h.no);KOU.forEach(c=>out.v[c.k]={});
   String(txt||'').normalize('NFKC').replace(/[−–—‐ー▲△](?=\s*\d)/g,'-').split(/\n/).forEach(l0=>{const l=l0.trim();if(!l||/^```/.test(l))return;
     const ng=w=>out.bad.push({l:l,w});
@@ -2143,7 +2147,10 @@ function tbOf(r){const T=S.tb;if(!T||!r)return null;return T[r.rid]||Object.valu
 function tbPick(r){const T=tbOf(r);const P=T&&T['推す馬'];if(!P||typeof P!=='object')return null;const H=activeHorses(r);
   const nm=String(P['馬名']||'').trim();const x=(nm&&H.find(h=>h.name===nm))||(!nm&&H.find(h=>h.no===+P['馬番']));return x?{no:x.no,why:String(P['理由']||'')}:null}
 const sideI=x=>(x&&x.tm?x.tm.inv:0)+(x&&x.tb?x.tb.inv:0),sideR=x=>(x&&x.tm?x.tm.ret:0)+(x&&x.tb?x.tb.ret:0);
-function betsNow(r,A,budget,J){
+function betsNow(r,A,budget,J){const q=kouAna(r,A),am=q?anaAmt(budget):0;if(!am)return betsNow0(r,A,budget,J);
+  const B=betsNow0(r,A,budget-am,J);const t={id:'ka',bet:'単勝',kind:'通常',sel:{axis:q.no,opp:[]},combos:[String(q.no)],pts:1,each:am,role:'穴の枠：'+hn(r,q.no),kana:true};
+  return Object.assign({},B,{tickets:[...B.tickets,t],per:Object.assign({},B.per,{['単勝 '+q.no]:am}),total:B.total+am,inBudget:(B.inBudget!=null?B.inBudget:B.total)+am,pts:B.pts+1,kana:{no:q.no,amt:am,o:q.o,s:q.s}})}
+function betsNow0(r,A,budget,J){
   const q=tbPick(r);if(!q)return betsNowTm(r,A,budget,J);
   const B0=betsNowTm(r,A,budget,J);const inB=B=>Object.keys(B.per||{}).some(k=>(k.split(' ')[1]||'').split('-').includes(String(q.no)));
   if(inB(B0))return Object.assign({},B0,{tbInfo:{no:q.no,why:q.why,on:false,whyOff:'in'}});
@@ -2275,6 +2282,7 @@ function kouCard(r,A){const has=kouHas(r),dr=(S.kouTx||{})[r.id],op=!has||dr!=nu
   return `<section class="card koucd">${hd}${KOU.map(chip).join('')}
    <div class="seg kousw"><button class="${on?'on':''}" data-act="kousw" data-v="1">考察を入れた指数</button><button class="${on?'':'on'}" data-act="kousw" data-v="0">今までの指数</button></div>
    <div class="koutb${on?'':' off'}"><div class="kh"><span>順位</span><span>馬</span><span>前は</span><span>動き</span></div>${show.map(x=>`<div class="kr"><b>${R1[x.h.no]}</b><span class="kn">${badgeNo(r,x.h.no)}<span>${esc(x.h.name)}</span></span><span class="mut">${R0[x.h.no]}位</span>${mv(x.h.no)}</div>`).join('')}</div>
+   ${(()=>{const a=on?kouAna(r,A):null;return a?`<div class="arow kouana">${badgeNo(r,a.no)}<div class="anm"><b>${esc(r.horses.find(h=>h.no===a.no).name)}</b><small>＋が${a.s}つ・単勝${a.o}倍</small></div><span class="bd o">穴の枠</span></div>`:on?`<p class="note">穴の枠：${A.odds?'今回はなし（＋が2つ以上で、単勝10倍以上の馬がいる時だけ出るよ）':'オッズが入ったら決まるよ'}</p>`:''})()}
    ${on?'':'<p class="note">今は考察を使わずに、今までの指数で買い目を組んでるよ</p>'}
    <p class="note">${m==null?hmJst(at)+'に入れたよ（発走時刻はまだ読めてないの）':bf?'✓ 発走前に入れたよ（'+hmJst(bf.at)+'・発走'+esc(r.post)+'）':'発走のあとに入れた分だから、成績には数えないよ（発走'+esc(r.post)+'）'}</p>
    <div class="btns"><button class="pri" data-act="tab" data-v="bet">買い目を見る</button><button data-act="kouedit">直す</button><button class="drop" data-act="koudel">消す</button></div></section>`}
@@ -2418,7 +2426,7 @@ function betTab(r,A){
   ${patPlan(B).map((p,i)=>`<div class="tk${p.grp!=='main'?' xt':''}"><span class="ti">${NUM[i]}</span><div><div class="tt"><b>${p.bet} ${p.kind}</b>${p.each==null?'<span class="bd jd aim">金額展開</span>':''}${GRPTAG[p.grp]?`<span class="bd o">${GRPTAG[p.grp]}</span>`:''}</div>
      <div class="tsel">${planHtml(r,p)}</div>${hNames(r,planNos(p))}${p.each!=null?`<div class="tm">各<b>${p.each}</b>円 × ${p.pts}点 ＝ <b>${yen(p.total)}</b></div>`:`<div class="tm">展開して、上から順に金額を入れてね<ul class="spl">${splitRows(p).map(([k,a])=>`<li><span>${esc(k)}</span><b>${a.toLocaleString()}円</b></li>`).join('')}</ul>${p.pts}点 ＝ <b>${yen(p.total)}</b></div>`}</div></div>`).join('')}
   ${patPlan(B).some(p=>p.each==null)?'<p class="note">金額展開：まとめて組んだあと「展開」して、目ごとに金額を入れてね（SPAT4も即PATも展開できるよ）</p>':''}
-  ${tmNote(r,B0)}${tbNote(r,B0)}
+  ${B.kana?`<p class="note"><b>穴の枠</b>：${esc(hn(r,B.kana.no))}は考察の＋が${B.kana.s}つで${B.kana.o}倍だから、予算の中から単勝を${yen(B.kana.amt)}だけ買う形だよ。得になるかはまだ確かめてないよ。下の決着シナリオには入ってないよ</p>`:''}${tmNote(r,B0)}${tbNote(r,B0)}
   ${buyHtml(r,B)}
   ${B.inBudget<budget?`<p class="note">予算より${yen(budget-B.inBudget)}少ない（${B.mode==='small'?(B.full?'100円単位にした端数':'少額モードで予算を絞ってるよ'):B.mode==='fuku'?'見送り推奨のレースだから、複勝1頭あたり予算の6分の1にしてるよ':'点数の都合で割り切れない分'}）</p>`:''}
   ${B.starShare>0.6&&B.star?`<p class="warn">⚠ ☆${B.star}に${pct(B.starShare)}集まってるよ（予算が少ないと偏っちゃうの）</p>`:''}
@@ -2587,7 +2595,7 @@ function hitSum(h){if(h.includes('U')&&h.length===1)return '馬連・馬単';con
 // PAT入力の形を決める（表示だけ。買う目と金額は変えない）
 function patPlan(B){
   const ORD={'3連単':1,'馬単':1},K={'3連単':3,'3連複':3,'馬単':2,'馬連':2,'ワイド':2,'枠連':2,'単勝':1,'複勝':1};
-  const grpOf=t=>t.tm?'tm':t.tbx?'tb':t.outside?'out':'main';
+  const grpOf=t=>t.tm?'tm':t.tbx?'tb':t.kana?'ka':t.outside?'out':'main';
   const G={};
   (B.tickets||[]).forEach(t=>{const g=grpOf(t)+'|'+t.bet;const m=G[g]=G[g]||{grp:grpOf(t),bet:t.bet,amt:{},ord:[]};
     (t.combos||[]).forEach(c=>{const k=String(c).split(/[^0-9]+/).filter(Boolean).join('-');if(!(k in m.amt)){m.amt[k]=0;m.ord.push(k)}m.amt[k]+=t.each})});
@@ -2657,7 +2665,7 @@ function planHtml(r,p){const s=p.sel,L=a=>a.map(n=>badgeNo(r,n)).join('');
   if(p.kind==='軸1頭流し')return `<span class="lb">軸</span>${L([s.axis])}<span class="lb">相手</span>${L(s.opp)}`;
   if(p.kind==='通常')return p.pts===1&&s.nos.length>1?L(s.nos):L(s.nos);
   return s.cols.map((c,i)=>`<span class="lb">${i+1}列目</span>${L(c)}`).join('')}
-const GRPTAG={tm:'時計の複勝',tb:'展望の推し',out:'予算外'};
+const GRPTAG={tm:'時計の複勝',tb:'展望の推し',ka:'穴の枠',out:'予算外'};
 function setBuy(rr,v,B){const x=S.records['x'+rr.id];const cur=(rr.buy&&rr.buy.st)||(x&&x.buy)||'';
   if(cur===v){rr.buy=null}else{if(!B){try{const A=analyze(rr,effSet(rr));B=betsNow(rr,A,rr.budget||1000,raceJudge(rr,A))}catch(e){}}
    rr.buy=B?buySnap(rr,B,v):{st:v,at:Date.now(),per:{},total:0,tm:null,lines:[],sty:styOf(rr)}}
@@ -3204,7 +3212,7 @@ function saveRec(r){
 }
 function payOf(B,f,P){const pay=P.p3||0;const k=[...f].sort((a,b)=>a-b).join('-');let ret=(B.per['3連複 '+k]||0)*pay/100;
   Object.keys(P.w||{}).forEach(kk=>{ret+=(B.per['ワイド '+kk]||0)*P.w[kk]/100});Object.keys(P.fu||{}).forEach(n=>{ret+=(B.per['複勝 '+n]||0)*P.fu[n]/100});
-  if(P.pt>0)ret+=(B.per['3連単 '+f.join('-')]||0)*P.pt/100;if(P.ur>0)ret+=(B.per['馬連 '+key2(f[0],f[1])]||0)*P.ur/100;if(P.ut>0)ret+=(B.per['馬単 '+f[0]+'-'+f[1]]||0)*P.ut/100;return Math.round(ret)}
+  if(P.pt>0)ret+=(B.per['3連単 '+f.join('-')]||0)*P.pt/100;if(P.ur>0)ret+=(B.per['馬連 '+key2(f[0],f[1])]||0)*P.ur/100;if(P.ut>0)ret+=(B.per['馬単 '+f[0]+'-'+f[1]]||0)*P.ut/100;if(P.tn>0)ret+=(B.per['単勝 '+f[0]]||0)*P.tn/100;return Math.round(ret)}
 function tbCmp(r,A,f,P){try{if(!tbMarks(r))return null;const bud=r.budget||1000;const st=styOf(r);const tk=KEN[r.tbk]?r.tbk:'';const BI=tk?kenBets(r,A,bud,tk):betsCore(Object.assign({},r,{style:st==='tenbou'?undefined:r.style}),A,bud);const BT=tenbouBets(r,A,bud);if(!BT||!BI)return null;
   return {kind:tk,f2:BT.two?1:0,idx:{inv:BI.total,ret:payOf(BI,f,P),sty:BI.mode},tb:{inv:BT.total,ret:payOf(BT,f,P)},fill:BT.tbFill||0}}catch(e){return null}}
 // ---- 結果の詳しい中身（netkeibaのPCの結果ページ：着順・タイム・着差・上がり・通過・全券種の払戻）。表示だけ、計算は変えない ----

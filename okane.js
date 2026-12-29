@@ -2,7 +2,8 @@
 // 月に1回の金額（銀行・定期・SBIの株/投信/預り金・イーサリアム）と、配当・優待の「もらえるカレンダー」。
 // データは端末内 yumebell_okane。記録室と同じ同期（data.rec.ok）でシートにも入る（本人の希望）。Apps Script の変更なし。
 // 公開リポジトリなので、金額・会社の名前・株数をここに書かない（初期値もからっぽ）。口座番号の欄は作らない。
-// OK.m={"2026-12":{bk,td,ca,fu,st,et,u}} ／ OK.h={id:{n,sh,dv,dm[],g,gm[],from,u,del}} ／ OK.c={"id|2026-12|d か g":{on,u}}
+// OK.m={"2026-12":{bk,td,ca,fu,st,et,u}} ／ OK.h={id:{n,sh,dv,dm[],g,gm[],from,u,del}} ／ OK.c={"id|2026-12|d か g か h":{on,u}}
+// もう1つの優待は g2・gm2（印は h）。銘柄ごとの内訳は m の d=[{k:"st"か"fu",n,v:金額,g:増えた分}]、いつの値段かは dn
 (function(){
 const KEY="yumebell_okane",P2=n=>String(n).padStart(2,"0"),$o=id=>document.getElementById(id);
 const CAT=[["bk","銀行",""],["td","定期預金",""],["ca","預り金","SBI"],["fu","投資信託","SBI"],["st","株","SBI"],["et","イーサリアム",""]];
@@ -72,7 +73,8 @@ let mode="see",inK=null,dr=null,dirty=false,ed=null,calK=null,msg="",shot=null,r
 function evs(k){const m=+k.slice(5),o=[];
   for(const h of holds()){if(h.from&&k<h.from)continue;
     if((h.dm||[]).includes(m))o.push({c:`${h.id}|${k}|d`,i:"🪙",t:`${h.n}の配当`,s:+h.dv?`${Y(h.dv/h.dm.length)}くらい（税引き前）`:"",});
-    if(h.g&&(h.gm||[]).includes(m))o.push({c:`${h.id}|${k}|g`,i:"🎁",t:`${h.n}の優待`,s:h.g})}
+    if(h.g&&(h.gm||[]).includes(m))o.push({c:`${h.id}|${k}|g`,i:"🎁",t:`${h.n}の優待`,s:h.g});
+    if(h.g2&&(h.gm2||[]).includes(m))o.push({c:`${h.id}|${k}|h`,i:"🎁",t:`${h.n}の優待`,s:h.g2})}
   return o}
 const got=c=>!!(OK.c[c]&&OK.c[c].on);
 function nextK(){let k=nowK();for(let i=0;i<13;i++,k=addK(k,1))if(evs(k).length)return k;return nowK()}
@@ -84,7 +86,12 @@ function say(k,p){if(msg)return msg;
   const d=sum(OK.m[k])-sum(OK.m[p]);
   return d>0?"前よりふえてるよ！ママがこつこつ続けてきたおかげだね✨":d<0?"少しへった月もあるよね。値段は波みたいに動くから、あわてなくて大丈夫だよ🧸":"前と同じだね。ちゃんと守れてるよ🧸"}
 function band(e){const T=sum(e);if(!T)return"";
-  return`<div class="okBand">${CAT.map((c,i)=>+e[c[0]]?`<i style="flex:${+e[c[0]]};background:var(--ok${i+1})"></i>`:"").join("")}</div><div class="okLeg">${CAT.map((c,i)=>+e[c[0]]?`<div><i style="background:var(--ok${i+1})"></i><span>${c[1]}${c[2]?`<em>${c[2]}</em>`:""}</span><b>${Y(e[c[0]])}</b><small>${pct(e[c[0]],T)}</small></div>`:"").join("")}</div>`}
+  return`<div class="okBand">${CAT.map((c,i)=>+e[c[0]]?`<i style="flex:${+e[c[0]]};background:var(--ok${i+1})"></i>`:"").join("")}</div><div class="okLeg">${CAT.map((c,i)=>{if(!+e[c[0]])return"";const D=its(e,c[0]),row=`<i style="background:var(--ok${i+1})"></i><span>${c[1]}${c[2]?`<em>${c[2]}</em>`:""}${D.length?`<u>内訳</u>`:""}</span><b>${Y(e[c[0]])}</b><small>${pct(e[c[0]],T)}</small>`;
+    return D.length?`<details><summary>${row}</summary>${D.map(x=>`<p><span>${ESC(x.n)}</span><b>${Y(x.v)}</b>${gn(x.g)}</p>`).join("")}</details>`:`<div>${row}</div>`}).join("")}</div>${gainBox(e)}`}
+const its=(e,k)=>(Array.isArray(e.d)?e.d:[]).filter(x=>x&&x.k===k);
+const gn=g=>`<small class="${g>0?"recUp":g<0?"recDown":""}">${g>0?"▲":g<0?"▼":""}${sg(+g||0)}</small>`;
+function gainBox(e){const D=[...its(e,"st"),...its(e,"fu")];if(!D.length)return"";const g=D.reduce((a,x)=>a+(+x.g||0),0);
+  return`<div class="okSbi"><span>買ったときから${e.dn?`<br><small>${ESC(e.dn)}</small>`:""}</span><b class="${g<0?"recDown":"recUp"}">${sg(g)}</b></div>`}
 const pct=(v,T)=>{const p=v/T*100;return p>0&&p<1?"1%未満":Math.round(p)+"%"};
 const sbi=e=>(+e.ca||0)+(+e.fu||0)+(+e.st||0);
 const diffOf=(k,p)=>{if(!p)return"";const d=sum(OK.m[k])-sum(OK.m[p]),w=addK(p,1)===k?"先月":`${+p.slice(5)}月`;return d?`<div class="okDf ${d>0?"recUp":"recDown"}">${d>0?"▲":"▼"} ${w}より ${sg(d)}</div>`:`<div class="okDf">${w}と同じ</div>`};
@@ -104,7 +111,16 @@ function drawCal(){if(!holds().length)return"";if(!calK)calK=nextK();const y=cal
   <div class="recSub">${+calK.slice(5)}月にもらえるもの</div>${L.length?L.map(x=>`<div class="okEv"><span>${x.i}</span><div><b>${ESC(x.t)}</b>${x.s?`<small>${ESC(x.s)}</small>`:""}</div><button data-okg="${ESC(x.c)}" class="${got(x.c)?"ok":""}" aria-pressed="${got(x.c)}">${got(x.c)?"✅ 届いた":"まだ"}</button></div>`).join(""):`<div class="recNote">この月はないよ</div>`}</div>`}
 const mList=a=>(a||[]).slice().sort((x,y)=>x-y).map(m=>`${m}月`).join("・");
 function drawHold(){const L=holds(),dv=L.reduce((a,h)=>a+((h.dm||[]).length?+h.dv||0:0),0);
-  return`<div class="recBox"><div class="bt okRow">🏢 配当と優待のある株 <button class="okMini" id="okAdd">＋ 追加</button></div>${L.length?L.map(h=>`<button class="okH" data-okh="${h.id}"><div class="ht"><b>${ESC(h.n)}</b>${+h.sh?`<span>${(+h.sh).toLocaleString()}株</span>`:""}<em>直す ›</em></div>${(h.dm||[]).length?`<div class="hc">🪙 ${+h.dv?`年 ${Y(h.dv)}`:"配当"}（${mList(h.dm)}）</div>`:""}${h.g?`<div class="hc">🎁 ${ESC(h.g)}${(h.gm||[]).length?`（${mList(h.gm)}）`:""}</div>`:""}</button>`).join("")+(dv?`<div class="recNote okDv">1年の配当の見込み <b>${Y(dv)}</b>（税引き前）</div>`:""):`<div class="recNote">1回登録すると、もらえる月が毎年カレンダーに出るよ</div>`}</div>`}
+  return`<div class="recBox"><div class="bt okRow">🏢 配当と優待のある株 <button class="okMini" id="okAdd">＋ 追加</button></div>${L.length?L.map(h=>`<button class="okH" data-okh="${h.id}"><div class="ht"><b>${ESC(h.n)}</b>${+h.sh?`<span>${(+h.sh).toLocaleString()}株</span>`:""}<em>直す ›</em></div>${(h.dm||[]).length?`<div class="hc">🪙 ${+h.dv?`年 ${Y(h.dv)}`:"配当"}（${mList(h.dm)}）</div>`:""}${h.g?`<div class="hc">🎁 ${ESC(h.g)}${(h.gm||[]).length?`（${mList(h.gm)}）`:""}</div>`:""}${h.g2?`<div class="hc">🎁 ${ESC(h.g2)}（${mList(h.gm2)}）</div>`:""}</button>`).join("")+(dv?`<div class="recNote okDv">1年の配当の見込み <b>${Y(dv)}</b>（税引き前）</div>`:""):`<div class="recNote">1回登録すると、もらえる月が毎年カレンダーに出るよ</div>`}<button class="recLink" id="okPa">📋 文字をはりつけて、まとめて入れる</button></div>`}
+function drawPa(){return`<div class="recBox okEd"><div class="bt">📋 はりつけて、まとめて入れる</div><div class="recNote">「OKANE1」から始まる文字を、ぜんぶはりつけてね。入れる前に、もう一度たしかめるよ</div><textarea id="okPt" rows="7" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="はりつける文字"></textarea></div><button class="recSave" id="okPs">📥 入れる</button><div class="okEnd"><button class="recLink" id="okPb">もどる</button></div>`}
+// はりつけた文字 → 使っていい形だけ取り出す（知らない項目・おかしな数字はすてる）
+function okImport(t){t=String(t||"").replace(/```\w*/g,"").trim();const i=t.indexOf("OKANE1");if(i<0)return null;let j;try{j=JSON.parse(t.slice(i+6))}catch(e){return null}
+  const st=(v,n)=>String(v??"").trim().slice(0,n),nn=v=>Number.isFinite(+v)&&+v>=0?Math.round(+v):"",mm=a=>[...new Set((Array.isArray(a)?a:[]).map(Number).filter(x=>Number.isInteger(x)&&x>0&&x<13))],ym=v=>/^\d{4}-(0[1-9]|1[0-2])$/.test(v||"");
+  const o={m:{},h:[]};for(const[k,e]of Object.entries(obj(j.m))){if(!ym(k)||k>nowK())continue;const r={};for(const[c]of CAT)if(obj(e)[c]!==undefined&&nn(e[c])!=="")r[c]=nn(e[c]);if(!Object.keys(r).length)continue;
+    if(Array.isArray(e.d))r.d=e.d.slice(0,40).map(x=>({k:obj(x).k==="fu"?"fu":"st",n:st(obj(x).n,30),v:nn(obj(x).v)||0,g:Math.round(+obj(x).g||0)})).filter(x=>x.n);if(e.dn)r.dn=st(e.dn,40);o.m[k]=r}
+  for(const x of(Array.isArray(j.h)?j.h:[]).slice(0,40)){const h=obj(x),n=st(h.n,30);if(n)o.h.push({n,sh:nn(h.sh)||"",dv:nn(h.dv)||"",dm:mm(h.dm),g:st(h.g,40),gm:mm(h.gm),g2:st(h.g2,40),gm2:mm(h.gm2),from:ym(h.from)?h.from:""})}
+  return Object.keys(o.m).length||o.h.length?o:null}
+window.okImport=okImport;
 function drawIn(){const cur=nowK(),p=prevOf(inK),base=p?OK.m[p]:{},has=live(OK.m[inK]);
   if(!dr){const s=has?OK.m[inK]:base;dr={};for(const[c]of CAT)dr[c]=s[c]??""}
   const row=(c,i)=>{const v=dr[c[0]];return`<label class="okIn${p&&(+num(v)||0)!==(+base[c[0]]||0)?" ch":""}" data-row="${c[0]}"><i style="background:var(--ok${i+1})"></i><span>${c[1]}<small>${p&&addK(p,1)===inK?"先月":"前"}から変わったよ</small></span><div>¥<input inputmode="numeric" autocomplete="off" data-okv="${c[0]}" value="${v===""?"":(+num(v)).toLocaleString()}" placeholder="0" aria-label="${c[1]}の金額"></div></label>`};
@@ -119,11 +135,11 @@ function drawEd(){const h=ed.v,pk=(id,a)=>`<div class="okMs" data-ms="${id}">${A
   return`<div class="recBox okEd"><div class="bt">🏢 ${ed.id?"株の登録を直す":"株を登録する"}</div>
   <div class="recGrid"><label>名前<input data-oe="n" maxlength="30" value="${ESC(h.n||"")}"></label><label>株数<input data-oe="sh" inputmode="numeric" value="${h.sh||""}"></label></div>
   <div class="recSub">🪙 配当</div><div class="recGrid"><label style="grid-column:1/-1">1年分の合計（円・税引き前）<input data-oe="dv" inputmode="numeric" value="${h.dv||""}"></label></div><div class="recNote">届く月（いくつでも）</div>${pk("dm",h.dm)}
-  <div class="recSub">🎁 優待</div><div class="recGrid"><label style="grid-column:1/-1">もらえるもの<input data-oe="g" maxlength="40" value="${ESC(h.g||"")}"></label></div><div class="recNote">届く月（いくつでも）</div>${pk("gm",h.gm)}
+  <div class="recSub">🎁 優待</div><div class="recGrid"><label style="grid-column:1/-1">もらえるもの<input data-oe="g" maxlength="40" value="${ESC(h.g||"")}"></label></div><div class="recNote">届く月（いくつでも）</div>${pk("gm",h.gm)}<div class="recGrid" style="margin-top:10px"><label style="grid-column:1/-1">もう1つの優待（あれば）<input data-oe="g2" maxlength="40" value="${ESC(h.g2||"")}"></label></div><div class="recNote">届く月（いくつでも）</div>${pk("gm2",h.gm2)}
   <div class="recSub">いつからカレンダーに出す？</div><div class="recGrid"><label style="grid-column:1/-1"><input data-oe="from" type="month" aria-label="いつから" value="${h.from||""}"></label></div>
   <div class="recNote">権利が決まる月ではなくて、「実際に届く月」をえらんでね</div></div>
   <button class="recSave" id="okHs">💾 保存する</button><div class="okEnd"><button class="recLink" id="okHb">もどる</button>${ed.id?`<button class="recLink" id="okHd">この株を消す</button>`:""}</div>`}
-window.okDraw=()=>mode==="in"?drawIn():mode==="ed"?drawEd():drawSee();
+window.okDraw=()=>mode==="in"?drawIn():mode==="ed"?drawEd():mode==="pa"?drawPa():drawSee();
 window.okReset=()=>{mode="see";shot=null;dr=null;dirty=false;ed=null;calK=null;msg=""};
 window.okLeave=async()=>!(dirty&&mode!=="see")||await yuAsk("保存していない入力があるよ。このまま移動する？","移動する");
 const top0=()=>{const b=$o("recBody");if(b)b.scrollTop=0};
@@ -133,11 +149,17 @@ window.okBind=rd=>{redraw=rd;const on=(id,f)=>{const el=$o(id);if(el)el.onclick=
   if(mode==="see"){
     on("okIn",()=>goIn(nowK()));all("[data-okm]",c=>{c.style.cursor="pointer";c.onclick=()=>goIn(c.dataset.okm)});
     on("okAdd",()=>{mode="ed";ed={id:null,v:{from:nowK(),dm:[],gm:[]}};dirty=false;msg="";redraw();top0()});
-    all("[data-okh]",b=>b.onclick=()=>{const h=OK.h[b.dataset.okh];mode="ed";ed={id:b.dataset.okh,v:{...h,dm:[...(h.dm||[])],gm:[...(h.gm||[])]}};dirty=false;msg="";redraw();top0()});
+    all("[data-okh]",b=>b.onclick=()=>{const h=OK.h[b.dataset.okh];mode="ed";ed={id:b.dataset.okh,v:{...h,dm:[...(h.dm||[])],gm:[...(h.gm||[])],gm2:[...(h.gm2||[])]}};dirty=false;msg="";redraw();top0()});
     on("okYp",()=>{calK=addK(calK,-12);redraw()});on("okYn",()=>{calK=addK(calK,12);redraw()});
     all("[data-okc]",b=>b.onclick=()=>{calK=b.dataset.okc;redraw()});
     all("[data-okg]",b=>b.onclick=()=>{const c=b.dataset.okg;OK.c[c]={on:got(c)?0:1,u:Date.now()};touch();redraw()});
-    on("okImg",share);return}
+    on("okPa",()=>{mode="pa";dirty=false;redraw();top0()});on("okImg",share);return}
+  if(mode==="pa"){on("okPb",goSee);on("okPs",async()=>{const o=okImport($o("okPt").value);if(!o){yuAlert("読みとれなかったよ。「OKANE1」から最後の } まで、ぜんぶはりつけてね");return}
+      const ks=Object.keys(o.m).sort(),ow=ks.filter(k=>live(OK.m[k]));
+      if(!await yuAsk([o.h.length?`株の登録 ${o.h.length}つ（${o.h.map(h=>h.n).join("・")}）`:"",ks.length?`${ks.map(jm).join("・")}の金額`:""].filter(Boolean).join("と、")+"を入れるよ。"+(ow.length?`いま入っている${ow.map(jm).join("・")}の金額は、入れかわるよ。`:"")+"いい？","入れる"))return;
+      const u=Date.now();for(const k of ks)OK.m[k]={...o.m[k],u};
+      for(const h of o.h){const x=holds().find(y=>y.n===h.n);OK.h[x?x.id:u.toString(36)+Math.random().toString(36).slice(2,6)]={...h,u}}
+      const ok=touch();calK=null;goSee();yuAlert(ok?"🧸 ぜんぶしまっておいたよ":"⚠️ この端末に保存できなかったよ")});return}
   if(mode==="in"){const p=prevOf(inK),base=p?OK.m[p]:{};
     const calc=()=>{const e={};for(const[c]of CAT)e[c]=+num(dr[c])||0;const T=sum(e);$o("okT").textContent=Y(T);const d=p?T-sum(base):0,el=$o("okD");el.textContent=d?sg(d):"";el.className=d<0?"recDown":"recUp"};
     all("[data-okv]",i=>{i.oninput=()=>{dirty=true;dr[i.dataset.okv]=i.value;if(p)i.closest(".okIn").classList.toggle("ch",(+num(i.value)||0)!==(+base[i.dataset.okv]||0));calc()};
@@ -147,6 +169,7 @@ window.okBind=rd=>{redraw=rd;const on=(id,f)=>{const el=$o(id);if(el)el.onclick=
     on("okMp",()=>mv(-1));on("okMn",()=>{if(inK<nowK())mv(1)});on("okBack",async()=>{if(await window.okLeave())goSee()});
     on("okSave",()=>{const e={u:Date.now()};let any=false;for(const[c]of CAT){const v=num(dr[c]);if(v!==""){e[c]=v;any=true}}
       if(!any){yuAlert("金額をどれか1つ入れてね");return}
+      const old=live(OK.m[inK])?OK.m[inK]:null,D=old?["st","fu"].flatMap(k=>(+old[k]||0)===(+e[k]||0)?its(old,k):[]):[];if(D.length){e.d=D;if(old.dn)e.dn=old.dn} // 金額を変えた種類の内訳は、古くなるので消す
       OK.m[inK]=e;const ok=touch();msg="";goSee();if(ok)yuAlert(`🧸 ${+inK.slice(5)}月の金額をしまっておいたよ`);else yuAlert("⚠️ この端末に保存できなかったよ")});
     on("okDel",async()=>{if(!await yuAsk(`${jm(inK)}の金額を消す？`,"消す",true))return;OK.m[inK]={del:true,u:Date.now()};touch();goSee()});return}
   const v=ed.v;all("[data-oe]",i=>i.oninput=()=>{dirty=true;v[i.dataset.oe]=i.value});
@@ -155,17 +178,18 @@ window.okBind=rd=>{redraw=rd;const on=(id,f)=>{const el=$o(id);if(el)el.onclick=
   on("okHs",()=>{const n=String(v.n||"").trim(),g=String(v.g||"").trim();if(!n){yuAlert("名前を入れてね");return}
     if(g&&!(v.gm||[]).length){yuAlert("優待が届く月をえらんでね");return}
     if(num(v.dv)&&!(v.dm||[]).length){yuAlert("配当が届く月をえらんでね");return}
+    const g2=String(v.g2||"").trim();if(!g2!==!(v.gm2||[]).length){yuAlert("もう1つの優待は、もらえるものと届く月の両方を入れてね");return}
     if(!g&&(v.gm||[]).length){yuAlert("優待でもらえるものを入れてね");return}
     const id=ed.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    OK.h[id]={n,sh:num(v.sh),dv:num(v.dv),dm:v.dm||[],g,gm:v.gm||[],from:/^\d{4}-\d{2}$/.test(v.from||"")?v.from:"",u:Date.now()};touch();calK=null;goSee()});
+    OK.h[id]={n,sh:num(v.sh),dv:num(v.dv),dm:v.dm||[],g,gm:v.gm||[],g2,gm2:v.gm2||[],from:/^\d{4}-\d{2}$/.test(v.from||"")?v.from:"",u:Date.now()};touch();calK=null;goSee()});
   on("okHd",async()=>{if(!await yuAsk("この株の登録を消す？（カレンダーからも消えるよ）","消す",true))return;OK.h[ed.id]={del:true,u:Date.now()};touch();calK=null;goSee()})};
 
 // ---- 🖼 1枚の画像 ----
 async function share(){const btn=$o("okImg");if(!btn||btn.dataset.busy)return;btn.dataset.busy="1";const old=btn.textContent;btn.textContent="作ってるよ…";
   try{const ks=keys(),k=ks[ks.length-1],e=OK.m[k],T=sum(e),p=prevOf(k),cs=CAT.map((c,i)=>[c,i]).filter(([c])=>+e[c[0]]),L=holds(),y=k.slice(0,4);
-    const W=1080,F="'Hiragino Maru Gothic ProN','Zen Maru Gothic',sans-serif",hB=360+cs.length*58,hC=L.length?430:0,hH=L.length?120+L.length*112:0,H=250+hB+(hC?hC+28:0)+(hH?hH+28:0)+90;
+    const W=1080,F="'Hiragino Maru Gothic ProN','Zen Maru Gothic',sans-serif",hB=360+cs.length*58,hC=L.length?430:0,LN=h=>[(h.dm||[]).length?`🪙 ${+h.dv?`年 ${Y(h.dv)}`:"配当"}（${mList(h.dm)}）`:"",h.g?`🎁 ${h.g}（${mList(h.gm)}）`:"",h.g2?`🎁 ${h.g2}（${mList(h.gm2)}）`:""].filter(Boolean),hH=L.length?110+L.reduce((a,h)=>a+64+LN(h).length*42,0):0,H=250+hB+(hC?hC+28:0)+(hH?hH+28:0)+90;
     const cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
-    const rr=(x,y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)},tx=(s,x,y,z,c="#5b4a6b",b=700,a="left",mw)=>{g.font=`${b} ${z}px ${F}`;g.fillStyle=c;g.textAlign=a;s=String(s);if(mw)while(s.length>1&&g.measureText(s).width>mw)s=s.replace(/…$/,"").slice(0,-1)+"…";g.fillText(s,x,y)};
+    const rr=(x,y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)},tx=(s,x,y,z,c="#5b4a6b",b=700,a="left",mw)=>{g.font=`${b} ${z}px ${F}`;g.fillStyle=c;g.textAlign=a;s=String(s);if(mw)while(s.length>1&&g.measureText(s).width>mw)s=[...s.replace(/…$/,"")].slice(0,-1).join("")+"…";g.fillText(s,x,y)};
     const box=(y,h)=>{g.fillStyle="#fff";rr(40,y,W-80,h,36);g.fill();g.strokeStyle="#f0e6fa";g.lineWidth=3;g.stroke()};
     const gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,"#ffe9f4");gr.addColorStop(.5,"#efe4ff");gr.addColorStop(1,"#dff0ff");g.fillStyle=gr;g.fillRect(0,0,W,H);
     try{const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src="rec-bear.webp"});g.save();g.beginPath();g.arc(134,130,82,0,7);g.clip();const s=Math.min(im.width,im.height);g.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,52,48,164,164);g.restore();g.beginPath();g.arc(134,130,82,0,7);g.strokeStyle="#ff9fcf";g.lineWidth=6;g.stroke()}catch(x){}
@@ -179,7 +203,7 @@ async function share(){const btn=$o("okImg");if(!btn||btn.dataset.busy)return;bt
     if(L.length){const cy=(calK||nextK()).slice(0,4);box(Yy,hC);tx(`もらえるカレンダー（${cy}年）`,84,Yy+66,36);const w=(W-168-5*14)/6;
       for(let i=0;i<12;i++){const x=84+(i%6)*(w+14),q=Yy+100+Math.floor(i/6)*150,v=evs(`${cy}-${P2(i+1)}`);g.fillStyle=v.length?"#efe7ff":"#fff";rr(x,q,w,134,20);g.fill();g.strokeStyle="#f0e6fa";g.lineWidth=3;g.stroke();tx(`${i+1}月`,x+w/2,q+46,28,"#8a779c",700,"center");tx(v.length&&v.every(z=>got(z.c))?"✅":[...new Set(v.map(z=>z.i))].join("")||"・",x+w/2,q+102,38,"#5b4a6b",700,"center")}
       Yy+=hC+28;box(Yy,hH);tx("配当と優待のある株",84,Yy+66,36);
-      L.forEach((h,n)=>{const q=Yy+122+n*112;tx(h.n+(+h.sh?`　${(+h.sh).toLocaleString()}株`:""),84,q,34,"#5b4a6b",900,"left",W-168);tx([(h.dm||[]).length?`🪙 ${+h.dv?`年 ${Y(h.dv)}`:"配当"}（${mList(h.dm)}）`:"",h.g?`🎁 ${h.g}（${mList(h.gm)}）`:""].filter(Boolean).join("　"),84,q+44,28,"#8a779c",700,"left",W-168)});Yy+=hH+28}
+      let q=Yy+122;L.forEach(h=>{tx(h.n+(+h.sh?`　${(+h.sh).toLocaleString()}株`:""),84,q,34,"#5b4a6b",900,"left",W-168);LN(h).forEach((t,i)=>tx(t,84,q+44+i*42,28,"#8a779c",700,"left",W-168));q+=64+LN(h).length*42});Yy+=hH+28}
     tx("ゆめいろ手帳",W-60,H-36,26,"#8a779c",700,"right");
     const blob=await new Promise(r=>cv.toBlob(r,"image/png")),file=new File([blob],`okane-${k}.png`,{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(x){}}

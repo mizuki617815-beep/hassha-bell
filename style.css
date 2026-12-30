@@ -1979,3 +1979,5 @@ body.dark .okMini,body.dark .okEv button,body.dark .okMs .on,body.dark .okLeg em
 .okLeg p small.recDown{color:#c4467f}body.dark .okLeg p small.recDown{color:#ff9fcf}.okLeg p small{white-space:nowrap}
 .okBd p b.recUp{color:#1d8a6e}.okBd p b.recDown{color:#c4467f}body.dark .okBd p b.recUp{color:#8ff0d6}body.dark .okBd p b.recDown{color:#ff9fcf}#okXn:empty{display:none}
 #recBody .okXs summary{font-size:var(--fs-s);font-weight:normal;color:var(--sub);padding:12px 0 4px;margin:0;cursor:pointer}.okXs input{width:100%;box-sizing:border-box;font-family:inherit;font-size:16px;color:var(--ink);background:transparent;border:2px solid var(--lav-100c);border-radius:var(--r-s);padding:9px 10px;margin:4px 0 8px}
+
+.okPaste{margin-top:10px}.okPaste textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:16px;color:var(--ink);background:transparent;border:2px solid var(--lav-100c);border-radius:var(--r-s);padding:8px;margin:6px 0}

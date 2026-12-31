@@ -3455,7 +3455,7 @@ function myHyakuTxt(r,per){const z=myHyaku(r,per);if(!z)return '';
   return `<b>単勝100倍以上の馬が入ってるよ</b>${z.L.slice(0,3).map(x=>`<span class="lk">${esc(hn(r,x.no))}<small>${x.odds}倍</small></span>`).join('')}${z.L.length>3?`<small>ほか${z.L.length-3}頭</small>`:''}<small>この馬たちが入った目は合計${yen(z.v)}。過去のデータだと、100倍以上の馬を入れた買い目は回収率が低めだったよ。100倍未満でも100%には届いてないよ。理由があって選んだならそのままで大丈夫</small>`}
 function myChkHtml(r,per,B,A){const C=myCheck(r,per,B,A);if(!C.T)return '';const w=[];
   C.miss.forEach(x=>w.push(`<b>パドック${x.i}番目の${esc(hn(r,x.no))}が、買い目に1点も入ってないよ</b><small>わざと外したならそのままで大丈夫</small>`));
-if(C.lack.length)w.push(`<b>1点も買ってない馬がいるよ</b>${C.lack.slice(0,3).map(x=>`<span class="lk">${esc(hn(r,x.no))}<small>${[x.pop?x.pop+'番人気':'',x.ap?'アプリの買い目には入ってる':''].filter(Boolean).join('・')}</small></span>`).join('')}${C.lack.length>3?`<small>ほか${C.lack.length-3}頭</small>`:''}<small>消す理由を言えるならそのままで大丈夫。言えない馬は見直してみてね</small>`);
+if(C.lack.length)w.push(`<b>1点も買ってない馬がいるよ</b>${C.lack.slice(0,3).map(x=>`<span class="lk">${esc(hn(r,x.no))}<small>${[x.pop?x.pop+'番人気':'',x.ap?'アプリの買い目には入ってる':''].filter(Boolean).join('・')}</small></span>`).join('')}${C.lack.length>3?`<small>ほか${C.lack.length-3}頭</small>`:''}<small>押さえのつもりだった馬がいないか見てね。消す理由を言えるならそのままで大丈夫。言えない馬は見直してみてね</small>`);
   {const hy=myHyakuTxt(r,per);if(hy)w.push(hy)}
   if(C.honBig){const x=C.honBig;w.push(`<b>本命の${esc(hn(r,x.no))}に${yen(x.v)}（${Math.round(x.q*100)}%）かかってるよ</b><small>${x.v>=C.T?'全部の目に入ってるから、来なかったら1円も残らないよ':`来なかったら、残るのは${yen(C.T-x.v)}分だけだよ`}</small>`)}
   if(C.big.length)w.push(`<b>本命じゃないのに多めの馬</b>${C.big.map(x=>`<span class="lk">${esc(hn(r,x.no))}<span class="q">${Math.round(x.q*100)}%</span></span>`).join('')}<small>金額は下の「馬ごと」に出てるよ</small>`);

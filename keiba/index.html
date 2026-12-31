@@ -3447,9 +3447,16 @@ function myGamiHtml(r,per,A){let z=null;try{z=myGami(r,per,A)}catch(e){}if(!z)re
    ${z.L.slice(0,3).map(x=>`<div class="mygr"><span>${x.ks.map(k=>`<i>${esc(perKb(k)+' '+perCb(k))}</i>`).join('')}<small>${x.ks.length>1?'が当たり':'だけ当たり'}</small></span><span><b>約${mn(x.R)}</b><small class="neg">${yen(z.T-rd(x.R))}の赤字</small></span></div>`).join('')}
    ${z.L.length>3?`<p class="note">起こりやすい順に3つだけ出してるよ（ほか${z.L.length-3}通り）</p>`:''}
    <p class="note"><b>この組を外せば得、という意味じゃないよ</b>。過去のレースで外してみたら、回収率は上がらなかったの。点数や金額を決める目安にしてね。戻りは単勝オッズからの見込みで、「赤字」と出した時に本当に赤字だったのは8〜9割だよ</p>`}
+// 100倍以上の馬が買い目に入っている時の知らせ（1/1 Museの「穴は買われ過ぎ」を手元のデータで確かめて）。表示だけ。3連複（1番人気−2〜5番人気−相手）の回収率：相手が100倍未満／以上で、中央7,910Rは76.9%／62.4%（差の95%幅+1.7〜+26.5）、地方1,443Rは63.8%／40.9%
+function myHyaku(r,per){const m=perHorse(per),T=perSum(per);const L=activeHorses(r).filter(h=>h.odds>=100&&m[h.no]>0).sort((a,b)=>a.odds-b.odds);if(!L.length||!T)return null;
+  return {L:L.map(h=>({no:h.no,odds:h.odds})),v:Object.entries(per).reduce((z,[k,v])=>z+(perNos(k).some(n=>L.some(h=>h.no===n))?v:0),0),T}}
+// 文はMuseと相談して弱めた：中央は100〜200倍71.7%で50〜100倍69.8%と差がなく、はっきり低いのは200倍以上51.3%。線は計算前に決めた100倍のまま動かさない
+function myHyakuTxt(r,per){const z=myHyaku(r,per);if(!z)return '';
+  return `<b>単勝100倍以上の馬が入ってるよ</b>${z.L.slice(0,3).map(x=>`<span class="lk">${esc(hn(r,x.no))}<small>${x.odds}倍</small></span>`).join('')}${z.L.length>3?`<small>ほか${z.L.length-3}頭</small>`:''}<small>この馬たちが入った目は合計${yen(z.v)}。過去のデータだと、100倍以上の馬を入れた買い目は回収率が低めだったよ。100倍未満でも100%には届いてないよ。理由があって選んだならそのままで大丈夫</small>`}
 function myChkHtml(r,per,B,A){const C=myCheck(r,per,B,A);if(!C.T)return '';const w=[];
   C.miss.forEach(x=>w.push(`<b>パドック${x.i}番目の${esc(hn(r,x.no))}が、買い目に1点も入ってないよ</b><small>わざと外したならそのままで大丈夫</small>`));
 if(C.lack.length)w.push(`<b>1点も買ってない馬がいるよ</b>${C.lack.slice(0,3).map(x=>`<span class="lk">${esc(hn(r,x.no))}<small>${[x.pop?x.pop+'番人気':'',x.ap?'アプリの買い目には入ってる':''].filter(Boolean).join('・')}</small></span>`).join('')}${C.lack.length>3?`<small>ほか${C.lack.length-3}頭</small>`:''}<small>消す理由を言えるならそのままで大丈夫。言えない馬は見直してみてね</small>`);
+  {const hy=myHyakuTxt(r,per);if(hy)w.push(hy)}
   if(C.honBig){const x=C.honBig;w.push(`<b>本命の${esc(hn(r,x.no))}に${yen(x.v)}（${Math.round(x.q*100)}%）かかってるよ</b><small>${x.v>=C.T?'全部の目に入ってるから、来なかったら1円も残らないよ':`来なかったら、残るのは${yen(C.T-x.v)}分だけだよ`}</small>`)}
   if(C.big.length)w.push(`<b>本命じゃないのに多めの馬</b>${C.big.map(x=>`<span class="lk">${esc(hn(r,x.no))}<span class="q">${Math.round(x.q*100)}%</span></span>`).join('')}<small>金額は下の「馬ごと」に出てるよ</small>`);
   return `${w.length?w.map(x=>`<div class="mychk ng"><i class="bear s bear-oops" aria-hidden="true"></i><p>${x}</p></div>`).join(''):`<div class="mychk ok"><i class="bear s bear-yay" aria-hidden="true"></i><p><b>${C.pk.length?'買い忘れ・かけすぎは見当たらないよ':'かけすぎは見当たらないよ'}</b>${C.pk.length?'':'<small>パドック推奨を入れると、買い忘れも見るよ</small>'}</p></div>`}

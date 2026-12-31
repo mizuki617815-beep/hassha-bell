@@ -92,6 +92,7 @@ section.card.judge{border-left:5px solid var(--line)}section.card.judge.aim{bord
 .pnext{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;width:100%;margin:10px 0;padding:10px 14px;text-align:left;border-radius:14px}.pnext small{grid-column:1/-1;font-size:12px;color:var(--mut)}.pnext b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}.pnext span{font-size:13px;color:var(--mut);white-space:nowrap}
 .eyer{display:grid;grid-template-columns:3em minmax(0,1fr) 3.6em;gap:8px;align-items:center;margin:8px 0;font-size:14px}.eyer i{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.eyer em{display:block;height:100%;background:var(--acc);border-radius:99px}.eyer b{text-align:right}
 .pbtn.sel{outline:4px solid var(--acc);outline-offset:-4px}
+.ngsec{margin:18px 0 6px;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}.ngsec h3{margin:0 0 4px;font-size:16px}.ngsec h3 small{font-weight:700;color:var(--mut);font-size:12px;margin-left:4px}.nggr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:10px 0 4px}.ngno{position:relative;min-height:44px;padding:0;border-radius:12px;background:var(--wb);color:var(--wt);border:2px solid #0002;font-size:18px;font-weight:900}.ngno:disabled{opacity:.3}.ngno.on{outline:4px solid var(--neg);outline-offset:-2px}.ngno.on::after{content:'✕';position:absolute;top:-8px;right:-6px;width:22px;height:22px;line-height:22px;border-radius:99px;background:light-dark(#b3263a,#ffb3c0);color:light-dark(#fff,#3a0a16);font-size:12px}.ngnow{margin:8px 0 0;font-size:15px;font-weight:800;overflow-wrap:anywhere}
 .pbtn .pmk{position:absolute;top:4px;left:5px;height:17px;line-height:15px;border-radius:99px;background:#fffffff0;color:#5a4a72;border:1px solid #0003;font-size:10px;font-weight:700;text-align:center;padding:0 5px;white-space:nowrap}.cno{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:99px;background:var(--acc);color:#fff;font-size:12px;font-weight:900;text-align:center;margin-right:4px}
 .pc .cmk{color:var(--acc);font-weight:900;margin-right:2px;font-size:15px}.pmnote{margin:4px 2px 6px}
 .why2{margin:12px 0 4px;background:var(--card);border-radius:14px;padding:4px 12px 8px}.wsum{width:100%;border:0;background:none;text-align:left;font-weight:700;color:var(--lavInk);display:flex;gap:8px;align-items:center;padding:8px 0}.pc .memo{color:#e0a400;margin-left:2px}
@@ -1091,7 +1092,7 @@ function reNumber(r,list){
   r.horses=(r.horses||[]).filter(h=>{const x=by[nm(h.name)];if(!x){gone.push(h.name);return false}map[h.no]=+x.no;if(h.no!==+x.no)moved++;h.no=+x.no;if(x.waku)h.waku=+x.waku;return true});
   L.forEach(x=>{if(!r.horses.some(h=>nm(h.name)===nm(x.name)))r.horses.push({no:+x.no,waku:x.waku?+x.waku:null,name:x.name,jockey:x.jockey||'',odds:null,pop:null,weight:null,wdiff:null,sc:null,why:'',prev:'',past:x.past||[]})});
   r.horses.sort((a,b)=>a.no-b.no);
-  if(r.paddock){const pd=r.paddock;if(moved||gone.length){pd.order=(pd.order||[]).map(n=>map[n]).filter(Boolean);if(pd.star!=null)pd.star=map[pd.star]||null;(pd.log||[]).forEach(x=>{x.o=x.o.map(n=>map[n]).filter(Boolean)})}}
+  if(r.paddock){const pd=r.paddock;if(moved||gone.length){pd.order=(pd.order||[]).map(n=>map[n]).filter(Boolean);if(pd.star!=null)pd.star=map[pd.star]||null;if(pd.ng!=null)pd.ng=map[pd.ng]||null;(pd.nglog||[]).forEach(x=>{if(x.n!=null)x.n=map[x.n]||null});(pd.log||[]).forEach(x=>{x.o=x.o.map(n=>map[n]).filter(Boolean)})}}
   r.pre=false;return {moved,gone};
 }
 // merge a site paste into an existing race (odds/weights refresh or adding past runs)
@@ -1356,6 +1357,7 @@ function dedupeRaces(){const seen={};Object.values(S.races).sort((a,b)=>(b.updat
  const drop=better?keep:r,win=better?r:keep;seen[k]=win;
  (drop.horses||[]).forEach(h=>{const t=(win.horses||[]).find(y=>y.no===h.no);if(t)['odds','pop','weight','jockey'].forEach(f=>{if(t[f]==null&&h[f]!=null)t[f]=h[f]})});
  if(!win.name||/\d+R$/.test(win.name))win.name=drop.name&&!/\d+R$/.test(drop.name)?drop.name:win.name;
+ if(drop.paddock&&drop.paddock.nglog&&!(win.paddock&&win.paddock.nglog)&&(win.horses||[]).length===(drop.horses||[]).length){win.paddock=win.paddock||{order:[],star:null};win.paddock.ng=drop.paddock.ng;win.paddock.nglog=drop.paddock.nglog}
  if(S.records['x'+drop.id]&&!S.records['x'+win.id]){S.records['x'+win.id]=Object.assign({},S.records['x'+drop.id],{id:'x'+win.id});delete S.records['x'+drop.id]}
  delete S.races[drop.id];if(S.cur===drop.id)S.cur=win.id;try{del('races',drop.id)}catch(e){}})}
 function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LS)||'null');if(o){Object.assign(S,{races:o.races||{},records:o.records||{},cur:o.cur||null,tab:o.tab||'race',view:o.view||'diag',sort:o.sort||'idx',rf:o.rf||{k:'all',d:'all'}});if(o.settings)S.settings=fixSet(o.settings)}}catch(e){}}
@@ -2362,6 +2364,12 @@ function padNext(r){if(!r.date)return '';const N=nowJst(),L=padSeq(r),i=L.findIn
 function padLastAt(r){const p=r.paddock||{},L=(p.log||[]).filter(z=>z.at);const z=L[L.length-1];return z?z.at:p.at||0}
 // 発走の時刻より前の、最後の推奨。無ければ null
 function padBefore(r){const m=raceMin(r);if(m==null||!r.date)return null;const t=Date.parse(r.date+'T'+('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)+':00+09:00');const p=r.paddock||{};const L=(p.log||[]).length?p.log:(p.at?[{at:p.at,o:p.order||[]}]:[]);const z=L.filter(q=>q.at&&q.at<=t);const q=z[z.length-1];return q&&(q.o||[]).length?q:null}
+// 消したい馬（12/31 Museと相談・ファーちゃん「公開して」）：1レース1頭だけ、記録するだけ。指数・買い目・推奨には使わない。押すたびに {時刻, 馬番} を r.paddock.nglog に残し、発走前の最後の1頭だけを数える。推奨の時刻（at・log）には触らない
+function ngSet(r,no){const p=r.paddock=r.paddock||{order:[],star:null};p.ng=no;const L=p.nglog=p.nglog||[];L.push({at:Date.now(),n:no});if(L.length>60)L.splice(0,L.length-60)}
+function ngBefore(r){const m=raceMin(r),L=(r.paddock&&r.paddock.nglog)||[];if(m==null||!r.date)return null;const t=Date.parse(r.date+'T'+('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2)+':00+09:00');const z=L.filter(q=>q.at&&q.at<=t).pop();return z&&z.n!=null?z:null}
+function ngBox(r,H,order){const p=r.paddock||{},ng=H.some(h=>h.no===p.ng)?p.ng:null,h=ng!=null?H.find(x=>x.no===ng):null,b=ngBefore(r),z=(p.nglog||[])[(p.nglog||[]).length-1],m=raceMin(r);
+  const st=!h?'':m==null?'🕐 '+hmJst(z.at)+'に記録したよ（発走時刻はまだ読めてないの）':b&&b.n===ng?'✓ 発走前に記録したよ（'+hmJst(b.at)+'）':'発走のあとに押した分だから、数えないよ';
+  return `<section class="ngsec"><h3>消したい馬 <small>1頭だけ・記録だけ</small></h3><p class="note">歩き方や気配が悪く見えた馬がいたら、番号を押してね。いなければ押さなくて大丈夫。指数と買い目は変わらないよ🧸</p><div class="nggr" role="group" aria-label="消したい馬">${H.map(x=>{const inP=order.includes(x.no);return `<button class="ngno${x.no===ng?' on':''}" data-act="padng" data-v="${x.no}" aria-pressed="${x.no===ng}" aria-label="${x.no}番 ${esc(x.name)}"${inP||isLocked(r)?' disabled':''} style="--wb:${WAKU[x.waku]};--wt:${WTXT[x.waku]}">${x.no}</button>`}).join('')}</div>${h?`<p class="ngnow">✕ ${ng}番 ${esc(h.name)}</p><p class="pstamp${m!=null&&!(b&&b.n===ng)?' late':''}">${st}</p>`:''}${order.length?'<p class="note">うすい番号は、推奨に入れた馬だよ</p>':''}</section>`}
 function hmJst(at){return new Date(at+9*3600e3).toISOString().slice(11,16)}
 function padStamp(r){const o=(r.paddock&&r.paddock.order)||[];const at=padLastAt(r);if(!o.length||!at)return '';const m=raceMin(r);const b=padBefore(r);
   return `<p class="pstamp${m!=null&&!b?' late':''}">${m==null?'🕐 '+hmJst(at)+'に記録したよ（発走時刻はまだ読めてないの）':b?'✓ 発走前に記録したよ（'+hmJst(b.at)+'・発走'+esc(r.post)+'）':'発走のあとに押した分だから、目の成績には数えないよ（発走'+esc(r.post)+'）'}</p>`}
@@ -2369,7 +2377,8 @@ const EYE_FROM='2026-12-26';
 function eyeCard(){const L=Object.values(S.races).filter(r=>(r.date||'')>=EYE_FROM&&!isSmp(r)&&((r.paddock&&r.paddock.order)||[]).length&&activeHorses(r).length>=8);
   const c={c:0,n:0,x:0};L.forEach(r=>{if(padBefore(r))c[r.central?'c':'n']++;else c.x++});
   const bar=(l,n)=>`<div class="eyer"><span>${l}</span><i><em style="width:${Math.min(100,n/80*100)}%"></em></i><b>${n}/80</b></div>`;
-  return `<section class="card eye"><h2>ファーちゃんの目 <small class="mut">12/26から数えてるよ</small></h2>${bar('中央',c.c)}${bar('地方',c.n)}<p class="note">発走前に押した推奨だけを数えてるよ。80レースで1回目の答え合わせ。それまでは、つられないように当たり外れの判定は出さないよ。${c.x?'数えられなかった分が'+c.x+'レースあるよ（発走のあとに押した・発走時刻が読めてない）。':''}</p></section>`}
+  const g={c:0,n:0};Object.values(S.races).forEach(r=>{if((r.date||'')>='2026-12-31'&&!isSmp(r)&&activeHorses(r).length>=8&&ngBefore(r))g[r.central?'c':'n']++});
+  return `<section class="card eye"><h2>ファーちゃんの目 <small class="mut">12/26から数えてるよ</small></h2>${bar('中央',c.c)}${bar('地方',c.n)}<p class="note">発走前に押した推奨だけを数えてるよ。80レースで1回目の答え合わせ。それまでは、つられないように当たり外れの判定は出さないよ。${c.x?'数えられなかった分が'+c.x+'レースあるよ（発走のあとに押した・発走時刻が読めてない）。':''}</p>${g.c+g.n?`<p class="note"><b>消したい馬</b>：中央${g.c}レース・地方${g.n}レース記録したよ。これも80レースまでは、当たり外れを出さないよ。</p>`:''}</section>`}
 // 性齢・斤量・馬体重（12/24）：指数の表に出すだけ。点数には入れない
 function kinTxt(h){const L=[];if(h.sex&&h.age)L.push(esc(h.sex)+h.age+'歳');if(+h.kin>=40&&+h.kin<=70)L.push('斤量'+(+h.kin)+'kg');
   if(!L.length&&!h.weight)return '';L.push(h.weight?'馬体重'+h.weight+'kg'+(typeof h.wdiff==='number'?'('+(h.wdiff>0?'+':h.wdiff===0?'±':'')+h.wdiff+')':''):'馬体重はまだ');
@@ -2397,7 +2406,7 @@ function padTab(r,A){
     <div class="btns sm"><button data-act="undo"${isLocked(r)?' disabled':''}>1つ戻す</button><button data-act="clear"${isLocked(r)?' disabled':''}>全クリア</button></div></div>
     <p class="note pmnote">馬だけ見て、良く見えた順に押してね🧸${!isLocked(r)&&Object.keys(RK).length?` アプリの順位は、つられないように隠してるよ <button class="lnk" data-act="padrk">${seeRk?'隠す':'見る'}</button>`:''}</p>${padStamp(r)}<details class="pmmore"><summary>推奨は買い目にどう使われる？</summary><p class="note">推奨は指数に+4点入るよ、買い目に使うよ。右上の番号は押した順＝良く見えた順として残るよ。${padFirst()?'今は設定で「1番目に書いた馬」を軸にしてるよ。':(r.central?(r.date||'')>=PADPOP_FROM?'「おすすめ」と馬連〜3連単は、推奨した馬を先に、その中は人気の順で組むよ。':'買い目は、推奨した馬の中で指数がいちばん高い馬を軸にするよ。':'買い目は、推奨の中で指数がいちばん高い馬からのワイド流しだよ。')}1番目に書いた馬を軸にしたい時は、設定の「パドック推奨の軸」で切り替えられるよ。</p></details>
     <div class="pgrid">${H.map(h=>{const i=pd.order.indexOf(h.no);return `<button class="pbtn${i>=0?' sel':''}" data-act="padd" data-v="${h.no}"${isLocked(r)?' disabled':''} style="--wb:${WAKU[h.waku]};--wt:${WTXT[h.waku]}">${mk(h.no)}<span class="pn">${h.no}</span><span class="pm${h.name.length>8?' xl':h.name.length>6?' l':''}">${esc(h.name)}</span>${i>=0?`<span class="pr">${i+1}</span>`:''}</button>`}).join('')}</div></div>
-    ${pd.order.length>=3?`<button class="go${pd.order.length>=4?' hot':''}" data-act="tab" data-v="bet">予想を見る（${pd.order.length}頭）</button>`:'<p class="note">4頭くらい選ぶと、その子たちを中心に買い目を組むよ（押した順は、良く見えた順として残るよ）。</p>'}${padNext(r)}${whyBox}`;
+    ${ngBox(r,H,pd.order)}${pd.order.length>=3?`<button class="go${pd.order.length>=4?' hot':''}" data-act="tab" data-v="bet">予想を見る（${pd.order.length}頭）</button>`:'<p class="note">4頭くらい選ぶと、その子たちを中心に買い目を組むよ（押した順は、良く見えた順として残るよ）。</p>'}${padNext(r)}${whyBox}`;
 }
 
 function styleHtml(r,A,B){const st=styOf(r);const C=r.central;
@@ -3119,7 +3128,8 @@ function act(el,ev){
     case 'gsoff':S.settings.gs=false;setTouch();S.msg='スプレッドシートへの自動保存をやめたよ（シートの中身はそのまま）';break;
     case 'rfk':S.rf=Object.assign(S.rf||{d:'all'},{k:v});saveLocal();break;
     case 'open':S.open=S.open===+v?null:+v;break;
-    case 'padd':{padLog(r,()=>{const o=r.paddock.order;const i=o.indexOf(+v);if(i>=0){o.splice(i,1);if(r.paddock.star===+v)r.paddock.star=null;if(r.paddock.why)delete r.paddock.why[+v]}else{o.push(+v);if(r.paddock.out)delete r.paddock.out[+v]}r.paddock.at=Date.now()});touch(r);break}
+    case 'padd':{padLog(r,()=>{const o=r.paddock.order;const i=o.indexOf(+v);if(i>=0){o.splice(i,1);if(r.paddock.star===+v)r.paddock.star=null;if(r.paddock.why)delete r.paddock.why[+v]}else{o.push(+v);if(r.paddock.ng===+v)ngSet(r,null);if(r.paddock.out)delete r.paddock.out[+v]}r.paddock.at=Date.now()});touch(r);break}
+    case 'padng':r.paddock=r.paddock||{order:[],star:null};if((r.paddock.order||[]).includes(+v))break;ngSet(r,r.paddock.ng===+v?null:+v);touch(r);break;
     case 'whyopen':S.whyOpen=!S.whyOpen;break;
     case 'favopen':S.favOpen=r.id;break;
     case 'padrk':S.padRk=S.padRk===r.id?null:r.id;break;
@@ -3127,7 +3137,7 @@ function act(el,ev){
     case 'pwhy':case 'pout':{const [no,tg]=String(v).split(':');const key=a==='pwhy'?'why':'out';const m=r.paddock[key]=r.paddock[key]||{};const L=m[no]=m[no]||[];const j=L.indexOf(tg);if(j>=0)L.splice(j,1);else L.push(tg);if(!L.length)delete m[no];touch(r);break}
     case 'star':r.paddock.star=r.paddock.star===+v?null:+v;touch(r);break;
     case 'undo':{padLog(r,()=>{const x=r.paddock.order.pop();if(r.paddock.star===x)r.paddock.star=null;if(r.paddock.why)delete r.paddock.why[x];r.paddock.at=Date.now()});touch(r);break}
-    case 'clear':padLog(r,()=>{r.paddock={order:[],star:null}});touch(r);break;
+    case 'clear':padLog(r,()=>{const q=r.paddock||{};r.paddock={order:[],star:null};if(q.nglog){r.paddock.ng=q.ng;r.paddock.nglog=q.nglog}});touch(r);break;
     case 'budq':r.budget=+v;touch(r);break;
     case 'style':r.style=v===defSty(r)?undefined:v;touch(r);break;
     case 'tbk':r.tbk=v||undefined;touch(r);break;
@@ -3197,7 +3207,7 @@ function applySite(r,site){
   const rn=(!site.pre&&site.horses.every(h=>h.waku))?reNumber(r,site.horses):null;r._rn=rn;
   const n=mergeRace(r,site);
   const scr=r.horses.filter(h=>h.scratch).map(h=>h.no);
-  if(scr.length){r.horses=r.horses.filter(h=>!h.scratch);if(r.paddock){r.paddock.order=r.paddock.order.filter(x=>!scr.includes(x));if(scr.includes(r.paddock.star))r.paddock.star=null}}
+  if(scr.length){r.horses=r.horses.filter(h=>!h.scratch);if(r.paddock){r.paddock.order=r.paddock.order.filter(x=>!scr.includes(x));if(scr.includes(r.paddock.star))r.paddock.star=null;if(scr.includes(r.paddock.ng))ngSet(r,null)}}
   const hd=site.hd||{};['name','venue','date','rno','dist','surface','cls'].forEach(k=>{if(!r[k]&&hd[k])r[k]=hd[k]});if(site.bmv>=2&&hd.cond)r.cond=hd.cond;
   if(JRA_VEN.includes(r.venue))r.central=true;else if(NAR_VEN.includes(r.venue))r.central=false;
   if(hasOdds(r)){r.horses.forEach(h=>{if(!site.horses.some(x=>x.no===h.no&&x.pop))h.pop=null});fillPopR(r);r.oddsAt=Date.now();r.oddsKind=site.oddsKind||'';pushOdds(r)}

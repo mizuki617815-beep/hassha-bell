@@ -1941,7 +1941,7 @@ function anaKeiko(r){
  h+='<div class="kkh">'+c.map(x=>'<div><b>'+x[0]+'</b><small>'+x[1]+'</small></div>').join('')+'</div>';
  const WK=['#fff','#222','#d8342b','#2c67c9','#e9c52a','#2f9c4c','#ee8a24','#f284ae'];
  const tb=(t,L,nt,w)=>'<h3>'+t+'</h3>'+(nt?'<p class="note">'+nt+'</p>':'')+'<div class="kkt">'+L.map(([l,a],i)=>{const p=pc(a),z=n(a)<15;return '<div class="kkr'+(p>=av+5?' up':'')+(z?' few':'')+'"><span>'+(w?'<i class="kkw" style="background:'+WK[i]+'"></i>':'')+esc(l)+'</span><em>'+rc(a)+'</em><u><i style="width:'+p+'%"></i><s style="left:'+av.toFixed(1)+'%"></s></u><b>'+p+'%</b></div>'}).join('')+'</div>';
- h+=tb('人気',P)+tb('枠',D['枠'],'',1);
+ h+=tb('人気',P)+tb('枠',D['枠'],esc(T['枠注']||''),1);
  const H=r.horses||[],kn=x=>+x.kin,ok=H.filter(x=>!isOut(r,x)&&kn(x)>=40&&kn(x)<=70),mx=ok.length&&ok.length>=H.filter(x=>!isOut(r,x)).length?Math.max(...ok.map(kn)):0,hv=mx?ok.filter(x=>kn(x)===mx):[];
  h+=tb('ハンデ','ハンデ' in D?D['ハンデ']:[],'その年の一番重い馬と比べて、どれだけ軽いか');
  h+='<p class="kkm">1〜5番人気で一番重い馬は '+rc(D['重人気'])+'。'+(hv.length?'<br>今年の一番重い馬：<b>'+hv.map(x=>esc(x.name)+'（'+mx+'kg）').join('、')+'</b>':'')+'</p>';

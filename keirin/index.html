@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="競輪予想">
 <link rel="apple-touch-icon" href="../avatar.webp">
+<link rel="icon" href="../avatar.webp">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fff6f0,#1a1220);--bg2:light-dark(#fdebe0,#22172b);--card:light-dark(#ffffff,#2a1d35);--ink:light-dark(#3a2430,#fbeff3);--mut:light-dark(#7a5e68,#d6bfca);
@@ -191,8 +192,8 @@ tr.hit td{font-weight:800;color:var(--pos)}
 /* 選手の指数 */
 .pl{border-top:1px solid var(--line);padding:8px 0}.pl:first-child{border-top:0}
 .pl>button{width:100%;border:0;background:none;padding:0;text-align:left;min-height:44px;display:grid;grid-template-columns:1.4em 30px minmax(0,1fr) auto;gap:8px;align-items:center}
-.pl .nm{font-weight:800;font-size:15px;line-height:1.3}.pl .nm small{font-weight:600;color:var(--mut);font-size:12px;margin-left:4px}
-.pl .sub2{font-size:12px;color:var(--mut);line-height:1.35}
+.pl .nm{display:block;font-weight:800;font-size:15px;line-height:1.3}.pl .nm small{font-weight:600;color:var(--mut);font-size:12px;margin-left:4px}
+.pl .sub2{display:block;font-size:12px;color:var(--mut);line-height:1.35;margin-top:1px}
 .pl .ix{text-align:right}.pl .ix b{font-size:20px;color:var(--acc);display:block;line-height:1.1}.pl .ix small{font-size:11px;color:var(--mut)}
 .ixbar{height:6px;border-radius:4px;background:var(--chip);overflow:hidden;margin-top:4px;grid-column:3/5}.ixbar i{display:block;height:100%;background:var(--grad)}
 .pdet{margin:8px 0 2px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13px}
@@ -509,7 +510,7 @@ function calc(r){
     return P;
   });
   const u=parts.map(P=>Object.values(P).reduce((s,v)=>s+v,0));
-  const ix=u.map(v=>Math.max(15,Math.min(95,Math.round(50+12*v))));
+  const ix=u.map(v=>Math.max(15,Math.min(95,Math.round(50+10*v))));
   const sm=z=>{const mx=Math.max(...z);const e=z.map(q=>Math.exp(q-mx));const s=e.reduce((a,b)=>a+b,0);return e.map(q=>q/s)};
   const p1=sm(u.map(v=>v/w.tau));
   // 2・3着：同じラインで前の選手のすぐ後ろが来やすい（ガールズは無し）
@@ -550,7 +551,7 @@ function makeBet(r,C,kind,budget,style){
   const others=byDesc(C.top3,R.filter(x=>x!==top));
   if(kind==='3t'){
     let A=[top]; if(C.win[top]<0.32) A.push(C.ord1[1]);
-    let B=byDesc(C.m2,R).slice(0,3), Cc=byDesc(C.m3,R).slice(0,4);
+    let B=byDesc(C.m2,R.filter(x=>A.length>1||x!==top)).slice(0,3), Cc=byDesc(C.m3,R.filter(x=>A.length>1||x!==top)).slice(0,4);
     const build=()=>{const o=[];A.forEach(a=>B.forEach(b=>Cc.forEach(c=>{if(a!==b&&b!==c&&a!==c)o.push(a+'-'+b+'-'+c)})));return o};
     combos=build();
     while(combos.length>maxPts){ if(Cc.length>2) Cc=Cc.slice(0,-1); else if(B.length>2) B=B.slice(0,-1); else if(A.length>1) A=A.slice(0,1); else if(Cc.length>1) Cc=Cc.slice(0,-1); else break; combos=build(); }
@@ -687,7 +688,7 @@ function renderIx(){
       <div><small>S・H・B</small><b>${[x.S,x.H,x.B].map(v=>v??'−').join('・')}</b></div><div><small>逃・捲・差・マ</small><b>${[x.nige,x.makuri,x.sashi,x.mark].map(v=>v??'−').join('・')}</b></div><div><small>着度数（1・2・3・外）</small><b>${[x.c1,x.c2,x.c3,x.cg].map(v=>v??'−').join('・')}</b></div></div>
       <div class="pts">${Object.entries(P).filter(([k,v])=>Math.abs(v)>=0.005||k==='得点').map(([k,v])=>`<span class="${sgn(v)}">${esc(k)} ${v>=0?'+':'−'}${Math.round(Math.abs(v)*12)}</span>`).join('')}</div>
       ${x.comment?`<div class="cm">コメント「${esc(x.comment)}」</div>`:''}${x.honshi?`<p class="small mut" style="margin:6px 0 0">本紙の印：${esc(x.honshi)}</p>`:''}</div>`:'';
-    return `<div class="pl"><button data-p="${no}" aria-expanded="${openP===no}"><span class="mkcol">${C.M[no]||''}</span>${W(no)}<span><span class="nm">${esc(x.name)}<small>${esc(x.cls)}</small></span><span class="sub2">${esc(x.pref)} ${x.age||''}歳 ${x.ki||''}期・${esc(x.kyaku||'')}・${C.kb==='ガールズ'?'ラインなし':`ライン${li+1}の${pz}`}</span></span><span class="ix"><b>${C.ix[no]}</b><small>得点 ${x.score??'−'}</small></span><span class="ixbar"><i style="width:${Math.round(100*C.ix[no]/Math.max(maxI,1))}%"></i></span></button>${det}</div>`};
+    return `<div class="pl"><button data-p="${no}" aria-expanded="${openP===no}"><span class="mkcol">${C.M[no]||''}</span>${W(no)}<span><span class="nm">${esc(x.name)}<small>${esc(x.cls)}</small></span><span class="sub2">${esc(x.pref)} ${x.age||''}歳 ${x.ki||''}期・${esc(x.kyaku||'')}・${C.kb==='ガールズ'?'ラインなし':L.length===1?'単騎':`ライン${li+1}の${pz}`}</span></span><span class="ix"><b>${C.ix[no]}</b><small>得点 ${x.score??'−'}</small></span><span class="ixbar"><i style="width:${Math.round(100*C.ix[no]/Math.max(maxI,1))}%"></i></span></button>${det}</div>`};
   $('#ix').innerHTML=`${resultCard(r,'ix')}<div class="card tight">${freshLine(r)}<div class="mkline">${markLine(C,r)}</div></div>
   <div class="card"><h2>選手の指数 <small>高い順・タップでくわしく</small></h2>${ord.map(row).join('')}
     <p class="note">指数は競走得点・3連対率・勝率と、並び（ラインの強さと位置）から出しています。50がこのレースの平均くらいです。配点は過去のレースで確かめる前の「試し」です。</p></div>
@@ -710,7 +711,7 @@ function renderNar(){
   <div class="card"><h2>並び（ライン） <small>${esc(C.src)}</small></h2>
     ${C.kb==='ガールズ'?'<p class="say"><span>🧸</span><span>ガールズはラインを組まずに1人ずつ走るよ。下の並びは周回の位置の見込みで、指数の計算には入れていないよ。</span></p>':''}
     <div class="lines">${blocks}</div>
-    ${nar&&nar.order&&nar.order.length?`<p class="small" style="margin-top:10px">netkeirinの並び予想の順（前から）</p><div class="narseq">${nar.order.map(W).join('')}</div>`:'<p class="note">サイトの並び予想が読めなかったので、選手コメントと地区から並びを推定しています。</p>'}
+    ${nar&&nar.order&&nar.order.length?`<p class="small" style="margin-top:10px">サイトの並び予想の順（前から）</p><div class="narseq">${nar.order.map(W).join('')}</div>`:'<p class="note">サイトの並び予想が読めなかったので、選手コメントと地区から並びを推定しています。</p>'}
   </div>
   <div class="card"><h2>選手コメント</h2>${R.map(x=>`<div class="rec" style="display:flex;gap:8px;align-items:flex-start">${W(x.no)}<div><b>${esc(x.name)}</b> <small class="mut">${esc(x.pref)}・${esc(x.kyaku||'')}</small><br><span class="small">${x.comment?'「'+esc(x.comment)+'」':'<span class="mut">コメントなし</span>'}</span></div></div>`).join('')}</div>
   <div class="card"><h2>並びを直す</h2>

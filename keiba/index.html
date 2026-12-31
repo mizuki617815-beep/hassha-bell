@@ -211,7 +211,7 @@ html{scroll-padding-top:calc(var(--hdh,90px) + 8px)}
 .mybud{margin:6px 0;color:var(--mut);font-size:14px}.myken .kb{min-width:64px;font-weight:700;display:flex;flex-direction:column;line-height:1.2}.myken .kb small{font-weight:400;color:var(--mut);font-size:12px}
 .mysum{display:flex;align-items:baseline;gap:10px;margin:2px 0 8px}.mysum b{font-size:26px;font-weight:800}.mysum span{color:var(--mut)}
 .mychk{display:flex;gap:10px;align-items:center;margin:8px 0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2)}.mychk p{margin:0;line-height:1.5}.mychk small{display:block;color:var(--mut);font-size:13px}.mychk .lk{display:block;margin-top:4px}.mychk .lk .q{margin-left:8px;color:var(--mut);white-space:nowrap}.mychk .bear{flex:0 0 auto}.mychk.ng{background:rgba(255,190,90,.16);border-color:rgba(255,170,60,.6)}
-.mybar{display:flex;align-items:center;gap:8px;min-height:38px}.mybar>b{min-width:62px;text-align:right;font-variant-numeric:tabular-nums}.mybar>small{min-width:38px;text-align:right;color:var(--mut)}.mybar .mt{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.mybar .mt i{display:block;height:100%;border-radius:5px;background:var(--acc)}.mybar .mn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}.mybar .mn b{font-size:15px}.mybar .mn small{color:var(--mut);font-size:12.5px}
+.ncq{display:flex;gap:10px;align-items:flex-start;margin:8px 0 12px;padding:10px 12px;border:1px solid rgba(255,170,60,.6);background:rgba(255,190,90,.16);border-radius:14px}.ncq .bear{flex:0 0 auto}.ncq p{margin:0;line-height:1.55}.ncq small{display:block;color:var(--mut);margin-top:2px}.mygq{margin:4px 0 6px;line-height:1.7}.mygr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line,rgba(128,110,160,.2))}.mygr>span:first-child{min-width:0}.mygr i{font-style:normal;font-weight:700;display:inline-block;margin-right:8px;white-space:nowrap}.mygr small{color:var(--mut)}.mygr>span:last-child{text-align:right;white-space:nowrap}.mygr>span:last-child small{display:block}.mygr small.neg{color:var(--neg)}.mybar{display:flex;align-items:center;gap:8px;min-height:38px}.mybar>b{min-width:62px;text-align:right;font-variant-numeric:tabular-nums}.mybar>small{min-width:38px;text-align:right;color:var(--mut)}.mybar .mt{flex:1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.mybar .mt i{display:block;height:100%;border-radius:5px;background:var(--acc)}.mybar .mn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}.mybar .mn b{font-size:15px}.mybar .mn small{color:var(--mut);font-size:12.5px}
 .mylst{margin:8px 0}.mylst>summary{cursor:pointer;font-weight:700;color:var(--acc);min-height:40px;display:flex;align-items:center}.myls{border-top:1px solid var(--line);padding:6px 0}.myls ul{list-style:none;margin:2px 0 0;padding:0}.myls li{display:flex;justify-content:space-between;padding:3px 0;font-variant-numeric:tabular-nums}
 .mybad{border:1px solid var(--neg);border-radius:12px;padding:8px 12px;margin:6px 0}.mybad p{margin:4px 0}.mybad small{display:block;color:var(--neg)}.myok{font-weight:700;color:var(--pos);align-self:center}
 .myed{margin:8px 0 4px;font-size:13px}.myed>summary{cursor:pointer;font-weight:700;color:var(--acc);min-height:40px;display:flex;align-items:center;line-height:1.4}
@@ -2257,6 +2257,9 @@ const CRS={ダ:{福島:54,新潟:43,東京:35,中山:56,中京:41,京都:46,阪�
 // 指数の実力：アプリの今の指数を過去のレース（keiba-ai、締切オッズ）に当てはめて数えた実績。レースIDの奇数・偶数に分けても同じ傾向だった数字だけ出す
 const CRED={c:{n:732,span:'10/3〜12/13',rows:[['指数1位',62,86],['指数2位',48,79],['指数3位',38,75],['1番人気',70,90]],half:[62,62],cut:4},
  n:{n:1903,span:'10/1〜12/14',rows:[['指数1位',67,83],['指数2位',52,76],['指数3位',40,70],['1番人気',76,89]],half:[68,66],cut:4,fav:[80,69]}};
+// 地方の複勝率は強い馬ほど高めに出る（1/1 地方1,443R・8頭以上：70%以上と出した969頭は表示の平均79%・実際70%、60〜70%の722頭は65%・56%。奇数日も偶数日も同じ向き）。直し表が中央の732Rだけで作ってあるため。
+// 直した数字（ゆるめる数0.77）は、偶数日で決めた線に少し届かなかったので入れない。2027/1/1からの地方300Rで1回だけ判定する
+function narCq(r,A){if(!r||r.central)return '';return A.rows.some(x=>cQ(x)>=.6)?'<div class="ncq"><i class="bear s bear-oops" aria-hidden="true"></i><p><b>地方の複勝率は、高めに出てるよ</b><small>「70%以上」と出た馬が実際に3着以内に来たのは、10頭中7頭くらい（表示の平均は79%）。60%台の馬は6頭弱。過去の地方1,443レースで確かめたよ</small></p></div>':''}
 function credCard(r){const C=CRED[r&&r.central===false?'n':'c'];const z=C.rows[0],p=C.rows[3];
  return `<details class="cred" open><summary><b>この指数の実力</b><span>指数1位の3着以内 <b>${z[1]}%</b>（1番人気は${p[1]}%）</span></summary>
   <table class="tb ct"><tr><th></th><th>3着以内</th><th>複勝の回収</th></tr>${C.rows.map(x=>`<tr${x[0]==='1番人気'?' class="pop"':''}><td>${x[0]}</td><td><span class="cb"><i style="width:${x[1]}%"></i></span><b>${x[1]}%</b></td><td>${x[2]}%</td></tr>`).join('')}</table>
@@ -2297,6 +2300,24 @@ function agLegend(r){if(!agOn(r))return '';const a=S.ag;const G=[['S','34%'],['A
 function agRes(r,fOf){const H=r.horses.filter(h=>!h.scratch).map(h=>({h,g:agOf(r,h)})).filter(x=>x.g);if(!H.some(x=>x.g!=='－'))return '';const f=r.result.fin;
   const one=no=>{const x=H.find(y=>y.h.no===no);return x&&x.g!=='－'?`<b class="ag ${x.g}">${x.g}</b>`:'<b class="mut">印なし</b>'};const S0=H.filter(x=>x.g==='S');
   return `<p class="note"><b>上がりの印の答え合わせ</b></p><div class="rmks">${f.map((no,i)=>`<span class="rmk">${i+1}着 ${no}番 ${one(no)}</span>`).join('')}</div><p class="note">${S0.length?'Sの馬：'+S0.map(x=>`${x.h.no}番→${esc(fOf(x.h.no))}`).join('・'):'このレースにSの馬はいなかったよ'}</p>`}
+// ---- 外れ方の記録（1/1 ファーちゃん「アプリに落とし込めるものは落とし込みたい」、Museと相談）：実際に買った目だけで、馬が足りなかったのか組み合わせで外したのかを分ける。表示だけ、指数・買い目は変えない ----
+// HZB＝人気順に同じ頭数（2〜12頭）を買った時に、必要な馬がそろう割合%。c中央9,648R（9頭以下／12／15／16頭以上）、n地方（9頭以下／10頭以上）。t＝3連系は1〜3着の3頭、u＝馬連馬単は1・2着、w＝ワイドは1〜3着のうち2頭
+const HZB={"c0t":[0,19,42,60,76,90,98,100,100,100,100],"c0u":[23,48,66,79,89,96,99,100,100,100,100],"c0w":[49,74,88,95,99,100,100,100,100,100,100],"c1t":[0,11,27,43,60,73,84,91,96,99,100],"c1u":[20,38,54,67,78,86,92,95,98,99,100],"c1w":[37,64,80,90,95,98,99,100,100,100,100],"c2t":[0,7,19,33,47,59,69,79,86,91,95],"c2u":[15,31,45,58,68,76,83,88,93,95,98],"c2w":[30,55,72,82,89,94,97,98,99,100,100],"c3t":[0,7,18,30,41,52,63,71,79,85,90],"c3u":[14,28,42,54,64,72,79,84,89,92,95],"c3w":[28,50,66,78,87,92,95,97,98,99,100],"n0t":[0,16,40,60,74,89,96,100,100,100,100],"n0u":[26,46,66,80,88,95,98,100,100,100,100],"n0w":[46,76,90,97,99,100,100,100,100,100,100],"n1t":[0,13,27,44,59,71,80,89,96,98,100],"n1u":[21,42,57,70,79,86,91,95,98,99,100],"n1w":[39,65,80,90,95,97,98,99,100,100,100]};
+function hzOne(o){const r=o.r,x=o.x,b=r.buy;if(o.bs!=='bought'||!x||x.man||!b||!(r.result&&r.result.fin)||r.result.fin.length<3)return null;
+  const per=(b.mine&&b.mine.per)||b.per||{};const ks=Object.keys(per).filter(k=>per[k]>0&&!/^(単勝|複勝) /.test(k));if(!ks.length||(x.mine&&x.mine.nop))return null;
+  const U=new Set();ks.forEach(k=>k.slice(k.indexOf(' ')+1).split('-').forEach(n=>U.add(+n)));
+  const ty=ks.some(k=>k[0]==='3')?'t':ks.some(k=>k.startsWith('ワイド'))?'w':'u';const need=ty==='t'?3:2;
+  const F=r.result.fin.slice(0,ty==='u'?2:3).map(Number),miss=F.filter(n=>!U.has(n)),lack=Math.max(0,need-(F.length-miss.length));
+  const n=r.horses.filter(h=>!h.scratch).length,row=HZB[(r.central?'c'+(n<=9?0:n<=12?1:n<=15?2:3):'n'+(n<=9?0:1))+ty];
+  return {k:o.ret>0?(o.ret>=o.inv?'win':'gami'):lack===0?'kumi':lack===1?'one':'two',got:lack===0,miss:lack&&ty!=='w'?miss:[],base:(U.size>12?100:row[U.size-2])/100}}
+function hzStats(L){const C={win:0,gami:0,kumi:0,one:0,two:0},P=[0,0,0];let n=0,g=0,e=0,v=0,J=null;// 判定は古い順に30・60・100レースの時だけ。3回見るので線は2.29σ（合わせて約5%）
+  [...L].reverse().forEach(o=>{const z=hzOne(o);if(!z)return;n++;C[z.k]++;g+=z.got?1:0;e+=z.base;v+=z.base*(1-z.base);if(n===30||n===60||n===100)J={n,g,e,far:Math.abs(g-e)>2.29*Math.sqrt(v)};if(z.k==='one'||z.k==='two')z.miss.forEach(no=>{const h=o.r.horses.find(y=>y.no===no);if(h&&h.pop>0)P[h.pop<=5?0:h.pop<=9?1:2]++})});
+  if(!n)return '';const T=[['win','当たって黒字'],['gami','当たったけど赤字'],['kumi','馬はそろってたのに外れ'],['one','1頭だけ足りなかった'],['two','2頭以上足りなかった']];const pc=a=>Math.round(a/n*100)+'%';
+  return `<div class="hids agst hzst"><b>🧸 外れ方の記録（${n}レース）</b><p class="note">実際に買った目だけで、当たりに必要な馬を買ってたかを見てるよ</p><table><tr><th>結果</th><th style="white-space:nowrap">回数</th></tr>${T.map(([k,t])=>`<tr><td>${t}</td><td>${C[k]}</td></tr>`).join('')}</table>
+   <table><tr><th>必要な馬がそろってた割合</th><th></th></tr><tr><td>ファーちゃんが買った馬</td><td><b>${pc(g)}</b></td></tr><tr><td>人気順に同じ頭数を買ってたら</td><td>${pc(e)}</td></tr></table>
+   <p class="note">${!J?`<b>まだ比べないでね</b>。30レースたまったら、差が偶然かどうかをここに出すよ（あと${30-n}レース）`:`<b>最初の${J.n}レースで見ると</b>、${J.far?`人気順より<b>${J.g>J.e?'多い':'少ない'}</b>よ。偶然だけでは出にくい差だよ`:'人気順との差は、偶然でも出るくらいだよ'}。${J.n<100?`つぎに見るのは${J.n<60?60:100}レースの時だよ`:'判定はこれで終わりだよ'}`}。頭数を増やすと、そろう割合は両方いっしょに上がるよ。だから「足りなかった」が多くても、点数を増やす理由にはならないよ</p>
+   ${P[0]+P[1]+P[2]?`<p class="note">足りなかった馬の人気<br>1〜5番人気 <b>${P[0]}頭</b>／6〜9番人気 <b>${P[1]}頭</b>／10番人気から下 <b>${P[2]}頭</b></p>`:''}
+   <details><summary>数え方</summary><p class="note">1点でも当たったら上の2つ、全部外れたら下の3つのどれか1つに入れるよ。必要な馬は、3連複・3連単を買ったレースは1〜3着の3頭、ワイドは1〜3着のうち2頭、馬連・馬単だけなら1着と2着の2頭。3連系とワイドを両方買ったレースは、ワイドが当たっても、3頭そろってなければ「そろってた割合」には入らないよ。単勝・複勝だけのレースと、金額だけ手で直したレースは数えてないよ。差を見るのは30・60・100レースの時だけ（毎回見ると、たまたまの差が出やすいから）。人気順の目安は、中央9,648レースと地方1,444レースの結果から出したよ</p></details></div>`}
 function agStats(L){const C={};let n=0;L.forEach(o=>{const r=o.r;if(!(r.result&&r.result.fin))return;const H=r.horses.filter(h=>!h.scratch).map(h=>[agOf(r,h),h.no]).filter(x=>x[0]);if(!H.some(x=>x[0]!=='－'))return;n++;H.forEach(([g,no])=>{const c=C[g]=C[g]||[0,0];c[0]++;if(r.result.fin.includes(no))c[1]++})});
   if(!n)return '';const B={S:34,A:29,B:26,C:21,D:12};
   return `<div class="hids agst"><b>上がりの印の答え合わせ（中央${n}レース）</b><table><tr><th>印</th><th>3着内</th><th>割合</th><th>6,457レースでは</th></tr>${['S','A','B','C','D'].map(g=>{const c=C[g]||[0,0];return `<tr><td><b class="ag ${g}">${g}</b></td><td>${c[0]}頭中${c[1]}頭</td><td>${c[0]?Math.round(c[1]/c[0]*100)+'%':'—'}</td><td class="mut">${B[g]}%</td></tr>`}).join('')}</table><p class="note">アプリに入れたレースだけで数えてるよ。印は、どのレースも前日までの成績だけで付けてあるよ。${n<100?'レースが少ないうちは、順番が入れかわることもあるよ。':''}</p></div>`}
@@ -2356,7 +2377,7 @@ function idxTab(r,A){
       <div class="l2" style="--n:${vItems().length}">${x.items.filter(o=>o.k!=='ketsu'||S.settings.w.ketsu>0).map(o=>{const it=ITEMS.find(i=>i.k===o.k);return o.gray?`<span class="sq gray"><i>${it.a}</i>—</span>`:`<span class="sq${S.settings.w[it.k]>0?'':' off'}" style="--a:${(o.v/it.m).toFixed(2)}"><i>${it.a}</i>${Math.round(o.v)}</span>`}).join('')}</div>
       ${S.open===x.h.no?detail(r,A,x):''}</div>`).join('');
   }else if(S.view==='prob'){
-    h+=rows.map(x=>`<div class="hr${S.open===x.h.no?' open':''}" data-act="open" data-v="${x.h.no}">
+    h+=narCq(r,A);h+=rows.map(x=>`<div class="hr${S.open===x.h.no?' open':''}" data-act="open" data-v="${x.h.no}">
       <div class="l1"><span class="mk">${x.mark||''}</span>${badgeNo(r,x.h.no)}<div class="nm"><b>${esc(x.h.name)}</b>${agBadge(r,x.h)}${hidBadge(x)}<small>${kinTxt(x.h)}${whyLine(x)}</small></div><div class="sc"><small>${popTxt(A,x.h,r)}</small></div></div>${resStrip(r,x.h.no)}
       <div class="l2 pb"><div class="pbar"><span>勝率</span><i><em style="width:${Math.min(100,x.p*250)}%"></em></i><b>${pct(cP(x))}</b></div>
       <div class="pbar"><span>複勝率</span><i><em class="b" style="width:${Math.min(100,cQ(x)*100)}%"></em></i><b>${pct(cQ(x))}</b></div>
@@ -2365,7 +2386,7 @@ function idxTab(r,A){
   h+=`<p class="note">勝率・複勝率は、10〜12月の中央732レースで「この数字の馬が実際にどれだけ来たか」に合わせて直し、全馬の合計が勝率100%・複勝率300%（3着内は3頭）になるようそろえた値だよ。表示の丸めで合計が1%くらいずれることはあるよ。バーの長さは、勝率は40%でいっぱい、複勝率は100%でいっぱいだよ。人気は直前のオッズで判定するよ。</p>`;
   }else{
     const top=(S.sort==='no'?[...A.byP].sort((a,b)=>a.h.no-b.h.no):A.byP).filter(x=>['◎','○','▲','☆'].includes(x.mark));
-    h+=top.map(x=>`<div class="hcard"><div class="l1"><span class="mk big">${x.mark}</span>${badgeNo(r,x.h.no)}<div class="nm"><b>${esc(x.h.name)}</b>${agBadge(r,x.h)}${hidBadge(x)}<small>${kinTxt(x.h)}${esc(x.h.jockey)}</small></div><div class="sc"><b>${x.score}</b><small>${popTxt(A,x.h,r)}</small></div></div>${resStrip(r,x.h.no)}
+    h+=narCq(r,A);h+=top.map(x=>`<div class="hcard"><div class="l1"><span class="mk big">${x.mark}</span>${badgeNo(r,x.h.no)}<div class="nm"><b>${esc(x.h.name)}</b>${agBadge(r,x.h)}${hidBadge(x)}<small>${kinTxt(x.h)}${esc(x.h.jockey)}</small></div><div class="sc"><b>${x.score}</b><small>${popTxt(A,x.h,r)}</small></div></div>${resStrip(r,x.h.no)}
       <div class="nums"><span>勝率 <b>${pct(cP(x))}</b></span><span>複勝率 <b>${pct(cQ(x))}</b></span>${A.odds?`<span>期待値 <b>${cE(x).toFixed(2)}</b></span>`:''}</div>${detail(r,A,x)}</div>`).join('');
   }
   h+=credCard(r)+courseNote(r);
@@ -2561,7 +2582,7 @@ function betTab(r,A){
   h+=`<details class="card"><summary>なぜこの買い目？</summary><ul>${why.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
    <p class="mut">配分：${B.tickets.map((t,i)=>NUM[i]+' '+t.role.split('：')[0]+' '+yen(t.each*t.pts)).join('／')}</p></details>`;
   // sim detail
-  h+=`<details class="card"><summary>シミュレーション詳細</summary><table class="sim"><thead><tr><th></th><th>馬</th><th>勝率</th><th>複勝率</th>${A.odds?'<th>市場</th><th>期待値</th>':''}</tr></thead><tbody>
+  h+=`<details class="card"><summary>シミュレーション詳細</summary>${narCq(r,A)}<table class="sim"><thead><tr><th></th><th>馬</th><th>勝率</th><th>複勝率</th>${A.odds?'<th>市場</th><th>期待値</th>':''}</tr></thead><tbody>
    ${A.byP.map(x=>`<tr><td>${x.mark}</td><td>${badgeNo(r,x.h.no)} ${esc(x.h.name)}</td><td>${pct(cP(x))}</td><td>${pct(cQ(x))}</td>${A.odds?`<td>${pct(x.q)}</td><td class="${cE(x)>1?'hot':''}">${cE(x).toFixed(2)}${cE(x)>1?' 期待値プラス':''}</td>`:''}</tr>`).join('')}</tbody></table>
    <p class="mut">勝率は総合点から（総合点が${S.settings.T}点違うと勝率は約2.7倍）。表示は実績に合わせて直し、合計が勝率100%・複勝率300%になるようそろえてるよ。3連複・複勝率の計算はHarville方式。市場はオッズから、払戻の推定は割引Harville（γ${S.settings.gam}・δ${S.settings.del}）で（1−控除率）÷市場確率。</p></details>`;
   render.B=B;
@@ -2835,7 +2856,7 @@ function dataRoom(){
    <div class="seg drf">${[['all','すべて'],['bought','買った'],['skip','見送り'],['none','未選択']].map(([k,n])=>`<button class="${F===k?'on':''}" data-act="drf" data-v="${k}">${n}</button>`).join('')}</div>
    ${VN.length>1?`<div class="seg drf"><button class="${!FV?'on':''}" data-act="drv" data-v="">全部の場</button>${VN.map(v=>`<button class="${FV===v?'on':''}" data-act="drv" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`:''}
    ${V.length?days.map(g=>dayHead(g)+g.a.map(row).join('')).join(''):'<p class="mut">ここに出るレースはまだないよ</p>'}
-   ${agStats(L)}${hidStats(L)}
+   ${hzStats(L)}${agStats(L)}${hidStats(L)}
    ${padPos(Object.values(S.records))}
    <p class="note">「買った」「見送り」はここで押して切り替えられるよ。もう一回押すと未選択に戻るよ。アプリの買い目と違う買い方をした時は、行の下の欄に実際の投資と払戻を入れてね。固さのバッジ（とても固いなど）はタップすると意味が出るよ。結果は自動で取り込んだ分も、手で入れた分も入るよ。スプレッドシートの「アプリのレース」タブにも同じ中身を保存してるよ</p></section>`;
 }
@@ -3405,6 +3426,27 @@ function myKenHtml(r,per){const T=perSum(per);if(!T)return '';const bud=r.budget
   const top=x>1.05?`<div class="mychk ng"><i class="bear s bear-oops" aria-hidden="true"></i><p><b>${x>=1.95?`予算${yen(bud)}の${Math.round(x*10)/10}倍になってるよ🧸`:`予算${yen(bud)}より${yen(T-bud)}多いよ🧸`}</b><small>合計${yen(T)}。わざと増やしたならそのままで大丈夫</small></p></div>`:`<p class="mybud">予算${yen(bud)}の中に収まってるよ（合計${yen(T)}）</p>`;
   return `${top}<h3 class="sub">券種ごとにかかってる金額</h3>${L.map(o=>`<div class="mybar myken"><span class="kb">${esc(o.b)}<small>${o.n}点</small></span><span class="mt" aria-hidden="true"><i style="width:${Math.round(o.q*100)}%"></i></span><b>${yen(o.v)}</b><small>${Math.round(o.q*100)}%</small></div>`).join('')}
    ${cen?`<p class="note">JRAが先に引く分は、この買い目だと${yen(cut)}（払戻率は単勝・複勝80%、ワイド・馬連77.5%、馬単・3連複75%、3連単72.5%）。過去の中央9,447レースで人気上位に3,000円ずつ買った時の回収率は、複勝2頭84.5%、3連複6点79.1%、3連単6点65.2%だったよ。</p>`:''}`}
+// 当たっても赤字になりそうな当たり方（1/1 Museの案）：自分で決めた買い目だけ、表示だけ。払戻は単勝オッズからの見込み（着順つき確率、2着以下は割引0.9・0.8）。
+// 過去の中央7,910R・地方1,443Rで「赤字」と出した当たりのうち、本当に赤字だったのは、1券種だけの買い目で中央78%・地方85%、複勝2頭や3連複＋ワイドで87〜94%。その組を外しても回収率は上がらなかった（3連複 中央78.3→77.2%、地方70.5→69.5%）ので、外すすすめはしない
+function myGami(r,per,A){const H=activeHorses(r),T=perSum(per);if(!A||!A.odds||H.length<4||H.some(h=>!(h.odds>0))||!T)return null;const cen=!!r.central,tk={'3連複':.25,'馬連':cen?.225:.25,'馬単':.25,'ワイド':cen?.225:.25,'3連単':cen?.275:.25};
+  const N=H.map(h=>h.no),q=winQ(r),g={},d={};let Sg=0,Sd=0;N.forEach(n=>{g[n]=Math.pow(q[n],.9);d[n]=Math.pow(q[n],.8);Sg+=g[n];Sd+=d[n]});
+  const p2=(a,b)=>q[a]*g[b]/(Sg-g[a]),p3=(a,b,c)=>p2(a,b)*d[c]/(Sd-d[a]-d[b]),t3=(a,b,c)=>p3(a,b,c)+p3(a,c,b)+p3(b,a,c)+p3(b,c,a)+p3(c,a,b)+p3(c,b,a);
+  const E={};for(const k of Object.keys(per)){const b=perKb(k),x=perNos(k);if(!(per[k]>0))continue;if(x.some(n=>!q[n]))return null;let v;
+    if(b==='単勝')v=H.find(h=>h.no===x[0]).odds*100;else if(b==='複勝'){let P=0;for(const m of N)for(const c of N)if(m!==c&&m!==x[0]&&c!==x[0])P+=p3(x[0],m,c)+p3(m,x[0],c)+p3(m,c,x[0]);v=Math.max(100,.8/P*100)}
+    else{const P=b==='馬単'?p2(x[0],x[1]):b==='馬連'?p2(x[0],x[1])+p2(x[1],x[0]):b==='3連単'?p3(x[0],x[1],x[2]):b==='3連複'?t3(x[0],x[1],x[2]):N.reduce((z,c)=>x.includes(c)?z:z+t3(x[0],x[1],c),0);if(!(P>0))return null;v=Math.max(100,(1-tk[b])/P*100)}
+    E[k]=per[k]*v/100}
+  const G={};let hit=0,red=0;
+  for(const a of N)for(const b of N){if(b===a)continue;for(const c of N){if(c===a||c===b)continue;const P=p3(a,b,c);
+    const ks=['単勝 '+a,'複勝 '+a,'複勝 '+b,'複勝 '+c,'馬連 '+key2(a,b),'馬単 '+a+'-'+b,'ワイド '+key2(a,b),'ワイド '+key2(a,c),'ワイド '+key2(b,c),'3連複 '+[a,b,c].sort((x,y)=>x-y).join('-'),'3連単 '+a+'-'+b+'-'+c].filter(k=>E[k]);if(!ks.length)continue;
+    const R=ks.reduce((z,k)=>z+E[k],0);hit+=P;if(R>=T)continue;red+=P;const sg=ks.sort(perKeySort).join('|');(G[sg]=G[sg]||{ks,R,P:0}).P+=P}}
+  if(!hit)return null;return {T,q:red/hit,L:Object.values(G).sort((a,b)=>b.P-a.P)}}
+function myGamiHtml(r,per,A){let z=null;try{z=myGami(r,per,A)}catch(e){}if(!z)return '';const n=Math.round(z.q*10);
+  const hd='<h3 class="sub">当たっても赤字の見込み</h3>';if(!z.L.length||z.q<.05)return hd+'<p class="note">今のオッズなら、当たればほとんど黒字になる見込みだよ</p>';
+  const rd=v=>Math.floor(v/100)*100,mn=v=>yen(rd(v));
+  return `${hd}<p class="mygq">当たった時の<b>${n>=10?'ほとんど':n<1?'10回に1回より少ない':'10回に'+n+'回くらい'}</b>は、戻りが合計${yen(z.T)}より少ない見込みだよ</p>
+   ${z.L.slice(0,3).map(x=>`<div class="mygr"><span>${x.ks.map(k=>`<i>${esc(perKb(k)+' '+perCb(k))}</i>`).join('')}<small>${x.ks.length>1?'が当たり':'だけ当たり'}</small></span><span><b>約${mn(x.R)}</b><small class="neg">${yen(z.T-rd(x.R))}の赤字</small></span></div>`).join('')}
+   ${z.L.length>3?`<p class="note">起こりやすい順に3つだけ出してるよ（ほか${z.L.length-3}通り）</p>`:''}
+   <p class="note"><b>この組を外せば得、という意味じゃないよ</b>。過去のレースで外してみたら、回収率は上がらなかったの。点数や金額を決める目安にしてね。戻りは単勝オッズからの見込みで、「赤字」と出した時に本当に赤字だったのは8〜9割だよ</p>`}
 function myChkHtml(r,per,B,A){const C=myCheck(r,per,B,A);if(!C.T)return '';const w=[];
   C.miss.forEach(x=>w.push(`<b>パドック${x.i}番目の${esc(hn(r,x.no))}が、買い目に1点も入ってないよ</b><small>わざと外したならそのままで大丈夫</small>`));
 if(C.lack.length)w.push(`<b>1点も買ってない馬がいるよ</b>${C.lack.slice(0,3).map(x=>`<span class="lk">${esc(hn(r,x.no))}<small>${[x.pop?x.pop+'番人気':'',x.ap?'アプリの買い目には入ってる':''].filter(Boolean).join('・')}</small></span>`).join('')}${C.lack.length>3?`<small>ほか${C.lack.length-3}頭</small>`:''}<small>消す理由を言えるならそのままで大丈夫。言えない馬は見直してみてね</small>`);
@@ -3413,6 +3455,7 @@ if(C.lack.length)w.push(`<b>1点も買ってない馬がいるよ</b>${C.lack.sl
   return `${w.length?w.map(x=>`<div class="mychk ng"><i class="bear s bear-oops" aria-hidden="true"></i><p>${x}</p></div>`).join(''):`<div class="mychk ok"><i class="bear s bear-yay" aria-hidden="true"></i><p><b>${C.pk.length?'買い忘れ・かけすぎは見当たらないよ':'かけすぎは見当たらないよ'}</b>${C.pk.length?'':'<small>パドック推奨を入れると、買い忘れも見るよ</small>'}</p></div>`}
    ${C.pk.length?`<h3 class="sub">パドック推奨の上位</h3>${C.pk.map(x=>`<div class="mybar">${badgeNo(r,x.no)}<span class="mn"><b>${esc((r.horses.find(h=>h.no===x.no)||{}).name||'')}</b><small>${x.i}番目${x.hon?'・いちばん多く買ってる馬':x.v?(x.w?'':'・')+(x.w?'・'+C.hon.no+'番との組み合わせあり':C.hon.no+'番との組み合わせなし'):''}</small></span><b class="${x.v?'':'neg'}">${x.v?yen(x.v):'0円'}</b></div>`).join('')}`:''}
    ${myKenHtml(r,per)}
+   ${myGamiHtml(r,per,A)}
    <h3 class="sub">馬ごとにかかってる金額</h3>${C.L.slice(0,5).map(x=>`<div class="mybar">${badgeNo(r,x.no)}<span class="mt" aria-hidden="true"><i style="width:${Math.round(x.q*100)}%"></i></span><b>${yen(x.v)}</b><small>${Math.round(x.q*100)}%</small></div>`).join('')}
    <p class="note">その馬が入ってる目の合計だよ（1つの目に2〜3頭いるから、足すと100%を超えるよ）。${C.hon.no}番が来なかったら、残るのは${yen(C.T-C.hon.v)}分。注意が出る線（本命に60%以上、2番目以降の馬に40%以上）はただの目安で、当たりやすさとは関係ないよ。</p>`}
 function myCard(r,B,A){const M=r.my,per=M&&M.per,has=!!(per&&Object.keys(per).length);const dr=(S.myTx||{})[r.id];const tx=dr!=null?dr:(M?M.txt:'');const op=!has||S.myEdit===r.id||dr!=null;const b=r.buy,bo=b&&b.st==='bought';

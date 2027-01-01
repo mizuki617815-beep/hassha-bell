@@ -2416,12 +2416,12 @@ function ngBox(r,H,order){const p=r.paddock||{},ng=H.some(h=>h.no===p.ng)?p.ng:n
 function hmJst(at){return new Date(at+9*3600e3).toISOString().slice(11,16)}
 function padStamp(r){const o=(r.paddock&&r.paddock.order)||[];const at=padLastAt(r);if(!o.length||!at)return '';const m=raceMin(r);const b=padBefore(r);
   return `<p class="pstamp${m!=null&&!b?' late':''}">${m==null?'🕐 '+hmJst(at)+'に記録したよ（発走時刻はまだ読めてないの）':b?'✓ 発走前に記録したよ（'+hmJst(b.at)+'・発走'+esc(r.post)+'）':'発走のあとに押した分だから、目の成績には数えないよ（発走'+esc(r.post)+'）'}</p>`}
-const EYE_FROM='2026-12-26';
+const EYE_FROM='2026-12-26',EYE_OLD={c:30,n:23};// 11/13〜12/25に発走前に出した推奨の件数（シート「パドック推奨の全記録」。2027/1/1 本人「全部入れといて」）。答え合わせの時は、12/26からの分だけの成績も横に出す
 function eyeCard(){const L=Object.values(S.races).filter(r=>(r.date||'')>=EYE_FROM&&!isSmp(r)&&((r.paddock&&r.paddock.order)||[]).length&&activeHorses(r).length>=8);
   const c={c:0,n:0,x:0};L.forEach(r=>{if(padBefore(r))c[r.central?'c':'n']++;else c.x++});
   const bar=(l,n)=>`<div class="eyer"><span>${l}</span><i><em style="width:${Math.min(100,n/80*100)}%"></em></i><b>${n}/80</b></div>`;
   const g={c:0,n:0};Object.values(S.races).forEach(r=>{if((r.date||'')>='2026-12-31'&&!isSmp(r)&&activeHorses(r).length>=8&&ngBefore(r))g[r.central?'c':'n']++});
-  return `<section class="card eye"><h2>ファーちゃんの目 <small class="mut">12/26から数えてるよ</small></h2>${bar('中央',c.c)}${bar('地方',c.n)}<p class="note">発走前に押した推奨だけを数えてるよ。80レースで1回目の答え合わせ。それまでは、つられないように当たり外れの判定は出さないよ。${c.x?'数えられなかった分が'+c.x+'レースあるよ（発走のあとに押した・発走時刻が読めてない）。':''}</p>${g.c+g.n?`<p class="note"><b>消したい馬</b>：中央${g.c}レース・地方${g.n}レース記録したよ。これも80レースまでは、当たり外れを出さないよ。</p>`:''}</section>`}
+  return `<section class="card eye"><h2>ファーちゃんの目 <small class="mut">11/13から数えてるよ</small></h2>${bar('中央',EYE_OLD.c+c.c)}${bar('地方',EYE_OLD.n+c.n)}<p class="note">発走前に出した推奨を、前の分も全部入れて数えてるよ。中央は12/25までの${EYE_OLD.c}＋12/26からの${c.c}、地方は${EYE_OLD.n}＋${c.n}だよ。</p><p class="note">80レースで1回目の答え合わせ。その時は、12/26からの分だけの成績も横に並べるね。それまでは、つられないように当たり外れの判定は出さないよ。${c.x?'数えられなかった分が'+c.x+'レースあるよ（発走のあとに押した・発走時刻が読めてない）。':''}</p>${g.c+g.n?`<p class="note"><b>消したい馬</b>：中央${g.c}レース・地方${g.n}レース記録したよ。これも80レースまでは、当たり外れを出さないよ。</p>`:''}</section>`}
 // 性齢・斤量・馬体重（12/24）：指数の表に出すだけ。点数には入れない
 function kinTxt(h){const L=[];if(h.sex&&h.age)L.push(esc(h.sex)+h.age+'歳');if(+h.kin>=40&&+h.kin<=70)L.push('斤量'+(+h.kin)+'kg');
   if(!L.length&&!h.weight)return '';L.push(h.weight?'馬体重'+h.weight+'kg'+(typeof h.wdiff==='number'?'('+(h.wdiff>0?'+':h.wdiff===0?'±':'')+h.wdiff+')':''):'馬体重はまだ');
